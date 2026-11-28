@@ -2,6 +2,25 @@
 
 All notable changes to KAT are documented here.
 
+## [1.34.0] - 2026-11-28
+
+A Flipper Zero's external CC1101 module, and a probe of what a Flipper offers.
+
+### Added
+
+- **An external CC1101 on a Flipper Zero** (a tester's report: KAT used only the built-in antenna).
+  `flipper_radio = external` in `config.ini`, the settings bar's new **CC1101** tab or `:flipper ext`
+  asks for a CC1101 module on the Flipper's GPIO header, falling back to the built-in radio. Every
+  firmware sends on the module; only doctor-firmware's `rx_raw` receives on it too, the others
+  receive on the built-in radio only. Until now KAT always asked for the built-in radio. Before it
+  asks for the module, KAT checks that the module's driver is on the SD card (without it, the
+  official firmware, Momentum, FoxFW and Flipper-ARF restart when a command asks for the module)
+  and that a module answers. The header shows the radio in use after the preset (`ext`, `ext TX`,
+  `int (no ext)`).
+- **`:flipper`**: what a Flipper's firmware and radios offer, without receiving or sending: the
+  firmware (from `info device`, without the Flipper's name or hardware ID), the external driver
+  and module, which commands can use the module, and the radios in use.
+
 ## [1.33.0] - 2026-11-28
 
 FoxFW v2.1.1 (2026-11-22) compared with KAT's ports: a key-file line it added, three changed decoders, one key, and

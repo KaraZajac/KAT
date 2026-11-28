@@ -23,7 +23,7 @@ Its 168 protocol decoders follow [ProtoPirate](https://protopirate.net/ProtoPira
 **Receive**
 
 - **HackRF, RTL-SDR or a recording** — one receive chain for all three, AM/OOK and FM/2-FSK. A wide-band detector finds fobs anywhere in the received band (at 2 MS/s from 1.15 MHz below to 0.65 MHz above the tuned frequency, two at once included), and each burst is filtered and sliced around its own carrier, so fobs decode up to ±325 kHz off frequency ([docs/radio.md](docs/radio.md)).
-- **A Flipper Zero as the radio** — plugged in over USB, with no app to install: KAT reads the pulses its receiver streams (`subghz rx_raw`), cuts each decoded frame out of the receiver's noise and lists it like an SDR's, and transmits its own encoders' output as a RAW `.sub` played with `subghz tx_from_file` (OOK or 2-FSK). FM reception needs doctor-firmware ([docs/flipper_radio.md](docs/flipper_radio.md)).
+- **A Flipper Zero as the radio** — plugged in over USB, with no app to install: KAT reads the pulses its receiver streams (`subghz rx_raw`), cuts each decoded frame out of the receiver's noise and lists it like an SDR's, and transmits its own encoders' output as a RAW `.sub` played with `subghz tx_from_file` (OOK or 2-FSK). FM reception needs doctor-firmware. An external CC1101 module on its GPIO header is used when asked for (`flipper_radio = external`, `:flipper ext`): every firmware sends on it, doctor-firmware also receives on it, and `:flipper` shows what a Flipper's firmware and radios offer ([docs/flipper_radio.md](docs/flipper_radio.md)).
 - **Several radios at once** — every HackRF, RTL-SDR, Flipper Zero and SoapySDR radio plugged in, each tuned on its own (frequency, gains, hopping, recording): listen on 315 and 433.92 MHz at once, or transmit with one radio while another listens and shows the transmission decodes. The header has a line per radio, each capture says which radio heard it, and `:radios` lists what is plugged in and what each can do ([docs/radio.md](docs/radio.md#several-radios)).
 - **Frequency hopping** — `:hop` cycles Flipper's hopper list (315.00, 390.00, 430.50, 433.92, 434.25, 434.42, 868.35 MHz) and stays on a frequency while a signal is on air, like ProtoPirate.
 - **IQ recordings** — decode `.cs8` (hackrf_transfer), `.cu8` (rtl_sdr / rtl_433), `.cf32` and PortaPack `.C8` / `.C16` recordings without a radio, and record the raw IQ while receiving (`:record`).
@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.33.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.33.0-x86_64-linux.tar.gz
-./kat-v1.33.0-x86_64-linux/kat
+sha256sum -c kat-v1.34.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.34.0-x86_64-linux.tar.gz
+./kat-v1.34.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.33.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.33.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.33.0-x86_64-windows.zip .
-.\kat-v1.33.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.34.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.34.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.34.0-x86_64-windows.zip .
+.\kat-v1.34.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -134,7 +134,7 @@ The binary is `target/release/kat`. Use a release build for live receive and IQ 
 - **HackRF One** (or compatible) — receive and transmit.
 - **RTL-SDR** dongle — receive only. Dongles with an R820T, R820T2 or R828D tuner (the RTL-SDR Blog V3 and V4, most dongles sold now) and the older E4000, FC0012, FC0013 and FC2580 ones ([docs/radio.md](docs/radio.md#rtl-sdr-tuners); an FC2580's range stops short of 315 and 433.92 MHz).
 - **SoapySDR** radios — receive only: an Airspy, SDRplay, LimeSDR, PlutoSDR, USRP, bladeRF or any radio SoapySDR has a module for, when SoapySDR and that module are installed. KAT loads SoapySDR when it runs, in a helper process of its own, and leaves out the RTL-SDRs and HackRFs it drives itself ([docs/radio.md](docs/radio.md#soapysdr-radios)).
-- **Flipper Zero** on USB — receive and transmit through its console; decoded signals only (no signal meter, `:record` or hopping), FM reception with doctor-firmware ([docs/flipper_radio.md](docs/flipper_radio.md)). Close qFlipper first; on Linux, join the `dialout` group.
+- **Flipper Zero** on USB — receive and transmit through its console; decoded signals only (no signal meter, `:record` or hopping), FM reception with doctor-firmware, an external CC1101 module when asked for ([docs/flipper_radio.md](docs/flipper_radio.md)). Close qFlipper first; on Linux, join the `dialout` group.
 
 KAT uses every radio it finds; `device` in `config.ini` limits it to some kinds. Starting KAT opens none of them: an SDR is opened for each receive run and each transmission, a Flipper's console the first time you receive or transmit with it (so qFlipper or another program can keep using a Flipper you do not use in KAT). With no radio, it warns at startup and then runs without one: you can still open, decode, analyse and export captures. The warning names the reason for each kind — not found, no USB permission (install the udev rules your HackRF or rtl-sdr package provides), or in use by another program — and `~/.config/KAT/kat.log` has the details. The header shows the radio in use: **HackRF**, **RTL-SDR (RX only)**, **Flipper Zero**, **SoapySDR (RX only)** or **No device** (status DISCONNECTED, in red).
 
@@ -190,7 +190,7 @@ Exit status: `0` on success; `1` when `--decode` could not read a file or found 
 | `r` | Start or stop receiving (with several radios, on the selected one) |
 | `R` | Start or stop every radio |
 | `1`–`9` | Select a radio (several radios): the one `r`, `Tab` and the radio commands tune |
-| `Tab` | Radio settings: choose a setting with `←` / `→` (or `Tab` / `Shift-Tab`), `Enter` to change it, `↑` / `↓` to pick a value, `Enter` to apply. The bar has the settings the selected radio has: LNA, VGA and AMP for a HackRF, one Gain for an RTL-SDR, the frequency alone for a Flipper Zero, and TX power when a HackRF transmits. A value set by command that is not in the list (`:freq 433.42`) shows as the first row, "(current)" |
+| `Tab` | Radio settings: choose a setting with `←` / `→` (or `Tab` / `Shift-Tab`), `Enter` to change it, `↑` / `↓` to pick a value, `Enter` to apply. The bar has the settings the selected radio has: LNA, VGA and AMP for a HackRF, one Gain for an RTL-SDR, the frequency and the radio (CC1101: built-in, or an external module if fitted) for a Flipper Zero, and TX power when a HackRF transmits. A value set by command that is not in the list (`:freq 433.42`) shows as the first row, "(current)" |
 | `:` | Command line |
 | `?` or `F1` | Help (also `:help`) |
 | `Esc` | Close a menu, form or overlay; in the list, clear the message and cancel the transmissions still queued, and with neither there, clear the filter |
@@ -248,6 +248,7 @@ Press `:` and type a command (`:help` lists them); the command word works in any
 | `:radios` | List the radios: what each does now, its serial number or port and settings, the frequencies each kind tunes, and why a kind is not in use; radios plugged in since KAT started are added |
 | `:radio <n\|name>` | Select a radio by its number or name (`:radio 2`, `:radio rtl-sdr`); no argument says which one is selected |
 | `:txradio <n\|name>` | Choose the radio that transmits; no argument says which one does |
+| `:flipper` / `:flipper ext\|int` | What the Flipper Zero's firmware and radios offer (its firmware, an external CC1101's driver and module, which commands can use it), without receiving or sending; `ext` / `int` asks for its external CC1101 (falling back to the built-in radio) or the built-in one ([docs/flipper_radio.md](docs/flipper_radio.md#an-external-cc1101-module)) |
 | `:freq <MHz>` | Set the receive frequency (e.g. `:freq 433.92`; `433.92M`, `433.92 MHz`, `433920000` and `433920000Hz` work too, as in `:hop` and `:iq`) |
 | `:hop on` / `:hop off` | Frequency hopping over the hop list; KAT stays on a frequency while a signal is on air |
 | `:hop <MHz> <MHz> …` | Set the hop list (`:hop default` restores Flipper's list; `:hop dwell <ms>` sets the time per quiet frequency) |

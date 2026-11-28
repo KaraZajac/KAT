@@ -36,6 +36,7 @@ pub fn mode_label(mode: InputMode) -> (&'static str, Style) {
         InputMode::Compare => ("COMPARE", Style::default().fg(Color::Cyan)),
         InputMode::Help => ("HELP", Style::default().fg(Color::Cyan)),
         InputMode::Radios => ("RADIOS", Style::default().fg(Color::Cyan)),
+        InputMode::Flipper => ("FLIPPER", Style::default().fg(Color::Cyan)),
         InputMode::Hitag2Key => ("KEY", Style::default().fg(Color::Cyan)),
         InputMode::ConfirmQuit => ("QUIT", Style::default().fg(Color::Yellow)),
         InputMode::ConfirmDeleteAll => ("DELETE", Style::default().fg(Color::Red)),
@@ -59,7 +60,7 @@ pub fn help_texts(mode: InputMode) -> &'static [&'static str] {
             "Up/Down: Scroll | Tab: Data or bits as sent | Esc: Close",
         ],
         // The keys of overlay_key, as Analyze's bar says them.
-        InputMode::Help | InputMode::Radios | InputMode::Hitag2Key => &[
+        InputMode::Help | InputMode::Radios | InputMode::Flipper | InputMode::Hitag2Key => &[
             "Up/Down, PgUp/PgDn, Home/End: Scroll | Esc/Enter: Close",
             "Up/Down, PgUp/PgDn: Scroll | Esc: Close",
         ],

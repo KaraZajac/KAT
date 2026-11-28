@@ -80,6 +80,9 @@ pub struct Config {
     /// The receive preset of doctor-firmware's `rx_raw` (`flipper_preset`, e.g. FM476); None: the
     /// firmware's own (OOK).
     pub flipper_preset: Option<String>,
+    /// Which of a Flipper's radios KAT asks for (`flipper_radio`: internal, or external = a CC1101
+    /// module on its GPIO header when it has one, the built-in radio otherwise).
+    pub flipper_radio: crate::radio::RadioChoice,
 
     // [export]
     /// Default export format (fob or sub)
@@ -116,6 +119,7 @@ impl Config {
             radio_sections: Vec::new(),
             flipper_port: None,
             flipper_preset: None,
+            flipper_radio: crate::radio::RadioChoice::Internal,
             default_export_format: "fob".to_string(),
             include_raw_pairs: true,
             session_autosave: true,
@@ -173,6 +177,9 @@ impl Config {
         let radio_sections = r.radio_sections();
         let flipper_port = r.text("radio", "flipper_port");
         let flipper_preset = r.text("radio", "flipper_preset");
+        let flipper_radio = r.get("radio", "flipper_radio", defaults.flipper_radio, |c| c.name().to_string(), |v| {
+            crate::radio::RadioChoice::parse(v).ok_or_else(|| "is not internal or external".to_string())
+        });
 
         let default_export_format = match r.text("export", "default_format") {
             Some(f) if f.eq_ignore_ascii_case("fob") || f.eq_ignore_ascii_case("sub") => f.to_ascii_lowercase(),
@@ -214,6 +221,7 @@ impl Config {
             radio_sections,
             flipper_port,
             flipper_preset,
+            flipper_radio,
             default_export_format,
             include_raw_pairs,
             session_autosave,
@@ -313,8 +321,12 @@ tx_radio = {tx_radio}
 ; flipper_port: its serial port, when KAT does not find it (/dev/ttyACM0, /dev/cu.usbmodemflip_Name1,
 ; COM5). flipper_preset: the receive preset of doctor-firmware's rx_raw (AM270, AM650, FM238,
 ; FM476, ...); the other firmwares receive with their own AM preset only.
+; flipper_radio: internal (the built-in CC1101) or external: a CC1101 module on the Flipper's GPIO
+; header when it has one and its firmware can use it, the built-in radio otherwise. Every firmware
+; sends on an external module; only doctor-firmware also receives on one (:flipper shows what yours does).
 {flipper_port}
 {flipper_preset}
+{flipper_radio}
 
 [export]
 ; Default export format: fob (JSON metadata) or sub (Flipper Zero)
@@ -361,6 +373,10 @@ session_autosave = {session_autosave}
             flipper_preset = match &self.flipper_preset {
                 Some(p) => format!("flipper_preset = {p}"),
                 None => "; flipper_preset = FM476".to_string(),
+            },
+            flipper_radio = match self.flipper_radio {
+                crate::radio::RadioChoice::Internal => "; flipper_radio = external".to_string(),
+                choice => format!("flipper_radio = {}", choice.name()),
             },
             export_fmt = self.default_export_format,
             raw_pairs = self.include_raw_pairs,
@@ -530,6 +546,7 @@ const KNOWN_KEYS: &[(&str, &[&str])] = &[
             "tx_radio",
             "flipper_port",
             "flipper_preset",
+            "flipper_radio",
         ],
     ),
     ("export", &["default_format", "include_raw_pairs"]),
@@ -1151,6 +1168,28 @@ mod config_warning_tests {
         assert!(cfg.tx_amp, "defaults");
         assert_eq!(warnings.len(), 1);
         assert!(warnings[0].starts_with("config.ini is not valid ("), "{warnings:?}");
+    }
+
+    /// `flipper_radio`: internal by default, `external` (or `ext`) asks for the module, anything
+    /// else warns; the file KAT writes reads back the same.
+    #[test]
+    fn flipper_radio_setting() {
+        use crate::radio::RadioChoice;
+        assert_eq!(parse("").0.flipper_radio, RadioChoice::Internal);
+        let (cfg, warnings) = parse("[radio]\nflipper_radio = External\n");
+        assert_eq!((cfg.flipper_radio, warnings.len()), (RadioChoice::External, 0), "{warnings:?}");
+        let (cfg, warnings) = parse("[radio]\nflipper_radio = both\n");
+        assert_eq!(cfg.flipper_radio, RadioChoice::Internal);
+        assert_eq!(warnings, ["config.ini: flipper_radio = both is not internal or external; using internal"]);
+        let dir = std::env::temp_dir().join(format!("kat-flipper-radio-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("config.ini");
+        let mut cfg = Config::default_for(&dir);
+        cfg.flipper_radio = RadioChoice::External;
+        cfg.save_to_ini(&path).unwrap();
+        let (read, warnings) = parse(&std::fs::read_to_string(&path).unwrap());
+        assert_eq!((read.flipper_radio, warnings.len()), (RadioChoice::External, 0), "{warnings:?}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// An export or import folder that cannot be created falls back to the default one.

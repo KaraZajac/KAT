@@ -957,6 +957,7 @@ mod rx_tests {
                         errors += 1;
                         eprintln!("{now:7.3} s RX ERROR: {e}");
                     }
+                    RadioEvent::Notice(text) => eprintln!("{now:7.3} s {text}"),
                     RadioEvent::StateChanged(_) => {}
                 }
             }

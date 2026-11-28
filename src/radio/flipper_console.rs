@@ -83,13 +83,17 @@ pub(crate) struct Console {
     tx_dir_ready: bool,
     /// True once the underlying serial port hits EOF or a fatal I/O error (e.g. USB unplug).
     pub(crate) broken: bool,
+    /// The radio `rx_raw` and `tx_from_file` ask for: 0 the built-in CC1101, 1 an external module
+    /// on the GPIO header ([Console::use_radio] sets them; 0 until then).
+    rx_device: u8,
+    tx_device: u8,
 }
 
 impl Console {
     /// A session on an open port: past the banner of a new connection, or whatever an earlier
     /// session left running (Ctrl+C ends an `rx_raw`), to a fresh prompt.
     pub(crate) fn with_port(port: Box<dyn Port>) -> Result<Self> {
-        let mut c = Self { port, pending: Vec::new(), tx_dir_ready: false, broken: false };
+        let mut c = Self { port, pending: Vec::new(), tx_dir_ready: false, broken: false, rx_device: 0, tx_device: 0 };
         c.send(b"\x03\r")?;
         if c.read_until(PROMPT, Duration::from_secs(3))?.is_none() {
             bail!("no answer from its console (a Flipper's command line?)");
@@ -185,9 +189,10 @@ impl Console {
 
     /// Start `rx_raw`: Ok once the Flipper says it listens; its answer as the error when it refuses.
     pub(crate) fn start_rx(&mut self, frequency: u32, preset: Option<&str>) -> Result<()> {
-        let line = match preset {
-            Some(p) => format!("subghz rx_raw {frequency} 0 {p}"),
-            None => format!("subghz rx_raw {frequency}"),
+        let line = match (preset, self.rx_device) {
+            (Some(p), device) => format!("subghz rx_raw {frequency} {device} {p}"),
+            (None, 0) => format!("subghz rx_raw {frequency}"),
+            (None, device) => format!("subghz rx_raw {frequency} {device}"),
         };
         self.send(format!("{line}\r").as_bytes())?;
         match self.read_until_any(&[b"Listening at", PROMPT], Duration::from_secs(3))? {
@@ -254,12 +259,260 @@ impl Console {
         self.write_file(TX_FILE, file.as_bytes())?;
         // tx_from_file waits 200 ms before it keys the radio.
         let timeout = Duration::from_micros(air_us) + Duration::from_secs(10);
-        let out = self.command(&format!("subghz tx_from_file {TX_FILE} 1 0"), timeout)?;
+        let out = self.command(&format!("subghz tx_from_file {TX_FILE} 1 {}", self.tx_device), timeout)?;
         match tx_refusal(&out) {
             Some(why) => Err(anyhow!("the Flipper did not transmit: {why}")),
             None => Ok(()),
         }
     }
+
+    /// Ask for `choice`: the built-in radio at once; an external module after a [probe](Self::probe)
+    /// that finds it, for what this firmware does on it (every firmware sends on it; only
+    /// doctor-firmware's `rx_raw` receives on it). The rest stays on the built-in radio. The probe,
+    /// when one ran.
+    pub(crate) fn use_radio(&mut self, choice: RadioChoice) -> Result<Option<FlipperProbe>> {
+        self.rx_device = 0;
+        self.tx_device = 0;
+        if choice == RadioChoice::Internal {
+            return Ok(None);
+        }
+        let probe = self.probe(true)?;
+        self.rx_device = probe.rx_device(choice);
+        self.tx_device = probe.tx_device(choice);
+        Ok(Some(probe))
+    }
+
+    /// The radios `rx_raw` and `tx_from_file` ask for (0 built-in, 1 external).
+    pub(crate) fn devices(&self) -> (u8, u8) {
+        (self.rx_device, self.tx_device)
+    }
+
+    /// What this Flipper's firmware and radios offer, without receiving or sending: the firmware's
+    /// lines of `info device`, the `subghz` command list (which commands take a radio), whether
+    /// the external CC1101's driver is on the SD card ([EXT_PLUGIN_DIR]) and, with
+    /// `check_external` and the driver there, whether a module answers ([Self::external_answers]).
+    /// `tx_from_file` is never run for it: without arguments, Momentum and others play a default
+    /// file (`/ext/subghz/test.sub`).
+    pub(crate) fn probe(&mut self, check_external: bool) -> Result<FlipperProbe> {
+        let mut probe = FlipperProbe::default();
+        let info = self.command("info device", Duration::from_secs(3))?;
+        probe.firmware = firmware_of(&info);
+        if probe.firmware.is_none() {
+            // Older firmwares: `device_info`, the same lines with `_` between the key's parts.
+            let info = self.command("device_info", Duration::from_secs(3))?;
+            probe.firmware = firmware_of(&info);
+        }
+        let usage = self.command("subghz", Duration::from_secs(3))?;
+        if let Some(why) = console_refusal(&usage) {
+            bail!("the Flipper refused `subghz`: {why}");
+        }
+        for line in usage.lines().map(str::trim) {
+            let lower = line.to_ascii_lowercase();
+            let takes_radio = lower.contains("device");
+            if lower.starts_with("rx_raw ") {
+                probe.rx_raw_radio = takes_radio;
+                probe.rx_raw_presets = lower.contains("preset");
+            } else if lower.starts_with("rx ") {
+                probe.rx_radio = takes_radio;
+            } else if lower.starts_with("tx_from_file ") {
+                probe.tx_radio = takes_radio;
+            }
+        }
+        let list = self.command(&format!("storage list {EXT_PLUGIN_DIR}"), Duration::from_secs(5))?;
+        probe.external_driver = list.lines().map(str::trim).any(|l| l.starts_with("[F]") && l.contains(EXT_PLUGIN_NAME));
+        if check_external && probe.external_driver && probe.rx_radio {
+            probe.external_found = Some(self.external_answers()?);
+        }
+        Ok(probe)
+    }
+
+    /// Whether an external module answers: `subghz rx <EXT_CHECK_HZ> 1` listens on radio 1 when
+    /// one does and on radio 0 when none does (every firmware falls back and prints the radio it
+    /// took); stopped at once (Ctrl+C). Run only when the driver is on the SD card: without it,
+    /// official, Momentum, FoxFW and Flipper-ARF stop on a failed check and the Flipper restarts.
+    fn external_answers(&mut self) -> Result<bool> {
+        let line = format!("subghz rx {EXT_CHECK_HZ} 1");
+        self.send(format!("{line}\r").as_bytes())?;
+        match self.read_until_any(&[b"Listening at", PROMPT], Duration::from_secs(3))? {
+            Some((0, _)) => {
+                let rest = self.read_until(b"\n", Duration::from_secs(1))?.unwrap_or_default();
+                let device = listening_device(&String::from_utf8_lossy(&rest));
+                self.send(b"\x03")?;
+                if self.read_until(PROMPT, Duration::from_secs(3))?.is_none() {
+                    bail!("`{line}` did not stop");
+                }
+                Ok(device == Some(1))
+            }
+            Some((_, out)) => {
+                let text = clean_output(&out, &line);
+                let why = console_refusal(&text)
+                    .unwrap_or_else(|| if text.is_empty() { "no reason given".to_string() } else { text });
+                bail!("the Flipper refused `{line}`: {why}")
+            }
+            None => bail!("no answer to `{line}`"),
+        }
+    }
+}
+
+// ---- radios ----------------------------------------------------------------------------------------
+
+/// Where every firmware KAT follows loads external radios from: plugins on the SD card, the
+/// external CC1101's being `radio_device_cc1101_ext.fal`. Only the built-in CC1101 is part of the
+/// firmware.
+pub(crate) const EXT_PLUGIN_DIR: &str = "/ext/apps_data/subghz/plugins";
+const EXT_PLUGIN_NAME: &str = "cc1101_ext";
+/// Where the external check listens: a frequency every CC1101 tunes.
+const EXT_CHECK_HZ: u32 = 433_920_000;
+
+/// Which of the Flipper's radios KAT asks for (desktop: config `flipper_radio`; KAT Mobile: its
+/// Flipper setting).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum RadioChoice {
+    /// The built-in CC1101 and its antenna.
+    #[default]
+    Internal,
+    /// A CC1101 module on the GPIO header when the Flipper has one and the firmware can use it
+    /// ([Console::use_radio]); the built-in radio otherwise.
+    External,
+}
+
+impl RadioChoice {
+    /// `internal` / `external` (also `int` / `ext`); anything else: None.
+    pub(crate) fn parse(text: &str) -> Option<Self> {
+        match text.trim().to_ascii_lowercase().as_str() {
+            "internal" | "int" => Some(Self::Internal),
+            "external" | "ext" => Some(Self::External),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Internal => "internal",
+            Self::External => "external",
+        }
+    }
+}
+
+/// What a Flipper's firmware and radios offer ([Console::probe]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct FlipperProbe {
+    /// The firmware, from `info device`: "Momentum mntm-009 (dev, 1a2b3c4)". None: it printed
+    /// none. Its other lines (the Flipper's name, its hardware ID, …) are not kept.
+    pub(crate) firmware: Option<String>,
+    /// `subghz rx_raw` takes a radio (doctor-firmware's; the other firmwares' always receive on the
+    /// built-in one), and a receive preset.
+    pub(crate) rx_raw_radio: bool,
+    pub(crate) rx_raw_presets: bool,
+    /// `subghz tx_from_file` takes a radio (every firmware KAT follows).
+    pub(crate) tx_radio: bool,
+    /// `subghz rx` takes a radio (the external check runs on it).
+    pub(crate) rx_radio: bool,
+    /// The external CC1101's driver is on the SD card ([EXT_PLUGIN_DIR]).
+    pub(crate) external_driver: bool,
+    /// An external module answered (`subghz rx <Hz> 1` listened on radio 1). None: not checked
+    /// (no driver, or no radio choice on `subghz rx`).
+    pub(crate) external_found: Option<bool>,
+}
+
+impl FlipperProbe {
+    fn external_usable(&self, choice: RadioChoice) -> bool {
+        choice == RadioChoice::External && self.external_found == Some(true)
+    }
+
+    /// The radio `rx_raw` asks for under `choice` (0 built-in, 1 external).
+    pub(crate) fn rx_device(&self, choice: RadioChoice) -> u8 {
+        u8::from(self.external_usable(choice) && self.rx_raw_radio)
+    }
+
+    /// The radio `tx_from_file` asks for under `choice`.
+    pub(crate) fn tx_device(&self, choice: RadioChoice) -> u8 {
+        u8::from(self.external_usable(choice) && self.tx_radio)
+    }
+
+    /// What the probe found, a line each (KAT's `:flipper` overlay, KAT Mobile's Flipper settings).
+    pub(crate) fn report(&self) -> Vec<String> {
+        let yes_no = |b: bool| if b { "yes" } else { "no" };
+        vec![
+            format!("Firmware: {}", self.firmware.as_deref().unwrap_or("not reported")),
+            format!(
+                "External CC1101 driver on the SD card: {}",
+                if self.external_driver {
+                    "yes".to_string()
+                } else {
+                    format!("no (radio_device_cc1101_ext.fal in {EXT_PLUGIN_DIR})")
+                }
+            ),
+            format!(
+                "External CC1101 module: {}",
+                match self.external_found {
+                    Some(true) => "found, it answers",
+                    Some(false) => "not found (fitted to the GPIO header? its switch on?)",
+                    None if !self.external_driver => "not checked (no driver)",
+                    None => "not checked",
+                }
+            ),
+            format!(
+                "Receive (rx_raw) on the external radio: {}",
+                if self.rx_raw_radio { "yes" } else { "no, this firmware receives on the built-in radio only" }
+            ),
+            format!("Receive presets (rx_raw): {}", yes_no(self.rx_raw_presets)),
+            format!("Transmit (tx_from_file) on the external radio: {}", yes_no(self.tx_radio)),
+        ]
+    }
+
+    /// The radios in use under `choice`, in a line (status messages, the log).
+    pub(crate) fn summary(&self, choice: RadioChoice) -> String {
+        if choice == RadioChoice::Internal {
+            return "built-in radio".to_string();
+        }
+        match (self.rx_device(choice), self.tx_device(choice)) {
+            (1, 1) => "external CC1101 for receiving and sending".to_string(),
+            (0, 1) => "external CC1101 for sending; receiving stays on the built-in radio (this firmware's rx_raw \
+                       has no radio choice)"
+                .to_string(),
+            _ if !self.external_driver => {
+                "built-in radio: the external CC1101's driver is not on the SD card".to_string()
+            }
+            _ if self.external_found == Some(false) => "built-in radio: no external CC1101 answered".to_string(),
+            _ => "built-in radio: this firmware has no radio choice".to_string(),
+        }
+    }
+}
+
+/// The firmware's lines of `info device` (`firmware.origin.fork`, …; `device_info`:
+/// `firmware_origin_fork`): fork, version, then branch and commit. Every other line is ignored.
+fn firmware_of(info: &str) -> Option<String> {
+    let (mut fork, mut version, mut branch, mut commit) = (None, None, None, None);
+    for line in info.lines() {
+        let Some((key, value)) = line.split_once(':') else { continue };
+        let value = value.trim();
+        if value.is_empty() {
+            continue;
+        }
+        match key.trim().replace('_', ".").as_str() {
+            "firmware.origin.fork" => fork = Some(value),
+            "firmware.version" => version = Some(value),
+            "firmware.branch.name" | "firmware.branch" => branch = Some(value),
+            "firmware.commit.hash" | "firmware.commit" => commit = Some(value),
+            _ => {}
+        }
+    }
+    let name = [fork, version].into_iter().flatten().collect::<Vec<_>>().join(" ");
+    let detail = [branch, commit].into_iter().flatten().collect::<Vec<_>>().join(", ");
+    match (name.is_empty(), detail.is_empty()) {
+        (true, true) => None,
+        (true, false) => Some(detail),
+        (false, true) => Some(name),
+        (false, false) => Some(format!("{name} ({detail})")),
+    }
+}
+
+/// The radio `subghz rx` listens on, from the rest of its "Listening at" line ("frequency:
+/// 433920000 device: 1. Press CTRL+C to stop").
+fn listening_device(rest: &str) -> Option<u32> {
+    let after = rest.split("device:").nth(1)?;
+    after.trim_start().split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
 }
 
 /// Why `tx_from_file` did not transmit, from its output: its error line (`subghz tx_from_file: …`),
@@ -647,4 +900,59 @@ pub(crate) fn tx_sub_text(signal: &[LevelDuration], frequency: u32, modulation: 
         text.push('\n');
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The firmware's lines of `info device` (dotted keys) and of `device_info` (underscores); the
+    /// Flipper's name and hardware ID are never in the result.
+    #[test]
+    fn firmware_lines() {
+        let info = "hardware.name                 : Kitty\r\nhardware.uid                  : 0123456789ABCDEF\r\n\
+                    firmware.commit.hash          : 1a2b3c4\r\nfirmware.branch.name          : dev\r\n\
+                    firmware.version              : mntm-009\r\nfirmware.origin.fork          : Momentum\r\n\
+                    firmware.origin.git           : https://github.com/Next-Flip/Momentum-Firmware\r\n";
+        assert_eq!(firmware_of(info).as_deref(), Some("Momentum mntm-009 (dev, 1a2b3c4)"));
+        let old = "hardware_name: Kitty\r\nfirmware_version: 0.98.3\r\nfirmware_origin_fork: Official\r\n";
+        assert_eq!(firmware_of(old).as_deref(), Some("Official 0.98.3"));
+        assert_eq!(firmware_of("`info` command not found\r\n"), None);
+        assert_eq!(firmware_of("firmware.commit.hash : abc\r\n").as_deref(), Some("abc"));
+    }
+
+    /// The radio `subghz rx` says it listens on: official and the forks, doctor-firmware.
+    #[test]
+    fn listening_device_of_rx() {
+        assert_eq!(listening_device(" frequency: 433920000 device: 1. Press CTRL+C to stop\r"), Some(1));
+        assert_eq!(listening_device(" frequency: 433920000 device: 0. Press CTRL+C to stop"), Some(0));
+        assert_eq!(listening_device(" frequency: 433920000 device: 1 (cc1101_ext) preset: AM650. Press CTRL+C"), Some(1));
+        assert_eq!(listening_device(" 433920000. Press CTRL+C to stop"), None);
+    }
+
+    /// Which radio each command asks for, and the line that says so.
+    #[test]
+    fn radios_in_use() {
+        let found = FlipperProbe {
+            tx_radio: true,
+            rx_radio: true,
+            external_driver: true,
+            external_found: Some(true),
+            ..FlipperProbe::default()
+        };
+        assert_eq!((found.rx_device(RadioChoice::External), found.tx_device(RadioChoice::External)), (0, 1));
+        assert_eq!((found.rx_device(RadioChoice::Internal), found.tx_device(RadioChoice::Internal)), (0, 0));
+        assert!(found.summary(RadioChoice::External).starts_with("external CC1101 for sending; receiving stays"));
+        let doctor = FlipperProbe { rx_raw_radio: true, rx_raw_presets: true, ..found.clone() };
+        assert_eq!((doctor.rx_device(RadioChoice::External), doctor.tx_device(RadioChoice::External)), (1, 1));
+        assert_eq!(doctor.summary(RadioChoice::External), "external CC1101 for receiving and sending");
+        let no_module = FlipperProbe { external_found: Some(false), ..doctor.clone() };
+        assert_eq!(no_module.tx_device(RadioChoice::External), 0);
+        assert_eq!(no_module.summary(RadioChoice::External), "built-in radio: no external CC1101 answered");
+        let no_driver = FlipperProbe { external_driver: false, external_found: None, ..doctor };
+        assert_eq!(no_driver.summary(RadioChoice::External), "built-in radio: the external CC1101's driver is not on the SD card");
+        assert_eq!(RadioChoice::parse(" EXT "), Some(RadioChoice::External));
+        assert_eq!(RadioChoice::parse("int"), Some(RadioChoice::Internal));
+        assert_eq!(RadioChoice::parse("both"), None);
+    }
 }

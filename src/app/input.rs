@@ -432,6 +432,8 @@ pub(super) enum SettingChoice {
     TxStep(usize),
     /// The current TX power when it is none of the steps (`:txpower 35`).
     TxPower(u32, bool),
+    /// A Flipper's radio (the CC1101 tab).
+    FlipperRadio(crate::radio::RadioChoice),
 }
 
 /// Dropdown rows: `presets`, with the current value first when it is none of them, labelled
@@ -1095,6 +1097,17 @@ impl App {
                 self.tx_power_value_index(),
                 (tx_power_label(self.tx_vga_gain, self.tx_amp), SettingChoice::TxPower(self.tx_vga_gain, self.tx_amp)),
             ),
+            SettingsField::FlipperRadio => {
+                use crate::radio::RadioChoice;
+                let current = self.selected_flipper_choice();
+                (
+                    vec![
+                        ("Built-in".to_string(), SettingChoice::FlipperRadio(RadioChoice::Internal)),
+                        ("External, if fitted".to_string(), SettingChoice::FlipperRadio(RadioChoice::External)),
+                    ],
+                    usize::from(current == RadioChoice::External),
+                )
+            }
         }
     }
 

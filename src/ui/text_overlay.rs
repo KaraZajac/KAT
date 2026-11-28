@@ -95,6 +95,10 @@ COMMANDS   (ID: 4  #4  1,3,5  1 3 5  1-5)
   :radio <n>           Select a radio (the ones below
                        tune the selected radio)
   :txradio <n>         The radio that transmits
+  :flipper             What the Flipper's firmware and
+                       radios offer (external CC1101)
+  :flipper ext|int     Ask for its external CC1101
+                       (if fitted) or the built-in one
   :freq <MHz>          Receive frequency
   :hop on|off          Frequency hopping
   :hop <MHz> …         Hop list (:hop default resets)

@@ -15,10 +15,15 @@
 //!   regular preamble) and handed to the app as a burst, which decodes and lists it like a HackRF's.
 //! - **Transmit:** KAT writes the transmission (its own encoders, copies and timing) as a RAW
 //!   `.sub` on the SD card (`storage write_chunk`, into `/ext/apps_data/kat`, out of the Sub-GHz
-//!   app's list) and plays it with `subghz tx_from_file <file> 1 0`. The file's preset sets the
+//!   app's list) and plays it with `subghz tx_from_file <file> 1 <radio>`. The file's preset sets the
 //!   modulation ([tx_preset]): OOK, or 2-FSK at the transmission's deviation. Receiving pauses. It
 //!   counts as sent only once the Flipper prints the line every firmware starts sending with
 //!   ([tx_refusal]).
+//! - **Radios:** 0 the built-in CC1101, 1 a module on the GPIO header (config `flipper_radio`,
+//!   `:flipper ext|int`, the CC1101 tab). Before asking for 1, KAT probes the Flipper
+//!   ([Console::probe]: its firmware, which commands take a radio, the module's driver on the SD
+//!   card, whether a module answers) and falls back to 0 for the rest: every firmware sends on a
+//!   module, only doctor-firmware's `rx_raw` receives on one (docs/flipper_radio.md).
 //! - **Refusals:** the command line of current firmwares (official 1.x, Momentum, RogueMaster) runs
 //!   no `subghz` command while an app is open on the Flipper, and loads `subghz` from the SD card,
 //!   which fails when the card's files are for another firmware version; KAT says so in words
@@ -47,7 +52,7 @@ use super::demodulator::LevelDuration;
 use super::devices::FoundRadio;
 use super::dsp::IqFormat;
 // The console session, the stream and the transmission file: shared with KAT Mobile.
-use super::flipper_console::{tx_sub_text, BurstSink, Console, Receiving, RxStream, READ_TIMEOUT};
+use super::flipper_console::{tx_sub_text, BurstSink, Console, FlipperProbe, RadioChoice, Receiving, RxStream, READ_TIMEOUT};
 use super::hopper::HopPlan;
 use super::preset;
 use super::recorder::{RecordingStatus, RecordingSummary};
@@ -162,6 +167,10 @@ enum Request {
     Receive { frequency: u32, done: Sender<Result<()>> },
     Stop { done: Sender<()> },
     Transmit { file: String, air_us: u64, done: Sender<Result<()>> },
+    /// What the firmware and the radios offer ([Console::probe], the external check included).
+    Probe { done: Sender<Result<FlipperProbe>> },
+    /// Ask for another radio ([Console::use_radio]).
+    UseRadio { choice: RadioChoice, done: Sender<Result<Option<FlipperProbe>>> },
 }
 
 /// What the worker needs besides the port.
@@ -173,6 +182,8 @@ struct WorkerSetup {
     events: Sender<RadioEvent>,
     receiving: Arc<AtomicBool>,
     connected: Arc<AtomicBool>,
+    /// The radios in use (rx_raw, tx_from_file: 0 built-in, 1 external), for the header.
+    devices: Arc<std::sync::Mutex<(u8, u8)>>,
 }
 
 impl WorkerSetup {
@@ -251,6 +262,27 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSe
                     break;
                 }
             }
+            Request::Probe { done } => {
+                let result = with_rx_paused(&mut console, &mut rx, &setup, |c| c.probe(true));
+                if console.broken {
+                    setup.connected.store(false, Ordering::SeqCst);
+                }
+                let _ = done.send(result);
+                if console.broken {
+                    break;
+                }
+            }
+            Request::UseRadio { choice, done } => {
+                let result = with_rx_paused(&mut console, &mut rx, &setup, |c| c.use_radio(choice));
+                *setup.devices.lock().unwrap_or_else(|e| e.into_inner()) = console.devices();
+                if console.broken {
+                    setup.connected.store(false, Ordering::SeqCst);
+                }
+                let _ = done.send(result);
+                if console.broken {
+                    break;
+                }
+            }
             Request::Transmit { file, air_us, done } => {
                 let resume = rx.take().map(|r| {
                     let f = r.frequency;
@@ -292,6 +324,33 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSe
     setup.connected.store(false, Ordering::SeqCst);
 }
 
+/// Run `f` on the console with `rx_raw` stopped (it holds the console), then receive again where it
+/// was, on the radio now in use.
+fn with_rx_paused<T>(
+    console: &mut Console,
+    rx: &mut Option<Receiving>,
+    setup: &WorkerSetup,
+    f: impl FnOnce(&mut Console) -> Result<T>,
+) -> Result<T> {
+    let resume = rx.take().map(|r| {
+        let f = r.frequency;
+        let _ = r.stop(console);
+        f
+    });
+    let result = if console.broken { Err(anyhow!("the Flipper's console is closed")) } else { f(console) };
+    if let Some(f) = resume {
+        if !console.broken {
+            match setup.receive(console, f) {
+                Ok(r) => *rx = Some(r),
+                Err(e) => setup.fail(&e),
+            }
+        } else {
+            setup.receiving.store(false, Ordering::SeqCst);
+        }
+    }
+    result
+}
+
 // ---- the controller ---------------------------------------------------------------------------------
 
 /// A Flipper Zero on USB as KAT's radio (see the module docs).
@@ -310,6 +369,10 @@ pub struct FlipperController {
     receiving: Arc<AtomicBool>,
     frequency: u32,
     open_error: Option<String>,
+    /// The radio asked for (config `flipper_radio`, the settings bar, `:flipper`) and what the
+    /// worker uses of it.
+    radio: RadioChoice,
+    devices: Arc<std::sync::Mutex<(u8, u8)>>,
 }
 
 impl FlipperController {
@@ -328,7 +391,15 @@ impl FlipperController {
             receiving: Arc::new(AtomicBool::new(false)),
             frequency: 433_920_000,
             open_error: None,
+            radio: RadioChoice::Internal,
+            devices: Arc::new(std::sync::Mutex::new((0, 0))),
         }
+    }
+
+    /// Ask for `radio` from the first connection on (config `flipper_radio`).
+    pub fn with_radio(mut self, radio: RadioChoice) -> Self {
+        self.radio = radio;
+        self
     }
 
     /// Find the Flipper's console (`port` when configured) and connect to it at once. Never fails:
@@ -399,6 +470,23 @@ impl FlipperController {
                 (Some(p.to_string()), preset_rf(p))
             }
         };
+        // The external radio, when asked for: the Flipper's answer, or the built-in radio and why.
+        match console.use_radio(self.radio) {
+            Ok(probe) => {
+                if let Some(p) = &probe {
+                    let summary = p.summary(self.radio);
+                    tracing::info!("Flipper radios: {summary}");
+                    let _ = self.events.send(RadioEvent::Notice(format!("Flipper: {summary}")));
+                }
+            }
+            Err(e) => {
+                tracing::warn!("Flipper: the external radio was not checked: {e:#}");
+                let _ = self.events.send(RadioEvent::Notice(format!(
+                    "Flipper: using the built-in radio (the external one could not be checked: {e:#})"
+                )));
+            }
+        }
+        *self.devices.lock().unwrap_or_else(|e| e.into_inner()) = console.devices();
         let (requests, inbox) = mpsc::channel();
         self.connected.store(true, Ordering::SeqCst);
         let setup = WorkerSetup {
@@ -408,6 +496,7 @@ impl FlipperController {
             events: self.events.clone(),
             receiving: self.receiving.clone(),
             connected: self.connected.clone(),
+            devices: self.devices.clone(),
         };
         let worker = match std::thread::Builder::new()
             .name("kat-flipper".to_string())
@@ -428,6 +517,15 @@ impl FlipperController {
     #[cfg(all(test, unix))]
     fn start(console: Console, events: Sender<RadioEvent>, preset: Option<&str>, report_unchecked: bool) -> Result<Self> {
         let mut c = Self::on_port(events, String::new(), preset, report_unchecked);
+        c.port = None;
+        c.run_on(console)?;
+        Ok(c)
+    }
+
+    /// [Self::start], asking for `radio`.
+    #[cfg(all(test, unix))]
+    fn start_with_radio(console: Console, events: Sender<RadioEvent>, preset: Option<&str>, radio: RadioChoice) -> Result<Self> {
+        let mut c = Self::on_port(events, String::new(), preset, false).with_radio(radio);
         c.port = None;
         c.run_on(console)?;
         Ok(c)
@@ -519,6 +617,37 @@ impl FlipperController {
         );
         let timeout = Duration::from_micros(air_us) + Duration::from_secs(60);
         self.ask(|done| Request::Transmit { file, air_us, done }, timeout)?
+    }
+
+    /// What the Flipper's firmware and radios offer (connecting first), the external module
+    /// checked whatever radio is asked for. Receiving pauses for it.
+    pub fn probe(&mut self) -> Result<FlipperProbe> {
+        self.connect()?;
+        self.ask(|done| Request::Probe { done }, Duration::from_secs(20))?
+    }
+
+    /// Ask for `radio`: now when connected (receiving moves to it), else from the next connection.
+    /// What is in use, in a line.
+    pub fn set_radio(&mut self, radio: RadioChoice) -> Result<String> {
+        self.radio = radio;
+        if !self.is_connected() {
+            return Ok(match radio {
+                RadioChoice::Internal => "built-in radio".to_string(),
+                RadioChoice::External => "external CC1101 asked for: checked when KAT first uses the Flipper".to_string(),
+            });
+        }
+        let probe = self.ask(|done| Request::UseRadio { choice: radio, done }, Duration::from_secs(20))??;
+        Ok(probe.map_or_else(|| "built-in radio".to_string(), |p| p.summary(radio)))
+    }
+
+    /// The radio asked for.
+    pub fn radio(&self) -> RadioChoice {
+        self.radio
+    }
+
+    /// The radios in use (receive, transmit; 0 built-in, 1 external), once connected.
+    pub fn devices(&self) -> (u8, u8) {
+        *self.devices.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn iq_format(&self) -> IqFormat {
@@ -864,6 +993,19 @@ mod tests {
             pub commands: Vec<String>,
             pub transmitted: Vec<String>,
             pub files: HashMap<String, Vec<u8>>,
+            /// The radio (`0` / `1`) each `tx_from_file` asked for.
+            pub tx_devices: Vec<String>,
+            /// A command asked for radio 1 with no external driver on the SD card: official,
+            /// Momentum, FoxFW and Flipper-ARF stop on a failed check there (the Flipper restarts).
+            pub crashed: bool,
+        }
+
+        /// The external radio of the simulated Flipper: its driver on the SD card, a module on the
+        /// GPIO header.
+        #[derive(Clone, Copy, Default)]
+        pub struct Radios {
+            pub driver: bool,
+            pub module: bool,
         }
 
         pub struct Fake {
@@ -875,6 +1017,7 @@ mod tests {
             /// the command did not load from the SD card), as it prints it: red, no line break.
             subghz_refusal: Option<&'static str>,
             unplug: Option<Arc<AtomicBool>>,
+            radios: Radios,
             pub log: Arc<Mutex<Log>>,
         }
 
@@ -902,7 +1045,13 @@ mod tests {
             presets: bool,
             subghz_refusal: Option<&'static str>,
         ) -> (Box<dyn SerialPort>, Arc<Mutex<Log>>, std::thread::JoinHandle<()>) {
-            start_inner(rx_script, refuse_tx, presets, subghz_refusal, None)
+            start_inner(rx_script, refuse_tx, presets, subghz_refusal, None, Radios::default())
+        }
+
+        /// [start] on a Flipper with `radios` (`presets`: doctor-firmware's console, whose
+        /// `rx_raw` takes a radio; else Momentum's, whose `rx_raw` does not).
+        pub fn start_radios(presets: bool, radios: Radios) -> (Box<dyn SerialPort>, Arc<Mutex<Log>>, std::thread::JoinHandle<()>) {
+            start_inner(Vec::new(), false, presets, None, None, radios)
         }
 
         pub struct UnpluggableFake {
@@ -915,7 +1064,7 @@ mod tests {
         /// [start] with a handle that closes the PTY master on demand to simulate USB unplug.
         pub fn start_unpluggable() -> UnpluggableFake {
             let unplug = Arc::new(AtomicBool::new(false));
-            let (port, log, handle) = start_inner(Vec::new(), false, false, None, Some(unplug.clone()));
+            let (port, log, handle) = start_inner(Vec::new(), false, false, None, Some(unplug.clone()), Radios::default());
             UnpluggableFake { port, log, unplug, handle }
         }
 
@@ -925,12 +1074,19 @@ mod tests {
             presets: bool,
             subghz_refusal: Option<&'static str>,
             unplug: Option<Arc<AtomicBool>>,
+            radios: Radios,
         ) -> (Box<dyn SerialPort>, Arc<Mutex<Log>>, std::thread::JoinHandle<()>) {
             let (mut ours, mut theirs) = TTYPort::pair().unwrap();
             ours.set_timeout(Duration::from_millis(10)).unwrap();
             theirs.set_timeout(READ_TIMEOUT).unwrap();
-            let log = Arc::new(Mutex::new(Log { commands: Vec::new(), transmitted: Vec::new(), files: HashMap::new() }));
-            let fake = Fake { port: ours, rx_script, refuse_tx, presets, subghz_refusal, unplug, log: log.clone() };
+            let log = Arc::new(Mutex::new(Log {
+                commands: Vec::new(),
+                transmitted: Vec::new(),
+                files: HashMap::new(),
+                tx_devices: Vec::new(),
+                crashed: false,
+            }));
+            let fake = Fake { port: ours, rx_script, refuse_tx, presets, subghz_refusal, unplug, radios, log: log.clone() };
             let handle = std::thread::spawn(move || fake.run());
             (Box::new(theirs), log, handle)
         }
@@ -995,7 +1151,62 @@ mod tests {
                 }
                 let reply: Vec<u8> = match words.as_slice() {
                     [] => Vec::new(),
+                    // Its firmware lines, and the lines KAT must not keep (name, hardware ID).
+                    ["info", "device"] => format!(
+                        "device.info.major             : 2\r\nhardware.name                 : Kitty\r\nhardware.uid                  : \
+                         0123456789ABCDEF\r\nfirmware.commit.hash          : 1a2b3c4\r\nfirmware.branch.name          : dev\r\n\
+                         firmware.version              : {}\r\nfirmware.origin.fork          : {}\r\n",
+                        if self.presets { "0.4.2" } else { "mntm-009" },
+                        if self.presets { "doctor" } else { "Momentum" }
+                    )
+                    .into_bytes(),
+                    ["subghz"] => {
+                        let (rx_raw, device) = if self.presets {
+                            ("rx_raw <frequency:in Hz> [device: 0 - internal, 1 - external] [preset: AM270|AM650|FM238|FM476]", "0 - internal, 1 - external")
+                        } else {
+                            ("rx_raw <frequency:in Hz>", "0 - CC1101_INT, 1 - CC1101_EXT")
+                        };
+                        format!(
+                            "Usage:\r\nsubghz <cmd> <args>\r\nCmd list:\r\n\
+                             \tchat <frequency:in Hz> <device: {device}>\t - Chat with other Flippers\r\n\
+                             \ttx <3 byte Key: in hex> <frequency: in Hz> <te: us> <repeat: count> <device: {device}>\t - Transmitting key\r\n\
+                             \trx <frequency:in Hz> <device: {device}>\t - Receive\r\n\
+                             \t{rx_raw}\t - Receive RAW\r\n\
+                             \tdecode_raw <file_name: path_RAW_file>\t - Testing\r\n\
+                             \ttx_from_file <file_name: path_file> <repeat: count> <device: {device}>\t - Transmitting from file\r\n"
+                        )
+                        .into_bytes()
+                    }
+                    ["storage", "list", "/ext/apps_data/subghz/plugins"] => {
+                        if self.radios.driver {
+                            b"\t[F] radio_device_cc1101_ext.fal 9940b\r\n".to_vec()
+                        } else {
+                            b"Storage error: file/dir not exist\r\n".to_vec()
+                        }
+                    }
+                    ["subghz", "rx", f, device] => {
+                        if *device == "1" && !self.radios.driver {
+                            self.log.lock().unwrap().crashed = true;
+                            return false;
+                        }
+                        let on = u8::from(*device == "1" && self.radios.module);
+                        if !self.out(format!("Listening at frequency: {f} device: {on}. Press CTRL+C to stop\r\n").as_bytes()) {
+                            return false;
+                        }
+                        loop {
+                            match self.read_byte() {
+                                None => return false,
+                                Some(Some(0x03)) => break,
+                                Some(_) => {}
+                            }
+                        }
+                        b"\r\nPackets received 0\r\n".to_vec()
+                    }
                     ["subghz", "rx_raw", f, rest @ ..] => {
+                        if self.presets && rest.first() == Some(&"1") && !self.radios.driver {
+                            self.log.lock().unwrap().crashed = true;
+                            return false;
+                        }
                         if f.parse::<u32>().is_err() || (!rest.is_empty() && !self.presets) {
                             let usage: &[u8] = if self.presets {
                                 b"Usage: subghz rx_raw <Frequency: in Hz> [Device: 0 - internal, 1 - external] [Preset: AM270|AM650|FM238|FM476]\r\n"
@@ -1043,7 +1254,12 @@ mod tests {
                         self.log.lock().unwrap().files.entry(path.to_string()).or_default().extend(data);
                         Vec::new()
                     }
-                    ["subghz", "tx_from_file", path, "1", "0"] => {
+                    ["subghz", "tx_from_file", path, "1", device @ ("0" | "1")] => {
+                        if *device == "1" && !self.radios.driver {
+                            self.log.lock().unwrap().crashed = true;
+                            return false;
+                        }
+                        self.log.lock().unwrap().tx_devices.push(device.to_string());
                         if self.refuse_tx {
                             b"Transmission on this frequency is restricted in your settings/region\r\n".to_vec()
                         } else {
@@ -1302,5 +1518,115 @@ mod tests {
         unplug3.store(true, Ordering::SeqCst);
         let _ = fake3.join();
         drop(port3);
+    }
+
+    /// The notices a controller sent (its radios at connection), in order.
+    #[cfg(unix)]
+    fn notices(events: &Receiver<RadioEvent>) -> Vec<String> {
+        events.try_iter().filter_map(|e| if let RadioEvent::Notice(t) = e { Some(t) } else { None }).collect()
+    }
+
+    /// The external radio asked for, on a Momentum-like console (its `rx_raw` takes no radio):
+    /// probed at connection, sending moves to the module, receiving stays on the built-in radio,
+    /// and `rx_raw` gets no radio argument. The probe never runs `tx_from_file`.
+    #[cfg(unix)]
+    #[test]
+    fn external_radio_on_a_firmware_whose_rx_raw_has_no_choice() {
+        let (port, log, _fake) = fake::start_radios(false, fake::Radios { driver: true, module: true });
+        let (tx, events) = mpsc::channel();
+        let mut flipper =
+            FlipperController::start_with_radio(Console::with_port(Box::new(port)).unwrap(), tx, None, RadioChoice::External).unwrap();
+        assert_eq!(flipper.devices(), (0, 1));
+        let said = notices(&events);
+        assert!(said.iter().any(|n| n.contains("external CC1101 for sending") && n.contains("built-in radio")), "{said:?}");
+        {
+            let log = log.lock().unwrap();
+            let probed: Vec<&str> = log.commands.iter().map(String::as_str).collect();
+            for expected in ["info device", "subghz", "storage list /ext/apps_data/subghz/plugins", "subghz rx 433920000 1"] {
+                assert!(probed.contains(&expected), "{expected}: {probed:?}");
+            }
+            assert!(!probed.iter().any(|c| c.starts_with("subghz tx_from_file")), "the probe sends nothing: {probed:?}");
+        }
+        flipper.start_receiving(433_920_000).unwrap();
+        flipper.transmit(&upload(PRINCETON), 433_920_000, &TxSettings::default()).unwrap();
+        flipper.stop_receiving().unwrap();
+        let log = log.lock().unwrap();
+        assert!(log.commands.iter().any(|c| c == "subghz rx_raw 433920000"), "{:?}", log.commands);
+        assert_eq!(log.tx_devices, ["1"]);
+        assert!(!log.crashed);
+    }
+
+    /// doctor-firmware's `rx_raw` takes a radio: with a module there, both ways use it; asked for
+    /// while receiving, receiving moves to it at once.
+    #[cfg(unix)]
+    #[test]
+    fn external_radio_both_ways_on_doctor_firmware() {
+        let (port, log, _fake) = fake::start_radios(true, fake::Radios { driver: true, module: true });
+        let (tx, events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, None, false).unwrap();
+        assert_eq!((flipper.radio(), flipper.devices()), (RadioChoice::Internal, (0, 0)));
+        assert!(notices(&events).is_empty(), "the built-in radio needs no probe");
+        assert!(!log.lock().unwrap().commands.iter().any(|c| c == "info device" || c == "subghz"), "no probe when internal");
+        flipper.start_receiving(433_920_000).unwrap();
+        let summary = flipper.set_radio(RadioChoice::External).unwrap();
+        assert_eq!(summary, "external CC1101 for receiving and sending");
+        assert_eq!(flipper.devices(), (1, 1));
+        flipper.transmit(&upload(PRINCETON), 433_920_000, &TxSettings::default()).unwrap();
+        flipper.stop_receiving().unwrap();
+        let log = log.lock().unwrap();
+        let first_rx = log.commands.iter().position(|c| c == "subghz rx_raw 433920000").expect("received on the built-in radio first");
+        let ext_rx = log.commands.iter().position(|c| c == "subghz rx_raw 433920000 1").expect("then on the external one");
+        assert!(first_rx < ext_rx);
+        assert_eq!(log.tx_devices, ["1"]);
+    }
+
+    /// No external driver on the SD card: KAT never asks for radio 1 (the firmwares without a check
+    /// for it restart), and says why it stays on the built-in radio. A driver but no module: the
+    /// check finds radio 0, and KAT stays on the built-in radio too.
+    #[cfg(unix)]
+    #[test]
+    fn falls_back_to_the_built_in_radio() {
+        let (port, log, _fake) = fake::start_radios(false, fake::Radios { driver: false, module: true });
+        let (tx, events) = mpsc::channel();
+        let mut flipper =
+            FlipperController::start_with_radio(Console::with_port(Box::new(port)).unwrap(), tx, None, RadioChoice::External).unwrap();
+        assert_eq!(flipper.devices(), (0, 0));
+        let said = notices(&events);
+        assert!(said.iter().any(|n| n.contains("driver is not on the SD card")), "{said:?}");
+        flipper.transmit(&upload(PRINCETON), 433_920_000, &TxSettings::default()).unwrap();
+        {
+            let log = log.lock().unwrap();
+            assert!(!log.commands.iter().any(|c| c.starts_with("subghz rx ") && c.ends_with(" 1")), "{:?}", log.commands);
+            assert_eq!(log.tx_devices, ["0"]);
+            assert!(!log.crashed);
+        }
+        let probe = flipper.probe().unwrap();
+        assert!(!probe.external_driver && probe.external_found.is_none() && probe.tx_radio && !probe.rx_raw_radio);
+        assert!(!log.lock().unwrap().crashed);
+
+        let (port, log, _fake) = fake::start_radios(false, fake::Radios { driver: true, module: false });
+        let (tx, events) = mpsc::channel();
+        let flipper =
+            FlipperController::start_with_radio(Console::with_port(Box::new(port)).unwrap(), tx, None, RadioChoice::External).unwrap();
+        assert_eq!(flipper.devices(), (0, 0));
+        assert!(notices(&events).iter().any(|n| n.contains("no external CC1101 answered")));
+        assert!(log.lock().unwrap().commands.iter().any(|c| c == "subghz rx 433920000 1"));
+    }
+
+    /// What `:flipper` shows: the firmware from `info device` without the Flipper's name or
+    /// hardware ID, and what each command can do.
+    #[cfg(unix)]
+    #[test]
+    fn probe_report() {
+        let (port, _log, _fake) = fake::start_radios(false, fake::Radios { driver: true, module: true });
+        let (tx, _events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, None, false).unwrap();
+        let probe = flipper.probe().unwrap();
+        assert_eq!(probe.firmware.as_deref(), Some("Momentum mntm-009 (dev, 1a2b3c4)"));
+        assert_eq!(probe.external_found, Some(true), "the probe checks the module whatever radio is asked for");
+        let text = probe.report().join("\n");
+        assert!(!text.contains("Kitty") && !text.contains("0123456789ABCDEF"), "{text}");
+        assert!(text.contains("receives on the built-in radio only"), "{text}");
+        assert_eq!(flipper.devices(), (0, 0), "probing changes nothing");
     }
 }

@@ -728,6 +728,7 @@ fn run_app<B: ratatui::backend::Backend>(terminal: &mut Terminal<B>, app: &mut A
                         | InputMode::Credits
                         | InputMode::Help
                         | InputMode::Radios
+                        | InputMode::Flipper
                         | InputMode::Hitag2Key => {
                             app.overlay_key(code)
                         }

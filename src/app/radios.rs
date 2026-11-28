@@ -37,11 +37,11 @@ pub struct Tuning {
 /// HackRF's two gains and amplifier (also without a radio: they are kept), an RTL-SDR's one tuner
 /// gain. A Flipper has none: its receive preset sets its receiver, and it does not hop.
 pub fn kind_settings(kind: Option<RadioKind>) -> &'static [SettingsField] {
-    use SettingsField::{Amp, Gain, Hop, Lna, Vga};
+    use SettingsField::{Amp, FlipperRadio, Gain, Hop, Lna, Vga};
     match kind {
         None | Some(RadioKind::HackRf) => &[Hop, Lna, Vga, Amp],
         Some(RadioKind::RtlSdr) | Some(RadioKind::Soapy) => &[Hop, Gain],
-        Some(RadioKind::Flipper) => &[],
+        Some(RadioKind::Flipper) => &[FlipperRadio],
     }
 }
 
@@ -129,12 +129,10 @@ impl Radio {
             RadioKind::HackRf => RadioDevice::HackRf(HackRfController::new(tx, found.serial.clone())),
             RadioKind::RtlSdr => RadioDevice::RtlSdr(RtlSdrController::new(tx, RtlDevice::of(&found))),
             RadioKind::Soapy => RadioDevice::Soapy(SoapyController::new(tx, found.soapy_args.clone())),
-            RadioKind::Flipper => RadioDevice::Flipper(FlipperController::on_port(
-                tx,
-                found.port.clone().unwrap_or_default(),
-                config.flipper_preset.as_deref(),
-                config.autobf,
-            )),
+            RadioKind::Flipper => RadioDevice::Flipper(
+                FlipperController::on_port(tx, found.port.clone().unwrap_or_default(), config.flipper_preset.as_deref(), config.autobf)
+                    .with_radio(config.flipper_radio),
+            ),
         };
         let _ = device.set_lna_gain(tuning.lna_gain);
         let _ = device.set_vga_gain(tuning.vga_gain);
@@ -163,7 +161,16 @@ impl Radio {
     /// Flipper's receive preset.
     pub fn settings_label(&self, flipper_preset: Option<&str>) -> String {
         match self.kind() {
-            RadioKind::Flipper => format!("Preset: {}", flipper_preset.unwrap_or("firmware's AM")),
+            RadioKind::Flipper => {
+                // The radio only when the external one is asked for (`ext`, `ext TX`, `int (no ext)`).
+                let preset = format!("Preset: {}", flipper_preset.unwrap_or("firmware's AM"));
+                match &self.device {
+                    RadioDevice::Flipper(f) if f.radio() == crate::radio::RadioChoice::External => {
+                        format!("{preset} · {}", super::flipper_radio::radio_short(f))
+                    }
+                    _ => preset,
+                }
+            }
             RadioKind::RtlSdr | RadioKind::Soapy => format!("Gain:{}", self.tuning.vga_gain),
             RadioKind::HackRf => format!(
                 "LNA:{} VGA:{} AMP:{}",
@@ -609,6 +616,13 @@ impl App {
                         self.add_received_signal(capture, Some(i));
                     }
                     RadioEvent::Error(e) => self.receiver_stopped(i, e),
+                    RadioEvent::Notice(text) => {
+                        self.status_message = Some(if self.several_radios() {
+                            format!("{}: {text}", self.radios[i].name)
+                        } else {
+                            text
+                        });
+                    }
                     RadioEvent::StateChanged(state) => self.radios[i].state = state,
                 }
             }
@@ -737,6 +751,12 @@ mod tests {
         assert!(line(" 1  HackRF").contains("RX 433.92 MHz") && line(" 1  HackRF").ends_with("RX+TX, transmits"), "{text}");
         assert!(line("▸2  RTL-SDR").contains("idle, 315.00 MHz") && line("▸2  RTL-SDR").ends_with("RX only"), "{text}");
         assert!(line(" 3  Flipper").ends_with("RX+TX"), "{text}");
+        // The external CC1101 asked for: the header says so after the preset, in the same columns.
+        let config = Config { flipper_radio: crate::radio::RadioChoice::External, ..Config::default() };
+        let ext = Radio::new(FoundRadio::flipper("/dev/ttyACM0".to_string(), None), "Flipper".to_string(), Tuning::defaults(&config), &config);
+        assert_eq!(ext.settings_label(None), "Preset: firmware's AM · ext");
+        let ext_text = overview_text(std::slice::from_ref(&ext), Some(0), Some(0), &[], None);
+        assert!(ext_text.lines().all(|l| l.chars().count() <= 62), "{ext_text}");
         assert!(line("    …2e5a1f3d").contains("LNA:24 VGA:20 AMP:OFF"), "{text}");
         let rtl_settings = lines[lines.iter().position(|l| l.starts_with("▸2  RTL-SDR")).expect("the RTL-SDR") + 1];
         assert!(rtl_settings.ends_with("Gain:20") && !rtl_settings.contains("LNA"), "its one gain: {text}");
@@ -754,7 +774,11 @@ mod tests {
         assert_eq!(kind_settings(Some(RadioKind::HackRf)), [Hop, Lna, Vga, Amp]);
         assert_eq!(kind_settings(None), kind_settings(Some(RadioKind::HackRf)), "kept for a radio plugged in later");
         assert_eq!(kind_settings(Some(RadioKind::RtlSdr)), [Hop, Gain]);
-        assert!(kind_settings(Some(RadioKind::Flipper)).is_empty(), "a Flipper has its frequency, and no hopping");
+        assert_eq!(
+            kind_settings(Some(RadioKind::Flipper)),
+            &[SettingsField::FlipperRadio],
+            "a Flipper has its frequency and its radio choice: no hopping, no gains"
+        );
 
         for field in [Lna, Vga, Amp] {
             assert_eq!(missing_setting(RadioKind::HackRf, "HackRF", field), None);

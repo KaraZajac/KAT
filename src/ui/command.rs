@@ -62,6 +62,7 @@ pub fn render_command_line(frame: &mut Frame, area: Rect, app: &App) {
         }
         InputMode::Help
         | InputMode::Radios
+        | InputMode::Flipper
         | InputMode::Hitag2Key
         | InputMode::ConfirmQuit
         | InputMode::ConfirmDeleteAll => {

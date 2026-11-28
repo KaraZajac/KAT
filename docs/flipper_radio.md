@@ -41,14 +41,16 @@ gain settings (its receive preset sets them)".
 KAT uses two console commands, `subghz rx_raw` and `subghz tx_from_file`. Every firmware among
 KAT's references has both:
 
-| Firmware | Receive | FM receive | Transmit |
-| --- | --- | --- | --- |
-| Momentum, RogueMaster | OOK, 270 kHz filter | no | OOK and 2-FSK |
-| Flipper-ARF, FoxFW | OOK, 650 kHz filter | no | OOK and 2-FSK |
-| doctor-firmware | the preset you choose (`flipper_preset`) | yes | OOK and 2-FSK |
+| Firmware | Receive | FM receive | Transmit | External CC1101 ([below](#an-external-cc1101-module)) |
+| --- | --- | --- | --- | --- |
+| Official, Unleashed, Momentum, RogueMaster | OOK, 270 kHz filter | no | OOK and 2-FSK | sends on it; receives on the built-in radio only |
+| Flipper-ARF, FoxFW | OOK, 650 kHz filter | no | OOK and 2-FSK | sends on it; receives on the built-in radio only |
+| doctor-firmware | the preset you choose (`flipper_preset`) | yes | OOK and 2-FSK | sends and receives on it |
 
-The official firmware is not among KAT's references; Momentum's two commands come from it. A
-firmware with a region lock refuses to transmit outside its bands, and KAT shows its message.
+The official firmware and Unleashed are not among KAT's references; their two commands were read
+in their console source (`applications/main/subghz/subghz_cli.c`, dev branches, 2026-11-28), and
+Momentum's come from the official firmware. A firmware with a region lock refuses to transmit
+outside its bands, and KAT shows its message.
 
 `rx_raw` receives with the firmware's own AM preset. Only doctor-firmware's takes a preset
 (`subghz rx_raw <Hz> <device> <preset>`), so FM (2-FSK) remotes can only be received there:
@@ -88,12 +90,47 @@ What this means in use:
   and no hopping. Changing the frequency restarts `rx_raw`.
 - With an FM preset, the stream is read in both polarities, as KAT reads FSK from an SDR.
 
+## An external CC1101 module
+
+A CC1101 board on the Flipper's GPIO header, with its own antenna, reaches further than the
+built-in radio. KAT uses one when asked to: `flipper_radio = external` in `config.ini`, or, while
+KAT runs, the settings bar's **CC1101** tab (Tab, with the Flipper selected) or `:flipper ext`
+(`:flipper int` goes back). It falls back to the built-in radio when the Flipper has no module, or
+for what its firmware cannot do on one, and says which in the status line; the header shows it
+after the receive preset (`ext`, `ext TX` when only sending uses it, `int (no ext)` when it was not
+found).
+
+Each console command takes its own radio number (0 the built-in radio, 1 the external one): the
+radio chosen in the Flipper's Sub-GHz app does not apply to the console, so setting "External"
+there changes nothing in KAT. Before it asks for radio 1, KAT probes the Flipper, without
+receiving or sending:
+
+1. `info device`: the firmware's name, version, branch and commit. Its other lines (the
+   Flipper's name, its hardware ID) are not kept.
+2. `subghz`: the command list, which says which commands take a radio. Every firmware's
+   `tx_from_file` does, so every firmware sends on the module; only doctor-firmware's `rx_raw` does,
+   so only doctor-firmware receives on it. KAT never runs `tx_from_file` to find out: without a
+   file, Momentum and others play a default one (`/ext/subghz/test.sub`).
+3. `storage list /ext/apps_data/subghz/plugins`: the module's driver,
+   `radio_device_cc1101_ext.fal`, is part of the firmware's SD card files. Without it, a command
+   that asks for radio 1 makes the official firmware, Momentum, FoxFW and Flipper-ARF stop on a
+   failed check, and the Flipper restarts (Unleashed, RogueMaster and doctor-firmware fall back to
+   the built-in radio). KAT asks for radio 1 only when the driver is there.
+4. `subghz rx 433920000 1`, stopped at once: every firmware listens on the module when one answers
+   and on the built-in radio when none does, and says which (`device: 1` or `device: 0`). The
+   firmware switches the module's 5 V supply on itself.
+
+`:flipper` runs the probe on demand and shows what it found: the firmware, the driver, the module,
+what each command can do on it, and the radios in use. KAT Mobile has the same choice and probe
+in its settings (FLIPPER ZERO).
+
 ## Transmitting
 
 KAT builds the transmission exactly as it does for a HackRF (its own encoders, copies per press
 and rolling-code advance), writes it as a RAW `.sub` to `/ext/apps_data/kat/tx.sub` (with
 `storage write_chunk`, out of the Sub-GHz app's list of saved signals) and plays it once with
-`subghz tx_from_file /ext/apps_data/kat/tx.sub 1 0`. Receiving pauses for it and resumes. It counts
+`subghz tx_from_file /ext/apps_data/kat/tx.sub 1 0` (the last number is the radio: `1` for an
+external module, below). Receiving pauses for it and resumes. It counts
 as sent once the Flipper prints the line every firmware starts sending with ("Listening at …" and
 "Press CTRL+C to stop"); without it KAT reports what the Flipper said instead. (Up to 1.13.0 any
 answer without a known error counted as sent.)
@@ -127,6 +164,9 @@ KAT says so in words (see Troubleshooting).
 | `… its subghz command did not load from the SD card …` | Current firmwares load `subghz` from `/ext/apps_data/cli/plugins` on the SD card, and refuse files built for another firmware version (after flashing the firmware alone, for instance). Install the firmware together with its SD card files: qFlipper, the firmware's web updater or its update package. |
 | `Receiver stopped: Flipper: … (r restarts)` | The console closed (unplugged). Plug the Flipper back in and press `r`: KAT opens the console again. |
 | `could not connect: …` in `:radios` | The last try to open the console failed (the reason follows); the next `r` or transmission tries again. |
+| `Flipper: built-in radio: the external CC1101's driver is not on the SD card` | The firmware's SD card files lack `radio_device_cc1101_ext.fal` in `/ext/apps_data/subghz/plugins`: install the firmware with its SD card files (qFlipper or its updater). KAT does not ask for the module without it (see [An external CC1101 module](#an-external-cc1101-module)). |
+| `Flipper: built-in radio: no external CC1101 answered` | The driver is there but no module answered: check that it is seated on the GPIO header (and switched on, if it has a switch). |
+| `Flipper: external CC1101 for sending; receiving stays on the built-in radio …` | The firmware's `rx_raw` receives on the built-in radio only; doctor-firmware's receives on the module too. |
 
 ## How it is tested
 
@@ -153,3 +193,8 @@ KAT says so in words (see Troubleshooting).
   recording's noise.
 - Frames in synthetic noise come out where the transmission starts; Subaru's whole preamble is
   kept.
+- The external radio (1.34.0), on the simulated console as Momentum's and doctor-firmware's answer:
+  with a module, sending moves to it on both and receiving on doctor-firmware only; without its
+  driver no command asks for radio 1 (the simulated Flipper "restarts" if one does, and none did);
+  with the driver and no module KAT stays on the built-in radio; the probe keeps neither the
+  Flipper's name nor its hardware ID and runs no `tx_from_file`. Not yet tried with a real module.

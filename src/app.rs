@@ -17,6 +17,7 @@ use crate::storage::Storage;
 mod rx;
 mod files;
 mod radios;
+mod flipper_radio;
 pub use radios::{Radio, Tuning};
 
 /// Active radio device: HackRF (full TX/RX), RTL-SDR (receive-only), a Flipper Zero on USB (TX/RX
@@ -213,6 +214,8 @@ pub enum InputMode {
     NewRemoteEdit,
     /// Signal menu "Send button…": a gate remote's native buttons
     SendButton,
+    /// `:flipper`: what the Flipper's firmware and radios offer (scrollable)
+    Flipper,
     /// Help overlay (`?`, F1, `:help`), scrolled like the License overlay
     Help,
     /// "Quit? … is still running" (y/n): `q` while a key search, IQ file, recording or transmit
@@ -341,6 +344,8 @@ pub enum SettingsField {
     Amp,
     /// TX power (TX VGA gain + RF amp) used for every transmission.
     TxPower,
+    /// Which of a Flipper's radios KAT asks for: the built-in CC1101 or an external module.
+    FlipperRadio,
 }
 
 impl SettingsField {
@@ -354,6 +359,7 @@ impl SettingsField {
             SettingsField::Gain => "Gain",
             SettingsField::Amp => "AMP",
             SettingsField::TxPower => "TX",
+            SettingsField::FlipperRadio => "CC1101",
         }
     }
 }
@@ -410,6 +416,8 @@ pub enum RadioEvent {
     SignalCaptured(Capture),
     /// Error occurred
     Error(String),
+    /// Something the user should know that is no error (a Flipper's radios, …): a status message.
+    Notice(String),
     /// State changed
     #[allow(dead_code)]
     StateChanged(RadioState),
@@ -477,6 +485,8 @@ pub struct App {
     // -- License/Credits overlay --
     /// Scroll offset for license/credits overlay (lines)
     pub overlay_scroll: usize,
+    /// The `:flipper` overlay's text (app/flipper_radio.rs).
+    pub flipper_overview: String,
     /// Largest useful `overlay_scroll` of the License / Credits / help overlay as the renderer
     /// last drew it (set every frame), so scrolling stops at the last line.
     pub overlay_scroll_max: std::cell::Cell<usize>,
@@ -703,6 +713,7 @@ impl App {
             status_message: None,
             signal_menu_index: 0,
             overlay_scroll: 0,
+            flipper_overview: String::new(),
             overlay_scroll_max: std::cell::Cell::new(0),
             overlay_page_rows: std::cell::Cell::new(10),
             list_page_rows: std::cell::Cell::new(10),
@@ -880,6 +891,7 @@ impl App {
             "radios" => self.cmd_radios(),
             "radio" => self.cmd_radio(&args),
             "txradio" => self.cmd_txradio(&args),
+            "flipper" => self.cmd_flipper(&args),
             "record" | "rec" => self.cmd_record(&args)?,
             "hop" => self.cmd_hop(&args)?,
             "unlock" => self.transmit_command(id_spec, ButtonCommand::Unlock)?,
@@ -1329,6 +1341,7 @@ impl App {
             match event {
                 RadioEvent::SignalCaptured(capture) => self.add_received_signal(capture, None),
                 RadioEvent::Error(e) => self.last_error = Some(e),
+                RadioEvent::Notice(text) => self.status_message = Some(text),
                 RadioEvent::StateChanged(_) => {}
             }
         }
@@ -2139,6 +2152,7 @@ impl App {
             SettingChoice::Amp(on) => self.set_amp(on)?,
             SettingChoice::TxStep(index) => self.apply_tx_power_value(index),
             SettingChoice::TxPower(gain, amp) => self.set_tx_power(gain, amp),
+            SettingChoice::FlipperRadio(choice) => self.set_flipper_radio(choice),
         }
         Ok(())
     }

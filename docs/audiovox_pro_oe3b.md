@@ -74,10 +74,11 @@ same either way.
 
 ## Encoder
 
-None. rtl_433 has no encoder, and FoxFW's SD encoder plugin (`applications/main/subghz/protocols_ext/enc_audiovox.c`)
-is a stub ("fixed-code remote; TX not implemented — load/save only"): its `deserialize` returns
-`SubGhzProtocolStatusErrorEncoderGetUpload` for every key file, so a Flipper running FoxFW sends nothing. KAT does
-the same: no TX buttons; Replay of recorded pulses remains.
+FoxFW v2.1.1's replay, which KAT follows. rtl_433 has no encoder, and FoxFW's earlier SD plugin was a stub
+that refused every key file. Since v2.1.1 FoxFW's shared `enc_recon_manchester` sends the frame of a "Audiovox PRO" key file
+back as it is: a sync HIGH of 1368 µs, then each bit as a HIGH of 445 µs (1) or 895 µs (0) with LOWs of 445 µs between, with 2 ms gaps; the upload three times, or a key file's `Repeat` count. KAT sends the same for a decode or a
+loaded key file. It is a fixed code, so every button sends the captured code.
+
 
 ## Validation
 
@@ -95,6 +96,7 @@ the same: no TX buttons; Replay of recorded pulses remains.
 - Key files against FoxFW's C (host build with its encoder plugins, `subghz_oracle_foxfwenc`): on 150 RAW files of
   made-up frames (all 15 button combinations with either free bit, behind a 1368 µs sync pulse, which rtl_433's
   slicer counts as a sync before the row) FoxFW's serialized lines and KAT's key file are identical.
-- Transmit against FoxFW's C: 120 made-up key files (110 valid, every button combination, 10 that KAT refuses);
-  FoxFW's encoder refuses every one (`deserialize failed (status -12)`), KAT sends nothing for any. KAT loads the 110
-  valid ones and refuses the 10 others.
+- Transmit against FoxFW v2.1.1's C (`subghz_oracle_foxfwenc encode`, its shared replay): for KAT's key files of
+  made-up frames, FoxFW's transmission and KAT's are identical pulse for pulse (three copies), and both decoders read
+  them back. (Before v2.1.1 FoxFW's encoder refused every key file.) KAT loads the 110 valid ones of 120 made-up key
+  files and refuses the 10 others.

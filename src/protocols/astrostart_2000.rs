@@ -28,11 +28,12 @@
 //! frames that pass them; a key that fails them, or has bits set above its 52, is refused. The file
 //! round-trips exactly.
 //!
-//! **Encoder** — none. rtl_433 has none, and FoxFW's SD encoder plugin
-//! (`applications/main/subghz/protocols_ext/enc_astrostart.c`) is a stub ("no TX — rolling button
-//! set, replay only"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for every
-//! key file, so a Flipper running FoxFW sends nothing. `supports_encoding()` is false, `encode`
-//! returns None and nothing is encoder-capable; Replay of recorded pulses remains.
+//! **Encoder** — FoxFW v2.1.1's replay, which KAT follows (rtl_433 has no encoder; FoxFW's earlier
+//! plugin was a stub that refused every key file). FoxFW's shared `enc_recon_manchester` sends the
+//! frame of a "AstroStart 2000" key file back as it is ([super::foxfw_recon]): `inv_pwm`: every bit a HIGH of 326 µs and a LOW of 526 µs (1) or 326 µs (0), a closing HIGH of 326 µs, 2 ms gaps; the upload three times
+//! (`encoder.repeat`, or the file's `Repeat`). KAT's `encode` sends that for a decode or a loaded
+//! key, the captured code whatever the button (a fixed code). Checked against the C: KAT's
+//! transmission is FoxFW's, pulse for pulse, for KAT's key files, and both decoders read it back.
 
 use super::rtl433::{button_table, frame_signal, join_names, BitBuffer, DecodeFn, Device, Ends, Gaps, Modulation, Receiver};
 use super::{DecodedSignal, FlipperKey, ProtocolDecoder, ProtocolTiming};
@@ -44,6 +45,8 @@ const NAME: &str = "Astrostart-2000";
 
 /// FoxFW's protocol name (`ASTROSTART_PROTOCOL_NAME`), written in key files.
 const FOXFW_NAME: &str = "AstroStart 2000";
+/// FoxFW v2.1.1's `recon_man_specs` row for "AstroStart 2000" (`enc_recon_manchester.c`).
+const REPLAY: super::foxfw_recon::Spec = super::foxfw_recon::Spec { te_short: 326, te_long: 526, gap: 2000, shape: super::foxfw_recon::Shape::InvertedPwm };
 
 /// The frame length (`ASTROSTART_FRAME_BITS`, FoxFW's key `Bit`).
 const BITS: usize = 52;
@@ -128,6 +131,8 @@ fn check(b: &[u8; 7]) -> Option<DecodedSignal> {
         return None; // DECODE_FAIL_MIC
     }
     let mut d = frame_signal(b, BITS);
+    // FoxFW v2.1.1 sends these frames back (its shared replay encoder): so does KAT.
+    d.encoder_capable = true;
     d.serial = Some(u32::from_be_bytes([b[2], b[3], b[4], b[5]]));
     d.button = Some(b[0]);
     d.crc_valid = true;
@@ -174,12 +179,14 @@ impl ProtocolDecoder for Astrostart2000Decoder {
     }
 
     fn supports_encoding(&self) -> bool {
-        false
+        true
     }
 
-    /// None: rtl_433 has no encoder and FoxFW's plugin refuses every key (see "Encoder").
-    fn encode(&self, _decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
-        None
+    /// FoxFW v2.1.1's replay of the frame's key file ([super::foxfw_recon]): the AstroStart 2000 key file's
+    /// frame (326 / 526 µs), three times; a fixed code, so the button is the captured one.
+    fn encode(&self, decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
+        let key = self.to_flipper_key(decoded)?;
+        Some(super::foxfw_recon::transmission(&REPLAY, key.key, key.bits))
     }
 
     /// FoxFW's `subghz_protocol_decoder_astrostart_deserialize` (`Bit: 52`), then the decoder's
@@ -353,20 +360,45 @@ mod tests {
         assert!(dec.to_flipper_key(&DecodedSignal::new(0, 64)).is_none());
     }
 
-    /// FoxFW's encoder plugin refuses every AstroStart 2000 key (`subghz_oracle_foxfwenc encode`:
-    /// "deserialize failed (status -12)" for each of 120 made-up files) and rtl_433 has no encoder:
-    /// nothing transmits, for no button.
+    /// FoxFW v2.1.1 replays the frame of its key file ([super::super::foxfw_recon]); so does KAT:
+    /// three copies, the captured code (any button), the same from a loaded key file, and KAT's
+    /// decoder reads the transmission back as the remote.
     #[test]
-    fn transmits_nothing_as_foxfw() {
+    fn replays_as_foxfw() {
         let dec = Astrostart2000Decoder::new();
-        assert!(!dec.supports_encoding());
+        assert!(dec.supports_encoding());
         let d = decode_all(&mut Astrostart2000Decoder::new(), &vector_wire(&frame(0x13, 0x1234_ABCD))).remove(0);
+        assert!(d.encoder_capable);
         let loaded = dec.from_flipper_key(&dec.to_flipper_key(&d).unwrap()).unwrap();
-        for x in [&d, &loaded] {
-            assert!(!x.encoder_capable);
-            for button in [0x01, 0x02, 0x04, 0x08, x.button.unwrap()] {
-                assert!(dec.encode(x, button).is_none());
-            }
+        let wire = dec.encode(&d, 0).unwrap();
+        for button in [0x01, 0x02, 0x04, 0x08] {
+            assert_eq!(dec.encode(&d, button).as_ref(), Some(&wire), "a fixed code: the captured button");
+            assert_eq!(dec.encode(&loaded, button).as_ref(), Some(&wire));
+        }
+        let key = dec.to_flipper_key(&d).unwrap();
+        let one = super::super::foxfw_recon::upload(&REPLAY, key.key, key.bits);
+        assert_eq!(wire.len(), 3 * one.len());
+        let got = decode_all(&mut Astrostart2000Decoder::new(), &wire);
+        assert!(!got.is_empty());
+        assert!(got.iter().all(|g| (g.serial, g.button, g.data) == (d.serial, d.button, d.data)), "{got:?}");
+    }
+
+    /// For the FoxFW C oracle (`subghz_oracle_foxfwenc encode`): `$KAT_RECON_DIR/<n>.key.sub` (KAT's
+    /// key file) and `<n>.kat.txt` (KAT's transmission, signed µs) for a few frames. `#[ignore]`d.
+    #[test]
+    #[ignore]
+    fn dump_replays_for_the_foxfw_oracle() {
+        let Ok(dir) = std::env::var("KAT_RECON_DIR") else { return };
+        let dec = Astrostart2000Decoder::new();
+        for (i, wire) in [vector_wire(&frame(0x13, 0x1234_ABCD)), vector_wire(&frame(0x2C, 0x0BAD_F00D)), vector_wire(&frame(0x40, 0x0000_0001))].iter().enumerate() {
+            let d = decode_all(&mut Astrostart2000Decoder::new(), wire).remove(0);
+            let mut key = dec.to_flipper_key(&d).unwrap();
+            key.frequency = 433_920_000;
+            key.preset = Some("FuriHalSubGhzPresetOok650Async".into());
+            let stem = format!("{dir}/AstroStart_2000_{i}");
+            std::fs::write(format!("{stem}.key.sub"), key.to_text()).unwrap();
+            let tx: Vec<String> = dec.encode(&d, 0).unwrap().iter().map(|l| format!("{}{}", if l.level { "" } else { "-" }, l.duration_us)).collect();
+            std::fs::write(format!("{stem}.kat.txt"), tx.join(" ")).unwrap();
         }
     }
 

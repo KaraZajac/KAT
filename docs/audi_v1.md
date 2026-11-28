@@ -57,8 +57,12 @@ one of them a Touareg's). FoxFW's C lists 4323 of their frames as Audi V1 and 26
 as [Fiat V1](fiat_v1.md), the same count as ProtoPirate's and Flipper-ARF's C in every one of the 18 files.
 
 They are one frame format: FoxFW's Audi V1 serial is KAT's Fiat V1 serial with every bit inverted (`F96F98D4` and
-`0690672B` on the first fob). FoxFW's C also lists most frames of the Fiat Panda recordings in `IMPORTS/FIAT/more/`
-as Audi V1 (673 against 194 as Fiat V1). The decoder stays out of the registry: it would give the frames of a
+`0690672B` on the first fob). FoxFW's C also listed most frames of the Fiat Panda recordings in `IMPORTS/FIAT/more/`
+as Audi V1 (673 against 194 as Fiat V1).
+
+FoxFW v2.1.1 refuses an Audi V1 button byte with bit 2 or 3 set (KAT followed), which is a Fiat 10-bit counter below
+768. Its C now lists the 18 VAG recordings' frames as 3554 Fiat V1 and 1030 Audi V1, and the Panda recordings' as Fiat
+V1 only (865). The rest still pass the gate, so the decoder stays unregistered. The decoder stays out of the registry: it would give the frames of a
 protocol KAT reads, checks (HITAG2) and sends a second name with no check.
 
 ## Validation

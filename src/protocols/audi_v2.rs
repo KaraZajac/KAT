@@ -1,5 +1,5 @@
 //! Audi V2 (FoxFW `audi_v2.c`, `AUDI_V2_PROTOCOL_NAME = "Audi V2"`): AM Manchester VAG key fob —
-//! **decode only**, as the reference (its encoder is NULL).
+//! **decode only** (its encoder was NULL until FoxFW v2.1.1, which sends a saved frame back unchanged with its shared `enc_recon_manchester`; KAT does not build these frames).
 //!
 //! Ported from FoxFW (itself a port of the firmware's `audi_v2.c` via KeeLoq-RX `arke_vag.py`).
 //! **Frame** (OOK, 315 / 433 MHz): at least 40 short pulses (280 µs ±100), then one long pulse
@@ -237,7 +237,12 @@ impl ProtocolDecoder for AudiV2Decoder {
             return None;
         }
         let mut key = FlipperKey::for_protocol(NAME, usize::from(DATA_BITS), decoded.data);
-        key.push_u32("Trailer", (decoded.extra? & 0xFF) as u32);
+        let trailer = (decoded.extra? & 0xFF) as u8;
+        key.push_u32("Trailer", trailer.into());
+        // FoxFW v2.1.1: the whole frame (Key, then the trailer byte), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.push(trailer);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }
@@ -300,8 +305,14 @@ mod tests {
     fn key_file_round_trip_and_decode_only() {
         let dec = AudiV2Decoder::new();
         let text = crate::protocols::flipper_key::testing::assert_round_trip(&dec, &signal(KEY_A, TRAILER));
-        // the lines the C's serialize writes (checked on the oracle's output)
-        assert!(text.contains("Protocol: Audi V2\nBit: 72\nKey: 01 23 45 67 89 AB CD EF\nTrailer: 147\n"), "{text}");
+        // the lines the C's serialize writes (checked on the oracle's output), with FoxFW v2.1.1's
+        // whole-frame `Data` (Key, then the trailer)
+        assert!(text.contains("Protocol: Audi V2\nBit: 72\nKey: 01 23 45 67 89 AB CD EF\nTrailer: 147\nData: 01 23 45 67 89 AB CD EF 93\n"), "{text}");
+        // FoxFW v2.1.1's own file for an IMPORTS frame, written back the same
+        let foxfw = "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\nPreset: FuriHalSubGhzPresetOok650Async\n\
+                     Protocol: Audi V2\nBit: 72\nKey: C0 32 42 5B AF 60 63 3E\nTrailer: 147\nData: C0 32 42 5B AF 60 63 3E 93\n";
+        let back = dec.to_flipper_key(&dec.from_flipper_key(&FlipperKey::parse(foxfw).unwrap()).unwrap()).unwrap().to_text();
+        assert!(back.ends_with("Protocol: Audi V2\nBit: 72\nKey: C0 32 42 5B AF 60 63 3E\nTrailer: 147\nData: C0 32 42 5B AF 60 63 3E 93\n"), "{back}");
         // the C loads any trailer; only 0x93 counts as the check
         let mut other = signal(KEY_A, 0x00);
         other.crc_valid = false;

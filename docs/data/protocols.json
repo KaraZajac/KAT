@@ -1783,7 +1783,7 @@
    "registered": true,
    "rf": "Both",
    "rtl433": false,
-   "te_delta": 100,
+   "te_delta": 150,
    "te_long": 500,
    "te_short": 250
   },
@@ -14668,8 +14668,17 @@
   },
   {
    "aliases": [],
-   "bits": 112,
-   "buttons": [],
+   "bits": 134,
+   "buttons": [
+    [
+     66,
+     "Lock"
+    ],
+    [
+     68,
+     "Unlock"
+    ]
+   ],
    "category": "Vehicle",
    "coding": "Manchester",
    "decoder": "Honda V9",
@@ -14679,7 +14688,7 @@
     315000000,
     433920000
    ],
-   "generic_buttons": true,
+   "generic_buttons": false,
    "make": "Honda/Acura",
    "module": "honda_v9",
    "name": "Honda V9",
@@ -18544,7 +18553,7 @@
    "category": "Vehicle",
    "coding": "Pwm",
    "decoder": "Astrostart-2000",
-   "encoder": false,
+   "encoder": true,
    "encryption": "Fixed Code",
    "frequencies": [
     0
@@ -19805,7 +19814,7 @@
    "category": "Vehicle",
    "coding": "Pwm",
    "decoder": "Compustar-1WG3R",
-   "encoder": false,
+   "encoder": true,
    "encryption": "Fixed Code",
    "frequencies": [
     0
@@ -20094,7 +20103,7 @@
    "category": "Vehicle",
    "coding": "Pwm",
    "decoder": "Audiovox-PROOE3B",
-   "encoder": false,
+   "encoder": true,
    "encryption": "Fixed Code",
    "frequencies": [
     0
@@ -21959,5 +21968,5 @@
    "te_short": null
   }
  ],
- "version": "1.32.0"
+ "version": "1.33.0"
 }

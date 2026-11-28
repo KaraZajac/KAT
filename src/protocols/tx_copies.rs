@@ -87,6 +87,8 @@ const TABLE: &[(&[&str], TxCopies)] = &[
             "Princeton", "Revers_RB2", "Roger", "SMC5326", "Security+ 1.0", "Security+ 2.0", "Somfy Keytis",
             "Somfy Telis", "Treadmill37", "Prastel", "Nord ICE", "Freezer", "Faac TM", "Faac SLH", "BMW", "BMW CAS3", "BelKorn",
             "Hyundai/Kia RIO", "SantaFe 13-16", "Sheriff CFM", "Mazda V2",
+            // FoxFW v2.1.1's replay (`enc_recon_manchester`, `encoder.repeat` 3, a `Repeat` line read).
+            "Astrostart-2000", "Audiovox-PROOE3B", "Compustar-1WG3R",
         ],
         copies(3, 3, true),
     ),

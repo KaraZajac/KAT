@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/honda_v7.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v7.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
-`arke_honda.py` `HondaV7`). **Decode only, as the reference** (`.encoder = NULL`).
+`arke_honda.py` `HondaV7`). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Overview
 
@@ -39,6 +39,8 @@ Bits are stored LSB first in each buffer byte and every byte is bit-reversed to 
 `data` = bytes 0..8 big-endian, `data_count_bit` = 88, `serial`, `button`, `counter` = the low 16 bits of the 24-bit
 counter (the full counter is `data[39:16]`), `extra` = bytes 8..11 (checksum and the two unread bytes), `crc_valid`
 true. Key file: `Protocol: Honda V7`, `Bit: 88`, `Key`, `Serial`, `Btn`, `Cnt` (24 bits), `Mode`, `CRC`, `Tail`.
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the tail's three bytes (11 bytes).
 
 ## Evidence
 

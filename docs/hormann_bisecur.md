@@ -77,6 +77,8 @@ with all 22). Loading needs `Bit: 176` and at least 22 Key bytes; KAT loads only
 CRC byte; the C loads and re-sends any 176-bit key — a receiver rejects a frame whose CRC fails). Momentum's /
 RogueMaster's `Lat:` / `Lon:` lines are not written.
 
+FoxFW v2.1.1 repeats the frame as a `Data` line, which its replay sends; KAT writes it too (Momentum and RogueMaster, KAT's references here, ignore it).
+
 ## Validation
 
 Reference oracles (host builds of the Momentum / RogueMaster C, added this round): `subghz_oracle_momentum

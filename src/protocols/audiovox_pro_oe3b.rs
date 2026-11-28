@@ -28,11 +28,12 @@
 //! then the decoder's sanity checks — FoxFW saves only frames that pass them; a key that fails
 //! them, or has bits set above its 25, is refused. The file round-trips exactly.
 //!
-//! **Encoder** — none. rtl_433 has none, and FoxFW's SD encoder plugin
-//! (`applications/main/subghz/protocols_ext/enc_audiovox.c`) is a stub ("fixed-code remote; TX not
-//! implemented — load/save only"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload`
-//! for every key file, so a Flipper running FoxFW sends nothing. `supports_encoding()` is false,
-//! `encode` returns None and nothing is encoder-capable; Replay of recorded pulses remains.
+//! **Encoder** — FoxFW v2.1.1's replay, which KAT follows (rtl_433 has no encoder; FoxFW's earlier
+//! plugin was a stub that refused every key file). FoxFW's shared `enc_recon_manchester` sends the
+//! frame of a "Audiovox PRO" key file back as it is ([super::foxfw_recon]): `markw_pwm`: a sync HIGH of 1368 µs, then each bit as a HIGH of 445 µs (1) or 895 µs (0) with LOWs of 445 µs between, 2 ms gaps; the upload three times
+//! (`encoder.repeat`, or the file's `Repeat`). KAT's `encode` sends that for a decode or a loaded
+//! key, the captured code whatever the button (a fixed code). Checked against the C: KAT's
+//! transmission is FoxFW's, pulse for pulse, for KAT's key files, and both decoders read it back.
 
 use super::rtl433::{button_table, frame_signal, join_names, BitBuffer, DecodeFn, Device, Ends, Gaps, Modulation, Receiver};
 use super::{DecodedSignal, FlipperKey, ProtocolDecoder, ProtocolTiming};
@@ -44,6 +45,8 @@ const NAME: &str = "Audiovox-PROOE3B";
 
 /// FoxFW's protocol name (`AUDIOVOX_PROTOCOL_NAME`), written in key files.
 const FOXFW_NAME: &str = "Audiovox PRO";
+/// FoxFW v2.1.1's `recon_man_specs` row for "Audiovox PRO" (`enc_recon_manchester.c`).
+const REPLAY: super::foxfw_recon::Spec = super::foxfw_recon::Spec { te_short: 445, te_long: 895, gap: 2000, shape: super::foxfw_recon::Shape::MarkWidth { sync_hi: 1368, sep: 0 } };
 
 /// The frame length (`AUDIOVOX_FRAME_BITS`, FoxFW's key `Bit`).
 const BITS: usize = 25;
@@ -123,6 +126,8 @@ fn check(wire: &[u8; 4]) -> Option<DecodedSignal> {
         return None; // DECODE_FAIL_SANITY
     }
     let mut d = frame_signal(wire, BITS);
+    // FoxFW v2.1.1 sends these frames back (its shared replay encoder): so does KAT.
+    d.encoder_capable = true;
     d.serial = Some(u32::from(id));
     d.button = Some(flags);
     Some(d)
@@ -168,12 +173,14 @@ impl ProtocolDecoder for AudiovoxProOe3bDecoder {
     }
 
     fn supports_encoding(&self) -> bool {
-        false
+        true
     }
 
-    /// None: rtl_433 has no encoder and FoxFW's plugin refuses every key (see "Encoder").
-    fn encode(&self, _decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
-        None
+    /// FoxFW v2.1.1's replay of the frame's key file ([super::foxfw_recon]): the Audiovox PRO key file's
+    /// frame (445 / 895 µs), three times; a fixed code, so the button is the captured one.
+    fn encode(&self, decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
+        let key = self.to_flipper_key(decoded)?;
+        Some(super::foxfw_recon::transmission(&REPLAY, key.key, key.bits))
     }
 
     /// FoxFW's `subghz_protocol_decoder_audiovox_deserialize` (`Bit: 25`), then the decoder's
@@ -231,7 +238,7 @@ mod tests {
         let got = decode(&wire_pairs(&frame(0x2EA9, 0b0001, true)));
         assert_eq!(got.len(), 1);
         let d = &got[0];
-        assert_eq!((d.serial, d.button, d.crc_valid, d.encoder_capable), (Some(0x2EA9), Some(1), false, false));
+        assert_eq!((d.serial, d.button, d.crc_valid, d.encoder_capable), (Some(0x2EA9), Some(1), false, true));
         assert_eq!((d.data, d.data_count_bit), (0xD1_5654 << 1 | 1, 25));
         assert_eq!(rtl433_json(d), r#"{"model":"Audiovox-PROOE3B","id":"2EA9","button_str":"Lock"}"#);
     }
@@ -355,20 +362,45 @@ mod tests {
         assert!(dec.to_flipper_key(&DecodedSignal::new(0, 64)).is_none());
     }
 
-    /// FoxFW's encoder plugin refuses every Audiovox PRO key (`subghz_oracle_foxfwenc encode`:
-    /// "deserialize failed (status -12)" for each of 120 made-up files) and rtl_433 has no encoder:
-    /// nothing transmits, for no button.
+    /// FoxFW v2.1.1 replays the frame of its key file ([super::super::foxfw_recon]); so does KAT:
+    /// three copies, the captured code (any button), the same from a loaded key file, and KAT's
+    /// decoder reads the transmission back as the remote.
     #[test]
-    fn transmits_nothing_as_foxfw() {
+    fn replays_as_foxfw() {
         let dec = AudiovoxProOe3bDecoder::new();
-        assert!(!dec.supports_encoding());
+        assert!(dec.supports_encoding());
         let d = decode_all(&mut AudiovoxProOe3bDecoder::new(), &vector_wire(&frame(0x1357, 0b0001, false))).remove(0);
+        assert!(d.encoder_capable);
         let loaded = dec.from_flipper_key(&dec.to_flipper_key(&d).unwrap()).unwrap();
-        for x in [&d, &loaded] {
-            assert!(!x.encoder_capable);
-            for button in [0x01, 0x02, 0x04, 0x08, x.button.unwrap()] {
-                assert!(dec.encode(x, button).is_none());
-            }
+        let wire = dec.encode(&d, 0).unwrap();
+        for button in [0x01, 0x02, 0x04, 0x08] {
+            assert_eq!(dec.encode(&d, button).as_ref(), Some(&wire), "a fixed code: the captured button");
+            assert_eq!(dec.encode(&loaded, button).as_ref(), Some(&wire));
+        }
+        let key = dec.to_flipper_key(&d).unwrap();
+        let one = super::super::foxfw_recon::upload(&REPLAY, key.key, key.bits);
+        assert_eq!(wire.len(), 3 * one.len());
+        let got = decode_all(&mut AudiovoxProOe3bDecoder::new(), &wire);
+        assert!(!got.is_empty());
+        assert!(got.iter().all(|g| (g.serial, g.button, g.data) == (d.serial, d.button, d.data)), "{got:?}");
+    }
+
+    /// For the FoxFW C oracle (`subghz_oracle_foxfwenc encode`): `$KAT_RECON_DIR/<n>.key.sub` (KAT's
+    /// key file) and `<n>.kat.txt` (KAT's transmission, signed µs) for a few frames. `#[ignore]`d.
+    #[test]
+    #[ignore]
+    fn dump_replays_for_the_foxfw_oracle() {
+        let Ok(dir) = std::env::var("KAT_RECON_DIR") else { return };
+        let dec = AudiovoxProOe3bDecoder::new();
+        for (i, wire) in [vector_wire(&frame(0x1357, 0b0001, false)), vector_wire(&frame(0x2EA9, 0b0010, false)), vector_wire(&frame(0x0FF0, 0b0100, false))].iter().enumerate() {
+            let d = decode_all(&mut AudiovoxProOe3bDecoder::new(), wire).remove(0);
+            let mut key = dec.to_flipper_key(&d).unwrap();
+            key.frequency = 303_000_000;
+            key.preset = Some("FuriHalSubGhzPresetOok650Async".into());
+            let stem = format!("{dir}/Audiovox_PRO_{i}");
+            std::fs::write(format!("{stem}.key.sub"), key.to_text()).unwrap();
+            let tx: Vec<String> = dec.encode(&d, 0).unwrap().iter().map(|l| format!("{}{}", if l.level { "" } else { "-" }, l.duration_us)).collect();
+            std::fs::write(format!("{stem}.kat.txt"), tx.join(" ")).unwrap();
         }
     }
 

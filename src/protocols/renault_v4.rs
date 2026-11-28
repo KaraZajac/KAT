@@ -312,7 +312,12 @@ impl ProtocolDecoder for RenaultV4Decoder {
         key.push_u32("Serial", decoded.serial?);
         key.push_u32("Btn", decoded.button?.into());
         key.push_u32("Cnt", decoded.counter?.into());
-        key.push_u32("Data2", decoded.extra? as u32);
+        let tail = decoded.extra? as u32;
+        key.push_u32("Data2", tail);
+        // FoxFW v2.1.1: the whole frame (Key, then Data2's three bytes), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.extend_from_slice(&[(tail >> 16) as u8, (tail >> 8) as u8, tail as u8]);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

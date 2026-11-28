@@ -12,7 +12,7 @@ layout: default
 An experimental Opel/GM fob decoder, AM/OOK at 433.92 MHz. The signal is a ~1200 Hz carrier (about 830 µs per
 cycle) gated into bursts about 5400 µs apart; the bit is the burst width. The C calls itself a first pass:
 "the exact encoding is not fully understood". Different from [Opel V1](opel_v1.md) (XTEA, Manchester). No
-checksum. Receive only, as in FoxFW, whose encoder sends nothing (see [Transmit](#transmit)).
+checksum. Receive only (see [Transmit](#transmit)).
 
 ## Decoder
 
@@ -48,11 +48,12 @@ decoded frame has, so KAT only loads `Bit: 40` keys, as the C does.
 
 ## Transmit
 
-None. FoxFW flags the protocol `Send` and has an SD-plugin encoder, `applications/main/subghz/protocols_ext/enc_opel_v0.c`,
-but it is a stub ("Encoder stubs (no encoding yet)"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload`
-for every key file and its `yield` sends nothing, so a Flipper offers Send and fails every time. The host oracle
-(`subghz_oracle_foxfwenc encode`) reports "deserialize failed (status -12)" for each of 100 made-up key files (40, 48,
-62 to 66 and 96 bits); KAT does not transmit either.
+None. FoxFW's earlier SD-plugin encoder (`applications/main/subghz/protocols_ext/enc_opel_v0.c`) was a stub ("Encoder
+stubs (no encoding yet)") that refused every key file: the host oracle reported "deserialize failed (status -12)" for
+each of 100 made-up key files (40, 48, 62 to 66 and 96 bits). v2.1.1 removed it and gave the protocol its shared replay
+(`enc_recon_manchester`), which cannot send this frame: its loader still wants 40 bits where the frames are 62 to 66,
+it reads `Key` right-aligned where the decoder left-aligns a short frame, and a longer frame's seed bits are never
+written. KAT does not transmit.
 
 ## Validation
 

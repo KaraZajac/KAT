@@ -89,12 +89,14 @@ a 0-bit preamble without the gap it can report a wrong frame. Its window search 
 `0x55` byte, the button copy and the ID pass, which for 4 of 150 made-up frames was 2 or 4 bits into the frame
 (possible only when the ID starts with bits `01`): FoxFW then saves the key of those shifted bits.
 
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `0x55`, the `Key`, and a zero byte where the frame's unknown nibble is (10 bytes), before KAT's own `Raw` line.
+
 ## Encoder
 
-None. rtl_433 has no encoder, and FoxFW's SD encoder plugin (`applications/main/subghz/protocols_ext/enc_alps_rke.c`)
-is a stub ("no TX — decode/save only"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for
-every key file, so a Flipper running FoxFW sends nothing. KAT does the same (Replay of the recorded pulses and the
-RAW exports remain).
+None. rtl_433 has no encoder. FoxFW v2.1.1 replaced its stub plugin with its shared replay (`enc_recon_manchester`),
+which runs 12 preamble half-bits straight into the frame with no gap: FoxFW's own lenient decoder reads that, but
+rtl_433's (KAT's) reads none of it, so KAT does not follow. Replay of the recorded pulses and the key files remain.
+
 
 ## Validation
 
@@ -114,5 +116,5 @@ RAW exports remain).
   for 146; in the other 4 FoxFW's decoder read the frame 2 or 4 bits late (see above: its key there is that of the
   shifted bits, checked bit for bit).
 - Transmit against FoxFW's C: 120 made-up key files (110 valid, every named button and others, 10 that KAT refuses);
-  FoxFW's encoder refuses every one (`deserialize failed (status -12)`), KAT sends nothing for any. KAT loads the 110
+  FoxFW's encoder refused every one before v2.1.1 (`deserialize failed (status -12)`); KAT sends nothing for any. KAT loads the 110
   valid ones and refuses the 10 others.

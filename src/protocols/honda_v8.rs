@@ -1,11 +1,11 @@
 //! Honda V8 protocol decoder (**decode only**, as the reference)
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v8.c` and `honda_v8.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV8` class); no other reference carries it. The C has no encoder
-//! (`.encoder = NULL`), so neither does KAT.
+//! KeeLoq-RX `arke_honda.py` `HondaV8` class); no other reference carries it. Until FoxFW v2.1.1 the C had
+//! no encoder (`.encoder = NULL`). It now sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 //!
 //! **Air format** (AM/OOK, 315 / 433.92 MHz): KeeLoq-style inverted PWM with a 400 µs base: the
-//! bit is the width of each LOW pulse (400 +- 150 µs = 0, anything else = 1; HIGH pulses are
+//! bit is the width of each LOW pulse (400 +- 100 µs = 0, anything else = 1; HIGH pulses are
 //! ignored), sync = a LOW of at least 2500 µs. 66 LOW pulses make a frame; the first 64 are kept,
 //! each shifted in from the top, and the 64-bit word is bit-reversed to `raw` (first bit
 //! received = MSB). The last two bits are counted but not stored. A second sync LOW with more than
@@ -76,7 +76,7 @@ fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
 
 const NAME: &str = "Honda V8";
 const TE_BASE: u32 = 400;
-const TE_DELTA: u32 = 150;
+const TE_DELTA: u32 = 100; // FoxFW v2.1.1 (was 150)
 const SYNC_MIN: u32 = 2500;
 const FRAME_BITS: u16 = 66;
 const ROLL_WIN: u16 = 128;
@@ -305,6 +305,10 @@ impl ProtocolDecoder for HondaV8Decoder {
         key.push_u32("Cnt", decoded.counter?.into());
         key.push_u32("KeyIdx", decoded.extra? as u32);
         key.push_u32("Enc", decoded.data as u32);
+        // FoxFW v2.1.1: the Key and a zero byte, for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.push(0);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

@@ -115,7 +115,11 @@ frame. FoxFW reads only `Bit` and `Key` and ignores the line: on FoxFW's C (host
 file with `Raw` loads and shows exactly what the same file without it shows, and its app only splits a file at a
 `RAW_Data` line.
 
-Loading is FoxFW's `deserialize` (exactly `Bit: 64`), then:
+FoxFW v2.1.1 saves `Bit: 112` with the whole frame as `Data` (its own loader still demands 64, so it cannot reopen
+these files). KAT loads them like `Raw` below: the frame's checks run on `Data`, which must start with the key's 8
+bytes. KAT keeps writing `Bit: 64` + `Raw`, which every FoxFW version loads.
+
+Otherwise loading is FoxFW's `deserialize` (exactly `Bit: 64`), then:
 
 - **with `Raw`** (KAT's files): the frame's checks (the sanity checks and the XOR checksum) run on `Raw`, which must
   also start with the key's 8 bytes; the file loads as the received decode, sequence, code and checksum included. A
@@ -128,10 +132,10 @@ FoxFW's decoder reads the rtl_433 recordings (KAT's pulses of them, as RAW files
 
 ## Encoder
 
-None. rtl_433 has no encoder, and FoxFW's SD encoder plugin (`applications/main/subghz/protocols_ext/enc_continental_rke.c`)
-is a stub ("rolling code / encrypted — no TX"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload`
-for every key file, so a Flipper running FoxFW sends nothing. KAT does the same: the app offers Replay of the recorded
-pulses and export.
+None. rtl_433 has no encoder. FoxFW v2.1.1 deleted its stub plugin and sends a saved frame back unchanged (its shared
+`enc_recon_manchester`), from a 64-bit file only the 64 `Key` bits. KAT does not build these frames (a rolling code):
+the app offers Replay of the recorded pulses.
+
 
 ## Validation
 
@@ -160,5 +164,5 @@ pulses and export.
   made-up frames (every named button and others, random byte 4, sequences and codes) FoxFW's serialized lines and
   KAT's key file are identical; on KAT's pulses of the 7 recordings FoxFW's 9 distinct keys are KAT's 9.
 - Transmit against FoxFW's C: 120 made-up key files (110 with `Bit: 64`, every named button and others, 10 with
-  another `Bit`); FoxFW's encoder refuses every one (`deserialize failed (status -12)`), KAT sends nothing for any.
+  another `Bit`); FoxFW's encoder refused every one before v2.1.1 (`deserialize failed (status -12)`); KAT sends nothing for any.
   KAT loads the 110 and refuses the 10.

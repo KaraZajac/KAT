@@ -79,10 +79,11 @@ set above its 36, is refused. A loaded key is the decode of its frame, so KAT's 
 
 ## Encoder
 
-None. rtl_433 has no encoder, and FoxFW's SD encoder plugin (`applications/main/subghz/protocols_ext/enc_compustar.c`)
-is a stub: its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for every key file ("the PWM gap
-timing is not published by rtl_433 — TX would be guesswork"), so a Flipper running FoxFW sends nothing for a
-Compustar file. KAT does the same: no TX buttons, no "Send next code"; Replay of recorded pulses remains.
+FoxFW v2.1.1's replay, which KAT follows. rtl_433 has no encoder, and FoxFW's earlier SD plugin was a stub
+that refused every key file. Since v2.1.1 FoxFW's shared `enc_recon_manchester` sends the frame of a "Compustar" key file
+back as it is: each of the key's 36 bits as a HIGH of 708 µs (1) or 1076 µs (0) with LOWs of 708 µs between, with 2 ms gaps; the upload three times, or a key file's `Repeat` count. KAT sends the same for a decode or a
+loaded key file. It is a fixed code, so every button sends the captured code.
+
 
 ## Overlap with Scher-Khan
 
@@ -126,6 +127,7 @@ remains). A Scher-Khan key file still loads and transmits as before (`decode_key
   either last bit — 13 with a 1) FoxFW's serialized lines and KAT's key file are identical. FoxFW reads only the
   last row of a press (the next row's sync pulse makes it drop the one before), KAT the first: same frame. On KAT's
   pulses of the 5 recordings (as RAW files) FoxFW reads 4 distinct keys, in 3 of them; all 4 are among KAT's.
-- Transmit against FoxFW's C: 120 made-up key files (110 valid, covering the button codes, 10 that KAT refuses);
-  FoxFW's encoder refuses every one (`deserialize failed (status -12)`), KAT sends nothing for any. KAT loads the 110
-  valid ones and refuses the 10 others.
+- Transmit against FoxFW v2.1.1's C (`subghz_oracle_foxfwenc encode`, its shared replay): for KAT's key files of
+  made-up frames, FoxFW's transmission and KAT's are identical pulse for pulse (three copies), and both decoders read
+  them back. (Before v2.1.1 FoxFW's encoder refused every key file.) KAT loads the 110 valid ones of 120 made-up key
+  files and refuses the 10 others.

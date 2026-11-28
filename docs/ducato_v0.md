@@ -52,6 +52,8 @@ reported** (CRC FAIL in the interface); the serials `0x000000`, `0xFFFFFF`, `0x5
 
 `Protocol: Fiat Ducato V0`, `Bit: 71`, `Key`, `Serial`, `Btn`, `Hop`, `CRC`.
 
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the 7-bit CRC left-aligned (9 bytes).
+
 ## Validation
 
 No capture exists. Against the FoxFW C decoder (host oracle) on made-up frames: a frame with a good CRC bit

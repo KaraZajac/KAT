@@ -11,8 +11,8 @@ layout: default
 ## Overview
 
 Code Alarm FRDPC2002 / GOH-FRDPC2002 car-alarm remotes, 433.92 MHz. rtl_433: a rolling code ("the manual tied to the
-FCC ID states a 36-bit rolling code") with a 24-bit ID folded out of it and button flags; repeated while held. No
-Flipper reference has it.
+FCC ID states a 36-bit rolling code") with a 24-bit ID folded out of it and button flags; repeated while held. FoxFW
+also reads it ("Code Alarm", `lib/subghz/protocols/code_alarm.c`, and since v2.1.1 replays it); KAT follows rtl_433.
 
 ## Timing / modulation
 

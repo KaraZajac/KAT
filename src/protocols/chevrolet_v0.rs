@@ -3,8 +3,8 @@
 //!
 //! Ported from FoxFW `lib/subghz/protocols/chevrolet_v0.c` (itself a port of the KeeLoq-RX
 //! `arke_mazda_gm.py` classes `ChevroletV0` / `ChevroletV0Gm`); the protocol name is FoxFW's,
-//! "Chevrolet V0". The C is decode-only (`.encoder = NULL`; flags 433 | 315 | AM | Decodable | Load
-//! | Save, type Dynamic) and has no checksum: the hop is encrypted and the gate is structural.
+//! "Chevrolet V0". The C has no checksum: the hop is encrypted and the gate is structural. Until
+//! v2.1.1 it had no encoder (`.encoder = NULL`); FoxFW v2.1.1 sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 //!
 //! **Air format**: standard Flipper (IEEE 802.3) Manchester with `te_short` 120 µs, `te_long`
 //! 240 µs, tolerance `diff < 71`; every decoded bit is inverted. A 32-bit register locks on the
@@ -372,7 +372,12 @@ impl ProtocolDecoder for ChevroletV0Decoder {
         key.push_u32("Btn", button_of(gdata).into());
         key.push_u32("HopHi", (hop >> 32) as u32);
         key.push_u32("HopLo", (hop & 0xFFFF_FFFF) as u32);
-        key.push_u32("Seed", decoded.extra? as u32);
+        let seed = decoded.extra? as u32;
+        key.push_u32("Seed", seed);
+        // FoxFW v2.1.1: the whole frame (Key, then the seed), for its replay.
+        let mut frame = gdata.to_be_bytes().to_vec();
+        frame.extend_from_slice(&seed.to_be_bytes());
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

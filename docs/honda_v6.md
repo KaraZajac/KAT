@@ -81,7 +81,17 @@ same frame.
 
 ## Key files
 
-None. FoxFW's "Honda V6" key file holds the first 32 pulse widths of a frame, which is less than the block.
+FoxFW's (`honda_v6.c`, variant 2, its "313" path). The file holds the widths of the pulses behind the preamble as
+trits (800 → 0, 1200 → 1, 1600 → 2), two bits each: the first 32 in `Key` and, since FoxFW v2.1.1, the next in `DataHi`
+(up to 60); `Bit` = 2 × the trits, `Serial` = `Key`'s top 32 bits, `Btn` 0, `Cnt` = the trits, `Variant` 2. The widths
+are the block's Miller transitions, so the two convert into each other. KAT writes FoxFW's file for a block whose widths
+fit in 60, and reads one whose widths are exactly a block's. A file from before v2.1.1 (32 widths, no `DataHi`), one
+from a frame FoxFW read only in part, and FoxFW's other variants (its FSK paths) do not hold the block and are refused.
+
+On the IMPORTS OEM recordings, 1051 of the 1063 key files KAT writes are byte for byte ones FoxFW v2.1.1 writes (the
+other 12 are blocks its tightened 313 path drops), and KAT loads and writes back 279 of 300 of FoxFW's files
+unchanged. Of the 21 it refuses, 13 are FoxFW reading part of a frame (their widths begin a longer block KAT reads) and 8
+match no block KAT reports.
 
 ## FoxFW's reading
 

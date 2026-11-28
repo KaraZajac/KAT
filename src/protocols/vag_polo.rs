@@ -2,9 +2,8 @@
 //! only**, as the reference.
 //!
 //! Ported from FoxFW `lib/subghz/protocols/vag_polo.c` (itself a port of the KeeLoq-RX
-//! `arke_vag.py` class `VagPolo`); the protocol name is FoxFW's, "VAG Polo". The C is decode-only
-//! (`.encoder = NULL`; flags 433 | 315 | AM | Decodable | Load | Save, type Dynamic) and has no
-//! checksum: the gate is structural.
+//! `arke_vag.py` class `VagPolo`); the protocol name is FoxFW's, "VAG Polo". The C has no checksum: the
+//! gate is structural. Until v2.1.1 it had no encoder (`.encoder = NULL`); FoxFW v2.1.1 sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 //!
 //! **Air format**: OOK, Manchester with `te_short` 300 µs / `te_long` 590 µs. Every pulse must be
 //! within 150 µs (`VAG_POLO_TE_DELTA` 130 + 20) of one of them, else the frame is dropped. The
@@ -288,6 +287,10 @@ impl ProtocolDecoder for VagPoloDecoder {
         key.push_u32("Btn", decoded.button?.into());
         key.push_u32("ButtonRaw", hdr >> 8);
         key.push_u32("Hdr", hdr);
+        // FoxFW v2.1.1: the whole 80-bit frame, which its replay sends (Hdr16 big-endian + Key).
+        let mut frame = vec![(hdr >> 8) as u8, hdr as u8];
+        frame.extend_from_slice(&decoded.data.to_be_bytes());
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

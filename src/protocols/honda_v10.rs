@@ -1,8 +1,8 @@
 //! Honda V10 ("V2H4") protocol decoder (**decode only**, as the reference)
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v10.c` and `honda_v10.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV10` class); no other reference carries it. The C has no
-//! encoder (`.encoder = NULL`), so neither does KAT. **There is no data check**: emission is
+//! KeeLoq-RX `arke_honda.py` `HondaV10` class); no other reference carries it. Until FoxFW v2.1.1 the C
+//! had no encoder (`.encoder = NULL`). It now sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed. **There is no data check**: emission is
 //! gated on structure (flags, button, serial), so `crc_valid` is always false.
 //!
 //! **Air format** (2-FSK, 315 / 433.92 MHz): Manchester with te 104 / 208 µs, tolerance 35 µs
@@ -272,7 +272,12 @@ impl ProtocolDecoder for HondaV10Decoder {
         key.push_u32("Cnt", counter);
         key.push_u32("Flags", u32::from(d[3] & 0xF));
         key.push_u32("Status", u32::from(d[7]));
-        key.push_u32("Tail", decoded.extra? as u32);
+        let tail = decoded.extra? as u32;
+        key.push_u32("Tail", tail);
+        // FoxFW v2.1.1: the whole frame (Key, then the 32-bit tail), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.extend_from_slice(&tail.to_be_bytes());
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

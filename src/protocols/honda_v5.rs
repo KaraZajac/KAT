@@ -1,8 +1,8 @@
 //! Honda V5 protocol decoder (**decode only**, as the reference)
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v5.c` and `honda_v5.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV5` class); no other reference carries it. The C has no encoder
-//! (`.encoder = NULL`), so neither does KAT: Replay of the recorded pulses is the only TX.
+//! KeeLoq-RX `arke_honda.py` `HondaV5` class); no other reference carries it. Until FoxFW v2.1.1 the C had
+//! no encoder (`.encoder = NULL`). It now sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed: Replay of the recorded pulses is KAT's only TX.
 //!
 //! **Air format** (a Honda keyfob; the captures use the Honda1 FSK custom preset): Manchester with
 //! te 63 / 126 µs (delta 20) decoded by a custom four-state machine,
@@ -395,6 +395,18 @@ impl ProtocolDecoder for HondaV5Decoder {
         key.push_u32("MidHi", (mid >> 32) as u32);
         key.push_u32("MidLo", mid as u32);
         key.push_u32("Ext", crc);
+        // FoxFW v2.1.1: the whole 135-bit frame for its replay — the bits of Key, Mid and the CRC
+        // byte from the second on (`raw` bit i + 1 is `Data` bit i), MSB first, 17 bytes.
+        let mut bytes = raw.clone();
+        bytes.push(crc as u8);
+        let mut frame = [0u8; 17];
+        for i in 0..STD_BITS {
+            let src = i + 1;
+            if (bytes[src >> 3] >> (7 - (src & 7))) & 1 == 1 {
+                frame[i >> 3] |= 0x80 >> (i & 7);
+            }
+        }
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

@@ -41,10 +41,19 @@ Two variants with the same frame, decoded simultaneously:
 
 | Variant | Short | Long | Tolerance | Encoder lead (HIGH) | Encoder gap (LOW) | Example |
 |---------|-------|------|-----------|---------------------|-------------------|---------|
-| A | 250 µs | 500 µs | ±100 µs | 2033 µs | 3252 µs | Panda |
+| A | 250 µs | 500 µs | ±150 µs (the references: ±100) | 2033 µs | 3252 µs | Panda |
 | B | 100 µs | 200 µs | ±50 µs | 850 µs | 1230 µs | Grande Punto |
 
 A LOW of ≥ 800 µs that is not a data pulse ends a frame (its first half-bit is counted as one LOW cell).
+
+**Variant A's window is wider than the references'.** ProtoPirate, Flipper-ARF and FoxFW take a pulse within ±100 µs;
+KAT takes ±150 (a short is tried first, so 351-399 µs is a short). On a tester's Flipper recordings of 300 presses of
+one remote (2026-11), the remote sends one full frame per press (while the button is held it then repeats only the lead,
+the 0x0001 prefix and about ten more bits, every 42 ms), so a single pulse outside the window loses the press: ±100
+reads 132 frames, as the three references do, and ±150 reads 185. Every one of them is signed by the remote's HITAG2 key (one
+of ProtoPirate's), so each frame's 32-bit hop shows it is not a misread. Most frames that stay unread begin with pulses
+under 100 µs, the receiver settling. The IMPORTS recordings give the same frames under both windows; in 19 of the
+`more/` recordings KAT reads more copies of them (1418 → 1446 in the largest).
 
 ## Frame Layout (104 wire bits = 13 bytes, MSB first)
 

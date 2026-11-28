@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/honda_v5.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v5.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
-`arke_honda.py` `HondaV5`). **Decode only, as the reference** (`.encoder = NULL`).
+`arke_honda.py` `HondaV5`). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Overview
 
@@ -50,6 +50,8 @@ init 0) over bytes 0..20 against byte 20. Tried first when at least 168 bits fol
 `data` = frame bytes 0..8, `data_count_bit` = 135 or 168, `extra` = bytes 8..16, `crc_valid` true (emission is
 CRC-gated), `encoder_capable` false. Key file: `Protocol: Honda V5`, `Bit`, `Key`, `Serial`, `Btn`, `Cnt`, `CRC`,
 `Rolling`, `Variant`, `MidHi`, `MidLo`, `Ext` (135-bit frames only).
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: the 135-bit frame from its second bit on (17 bytes). The 168-bit variant is still neither written nor loaded.
 
 ## A named car: 2019 Honda Civic EX
 

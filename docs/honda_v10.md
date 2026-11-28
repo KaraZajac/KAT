@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/honda_v10.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v10.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
-`arke_honda.py` `HondaV10`, "V2H4"). **Decode only, as the reference** (`.encoder = NULL`). **No data check.**
+`arke_honda.py` `HondaV10`, "V2H4"). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed. **No data check.**
 
 ## Overview
 
@@ -42,6 +42,8 @@ of a burst is reported (the FoxFW oracle shows the same).
 `data` = bytes 0..8 big-endian, `data_count_bit` = 96, `serial`, `button`, `counter` = the low 16 bits of the 24-bit
 counter, `extra` = the tail, `crc_valid` false. Key file: `Protocol: Honda V10`, `Bit: 96`, `Key`, `Serial`, `Btn`, `Cnt`
 (24 bits), `Flags`, `Status`, `Tail`.
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the 32-bit tail (12 bytes).
 
 ## Deviation: a Continental KR5V2X frame is not a Honda V10 frame
 

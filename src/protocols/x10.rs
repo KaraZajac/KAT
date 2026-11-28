@@ -35,7 +35,8 @@
 //! for decodes: the C drops the others).
 //!
 //! **Encoder** (`subghz_protocol_encoder_x10_get_upload`, `encoder.repeat` = 3): the preamble, the
-//! 32 bits, the closing HIGH and the 43200 µs LOW, 3 copies. The captured code is sent: no copy
+//! 32 bits, the closing HIGH and the 43200 µs LOW, 3 copies, as Flipper-ARF (KAT's reference) sends
+//! it. (FoxFW v2.1.1's own X10 encoder sends 6 copies with a 12 ms tail; KAT's decoder reads all 6.) The captured code is sent: no copy
 //! of the C can change the button (`button` is ignored).
 //!
 //! **Key file**: `Protocol: X10`, `Bit: 32`, `Key` (`subghz_block_generic_serialize`); loading

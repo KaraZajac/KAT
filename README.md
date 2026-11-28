@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.32.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.32.0-x86_64-linux.tar.gz
-./kat-v1.32.0-x86_64-linux/kat
+sha256sum -c kat-v1.33.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.33.0-x86_64-linux.tar.gz
+./kat-v1.33.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.32.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.32.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.32.0-x86_64-windows.zip .
-.\kat-v1.32.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.33.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.33.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.33.0-x86_64-windows.zip .
+.\kat-v1.33.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -427,7 +427,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Toyota (Lexus) | Bi-phase (diff. Manchester) | AM | Rolling Code (7-bit counter masks; encoder) | 315 / 433.92 MHz |
 | Honda V2 (formerly "Land Rover V0") | Diff. Manchester | FM | Rolling Code (3-bit check) | 315 / 433.92 MHz |
 | Fiat V0 | Manchester | AM | Rolling Code (replay) | 433.92 MHz |
-| Fiat V1 (Magneti Marelli BSI) | Manchester | AM | HITAG2 (PP 9 keys + ARF dictionary/heuristics + saved/recovered keys → fresh frame; replay otherwise) | 315 / 433.92 MHz |
+| Fiat V1 (Magneti Marelli BSI) | Manchester | AM | HITAG2 (PP 9 keys + ARF dictionary/heuristics + FoxFW's added key + saved/recovered keys → fresh frame; replay otherwise) | 315 / 433.92 MHz |
 | Fiat V2 (FCA: Fiat/Chrysler/Jeep) | Manchester | AM | Rolling Code (HITAG2 forward-encode with a known or saved/recovered key, else replay) | 315 / 433.92 MHz |
 | MARELLI (Flipper-ARF key files; no decoder, as FoxFW) | Manchester | FM | Replay of saved frames (load, save, transmit) | 433.92 MHz |
 | Renault V0 | Manchester | AM | Rolling Code | 315 / 433.92 / 868.35 MHz |
@@ -456,7 +456,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Opel V0 (FoxFW) | Burst width | AM | Rolling Code (decode-only) | 433.92 MHz |
 | Honda V4 (FoxFW) | PWM | AM | Rolling Code, inverse-byte check (decode-only) | 315 / 433.92 MHz |
 | Honda V7 (FoxFW) | PWM | AM | Rolling Code, XOR checksum (decode-only) | 315 / 433.92 MHz |
-| Honda V9 (FoxFW) | Manchester | AM/FM | Rolling Code, XOR checksum (decode-only) | 315 / 433.92 MHz |
+| Honda V9 (FoxFW) | Manchester | AM/FM | Rolling Code, CRC-8 (decode-only; FoxFW v2.1.1's 136-bit frame) | 315 / 433.92 MHz |
 | HondaV2&V3 (FoxFW) | Manchester | FM | Rolling Code, V3 CRC (decode-only) | 433.92 MHz |
 | Honda V10 (FoxFW) | Manchester | AM/FM | Rolling Code (decode-only) | 315 / 433.92 MHz |
 | Honda V6 (KAT's own, from captures; FoxFW's name) | Miller | FM | Encrypted 64-bit block, cipher unknown (replay encoder) | 313.85 / 433.92 MHz |
@@ -540,7 +540,7 @@ Ported from Flipper-ARF's garage app (`applications/system/subghz_garage`, its n
 
 ### Receive-only remotes from rtl_433
 
-Ported from [rtl_433](https://github.com/merbanan/rtl_433) (`src/devices/`) for remotes that no Flipper firmware decoded, with exact models of rtl_433's pulse slicers and bit buffer. Each one gives rtl_433's fields on rtl_433's own test recordings ([rtl_433_tests](https://github.com/merbanan/rtl_433_tests)) where there are any, and the same output as rtl_433's C code on fuzzed pulse trains. They are receive only, as in rtl_433: KAT shows the fields, and the capture can be replayed (the recorded pulses) and exported. FoxFW has since ported five of them itself: KAT saves and loads FoxFW's key files for Alps-FWB1U545, Continental-KR5V2X, Compustar-1WG3R, Astrostart-2000 and Audiovox-PROOE3B, and FoxFW's names for them load too. FoxFW's encoders for them refuse every file, so they stay receive only. FoxFW's Alps and Continental files hold less than a decode, so KAT adds a `Raw` line with the whole frame, which FoxFW ignores (see their pages). They run on any frequency and come last in the registry, so a frame a Flipper reference decodes keeps that decoder. rtl_433's Ford, GM, Honda, Nidec and Akhan decoders read the same frames as KAT's Ford V0, GM, Honda V0 and Princeton, so they are not duplicated; the field mappings are in [docs/](docs/README.md).
+Ported from [rtl_433](https://github.com/merbanan/rtl_433) (`src/devices/`) for remotes that no Flipper firmware decoded, with exact models of rtl_433's pulse slicers and bit buffer. Each one gives rtl_433's fields on rtl_433's own test recordings ([rtl_433_tests](https://github.com/merbanan/rtl_433_tests)) where there are any, and the same output as rtl_433's C code on fuzzed pulse trains. They are receive only, as in rtl_433 (KAT shows the fields, and the capture can be replayed, the recorded pulses, and exported), except three fixed codes FoxFW sends. FoxFW has since ported several of them itself: KAT saves and loads FoxFW's key files for Alps-FWB1U545, Continental-KR5V2X, Compustar-1WG3R, Astrostart-2000 and Audiovox-PROOE3B, and FoxFW's names for them load too. Since FoxFW v2.1.1 its shared replay sends those files back; KAT sends Compustar-1WG3R, Astrostart-2000 and Audiovox-PROOE3B the same way (checked pulse for pulse against FoxFW's C), and does not follow its Alps and Continental replays (see their pages). FoxFW's Alps and Continental files hold less than a decode, so KAT adds a `Raw` line with the whole frame, which FoxFW ignores (see their pages). They run on any frequency and come last in the registry, so a frame a Flipper reference decodes keeps that decoder. rtl_433's Ford, GM, Honda, Nidec and Akhan decoders read the same frames as KAT's Ford V0, GM, Honda V0 and Princeton, so they are not duplicated; the field mappings are in [docs/](docs/README.md).
 
 | Protocol | Encoding | RF | Code | Frequency |
 |---|---|---|---|---|

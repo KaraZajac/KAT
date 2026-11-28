@@ -244,6 +244,7 @@ mod site_data;
 // FoxFW decoders (decode only but BMW CAS3, which FoxFW's enc_bmw_cas3.c replays): Audi V1/V2/V3,
 // BMW V2, BMW/Mini V3, BMW CAS3. Shared: foxfw_common.
 mod foxfw_common;
+mod foxfw_recon;
 #[allow(dead_code)] // ported from FoxFW, not registered (see the registry note)
 mod audi_v2;
 mod bmw_v2;
@@ -2672,8 +2673,11 @@ mod tests {
             if info::lookup(name).is_some_and(|i| i.category == info::Category::Gate) {
                 continue;
             }
+            // FoxFW v2.1.1 replays these three fixed codes (its shared `enc_recon_manchester`), and so
+            // does KAT; the other rtl_433 ports stay receive only.
+            let replayed = ["Astrostart-2000", "Audiovox-PROOE3B", "Compustar-1WG3R"].contains(&name);
             if RTL433_PORTS.contains(&name) {
-                assert!(!d.supports_encoding(), "{name}: an rtl_433 port is receive only");
+                assert!(replayed == d.supports_encoding(), "{name}: an rtl_433 port is receive only (but FoxFW's replayed three)");
                 if !written.iter().any(|&(_, dec)| dec == name) {
                     assert!(d.to_flipper_key(&DecodedSignal::new(0, 64)).is_none(), "{name}");
                 }
@@ -2747,14 +2751,26 @@ mod tests {
     }
 
     /// Diagnostic for the reference oracles: print KAT's key-file lines for every distinct decode
-    /// of every IMPORTS RAW capture as `<file> | <protocol> | <lines joined by "; ">` (the
-    /// oracle's `decode` output layout; Frequency/Preset from the file). `#[ignore]`d; run with
-    /// `cargo test dump_imports_key_files -- --ignored --nocapture 2>&1 | grep ' | '`.
+    /// of every IMPORTS RAW capture (top level and `more/`) as `<file> | <protocol> | <lines joined
+    /// by "; ">` (the oracle's `decode` output layout; Frequency/Preset from the file). `#[ignore]`d;
+    /// run with `cargo test dump_imports_key_files -- --ignored --nocapture 2>&1 | grep ' | '`.
     #[test]
     #[ignore]
     fn dump_imports_key_files() {
         crate::protocols::keys::load_keystore_from_embedded();
-        let Some(subs) = imports_subs() else { return };
+        // `$KAT_KEY_FILE_SRC`: another folder of RAW captures instead (synthetic ones, say).
+        let subs: Vec<std::path::PathBuf> = match std::env::var("KAT_KEY_FILE_SRC") {
+            Ok(dir) => {
+                let mut v: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "sub")).collect();
+                v.sort();
+                v
+            }
+            Err(_) => {
+                let Some(mut subs) = imports_subs() else { return };
+                subs.extend(imports_more_subs().unwrap_or_default());
+                subs
+            }
+        };
         let mut reg = ProtocolRegistry::new();
         for path in &subs {
             let Ok(sub) = crate::export::flipper::import_sub(path) else { continue };
@@ -2779,6 +2795,41 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Diagnostic for the reference oracles: every key file listed in `$KAT_KEY_RESAVE_IN` (one path
+    /// per line) loaded the way the app loads one and saved again, as `<file> | <protocol> | <lines
+    /// from Frequency on, joined by "; ">` in `$KAT_KEY_RESAVE_OUT` — what KAT writes back for a
+    /// reference's key file. `#[ignore]`d.
+    #[test]
+    #[ignore]
+    fn resave_key_files() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let (Ok(list), Ok(out)) = (std::env::var("KAT_KEY_RESAVE_IN"), std::env::var("KAT_KEY_RESAVE_OUT")) else { return };
+        let reg = ProtocolRegistry::new();
+        let mut text = String::new();
+        for path in std::fs::read_to_string(list).unwrap().lines().filter(|l| !l.is_empty()) {
+            let key = match FlipperKey::parse(&std::fs::read_to_string(path).unwrap()) {
+                Ok(k) => k,
+                Err(_) => {
+                    text += &format!("{path} | !PARSE\n");
+                    continue;
+                }
+            };
+            let Some((name, d)) = reg.decode_key(&key) else {
+                text += &format!("{path} | (not loaded)\n");
+                continue;
+            };
+            let Some(mut back) = reg.get(&name).and_then(|dec| dec.to_flipper_key(&d)) else {
+                text += &format!("{path} | {name} | (not saved)\n");
+                continue;
+            };
+            back.frequency = key.frequency;
+            back.preset = key.preset.clone();
+            let lines: Vec<String> = back.to_text().lines().filter(|l| !l.starts_with("Filetype:") && !l.starts_with("Version:")).map(str::to_string).collect();
+            text += &format!("{path} | {name} | {}\n", lines.join("; "));
+        }
+        std::fs::write(out, text).unwrap();
     }
 
     /// Diagnostic for the reference oracles: load every IMPORTS key file, transmit it (KAT's

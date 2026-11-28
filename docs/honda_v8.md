@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/honda_v8.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v8.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
-`arke_honda.py` `HondaV8`). **Decode only, as the reference** (`.encoder = NULL`).
+`arke_honda.py` `HondaV8`). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Status
 
@@ -25,7 +25,7 @@ The integrity check is a decryption match against 21 Honda manufacturer keys.
 
 | Parameter | Value |
 |-----------|-------|
-| Base | 400 µs, delta 150 µs; a LOW within 400 +- 150 µs is a 0, any other LOW a 1; HIGH pulses are ignored |
+| Base | 400 µs, delta 100 µs (FoxFW v2.1.1; was 150); a LOW within 400 +- 100 µs is a 0, any other LOW a 1; HIGH pulses are ignored |
 | Sync | a LOW of at least 2500 µs |
 | Bits | 66 LOW pulses (the first 64 are kept; a second sync with more than 60 also processes) |
 
@@ -47,6 +47,8 @@ frame after the decoder was created always is.
 `data` = `raw`, `data_count_bit` = 66 (as the C), `serial`, `button`, `counter` = `dec >> 16`, `extra` = the matching key
 index, `crc_valid` true. Key file: `Protocol: Honda V8`, `Bit: 66`, `Key`, `Serial`, `Btn`, `Cnt`, `KeyIdx`, `Enc`;
 loading one re-runs the key match.
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key` and a zero byte (9 bytes).
 
 ## Evidence
 

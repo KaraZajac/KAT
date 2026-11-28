@@ -12,8 +12,11 @@
 //! enc_hitag2.c` (FoxFW's split-out encoders), which `applications/main/subghz/application.fam`
 //! does not even build, and the protocol carries no `Send` flag ("the rolling code is encrypted
 //! with a per-remote key, so there is no roundtrip encoder", `hitag2.c`). The host oracle
-//! (`subghz_oracle_foxfwenc encode`) answers "no encoder" for each of 100 made-up key files, and
-//! `supports_encoding()` stays false. (The "Hitag-2" FoxFW lists with an encoder is its Renault
+//! (`subghz_oracle_foxfwenc encode`) answered "no encoder" for each of 100 made-up key files, and
+//! `supports_encoding()` stays false. FoxFW v2.1.1 removed that file and gave the protocol its shared
+//! replay (`enc_recon_manchester`), which reads the `Data` line high bit first while `hitag2.c` writes
+//! it low bit first, so it sends another frame (neither FoxFW nor KAT decodes it) at a fixed 240 µs;
+//! KAT writes the `Data` line as FoxFW does and does not follow the replay. (The "Hitag-2" FoxFW lists with an encoder is its Renault
 //! V1, KAT's `renault_v1.rs`.)
 //!
 //! **Air format**: the decoder collects the pulses of a burst (30 µs and shorter ignored; at most 700,
@@ -83,6 +86,47 @@ pub struct Hitag2RkeDecoder {
 /// `hitag2_bits_to_int`.
 fn bits_to_int(bits: &[u8], lo: usize, len: usize) -> u32 {
     (0..len).fold(0u32, |v, i| (v << 1) | u32::from(bits[lo + i] & 1))
+}
+
+/// FoxFW v2.1.1's `Data` key-file line (`subghz_protocol_decoder_hitag2_serialize`): the 103-bit
+/// frame rebuilt from its fields — the 16-bit header 0x0001, UID, button, 10-bit counter,
+/// keystream, a 0 bit, and the XOR of the ten bytes read from bit 15 on — stored as
+/// `subghz_bitbuf_set` stores bits, stream bit i in bit `i & 7` of byte `i / 8` (low bit first).
+/// (FoxFW's replay reads the line high bit first, so it sends another frame; KAT writes the line as
+/// FoxFW does and does not send it.)
+fn foxfw_frame(uid: u32, btn: u8, lctr: u16, ks: u32) -> [u8; 13] {
+    fn set(fr: &mut [u8; 13], i: usize, v: u32) {
+        if v & 1 == 1 {
+            fr[i >> 3] |= 1 << (i & 7);
+        } else {
+            fr[i >> 3] &= !(1 << (i & 7));
+        }
+    }
+    fn get(fr: &[u8; 13], i: usize) -> u32 {
+        u32::from((fr[i >> 3] >> (i & 7)) & 1)
+    }
+    let mut fr = [0u8; 13];
+    for k in 0..16 {
+        set(&mut fr, k, 0x0001 >> (15 - k));
+    }
+    for k in 0..32 {
+        set(&mut fr, 16 + k, uid >> (31 - k));
+    }
+    for k in 0..4 {
+        set(&mut fr, 48 + k, u32::from(btn) >> (3 - k));
+    }
+    for k in 0..10 {
+        set(&mut fr, 52 + k, u32::from(lctr) >> (9 - k));
+    }
+    for k in 0..32 {
+        set(&mut fr, 62 + k, ks >> (31 - k));
+    }
+    set(&mut fr, 94, 0);
+    let x = (15..95).step_by(8).fold(0u8, |x, i| x ^ (0..8).fold(0u32, |v, j| (v << 1) | get(&fr, i + j)) as u8);
+    for k in 0..8 {
+        set(&mut fr, 95 + k, u32::from(x) >> (7 - k));
+    }
+    fr
 }
 
 /// The decode of a frame's fields (the C's `generic.data` is `UID << 32 | btn << 28 | lctr << 18 | ks >> 14`).
@@ -307,7 +351,9 @@ impl ProtocolDecoder for Hitag2RkeDecoder {
     /// The decoder's `serialize`: the generic block plus `Ks`.
     fn to_flipper_key(&self, d: &DecodedSignal) -> Option<FlipperKey> {
         let mut key = FlipperKey::for_protocol(NAME, d.data_count_bit, d.data);
-        key.push_u32("Ks", d.extra? as u32);
+        let ks = d.extra? as u32;
+        key.push_u32("Ks", ks);
+        key.push_hex_bytes("Data", &foxfw_frame(d.serial?, d.button?, d.counter?, ks));
         Some(key)
     }
 }

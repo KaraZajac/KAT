@@ -349,6 +349,25 @@ impl ProtocolDecoder for OpelV1Decoder {
 
     /// `subghz_protocol_decoder_opel_v1_deserialize` (see the module doc, "Key files").
     fn from_flipper_key(&self, key: &FlipperKey) -> Option<DecodedSignal> {
+        let xtea_of = |key: &FlipperKey| -> [u8; 16] { key.hex_bytes_field("XteaKey").and_then(|k| k.try_into().ok()).unwrap_or(XTEA_KEY) };
+        // FoxFW v2.1.1 saves `Bit: 93` with the whole frame as `Data` (the 5 framing bits, the 24-bit
+        // serial, the cipher; 12 bytes) and no Serial line; its own loader still wants 64 bits, so
+        // FoxFW cannot reopen these files. KAT reads them: the framing must be 0b00010 and the
+        // cipher equal to `Key`. (KAT keeps writing the 64-bit file, which FoxFW loads.)
+        if key.bits == usize::from(FRAME_BITS) {
+            let data = key.hex_bytes_field("Data")?;
+            if data.len() != 12 {
+                return None;
+            }
+            let field = |from: usize, len: usize| {
+                (from..from + len).fold(0u64, |v, i| (v << 1) | u64::from((data[i >> 3] >> (7 - (i & 7))) & 1))
+            };
+            let (framing, serial, cipher) = (field(0, 5) as u8, field(5, 24) as u32, field(29, 64));
+            if framing != FRAMING || cipher != key.key_u64()? {
+                return None;
+            }
+            return Some(frame_signal(serial, cipher, &decrypt_with_key(cipher, &xtea_of(key))));
+        }
         if key.bits != 64 {
             return None;
         }
@@ -599,6 +618,30 @@ mod tests {
         let mut wrong = arf.clone();
         wrong.bits = 93;
         assert!(dec.from_flipper_key(&wrong).is_none());
+    }
+
+    /// FoxFW v2.1.1's own file for the IMPORTS Holden Barina frame (`Bit: 93`, the frame in `Data`,
+    /// no Serial line): it loads as KAT's decode of the recording, serial included; a framing or a
+    /// `Data` cipher that does not match `Key` is refused.
+    #[test]
+    fn foxfw_93_bit_key_file() {
+        use crate::export::flipper::import_sub_raw;
+        let dec = OpelV1Decoder::new();
+        let foxfw = "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\nPreset: FuriHalSubGhzPresetOok650Async\n\
+                     Protocol: Opel V1\nBit: 93\nKey: 68 A4 ED B0 08 AB 37 A9\nData: 12 79 33 CB 45 27 6D 80 45 59 BD 48\n\
+                     XteaKey: 52 6F 62 65 72 74 42 4F 53 43 48 34 38 33 33 31\nDisp: Opel V1 - Unknown\nBurst: 130\n";
+        let d = dec.from_flipper_key(&FlipperKey::parse(foxfw).unwrap()).unwrap();
+        assert_eq!((d.data, d.data_count_bit, d.serial, d.button, d.counter), (0x1279_33CB_4527_6D80, 93, Some(0x4F_2679), Some(0x73), Some(0x6B5E)));
+        let path = std::path::Path::new("IMPORTS/HOLDEN/Holden Barina 2016 AU.sub");
+        if path.exists() {
+            let (freq, raw) = import_sub_raw(path).unwrap();
+            let pairs: Vec<LevelDuration> = raw.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+            let got = ProtocolRegistry::new().process_signal_stream(&pairs, freq);
+            let (_, c, _) = got.iter().find(|(n, _, _)| n == "Opel V1").expect("an Opel V1 decode");
+            assert_eq!(format!("{c:?}"), format!("{d:?}"), "the file is the recording's frame");
+        }
+        assert!(dec.from_flipper_key(&FlipperKey::parse(&foxfw.replace("Data: 12", "Data: 1A")).unwrap()).is_none(), "framing");
+        assert!(dec.from_flipper_key(&FlipperKey::parse(&foxfw.replace("Key: 68", "Key: 69")).unwrap()).is_none(), "cipher");
     }
 
     /// Oracle vectors (`KAT_KEY_VECTORS=<dir> cargo test opel_v1_key_vectors -- --ignored`).

@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/bmw_v3.rs`
 **Reference:** FoxFW `lib/subghz/protocols/bmw_v3.c` (`BMW_V3_PROTOCOL_NAME = "BMW/Mini V3"`, a port of the firmware's
-`bmw_v3.c` via KeeLoq-RX `arke_bmw.py`). **Receive only, as the reference** (the encoder is NULL).
+`bmw_v3.c` via KeeLoq-RX `arke_bmw.py`). **Receive only from the air frame.** FoxFW's encoder was NULL until v2.1.1, whose shared replay sends a saved frame back without the check byte b9 that the CAS3 verifies; KAT does not follow it.
 **Also read from:** the firmware of a BMW CAS3 module (CAS3 0L15Y, MC9S12XDP512), which receives this frame.
 
 ## Overview

@@ -76,11 +76,11 @@
 //! counter (its low byte is gone), `crc_valid` false (shown as "-", not FAIL), no `extra`, which
 //! writes the same file back.
 //!
-//! **Encoder** — none. rtl_433 has none, and FoxFW's SD encoder plugin
-//! (`applications/main/subghz/protocols_ext/enc_continental_rke.c`) is a stub ("rolling code /
-//! encrypted — no TX"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for
-//! every key file, so a Flipper running FoxFW sends nothing. `supports_encoding()` is false, `encode`
-//! returns None and nothing is encoder-capable; the app offers Replay of the recorded pulses.
+//! **Encoder** — none. rtl_433 has none. FoxFW v2.1.1 deleted its stub plugin and sends a saved frame
+//! back unchanged (its shared `enc_recon_manchester`), from a 64-bit file only the 64 `Key` bits.
+//! KAT does not build these frames (a rolling code): `supports_encoding()` is false, `encode` returns
+//! None and nothing is encoder-capable; the app offers Replay of the recorded pulses. (FoxFW v2.1.1
+//! also saves `Bit: 112` with the frame as `Data`, which KAT loads; its own loader still wants 64.)
 //!
 //! rtl_433 also has an alternate decoder for the same FCC ID, "Honda Keyfob KR5V2X/1X"
 //! (`honda_kr5v2x1x.rs`, 60/120 µs, a different layout and CRC); it decodes none of the
@@ -276,7 +276,7 @@ impl ProtocolDecoder for ContinentalKr5v2xDecoder {
         false
     }
 
-    /// None: rtl_433 has no encoder and FoxFW's plugin refuses every key (see "Encoder").
+    /// None: rtl_433 has no encoder, and KAT does not build these frames (see "Encoder").
     fn encode(&self, _decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
         None
     }
@@ -286,6 +286,14 @@ impl ProtocolDecoder for ContinentalKr5v2xDecoder {
     /// key's 8 bytes and pass the checks; without it, the decode of bytes 0..7 alone (FoxFW's own
     /// files).
     fn from_flipper_key(&self, key: &FlipperKey) -> Option<DecodedSignal> {
+        // FoxFW v2.1.1 saves `Bit: 112` with the whole frame as `Data` (its own loader still wants
+        // 64 bits, so FoxFW cannot reopen these files): read like `Raw`, the frame checked and its
+        // first 8 bytes equal to `Key`.
+        if key.bits == FRAME_BITS {
+            let k = key.key_u64()?;
+            let frame: [u8; 14] = key.hex_bytes_field("Data")?.try_into().ok()?;
+            return (frame[..8] == k.to_be_bytes()).then(|| check(&frame)).flatten();
+        }
         if key.bits != KEY_BITS {
             return None;
         }
@@ -680,9 +688,8 @@ mod tests {
         assert!(dec.to_flipper_key(&DecodedSignal::new(0, 76)).is_none());
     }
 
-    /// FoxFW's encoder plugin refuses every Continental RKE key (`subghz_oracle_foxfwenc encode`:
-    /// "deserialize failed (status -12)" for each of 120 made-up files) and rtl_433 has no encoder:
-    /// nothing transmits, for no button.
+    /// rtl_433 has no encoder, and KAT does not build these rolling frames (FoxFW's plugin refused
+    /// every key until v2.1.1, which replays a saved frame): nothing transmits, for no button.
     #[test]
     fn transmits_nothing_as_foxfw() {
         let dec = ContinentalKr5v2xDecoder::new();

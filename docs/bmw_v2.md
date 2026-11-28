@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/bmw_v2.rs`
 **Reference:** FoxFW `lib/subghz/protocols/bmw_v2.c` (a port of the firmware's `bmw_v2.c` via KeeLoq-RX
-`arke_mitsu_bmw.py`). **Receive only, as the reference** (the encoder is NULL).
+`arke_mitsu_bmw.py`). **Receive only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Overview
 

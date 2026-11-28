@@ -2,6 +2,45 @@
 
 All notable changes to KAT are documented here.
 
+## [1.33.0] - 2026-11-28
+
+FoxFW v2.1.1 (2026-11-22) compared with KAT's ports: a key-file line it added, three changed decoders, one key, and
+replay senders. And Fiat V1 reads more of a remote's presses, from a tester's recordings.
+
+### Added
+
+- **AstroStart 2000, Audiovox PRO and Compustar remotes transmit** (fixed codes), as FoxFW v2.1.1's replay sends them:
+  from a capture or a loaded key file, three copies (or the file's `Repeat`). Checked pulse for pulse against FoxFW's C.
+- **FoxFW v2.1.1's `Data` key-file line** (the whole frame, which its replay sends): KAT writes it for VAG Polo, Renault
+  V2 / V4, Chevrolet V0, Mitsubishi V1, Fiat Ducato V0, Audi V2 / V3, Hitag2, Honda V5 / V7 / V8 / V10, Alps FWB1U545
+  and Hörmann BiSecur, so a FoxFW v2.1.1 Flipper sends KAT's files whole (before, only their first 64 bits). Checked
+  against FoxFW's C on IMPORTS and synthetic frames: KAT's files are byte for byte FoxFW's own.
+- **Honda V6 key files**: KAT reads and writes FoxFW's (variant 2, the pulse widths of the 313 path, whole since v2.1.1's
+  `DataHi` line). On the IMPORTS OEM recordings 1051 of the 1063 files KAT writes are FoxFW's own.
+- **Opel V1 and Continental-KR5V2X**: FoxFW v2.1.1's new 93-bit and 112-bit key files load (FoxFW cannot reopen them
+  itself); KAT keeps writing the files every FoxFW version loads.
+- **Fiat V1**: FoxFW v2.1.1's 96th built-in HITAG2 key, the one KAT lacked, so KAT now signs the next press of the remote
+  in five IMPORTS Panda recordings instead of replaying it.
+
+### Changed
+
+- **Fiat V1 reads more presses**: a 250/500 µs frame's pulses may be 150 µs off (was 100, as in ProtoPirate,
+  Flipper-ARF and FoxFW). On a tester's Flipper recordings of 300 presses, whose remote sends one full frame per press
+  (so one stray pulse lost it), 185 frames instead of 132, each signed by the remote's key. The IMPORTS recordings give
+  the same frames (19 of them more copies).
+- **Honda V9** follows FoxFW v2.1.1's rewritten frame: 136 bits (134 to 136 accepted) checked by a CRC-8 (polynomial
+  0x2F, final XOR 0x0C), the command byte as the button (0x42 Lock, 0x44 Unlock), the counter at bytes 12 and 13, key
+  files with `Data`. KAT's earlier 112-bit files no longer load. No recording of the remote exists; checked against
+  FoxFW's C on synthetic frames.
+- The unregistered FoxFW ports follow v2.1.1: Audi V1 refuses a button byte with bit 2 or 3 set; FoxFW's Honda V6 paths
+  take narrower widths, exactly 45 bits, and refuse degenerate serials; Honda V8's width tolerance is 100 µs.
+
+### Fixed
+
+- Pages that said FoxFW has no encoder for a protocol: v2.1.1 replays many saved frames. KAT still does not build frames
+  it cannot (rolling codes, or FoxFW replays KAT's decoder cannot read), and each page says why. Code Alarm's page no
+  longer says no Flipper firmware reads it, and Fiat Multi's gives its false matches when run alone.
+
 ## [1.32.0] - 2026-11-27
 
 A BelKorn gate-remote decoder and encoder, from the newest RogueMaster and FoxFW.

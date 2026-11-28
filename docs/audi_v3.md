@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/audi_v3.rs`
 **Reference:** FoxFW `lib/subghz/protocols/audi_v3.c` (a port of the firmware's `audi_v3.c` via KeeLoq-RX
-`arke_vag.py`). **Receive only, as the reference** (the encoder is NULL).
+`arke_vag.py`). **Receive only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Overview
 
@@ -160,6 +160,8 @@ key ("Unlock, key 1" for `0x08`, "Lock, key 2" for `0x1A`), `counter` = the low 
 Loading needs `Bit: 96`; missing `Cnt` / `Chk` read as 0; no gate is applied. A key file of a BCM2 frame holds its 12
 bytes the same way and loads with its sum checked again. A key file does not say which layout it holds, so byte 0
 `0x0C` / `0x0D` loads as the C's frame (its two buttons) even when the sum holds.
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: the button, the 7 hop bytes, the 24-bit counter and the check byte (12 bytes).
 
 ## Validation
 

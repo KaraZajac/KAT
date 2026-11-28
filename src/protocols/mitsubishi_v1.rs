@@ -303,6 +303,10 @@ impl ProtocolDecoder for MitsubishiV1Decoder {
         key.push_u32("Cnt", ((decoded.data >> 10) & 0x3FF) as u32);
         key.push_u32("HopHi", (hop >> 32) as u32);
         key.push_u32("HopLo", hop as u32);
+        // FoxFW v2.1.1: the whole frame (Key, then the hop's low word), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.extend_from_slice(&(hop as u32).to_be_bytes());
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }
@@ -535,7 +539,7 @@ mod tests {
         key.preset = Some("FuriHalSubGhzPreset2FSKDev476Async".to_string());
         let text = key.to_text();
         assert!(
-            text.ends_with("Protocol: Mitsubishi V1\nBit: 96\nKey: 12 60 F2 06 E0 2E 46 F6\nFix: 224\nBtn: 2\nCnt: 913\nHopHi: 758\nHopLo: 3401408327\n"),
+            text.ends_with("Protocol: Mitsubishi V1\nBit: 96\nKey: 12 60 F2 06 E0 2E 46 F6\nFix: 224\nBtn: 2\nCnt: 913\nHopHi: 758\nHopLo: 3401408327\nData: 12 60 F2 06 E0 2E 46 F6 CA BD 5F 47\n"),
             "{text}"
         );
         let back = d.from_flipper_key(&FlipperKey::parse(&text).unwrap()).unwrap();

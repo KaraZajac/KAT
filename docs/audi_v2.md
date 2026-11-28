@@ -6,7 +6,7 @@ layout: default
 
 **Rust module:** `src/protocols/audi_v2.rs`
 **Reference:** FoxFW `lib/subghz/protocols/audi_v2.c` (itself a port of the firmware's `audi_v2.c` via KeeLoq-RX
-`arke_vag.py`). **Receive only, as the reference** (the encoder is NULL).
+`arke_vag.py`). **Receive only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
 ## Overview
 
@@ -48,6 +48,8 @@ the C's `crc_ok`), `serial`, `button`, `counter` None, `encoder_capable` false.
 
 `Protocol: Audi V2`, `Bit: 72`, `Key` = the 64-bit key, `Trailer` (decimal). Loading needs `Bit: 72`; a missing
 `Trailer` reads as 0 and the C accepts any trailer (only 0x93 counts as the check).
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the trailer (9 bytes).
 
 ## Validation
 

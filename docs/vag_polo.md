@@ -14,7 +14,7 @@ The remote of the 2017 VW Polo 5 and, behind another sync word, of the 2020 VW A
 OOK Manchester at 433.92 MHz (the owner's Polo captures were recorded at 434.42 MHz), 80 payload bits behind a
 cleartext preamble and a 16-bit sync. The button's high nibble is in the clear; bytes 1 to 9 change with every
 frame (the four bytes the C names `Serial` among them: 48 values in the 48 Polo frames, 23 in the 23 Atlas
-frames): **decode and display only**, as the reference (its encoder is NULL; a rolling-code receiver rejects a replay once it has seen the code).
+frames): **decode and display only** (FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged with its shared `enc_recon_manchester`; KAT does not build these frames, and a rolling-code receiver rejects a replay once it has seen the code).
 
 It is not the VAG protocol of [vag.md](vag.md): none of that framing (the 600 µs LOW after the preamble, the
 `0xAF3F` / `0xAF1C` prefixes) is present.
@@ -61,6 +61,8 @@ None, `crc_valid` false (shown as "-"), `encoder_capable` false.
 
 `Protocol: VAG Polo`, `Bit: 80`, `Key` = `data`, then `Serial`, `Btn`, `ButtonRaw`, `Hdr`
 (`subghz_protocol_decoder_vag_polo_serialize` / `_deserialize`; loading needs `Bit: 80`).
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Hdr` big-endian, then `Key` (10 bytes).
 
 ## Validation
 

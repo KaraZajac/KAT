@@ -1,12 +1,16 @@
-//! FoxFW's Honda V6 decoder: ported, **not registered** (decode only, as the reference).
+//! FoxFW's Honda V6 decoder: ported, **not registered** (decode only).
 //!
 //! The registered "Honda V6" is KAT's own reader, `honda_v6.rs`: the signal this module's "313"
 //! path takes for trits is Miller code, and read as such it gives the frame's 64-bit block. This
 //! module keeps FoxFW's reading for comparison with its C.
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v6.c` and `honda_v6.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV6` class); no other reference carries it. The C has no encoder
-//! (`.encoder = NULL`). **No path carries a check**: emission is gated on structure only, so
+//! KeeLoq-RX `arke_honda.py` `HondaV6` class); no other reference carries it. FoxFW v2.1.1 (2026-11-22)
+//! tightened its paths and KAT followed: the 313 path's width tolerance is 150 µs (was 250) and it
+//! needs each of the three widths at least twice; the 45-bit path takes exactly 45 bits (was 43..48);
+//! both refuse a "degenerate" serial (one nibble value six or more times). v2.1.1 also gave it a
+//! replay sender (`enc_recon_manchester`) and key-file lines (`Data`, `DataHi`), which KAT's
+//! registered reader writes (see `honda_v6.rs`). **No path carries a check**: emission is gated on structure only, so
 //! `crc_valid` is always false and the frames are plausibility reads, not verified ones.
 //!
 //! One decoder, three paths, told apart by the pulses that open the burst:
@@ -50,7 +54,9 @@ const NAME: &str = "Honda V6";
 const TS: u32 = 100;
 const TL: u32 = 200;
 const TD: u32 = 45;
-const MIN_BITS: u16 = 43;
+/// The 45-bit FSK frame (FoxFW v2.1.1 takes exactly 45 bits; before, 43..48: `HV6_MIN_BITS` 43 is
+/// still defined there but no longer used).
+const STOCK_BITS: u16 = 45;
 const MIN_PRE: u32 = 20;
 const PAN_MIN: u16 = 118;
 const PAN_MAX: u16 = 140;
@@ -69,7 +75,7 @@ const RESET_EV: u8 = 8;
 const T313_S: u32 = 800;
 const T313_M: u32 = 1200;
 const T313_L: u32 = 1600;
-const T313_D: u32 = 250;
+const T313_D: u32 = 150; // FoxFW v2.1.1 (was 250)
 const T313_MINPRE: u32 = 15;
 const T313_MINTRIT: u16 = 30;
 const T313_MAXTRIT: u16 = 60;
@@ -175,6 +181,16 @@ fn pan_counter(hi: u64, bc: u16) -> u32 {
 }
 
 /// `hv6_classify313`: trit 0 / 1 / 2, or 3 when the width is none of them.
+/// `hv6_serial_degenerate` (FoxFW v2.1.1): one nibble value six or more times among the serial's
+/// eight (a run of one width read as a serial).
+fn serial_degenerate(serial: u32) -> bool {
+    let mut counts = [0u8; 16];
+    for i in 0..8 {
+        counts[((serial >> (4 * i)) & 0xF) as usize] += 1;
+    }
+    counts.iter().any(|&c| c >= 6)
+}
+
 fn classify313(duration: u32) -> u8 {
     if duration.abs_diff(T313_S) <= T313_D {
         0
@@ -243,7 +259,7 @@ impl HondaV6Decoder {
     /// `hv6_process_fsk`.
     fn process_fsk(&self) -> Option<DecodedSignal> {
         let mut bc = self.bit_count;
-        let is_stock = (MIN_BITS..=48).contains(&bc);
+        let is_stock = bc == STOCK_BITS;
         let is_pan = (PAN_MIN..=PAN_MAX).contains(&bc);
         if !is_stock && !is_pan {
             return None;
@@ -265,7 +281,7 @@ impl HondaV6Decoder {
             let hop = norm & 0x1FF_FFFF_FFFF; // low 41 bits
             let btn = identify_btn(hop);
             let serial = (hop >> 9) as u32;
-            if serial == 0 {
+            if serial == 0 || serial_degenerate(serial) {
                 return None;
             }
             Some(emit(serial, btn, cnt, norm, 0, 45))
@@ -296,7 +312,17 @@ impl HondaV6Decoder {
             return None;
         }
         let serial = ((self.d2 >> 32) & 0xFFFF_FFFF) as u32;
-        if serial == 0 {
+        if serial == 0 || serial_degenerate(serial) {
+            return None;
+        }
+        // FoxFW v2.1.1: each of the three trit values at least twice (noise of one width is not a
+        // frame). The trits are at most 60, so all sit in d2 / d1.
+        let mut tcnt = [0u16; 4];
+        for i in 0..self.trit_count {
+            let (word, idx) = if i < 32 { (self.d2, i) } else { (self.d1, i - 32) };
+            tcnt[((word >> (62 - idx * 2)) & 0x3) as usize] += 1;
+        }
+        if tcnt[0] < 2 || tcnt[1] < 2 || tcnt[2] < 2 {
             return None;
         }
         Some(emit(serial, 0, u32::from(self.trit_count), self.d2, self.d1, self.trit_count * 2))

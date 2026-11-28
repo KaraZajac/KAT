@@ -13,7 +13,7 @@ layout: default
 The GM 433.92 MHz keyfob family (Chevrolet, Buick, GMC, Holden; 2016 to 2024 in the captures). OOK Manchester
 at 120/240 µs, an exact 32-bit preamble word and 96 payload bits. FoxFW reads the fobs whose nibble behind the
 serial is `0xA` or `0xB` ("Open", "Close"); KAT reads every fob of the family (below). The hop is encrypted and there is no clear counter, so this is
-**decode and display only**, as the reference (its encoder is NULL). It is a different air format from [gm.md](gm.md)
+**decode and display only** (FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged with its shared `enc_recon_manchester`; KAT does not build these frames). It is a different air format from [gm.md](gm.md)
 (PPM, rtl_433's `gm_rke` / ARF's GM).
 
 ## Timing
@@ -118,6 +118,8 @@ No checksum exists: the gate is structural, so the registry places Chevrolet V0 
 `Protocol: Chevrolet V0`, `Bit: 96`, `Key` = `gdata`, then `Serial`, `Btn`, `HopHi` (the hop's 4 high bits),
 `HopLo` (its low 32 bits), `Seed` (`subghz_protocol_decoder_chevrolet_v0_serialize` / `_deserialize`; loading needs
 `Bit: 96` and reads `Seed` when present).
+
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the 32-bit seed (12 bytes).
 
 ## Validation
 

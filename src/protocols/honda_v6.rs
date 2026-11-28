@@ -49,13 +49,19 @@
 //!
 //! **Fields**: `data` = the 64-bit block, `data_count_bit` = 64, no serial / button / counter.
 //!
-//! **FoxFW's key for the same frame** (`honda_v6.c`, variant 2): the widths of the pulses behind
-//! the preamble as trits (800 → 0, 1200 → 1, 1600 → 2), two bits each, the first 32 in `Key`.
-//! Its first trits are always 1, 2 (the `1 0 1` start: one and a half cells, then two). KAT writes
-//! no key file for this protocol: FoxFW's holds only those 32 widths, less than the block.
+//! **Key files: FoxFW's** (`honda_v6.c`, variant 2, its 313 path): the widths of the pulses behind
+//! the preamble as trits (800 → 0, 1200 → 1, 1600 → 2), two bits each, the first 32 in `Key`, the
+//! next in `DataHi` (FoxFW v2.1.1; before, only the first 32 were kept, less than the block), at
+//! most 60 (`HV6_T313_MAXTRIT`); `Bit` = 2 × the trits, `Serial` = `Key`'s top 32 bits, `Btn` 0,
+//! `Cnt` = the trits, `Variant` 2. Its first trits are always 1, 2 (the `1 0 1` start: one and a
+//! half cells, then two). The widths are the block's Miller transitions, so the two convert into
+//! each other ([trits_of], [block_of_trits]): KAT writes FoxFW's file for a block whose widths fit
+//! in 60, and reads one whose widths are exactly a block's (an older file without `DataHi`, or a
+//! block of more than 60 widths, does not hold the block and is refused). FoxFW's other variants
+//! (its FSK paths) are other frames and are refused too.
 
 use super::info::prelude::*;
-use super::{DecodedSignal, ProtocolDecoder, ProtocolTiming};
+use super::{DecodedSignal, FlipperKey, ProtocolDecoder, ProtocolTiming};
 use crate::radio::demodulator::LevelDuration;
 
 /// Metadata (see `info.rs`). The captures are 2-FSK (Flipper preset FM476); FoxFW flags its
@@ -182,6 +188,54 @@ impl Default for HondaV6Decoder {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// FoxFW's widths for a block (its 313 path, `hv6_add_trit`): the runs between the Miller
+/// transitions from the preamble's last cell boundary on, in half cells less 2, up to the sync;
+/// at most 60 (`HV6_T313_MAXTRIT`). The cells are `1 0 1` and the block's 64 bits; a 1 has a
+/// transition in its middle, two 0s one between them, and the sync starts on the boundary after
+/// the last cell (after a final 1 that last run is half a cell, a width FoxFW does not take).
+fn trits_of(block: u64) -> Vec<u8> {
+    let cell = |c: usize| if c < 3 { [1u8, 0, 1][c] } else { ((block >> (66 - c)) & 1) as u8 };
+    let mut prev: i32 = -2;
+    let mut trits = Vec::with_capacity(64);
+    for c in 0..67 {
+        let at = if cell(c) == 1 {
+            Some(2 * c as i32 + 1)
+        } else if c > 0 && cell(c - 1) == 0 {
+            Some(2 * c as i32)
+        } else {
+            None
+        };
+        if let Some(at) = at {
+            trits.push((at - prev - 2) as u8);
+            prev = at;
+        }
+    }
+    let last = 2 * 67 - prev;
+    if last >= 2 {
+        trits.push((last - 2) as u8);
+    }
+    trits.truncate(60);
+    trits
+}
+
+/// The block whose widths ([trits_of]) are exactly `trits`, if any.
+fn block_of_trits(trits: &[u8]) -> Option<u64> {
+    if trits.len() < 2 || trits[0] != 1 || trits[1] != 2 || trits.iter().any(|&t| t > 2) {
+        return None;
+    }
+    let mut ones = [false; 67];
+    ones[0] = true;
+    let mut p = 1u32; // the transition in the middle of cell 0
+    for &t in &trits[1..] {
+        p += u32::from(t) + 2;
+        if p % 2 == 1 && ((p - 1) / 2) < 67 {
+            ones[((p - 1) / 2) as usize] = true;
+        }
+    }
+    let block = (3..67).fold(0u64, |v, c| (v << 1) | u64::from(ones[c]));
+    (trits_of(block) == trits).then_some(block)
 }
 
 /// The decode of a frame whose block is `block`.
@@ -356,6 +410,47 @@ impl ProtocolDecoder for HondaV6Decoder {
     fn encode(&self, decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
         (decoded.data_count_bit == DATA_BITS).then(|| upload(decoded.data))
     }
+
+    /// FoxFW v2.1.1's variant-2 key file (module doc, Key files): the widths in `Key` / `DataHi`.
+    fn from_flipper_key(&self, key: &FlipperKey) -> Option<DecodedSignal> {
+        if key.u32_field("Variant") != Some(2) || !key.bits.is_multiple_of(2) || key.bits > 120 {
+            return None;
+        }
+        let (d2, d1) = (super::g5_common::key8(key)?, super::g5_common::hex8_field(key, "DataHi").unwrap_or(0));
+        let trits: Vec<u8> = (0..key.bits / 2)
+            .map(|i| {
+                let (word, idx) = if i < 32 { (d2, i) } else { (d1, i - 32) };
+                ((word >> (62 - 2 * idx)) & 3) as u8
+            })
+            .collect();
+        block_of_trits(&trits).map(signal)
+    }
+
+    /// FoxFW v2.1.1's serialize of the same frame (variant 2), when the block's widths fit in it.
+    fn to_flipper_key(&self, decoded: &DecodedSignal) -> Option<FlipperKey> {
+        if decoded.data_count_bit != DATA_BITS {
+            return None;
+        }
+        let trits = trits_of(decoded.data);
+        if block_of_trits(&trits) != Some(decoded.data) {
+            return None; // more than 60 widths: FoxFW's file cannot hold this block
+        }
+        let (mut d2, mut d1) = (0u64, 0u64);
+        for (i, &t) in trits.iter().enumerate() {
+            if i < 32 {
+                d2 |= u64::from(t) << (62 - 2 * i);
+            } else {
+                d1 |= u64::from(t) << (62 - 2 * (i - 32));
+            }
+        }
+        let mut key = FlipperKey::for_protocol(NAME, 2 * trits.len(), d2);
+        key.push_u32("Serial", (d2 >> 32) as u32);
+        key.push_u32("Btn", 0);
+        key.push_u32("Cnt", trits.len() as u32);
+        key.push_u32("Variant", 2);
+        key.push_hex("DataHi", d1, 8);
+        Some(key)
+    }
 }
 
 #[cfg(test)]
@@ -375,6 +470,40 @@ mod tests {
     /// Blocks seen in `honda/more/HondaH1_OEM2_300lck.sub` (one ends in a 1, one in a 0).
     const ENDS_IN_ONE: u64 = 0x49788F639E3A8795;
     const ENDS_IN_ZERO: u64 = 0xF2C044AB25033F92;
+
+    /// FoxFW v2.1.1's key files (variant 2): a block's widths and back, both endings; FoxFW's own
+    /// file for a block of `HondaH1_OEM2_300lck.sub` (its decoder's output on the recording) loads
+    /// as that block and is written back the same; a file without `DataHi` (FoxFW before v2.1.1,
+    /// 32 widths) and FoxFW's other variants are refused.
+    #[test]
+    fn foxfw_key_files() {
+        let dec = HondaV6Decoder::new();
+        for block in [ENDS_IN_ONE, ENDS_IN_ZERO] {
+            let trits = trits_of(block);
+            assert!(trits.len() > 32 && trits.len() <= 60 && trits[..2] == [1, 2]);
+            assert_eq!(block_of_trits(&trits), Some(block));
+            let text = crate::protocols::flipper_key::testing::assert_round_trip(&dec, &signal(block));
+            assert!(text.contains(&format!("Protocol: Honda V6\nBit: {}\n", 2 * trits.len())), "{text}");
+            assert!(text.contains(&format!("Btn: 0\nCnt: {}\nVariant: 2\nDataHi: ", trits.len())), "{text}");
+        }
+        let foxfw = "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\nPreset: FuriHalSubGhzPreset2FSKDev476Async\n\
+                     Protocol: Honda V6\nBit: 102\nKey: 62 AA 10 00 19 10 50 88\nSerial: 1655312384\nBtn: 0\nCnt: 51\nVariant: 2\n\
+                     DataHi: 41 44 01 10 80 00 00 00\n";
+        let key = FlipperKey::parse(foxfw).unwrap();
+        let d = dec.from_flipper_key(&key).expect("FoxFW's file holds the block");
+        assert_eq!((d.data, d.data_count_bit, d.encoder_capable), (0xAAB0_051C_ED84_7C77, 64, true));
+        let back = dec.to_flipper_key(&d).unwrap().to_text();
+        assert!(back.ends_with(&foxfw[foxfw.find("Protocol:").unwrap()..]), "{back}");
+        // Before v2.1.1 FoxFW kept 32 widths: not the whole block.
+        let mut old = FlipperKey::for_protocol(NAME, 64, key.key);
+        old.push_u32("Variant", 2);
+        assert!(dec.from_flipper_key(&old).is_none());
+        // Its FSK variants are other frames.
+        assert!(dec.from_flipper_key(&FlipperKey::parse(&foxfw.replace("Variant: 2", "Variant: 0")).unwrap()).is_none());
+        // A widths list that stops early (FoxFW reading part of a frame) is no block.
+        let short = trits_of(ENDS_IN_ONE)[..40].to_vec();
+        assert_eq!(block_of_trits(&short), None);
+    }
 
     /// The encoder's frame is the fob's: lead-in, 204 runs of one cell, the `1 0 1` start (one
     /// and a half cells, two cells), the sync behind each block (led up to by half a cell after

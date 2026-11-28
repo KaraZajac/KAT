@@ -25,7 +25,7 @@
 //!   file's frame (see Key files). KAT has no prompt for a typed-in key.
 //!
 //! RF: 315 / 433.92 MHz, AM (OOK), Manchester. Two TE variants are decoded in parallel:
-//!   Variant A (e.g. Panda):        te 250/500 µs ±100 µs
+//!   Variant A (e.g. Panda):        te 250/500 µs ±150 µs (the references: ±100; see below)
 //!   Variant B (e.g. Grande Punto): te 100/200 µs ±50 µs
 //!
 //! ## Decoder (`fiat_v1_feed_data_pulse` / `fiat_v1_try_decode_window`)
@@ -105,11 +105,23 @@
 //! level then `!bit` level), LOW gap (A 3252 / B 1230 µs), adjacent levels merged; repeated 6×
 //! (`FIAT_V1_ENC_DEFAULT_REPEAT`, all three references).
 //!
-//! Deviations from C: none in the frames ProtoPirate's decoder accepts (for doctor-firmware's
-//! merged decoder see "Adaptive path"). Only the first frame per pulse is returned (the C
-//! can fire one callback per variant on the same pulse); the window is a ring buffer instead of a
-//! `memmove`, and the window read bails out once the 16-bit 0x0001 prefix mismatches (the C
-//! rejects the same windows in `fiat_v1_frame_valid`).
+//! Deviations from C: variant A's wider window (below); otherwise none in the frames ProtoPirate's
+//! decoder accepts (for doctor-firmware's merged decoder see "Adaptive path"). Only the first
+//! frame per pulse is returned (the C can fire one callback per variant on the same pulse); the
+//! window is a ring buffer instead of a `memmove`, and the window read bails out once the 16-bit
+//! 0x0001 prefix mismatches (the C rejects the same windows in `fiat_v1_frame_valid`).
+//!
+//! ## Variant A's window
+//! ProtoPirate, Flipper-ARF and FoxFW take a variant-A pulse within ±100 µs of 250 or 500; KAT
+//! takes ±150 (short is tried first, as before, so 351-399 µs is a short). On a tester's Flipper
+//! recordings of 300 presses of one remote (2026-11) the remote sends one full frame per press
+//! (while the button is held it then repeats only the lead, the 0x0001 prefix and about ten more
+//! bits, every 42 ms), so one pulse outside the window loses the press; ±100 reads 132 frames and
+//! ±150 185 (the three references: 132), every one of them signed by the remote's HITAG2 key, one
+//! of ProtoPirate's, so each frame's 32-bit hop proves it is not a misread. Most frames that stay
+//! unread begin with pulses under 100 µs (the receiver settling). The IMPORTS recordings give the
+//! same frames under both windows; in 19 of the `more/` recordings KAT reads more copies of them
+//! (1418 → 1446 in the largest).
 //!
 //! ## Key files (`subghz_protocol_decoder_fiat_v1_serialize` / `_deserialize`)
 //! KAT writes ProtoPirate's lines: Protocol "Fiat V1", Bit 102 (the C's logical bits), Key =
@@ -188,8 +200,9 @@ const BOUNDARY_MIN_US: u32 = 800;
 const VARIANT_A: u8 = 0;
 const VARIANT_B: u8 = 1;
 
-/// (te_short, te_long, te_delta) per variant: A = 250/500 ±100, B = 100/200 ±50.
-const VARIANT_TIMING: [(u32, u32, u32); VARIANT_COUNT] = [(250, 500, 100), (100, 200, 50)];
+/// (te_short, te_long, te_delta) per variant: A = 250/500 ±150 (the references' ±100 loses
+/// presses, see "Variant A's window" in the module doc), B = 100/200 ±50.
+const VARIANT_TIMING: [(u32, u32, u32); VARIANT_COUNT] = [(250, 500, 150), (100, 200, 50)];
 
 /// Encoder lead HIGH and trailing LOW gap per variant.
 const ENC_LEAD_US: [u32; VARIANT_COUNT] = [2033, 850];
@@ -199,6 +212,12 @@ const ENC_REPEAT: usize = 6;
 /// Bit position of the TE variant in `DecodedSignal::extra` (below it: wire bits 64..103).
 const EXTRA_VARIANT_SHIFT: u32 = 40;
 const EXTRA_TAIL_MASK: u64 = (1 << EXTRA_VARIANT_SHIFT) - 1;
+
+/// FoxFW v2.1.1's one built-in key that KAT's tables lack (`FIAT_V1_KNOWN_KEY_COUNT` 95 → 96,
+/// 2026-11-22). FoxFW's table is ARF's dictionary below (less its duplicate entry), one of
+/// [`KNOWN_KEYS`], and this key, which verifies the remote of five IMPORTS Panda recordings
+/// (`FIAT/more`) at epoch 0. Tried after ARF's dictionary, as one more dictionary key.
+const FOXFW_DICT_KEYS: [[u8; 6]; 1] = [[0x19, 0x49, 0xB4, 0x61, 0x98, 0xD3]];
 
 /// ARF's embedded key list is the first 8 of [`KNOWN_KEYS`] (the base of its L4 mutations).
 const ARF_KNOWN_KEY_COUNT: usize = 8;
@@ -603,6 +622,7 @@ impl FiatV1Decoder {
         };
         ARF_DICT_KEYS
             .iter()
+            .chain(&FOXFW_DICT_KEYS)
             .map(|key| (*key, 0))
             .chain(Self::arf_heuristic_candidates(f.uid))
             .find(|(key, epoch)| verifies(key, *epoch))
@@ -1240,6 +1260,39 @@ mod tests {
         }
     }
 
+    /// Variant A's ±150 µs window: a frame with short and long pulses 110 to 140 µs off decodes
+    /// as itself; one short pulse 160 µs off loses it (the references' ±100 lose both).
+    #[test]
+    fn variant_a_reads_pulses_up_to_150_us_off() {
+        let sig = signed_frame(0xCAFE1234, BUTTON_LOCK, 0x1C3, 3, VARIANT_A);
+        let (raw, _) = FiatV1Decoder::raw_from_signal(&sig).unwrap();
+        let clean = upload(&raw, VARIANT_A);
+        let nth = |level: bool, width: u32, from: usize| {
+            (from..clean.len()).find(|&i| clean[i].level == level && clean[i].duration_us == width).unwrap()
+        };
+        let mut bent = clean.clone();
+        for (i, width) in [
+            (nth(true, 250, 40), 110),
+            (nth(false, 250, 60), 390),
+            (nth(true, 500, 80), 620),
+            (nth(false, 500, 100), 640),
+        ] {
+            bent[i] = LevelDuration::new(bent[i].level, width);
+        }
+        let decode = |pulses: &[LevelDuration]| {
+            let mut stream = vec![LevelDuration::new(false, 20_000)];
+            stream.extend_from_slice(pulses);
+            decode_all(&mut FiatV1Decoder::new(), &stream)
+        };
+        let out = decode(&bent);
+        assert_eq!(out.len(), 1, "one frame");
+        assert_eq!((out[0].data, out[0].extra), (sig.data, sig.extra));
+        let mut broken = clean.clone();
+        let i = nth(true, 250, 40);
+        broken[i] = LevelDuration::new(true, 90);
+        assert!(decode(&broken).is_empty(), "a pulse 160 µs off is no cell");
+    }
+
     /// Inverted-polarity capture of the same frame is recovered by the inverted window read.
     #[test]
     fn inverted_window_decodes() {
@@ -1535,6 +1588,40 @@ mod tests {
             let mut dec = FiatV1Decoder::new();
             let first = decode_all(&mut dec, &panic).remove(0);
             assert_eq!(first.button, Some(BUTTON_LOCK));
+        }
+    }
+
+    /// FoxFW v2.1.1's dictionary key ([`FOXFW_DICT_KEYS`]) verifies the remote of the IMPORTS
+    /// `FIAT/more` Panda recordings at epoch 0, so KAT signs that remote's next press (counter + 1)
+    /// instead of replaying the captured frame.
+    #[test]
+    fn foxfw_dictionary_key_signs_the_panda_remote() {
+        use crate::export::flipper::import_sub_raw;
+        use crate::protocols::ProtocolRegistry;
+        let path = std::path::Path::new("IMPORTS/FIAT/more/RAW_fiat_open_4taps.sub");
+        if !path.exists() {
+            eprintln!("Skip: {path:?} not found (run from crate root)");
+            return;
+        }
+        let (freq, raw_pairs) = import_sub_raw(path).unwrap();
+        let pairs: Vec<LevelDuration> = raw_pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+        let mut reg = ProtocolRegistry::new();
+        let results = reg.process_signal_stream(&pairs, freq);
+        let (_, d, _) = results.iter().find(|(n, _, _)| n == "Fiat V1").expect("a Fiat V1 decode");
+        let (raw, _) = FiatV1Decoder::raw_from_signal(d).unwrap();
+        let captured = FiatV1Decoder::fields(&raw);
+        assert!(FiatV1Decoder::resolve_key(&captured) == Some((FOXFW_DICT_KEYS[0], 0)), "the FoxFW key verifies this remote");
+        let mut wire = vec![LevelDuration::new(false, 30_000)];
+        // KAT's generic Unlock (0x02), mapped to the remote's own button code by the encoder.
+        wire.extend(FiatV1Decoder::new().encode(d, 0x02).unwrap());
+        let sent = decode_all(&mut FiatV1Decoder::new(), &wire);
+        assert!(!sent.is_empty());
+        for s in &sent {
+            assert_eq!(s.serial, d.serial);
+            assert_eq!(s.counter, d.counter.map(|c| (c + 1) & 0x3FF), "a fresh frame, not the capture");
+            // signed with that key: the sent frame's hop verifies under it
+            let (sent_raw, _) = FiatV1Decoder::raw_from_signal(s).unwrap();
+            assert!(FiatV1Decoder::resolve_key(&FiatV1Decoder::fields(&sent_raw)) == Some((FOXFW_DICT_KEYS[0], 0)));
         }
     }
 

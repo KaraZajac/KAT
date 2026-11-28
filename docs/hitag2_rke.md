@@ -54,6 +54,8 @@ encrypted with a per-remote key, so there is no roundtrip encoder". The host ora
 (`subghz_oracle_foxfwenc encode`) answers "no encoder" for each of 100 made-up key files, as KAT does. (FoxFW's
 "Hitag-2", which transmits, is its Renault V1: KAT's `renault_v1.rs`.)
 
+FoxFW v2.1.1 removed `enc_hitag2.c` and gave the protocol its shared replay (`enc_recon_manchester`), with a `Data` line in the key file: the 103-bit frame rebuilt from its fields, stored low bit first in each byte. The replay reads that line high bit first, so it sends another frame (neither FoxFW nor KAT decodes it), always at 240 µs. KAT writes the `Data` line as FoxFW does and does not follow the replay.
+
 ## Key recovery
 
 Since 1.17.0 the signal menu's **Recover key (HiTag2)** ([HiTag2 key recovery](hitag2_hell.md)) also takes Hitag2

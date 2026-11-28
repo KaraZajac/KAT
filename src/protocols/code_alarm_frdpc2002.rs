@@ -1,8 +1,9 @@
 //! Code Alarm FRDPC2002 car remote (receive only).
 //!
 //! Port of rtl_433 `src/devices/code_alarm_car_remote.c` (`r_device` "Code Alarm FRDPC2002 Car
-//! Remote", model `CodeAlarm-FRDPC2002`; FRDPC2002 / GOH-FRDPC2002 car-alarm remotes). No Flipper
-//! reference has it.
+//! Remote", model `CodeAlarm-FRDPC2002`; FRDPC2002 / GOH-FRDPC2002 car-alarm remotes). FoxFW also
+//! reads it ("Code Alarm", `lib/subghz/protocols/code_alarm.c`, and since v2.1.1 replays it); KAT
+//! follows rtl_433.
 //!
 //! **Modulation** — `OOK_PULSE_MANCHESTER_ZEROBIT`: short_width 550 µs, long_width 1100 µs,
 //! reset_limit 1600 µs, tolerance 100 µs: a pulse or gap outside 450–1200 µs closes the row (the

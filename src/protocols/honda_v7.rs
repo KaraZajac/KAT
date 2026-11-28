@@ -1,8 +1,8 @@
 //! Honda V7 protocol decoder (**decode only**, as the reference)
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v7.c` and `honda_v7.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV7` class); no other reference carries it. The C has no encoder
-//! (`.encoder = NULL`), so neither does KAT.
+//! KeeLoq-RX `arke_honda.py` `HondaV7` class); no other reference carries it. Until FoxFW v2.1.1 the C had
+//! no encoder (`.encoder = NULL`). It now sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 //!
 //! **Air format** (AM/OOK, 315 / 433.92 MHz): PWM with te 250 / 480 µs, tolerance 100 µs
 //! (inclusive). A bit is a HIGH + LOW pair that are both short (0) or both long (1); a mixed pair
@@ -274,6 +274,10 @@ impl ProtocolDecoder for HondaV7Decoder {
         key.push_u32("Mode", u32::from(nat[7] >> 4));
         key.push_u32("CRC", (tail >> 16) as u32);
         key.push_u32("Tail", tail as u32);
+        // FoxFW v2.1.1: the whole frame (Key, then the tail's three bytes), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.extend_from_slice(&[(tail >> 16) as u8, (tail >> 8) as u8, tail as u8]);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

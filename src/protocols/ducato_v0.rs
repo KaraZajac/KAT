@@ -1,7 +1,8 @@
 //! Fiat Ducato V0 protocol decoder (decode-only)
 //!
 //! Ported from FoxFW: `REFERENCES/FoxFW/lib/subghz/protocols/ducato_v0.c`
-//! (`DUCATO_V0_PROTOCOL_NAME = "Fiat Ducato V0"`, `315 | 433 | AM`, Dynamic, no encoder). The Magneti
+//! (`DUCATO_V0_PROTOCOL_NAME = "Fiat Ducato V0"`, `315 | 433 | AM`, Dynamic; no encoder until FoxFW
+//! v2.1.1, which sends a saved frame back with its shared replay; KAT does not). The Magneti
 //! Marelli NBC250C body computer's NXP PCF7946A (HITAG2) fob, 433.92 MHz ASK (FoxFW also flags 315 MHz,
 //! so KAT feeds it both bands). Not KAT's
 //! "Fiat V0" (64 bits, 100/200 µs) or the Hitag2-based "Fiat V1": its air format is 200/400 µs
@@ -289,7 +290,12 @@ impl ProtocolDecoder for DucatoV0Decoder {
         key.push_u32("Serial", decoded.serial?);
         key.push_u32("Btn", decoded.button?.into());
         key.push_u32("Hop", (decoded.data >> 32) as u32);
-        key.push_u32("CRC", decoded.extra? as u32);
+        let crc = decoded.extra? as u32;
+        key.push_u32("CRC", crc);
+        // FoxFW v2.1.1: the whole frame (Key, then the 7-bit CRC left-aligned), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.push(((crc & 0x7F) << 1) as u8);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

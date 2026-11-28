@@ -1,6 +1,8 @@
 //! BMW/Mini V3 (FoxFW `bmw_v3.c`, `BMW_V3_PROTOCOL_NAME = "BMW/Mini V3"`): 2-FSK BMW / Mini key fob,
 //! 0xCC header + 64 bits + an XOR check byte — **the remote of BMW's CAS3 (E9x era)**, read from
-//! the CAS3 module's own firmware (below) — **decode only**, as the reference (its encoder is NULL).
+//! the CAS3 module's own firmware (below) — **decode only** from the air frame alone (FoxFW's encoder
+//! was NULL until v2.1.1, whose shared replay sends a saved frame back without the check byte b9 that
+//! the CAS3 verifies; KAT does not follow it).
 //!
 //! Ported from FoxFW (itself a port of the firmware's `bmw_v3.c` via KeeLoq-RX `arke_bmw.py`). It
 //! is not KAT's "BMW" module (`bmw.rs`, Flipper-ARF's 62 µs AM frame with the 0x599E sync), nor

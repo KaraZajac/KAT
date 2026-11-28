@@ -1,5 +1,5 @@
 //! BMW V2 (FoxFW `bmw_v2.c`, `BMW_V2_PROTOCOL_NAME = "BMW V2"`): AM Manchester BMW key fob, 56 bits
-//! — **decode only**, as the reference (its encoder is NULL).
+//! — **decode only** (its encoder was NULL until FoxFW v2.1.1, which sends a saved frame back unchanged with its shared `enc_recon_manchester`; KAT does not build these frames).
 //!
 //! Ported from FoxFW (itself a port of the firmware's `bmw_v2.c` via KeeLoq-RX `arke_mitsu_bmw.py`).
 //! It is not KAT's "BMW" module (`bmw.rs`, Flipper-ARF's 62 µs 128-bit frame): this one is

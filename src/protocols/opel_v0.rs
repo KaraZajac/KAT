@@ -33,12 +33,12 @@
 //! follows it and only loads `Bit: 40`.
 //!
 //! # Transmit
-//! None, as in FoxFW, whose encoder is a stub. The protocol has the `Send` flag and an encoder in
-//! the SD plugin `protocols_ext/enc_opel_v0.c` ("Encoder stubs (no encoding yet)"), but its
-//! `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for every key file and its
-//! `yield` sends nothing: a Flipper offers Send and fails every time. The host oracle
-//! (`subghz_oracle_foxfwenc encode`) reports "deserialize failed (status -12)" for each of 100
-//! made-up key files (40, 48, 62..=66 and 96 bits), so `supports_encoding()` stays false.
+//! None. FoxFW's earlier SD plugin `protocols_ext/enc_opel_v0.c` was a stub that refused every key
+//! file ("deserialize failed (status -12)" on the host oracle for 100 made-up files). v2.1.1 removed
+//! it and gave the protocol its shared replay (`enc_recon_manchester`), which cannot send this frame:
+//! its loader still wants 40 bits where the frames are 62 to 66, the replay reads `Key`
+//! right-aligned where the decoder left-aligns a short frame, and a longer frame's seed bits are
+//! never written. So `supports_encoding()` stays false.
 
 use super::{DecodedSignal, FlipperKey, ProtocolDecoder, ProtocolTiming};
 use crate::radio::demodulator::LevelDuration;

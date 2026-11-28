@@ -97,6 +97,8 @@ FoxFW's (`subghz_protocol_decoder_mitsubishi_v1_serialize`): `Protocol: Mitsubis
 first 64 bits, then `Fix`, `Btn`, `Cnt`, `HopHi`, `HopLo` (decimal). Loading takes Bit 96, the Key and the two
 hop words, as FoxFW does.
 
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the hop's low word (12 bytes).
+
 ## RF
 
 - **Encoding:** Manchester

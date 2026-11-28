@@ -36,11 +36,11 @@
 //! checked as the frame rebuilt with the 0x55 byte and **the unknown bits 0**, so it loads with
 //! `extra`'s low nibble (not displayed) cleared; a key that fails the checks is refused.
 //!
-//! **Encoder** — none. rtl_433 has none, and FoxFW's SD encoder plugin
-//! (`applications/main/subghz/protocols_ext/enc_alps_rke.c`) is a stub ("no TX — decode/save
-//! only"): its `deserialize` returns `SubGhzProtocolStatusErrorEncoderGetUpload` for every key file,
-//! so a Flipper running FoxFW sends nothing. `supports_encoding()` is false, `encode` returns None
-//! and nothing is encoder-capable; KAT offers Replay of the recorded pulses.
+//! **Encoder** — none. rtl_433 has none. FoxFW v2.1.1 replaced its stub plugin with its shared replay
+//! (`enc_recon_manchester`), which runs 12 preamble half-bits straight into the frame with no gap:
+//! FoxFW's own lenient decoder reads that, rtl_433's (KAT's) reads none of it, so KAT does not follow.
+//! `supports_encoding()` is false, `encode` returns None and nothing is encoder-capable; KAT offers
+//! Replay of the recorded pulses.
 
 use super::rtl433::{frame_signal, BitBuffer, DecodeFn, Device, Ends, Gaps, Modulation, Receiver};
 use super::{DecodedSignal, FlipperKey, ProtocolDecoder, ProtocolTiming};
@@ -175,7 +175,7 @@ impl ProtocolDecoder for AlpsFwb1u545Decoder {
         false
     }
 
-    /// None: rtl_433 has no encoder and FoxFW's plugin refuses every key (see "Encoder").
+    /// None: rtl_433 has no encoder, and FoxFW's replay is not followed (see "Encoder").
     fn encode(&self, _decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
         None
     }
@@ -211,7 +211,14 @@ impl ProtocolDecoder for AlpsFwb1u545Decoder {
         raw[8] = (extra >> 4) as u8;
         raw[9] = ((extra & 0xF) << 4) as u8;
         check(&raw)?;
-        let mut key = FlipperKey::for_protocol(FOXFW_NAME, BITS, d.data << 8 | extra >> 4);
+        let foxfw_key = d.data << 8 | extra >> 4;
+        let mut key = FlipperKey::for_protocol(FOXFW_NAME, BITS, foxfw_key);
+        // FoxFW v2.1.1's frame line (its replay sends it): the 0x55 preamble byte, the Key, and a
+        // zero byte where the frame's unknown nibble is. KAT's `Raw` (the whole frame) follows.
+        let mut frame = vec![0x55];
+        frame.extend_from_slice(&foxfw_key.to_be_bytes());
+        frame.push(0);
+        key.push_hex_bytes("Data", &frame);
         key.push_hex_bytes("Raw", &raw);
         Some(key)
     }
@@ -335,7 +342,8 @@ mod tests {
     /// them back gives the decode with the 4 unknown bits 0 (FoxFW's key has no room for them).
     #[test]
     fn key_files_are_foxfws() {
-        const FOXFW: &str = "Frequency: 433920000; Preset: FuriHalSubGhzPreset2FSKDev476Async; Protocol: Alps FWB1U545; Bit: 76; Key: 13 57 9B DF E3 E3 24 68";
+        // FoxFW v2.1.1's lines, its `Data` included (0x55, the Key, a zero byte; read off the oracle).
+        const FOXFW: &str = "Frequency: 433920000; Preset: FuriHalSubGhzPreset2FSKDev476Async; Protocol: Alps FWB1U545; Bit: 76; Key: 13 57 9B DF E3 E3 24 68; Data: 55 13 57 9B DF E3 E3 24 68 00";
         let air = vector_wire(&frame(0x1357_9BDF, 0xE, 0x3, 0x2468, 0xA));
         crate::protocols::foxfw_common::test_support::dump("alps_unit.sub", 433_920_000, "FuriHalSubGhzPreset2FSKDev476Async", &air);
         let got = decode_all(&mut AlpsFwb1u545Decoder::new(), &air);
@@ -386,8 +394,8 @@ mod tests {
         assert!(with_raw(good, &[0x55, 0x13, 0x57, 0x9B, 0xDF, 0xE3, 0xE3, 0x24, 0x68, 0xA1]).is_none(), "bits past the 76");
     }
 
-    /// FoxFW's encoder plugin refuses every Alps FWB1U545 key (`subghz_oracle_foxfwenc encode`:
-    /// "deserialize failed (status -12)" for each of 120 made-up files) and rtl_433 has no encoder:
+    /// rtl_433 has no encoder, and KAT does not follow FoxFW v2.1.1's replay (no gap before the
+    /// frame, which rtl_433's decoder does not read; FoxFW's plugin before it refused every key):
     /// nothing transmits, for no button.
     #[test]
     fn transmits_nothing_as_foxfw() {

@@ -49,6 +49,8 @@ button or counter, and no check: the interface shows "-" for the CRC.
 
 `Protocol: Renault V2`, `Bit: 82`, `Key` = `data`, `Data2` = the last 18 bits (decimal), as the C writes them.
 
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then the 18-bit `Data2` as `(t >> 10) & 0xFF`, `(t >> 2) & 0xFF`, `(t & 3) << 6` (11 bytes).
+
 ## Validation
 
 No capture exists for this protocol (none in IMPORTS or the Flipper unit-test set; the whole corpus decodes

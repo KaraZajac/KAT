@@ -5,12 +5,10 @@
 //! `nidec_car_remote.c` (OUCG8D-344H-A, 313.8 MHz FSK PWM). It is a different remote from KAT's
 //! rtl_433 "Honda-KR5V2X1X" port (FSK 60 µs Manchester).
 //!
-//! **Transmit: none, as in FoxFW.** FoxFW's SD-card encoder plugin
-//! `applications/main/subghz/protocols_ext/enc_nidec_rke.c` is a stub ("no TX — security field is a
-//! keyed authenticator, not emittable"): its `deserialize` returns
-//! `SubGhzProtocolStatusErrorEncoderGetUpload` for every key file and its `yield` only ends the
-//! transmission, so a Flipper sends nothing for any Nidec RKE file. KAT does the same:
-//! `supports_encoding()` is false, `encode` returns None and no decode or loaded key is
+//! **Transmit: none.** FoxFW's earlier plugin was a stub that refused every key file; v2.1.1 replaced
+//! it with its shared replay (`enc_recon_manchester`), which sends a full 64-bit key's frame back
+//! correctly but the wrong bits for the 57- to 60-bit keys (most of IMPORTS' decodes). KAT does not
+//! follow: `supports_encoding()` is false, `encode` returns None and no decode or loaded key is
 //! encoder-capable.
 //!
 //! **Air format**: only the HIGH pulses carry data. A HIGH of 130..374 µs is a raw 1, 375..700 µs a
@@ -493,11 +491,11 @@ mod tests {
         }
     }
 
-    /// FoxFW's encoder refuses every key file (`subghz_oracle_foxfwenc encode`: "deserialize failed
-    /// (status -12)", `SubGhzProtocolStatusErrorEncoderGetUpload`, for 56..64-bit files alike), so
-    /// nothing transmits: no decode or loaded key is encoder-capable and `encode` is None for each.
+    /// KAT transmits nothing: no decode or loaded key is encoder-capable and `encode` is None for
+    /// each (FoxFW's plugin refused every key file until v2.1.1, whose replay sends the wrong bits for
+    /// the 57- to 60-bit keys; see the module doc).
     #[test]
-    fn the_c_encoder_refuses_every_key() {
+    fn kat_transmits_nothing() {
         let dec = NidecRkeDecoder::new();
         assert!(!dec.supports_encoding());
         for c in ACCEPT {

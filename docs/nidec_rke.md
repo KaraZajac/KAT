@@ -46,11 +46,11 @@ remotes; this port of FoxFW's decoder is kept as FoxFW has it.
 
 ## Transmit
 
-None, as in FoxFW. Its SD-card encoder plugin `applications/main/subghz/protocols_ext/enc_nidec_rke.c` is a stub ("no
-TX — security field is a keyed authenticator, not emittable"): `deserialize` returns
-`SubGhzProtocolStatusErrorEncoderGetUpload` for every key file and `yield` only ends the transmission, so a Flipper
-sends nothing for any Nidec RKE file. KAT does the same: `supports_encoding()` is false, `encode` returns None and no
-decode or loaded key is encoder-capable (Replay of a recording still works).
+None. FoxFW's earlier plugin was a stub that refused every key file. v2.1.1 replaced it with its shared replay
+(`enc_recon_manchester`), which sends a full 64-bit key's frame back correctly but the wrong bits for the 57- to 60-bit
+keys (most of the IMPORTS decodes). KAT does not follow: `supports_encoding()` is false, `encode` returns None and no
+decode or loaded key is encoder-capable.
+
 
 ## RF
 

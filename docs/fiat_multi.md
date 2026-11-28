@@ -9,10 +9,12 @@ layout: default
 
 ## Status
 
-Ported and tested, but **not in the registry**. The one frame it finds in the whole corpus is in
-`VAG/Passat_2015.sub`, a VAG capture KAT already decodes completely: it reads a VAG burst as a V5 frame
+Ported and tested, but **not in the registry**. Registered behind KAT's other decoders, the one frame it adds in the
+whole corpus is in `VAG/Passat_2015.sub`, a VAG capture KAT already decodes completely: it reads a VAG burst as a V5 frame
 (`Key 7FFFC07F0023C047`, a run of ones then zeros: noise), and it takes a second VAG frame of that file with it
-(`kat_diff`: VAG 2 to 1, Fiat Multi 0 to 1). That is a false match, so it stays out. KAT's decode of that
+(`kat_diff`: VAG 2 to 1, Fiat Multi 0 to 1). That is a false match, so it stays out. Run alone it misreads
+more: 183 frames of `MITSUBISHI/more/KeyFob1_6.sub`, frames KAT reads as Mitsubishi V1 (FoxFW's C reads 180 of them as
+Fiat Multi since v2.1.1 sorted its registry alphabetically, which puts this decoder ahead of the others). KAT's decode of that
 frame is identical to FoxFW's. To enable it, add `Box::new(fiat_multi::FiatMultiDecoder::new())` to the
 registry; it needs a real Fiat V3/V5 capture to show what gate it lacks.
 

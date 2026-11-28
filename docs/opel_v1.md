@@ -17,7 +17,8 @@ Opel/Vauxhall (Bosch) keyfobs, AM/OOK at 433 MHz. The frame is 93 Manchester bit
 
 The decrypted block holds a check byte, the button, a burst byte, a 32-bit counter and a plaintext tail that
 must be 0x05. The decoder does not need a preamble. Once 93 clean bits have been received, every further bit
-re-tests the latest 93-bit window. Decode-only: the C encoder is a NULL stub.
+re-tests the latest 93-bit window. Decode-only: the C encoder was a NULL stub (FoxFW v2.1.1 gave it a replay of the saved frame; KAT does not
+follow).
 
 ## Timing
 
@@ -73,6 +74,12 @@ Trunk|Lock|Unlock|Unknown") and `Burst`. Flipper-ARF's generic writer stops afte
 with serial 0, as in ARF. Loading follows the C: exactly 64 bits, the block decrypted with the file's `XteaKey` (the
 static key when absent), the serial from `Serial`; button and count come from the decrypt. Any block loads;
 `crc_valid` reports its tail check.
+
+FoxFW v2.1.1 saves `Bit: 93` with the whole frame as `Data` (the 5 framing bits, the 24-bit serial, the cipher: 12
+bytes) and no `Serial` line; its own loader still wants 64 bits, so FoxFW cannot reopen these files. KAT loads them: the
+framing must be `0b00010` and the cipher equal to `Key`, the serial comes from `Data` (FoxFW's file for the IMPORTS
+Holden Barina frame loads as KAT's decode of the recording). KAT keeps writing the 64-bit file, which every FoxFW
+version loads.
 
 ## Validation
 

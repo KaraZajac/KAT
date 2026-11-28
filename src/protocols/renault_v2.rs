@@ -226,7 +226,12 @@ impl ProtocolDecoder for RenaultV2Decoder {
             return None;
         }
         let mut key = FlipperKey::for_protocol("Renault V2", DATA_BITS, decoded.data);
-        key.push_u32("Data2", decoded.extra? as u32);
+        let tail = decoded.extra? as u32;
+        key.push_u32("Data2", tail);
+        // FoxFW v2.1.1: the whole frame, MSB first (Key, then the 18-bit tail), for its replay.
+        let mut frame = decoded.data.to_be_bytes().to_vec();
+        frame.extend_from_slice(&[((tail >> 10) & 0xFF) as u8, ((tail >> 2) & 0xFF) as u8, ((tail & 0x3) << 6) as u8]);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

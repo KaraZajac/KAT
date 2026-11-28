@@ -1,8 +1,8 @@
 //! Honda V4 protocol decoder (**decode only**, as the reference)
 //!
 //! Ported from FoxFW `lib/subghz/protocols/honda_v4.c` and `honda_v4.h` (itself a port of the
-//! KeeLoq-RX `arke_honda.py` `HondaV4` class); no other reference carries it. The C has no encoder
-//! (`.encoder = NULL`), so neither does KAT.
+//! KeeLoq-RX `arke_honda.py` `HondaV4` class); no other reference carries it. Until FoxFW v2.1.1 the C had
+//! no encoder (`.encoder = NULL`). It now sends a saved frame back unchanged (its shared replay encoder, `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 //!
 //! **Air format** (AM/OOK, 315 / 433.92 MHz): PWM where the bit is carried by the width of the LOW
 //! pulse (750 µs = 0, 1100 µs = 1, tolerance below 200 µs) and every bit ends with one clocking

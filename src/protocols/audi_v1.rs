@@ -25,7 +25,10 @@
 //! 48-bit hop, `data_count_bit` = 88, `serial` = the 32-bit serial, `button` = the button nibble
 //! (0xE / 0xB), `counter` = the 8-bit counter, `crc_valid` false.
 //!
-//! No deviation from the C. IMPORTS holds no Audi V1 capture (the oracle finds none).
+//! No deviation from the C (FoxFW v2.1.1 refuses a button byte with bit 2 or 3 set, and so does KAT).
+//! IMPORTS holds no Audi V1 capture: the frames FoxFW reads as Audi V1 there are Fiat V1 HITAG2
+//! frames read inverted (Fiat button 1 or 4), and since v2.1.1 only those with a Fiat counter of 768
+//! or more; KAT reads them all as Fiat V1, which is why this decoder stays unregistered.
 //!
 //! **Kept, not registered (false match).** The gate is a 3 ms LOW, a 2 ms HIGH, 20 short pulses and
 //! a button nibble of 0xE or 0xB: Fiat V1's HITAG2 air format (Manchester 250/500 µs behind a ~3.5 ms
@@ -135,7 +138,9 @@ impl AudiV1Decoder {
         let hop = ((self.data & 0xFF_FFFF) << 24) | remaining;
         let serial = (self.data >> 32) as u32;
         let btn_id = (btn_byte >> 4) & 0x0F;
-        let out = if (btn_id != BTN_LOCK && btn_id != BTN_UNLOCK) || serial == 0 {
+        // FoxFW v2.1.1 also refuses a button byte with bit 2 or 3 set: those frames are Fiat V1
+        // HITAG2 frames read inverted (a Fiat counter of 768 or more).
+        let out = if (btn_id != BTN_LOCK && btn_id != BTN_UNLOCK) || btn_byte & 0x0C != 0 || serial == 0 {
             None
         } else {
             Some(signal(self.data, hop))
@@ -362,9 +367,10 @@ mod tests {
     fn is_not_registered_because_it_false_matches_fiat_v1() {
         let reg = ProtocolRegistry::new();
         assert!(reg.get("Audi V1").is_none());
-        // A Fiat V1 transmission (made-up frame, KAT's own encoder) also decodes as Audi V1,
-        // as it does in the FoxFW C (host oracle: "Audi V1 ... Key: ED CB A9 87 BB F5 B9 94").
-        let raw: [u8; 13] = [0x00, 0x01, 0x12, 0x34, 0x56, 0x78, 0x44, 0x06, 0x76, 0xAE, 0x31, 0xAA, 0x09];
+        // A Fiat V1 transmission (made-up frame, KAT's own encoder) also decodes as Audi V1, as it
+        // does in the FoxFW C, when its 10-bit counter is 768 or more (raw[6] low nibble 0xC..0xF:
+        // FoxFW v2.1.1's Audi V1 refuses the others, whose inverted button byte has bit 2 or 3 set).
+        let raw: [u8; 13] = [0x00, 0x01, 0x12, 0x34, 0x56, 0x78, 0x4C, 0x06, 0x76, 0xAE, 0x31, 0xAA, 0x01];
         let fiat = DecodedSignal {
             serial: None,
             button: None,

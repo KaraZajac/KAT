@@ -21,15 +21,15 @@ FIAT/more/Fiat V1_quantum_breeky.sub | 433920000 | key | Fiat V1 | data=175E1D62
 FIAT/more/Great_kot.sub | 433920000 | key | Fiat V1 | data=175E1D6282567/104 extra=184DC58567E sn=75E1D628 btn=2 cnt=159 crc=1 tx=1
 FIAT/more/Liquid_juzyk.sub | 433920000 | key | Fiat V1 | data=175E1D628156B/104 extra=18FD926C6A2 sn=75E1D628 btn=1 cnt=15A crc=1 tx=1
 FIAT/more/Ooo.sub | 433920000 | key | Fiat V1 | data=175E1D628255F/104 extra=1878E9CD653 sn=75E1D628 btn=2 cnt=157 crc=1 tx=1
-FIAT/more/RAW_fiat_open.sub | 433920000 | Fiat V1 | x37 | 3 distinct | fnv=CF3F6198CED6427C
-FIAT/more/RAW_fiat_open_4taps.sub | 433920000 | Fiat V1 | x26 | 4 distinct | fnv=701CE755C8FD5E71
-FIAT/more/RAW_fiat_trunk.sub | 433920000 | Fiat V1 | x41 | 2 distinct | fnv=AE390075B70AF9CE
-FIAT/more/RAW_fiat_trunk_3holds.sub | 433920000 | Fiat V1 | x40 | 3 distinct | fnv=09F2CA7EF49FADBE
-FIAT/more/RAW_panda_open_3holds.sub | 433920000 | Fiat V1 | x41 | 3 distinct | fnv=BA209B43BB7211B3
+FIAT/more/RAW_fiat_open.sub | 433920000 | Fiat V1 | x39 | 3 distinct | fnv=ECCB57B34BF4E73C
+FIAT/more/RAW_fiat_open_4taps.sub | 433920000 | Fiat V1 | x28 | 4 distinct | fnv=0D129D9270091CE5
+FIAT/more/RAW_fiat_trunk.sub | 433920000 | Fiat V1 | x44 | 2 distinct | fnv=178396C3D843EADF
+FIAT/more/RAW_fiat_trunk_3holds.sub | 433920000 | Fiat V1 | x41 | 3 distinct | fnv=8A2435F5B8DDF515
+FIAT/more/RAW_panda_open_3holds.sub | 433920000 | Fiat V1 | x42 | 3 distinct | fnv=387056285C326D1D
 FIAT/more/RAW_panda_trunk_4taps.sub | 433920000 | Fiat V1 | x25 | 4 distinct | fnv=FA85C8FADBB5D676
-FIAT/more/Unstable_Fiat_v1.sub | 433920000 | Fiat V1 | x287 | 17 distinct | fnv=8845BE293EE8D50C
-FIAT/more/Unstable_Fiat_v1_2.sub | 433920000 | Fiat V1 | x190 | 11 distinct | fnv=CAA175498E3E0669
-FIAT/more/Unstable_Fiat_v1_3.sub | 433920000 | Fiat V1 | x149 | 5 distinct | fnv=E483D2D399F43E8F
+FIAT/more/Unstable_Fiat_v1.sub | 433920000 | Fiat V1 | x289 | 17 distinct | fnv=95C3B6819A7DAD8C
+FIAT/more/Unstable_Fiat_v1_2.sub | 433920000 | Fiat V1 | x198 | 11 distinct | fnv=26E3A6967192AD2E
+FIAT/more/Unstable_Fiat_v1_3.sub | 433920000 | Fiat V1 | x156 | 5 distinct | fnv=B3EEEDF2A49F3A4E
 FIAT/more/Unstable_Fiat_v1_3.sub | 433920000 | Ford V0 | x1 | 1 distinct | fnv=17D678BD94BC47CF
 FIAT/more/fiat panda RAW trunk.sub | 433920000 | Fiat V1 | x27 | 3 distinct | fnv=8F30EF5850F025CC
 FORD/more/Ford2011_2015_f3.sub | 433920000 | Ford V1 | x3 | 3 distinct | fnv=C104EE500346D4EE
@@ -265,18 +265,18 @@ VAG/more/Audi_a3_2010_full.sub | 434420000 | key | VAG | data=C15F5CB3B0CA3345/8
 VAG/more/Audi_a3_2012_unlock_5times.sub | 434420000 | VAG | x7 | 5 distinct | fnv=FE06BCBDAF70DA38
 VAG/more/Audi_v1_100x_close.sub | 433920000 | Fiat V1 | x365 | 101 distinct | fnv=9B970426C30F04AC
 VAG/more/Audi_v1_100x_trunk.sub | 433920000 | Fiat V1 | x363 | 100 distinct | fnv=6562B0B2AC51FA12
-VAG/more/Audi_v1_105x_close.sub | 433920000 | Fiat V1 | x269 | 37 distinct | fnv=EA273BEFC34FAD40
-VAG/more/Audi_v1_299x_close.sub | 433920000 | Fiat V1 | x253 | 63 distinct | fnv=465C746BE3F1E687
-VAG/more/Audi_v1_309x_close.sub | 433920000 | Fiat V1 | x253 | 65 distinct | fnv=3B201AE0ACFBEF2B
+VAG/more/Audi_v1_105x_close.sub | 433920000 | Fiat V1 | x295 | 37 distinct | fnv=C9F0188736B2314B
+VAG/more/Audi_v1_299x_close.sub | 433920000 | Fiat V1 | x266 | 63 distinct | fnv=38C5F46B025E6743
+VAG/more/Audi_v1_309x_close.sub | 433920000 | Fiat V1 | x256 | 65 distinct | fnv=3DCD6745153CB4BE
 VAG/more/Audi_v1_30x_close.sub | 433920000 | Fiat V1 | x148 | 30 distinct | fnv=9F2AABD7D9A1DE32
 VAG/more/Audi_v1_30x_trunk.sub | 433920000 | Fiat V1 | x147 | 30 distinct | fnv=C7837965FB08BAE6
-VAG/more/Audi_v1_344x_close.sub | 433920000 | Fiat V1 | x1418 | 361 distinct | fnv=BF52B97475E14C49
-VAG/more/Audi_v1_Touareg.sub | 433920000 | Fiat V1 | x96 | 20 distinct | fnv=4D5C0F70180C0ADE
-VAG/more/Audi_v1_TouaregLock.sub | 433920000 | Fiat V1 | x276 | 61 distinct | fnv=69E14AF27F75519C
-VAG/more/Audi_v1_TouaregLock_long.sub | 433920000 | Fiat V1 | x82 | 17 distinct | fnv=F668B544D8D21D80
-VAG/more/Audi_v1_only_close.sub | 433920000 | Fiat V1 | x61 | 13 distinct | fnv=46E728F0104924D9
+VAG/more/Audi_v1_344x_close.sub | 433920000 | Fiat V1 | x1446 | 361 distinct | fnv=EADA165883C05DBB
+VAG/more/Audi_v1_Touareg.sub | 433920000 | Fiat V1 | x99 | 20 distinct | fnv=30E2FABF6B830D10
+VAG/more/Audi_v1_TouaregLock.sub | 433920000 | Fiat V1 | x285 | 61 distinct | fnv=B9681CECC28879C6
+VAG/more/Audi_v1_TouaregLock_long.sub | 433920000 | Fiat V1 | x83 | 17 distinct | fnv=0D464B64AFA5DFE8
+VAG/more/Audi_v1_only_close.sub | 433920000 | Fiat V1 | x62 | 13 distinct | fnv=5705AA48A77EA849
 VAG/more/Audi_v1_only_open.sub | 433920000 | Fiat V1 | x44 | 9 distinct | fnv=F7986D89146F1E2D
-VAG/more/Audi_v1_only_trunk.sub | 433920000 | Fiat V1 | x50 | 11 distinct | fnv=59D6BBF649F4771A
+VAG/more/Audi_v1_only_trunk.sub | 433920000 | Fiat V1 | x52 | 11 distinct | fnv=1A1ADE2031723E58
 VAG/more/Lock_vw.sub | 434420000 | VAG | x4 | 3 distinct | fnv=4CAC70A31F85AF48
 VAG/more/Unlock_vw.sub | 434420000 | VAG | x3 | 2 distinct | fnv=DCD6522503590A81
 VAG/more/VAG_032.sub | 434420000 | key | VAG | data=C0B4B9D110838A13/80 extra=800000000204852B sn=7C8F963 btn=2 cnt=4E4D crc=1 tx=1
@@ -289,9 +289,9 @@ VAG/more/VW_VAG_2.roundtrip.sub | 434420000 | VAG | x10 | 1 distinct | fnv=1DC80
 VAG/more/Vag.sub | 434420000 | VAG | x5 | 3 distinct | fnv=8882CE9B234173BA
 VAG/more/Vag_v4.sub | 434420000 | VAG | x50 | 15 distinct | fnv=68875FBB60E96AD7
 VAG/more/audi_v1.sub | 433920000 | key | refused: no decoder reads "Audi V1" key files (64 bits)
-VAG/more/audi_v1_19641x_unlock.sub | 433920000 | Fiat V1 | x197 | 48 distinct | fnv=F88EEA02B9128A66
+VAG/more/audi_v1_19641x_unlock.sub | 433920000 | Fiat V1 | x198 | 48 distinct | fnv=3C63289C2DE844B1
 VAG/more/audi_v1_2128x_unlock.sub | 433920000 | Fiat V1 | x178 | 53 distinct | fnv=B327596D09FB657A
-VAG/more/audi_v1_3233x_unlock.sub | 433920000 | Fiat V1 | x190 | 45 distinct | fnv=DD172A50EF3D4983
+VAG/more/audi_v1_3233x_unlock.sub | 433920000 | Fiat V1 | x191 | 45 distinct | fnv=0B76F017531D96C9
 VAG/more/audi_v1_4412x_unlock.sub | 433920000 | Fiat V1 | x193 | 60 distinct | fnv=FEBA4043AB045996
 VAG/more/fftr.sub | 434420000 | key | VAG | data=C01E87B3D168B438/80 extra=800000010204FD2B sn=7C8F963 btn=2 cnt=4E50 crc=1 tx=1
 VAG/more/jjjhf.sub | 434420000 | key | VAG | data=C00E8D59ECC90538/80 extra=800000DB01037A47 sn=B4EFE282 btn=4 cnt=5527 crc=1 tx=1

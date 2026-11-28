@@ -47,8 +47,10 @@ startup, and `kat --decode <files|dirs>` (headless; key decodes are printed with
   as Flipper-ARF does but decodes nothing as MARELLI ([fiat_marelli.md](fiat_marelli.md)).
   FoxFW's files for its own ports of five rtl_433 remotes (`Compustar`, `AstroStart 2000`,
   `Audiovox PRO`, `Alps FWB1U545`, `Continental RKE`) load as KAT's rtl_433 ports of them, and
-  those ports save FoxFW's lines; nothing transmits them (FoxFW's encoders for them refuse every
-  file). FoxFW's Alps and Continental files hold less than a received frame, so KAT adds a `Raw`
+  those ports save FoxFW's lines. Compustar, AstroStart 2000 and Audiovox PRO files transmit as
+  FoxFW v2.1.1's replay sends them (its encoders refused every file before); Alps and Continental
+  ones do not (see their pages). FoxFW v2.1.1 also writes a `Data` line with the whole frame for
+  many protocols, which its replay sends; KAT writes it too, and loads its 112-bit Continental files. FoxFW's Alps and Continental files hold less than a received frame, so KAT adds a `Raw`
   line with the whole frame, which FoxFW ignores (see [alps_fwb1u545.md](alps_fwb1u545.md),
   [continental_kr5v2x.md](continental_kr5v2x.md)).
 - **Numbers** (`Frequency`, `Bit`, `TE`, `Cnt` …) are read as every firmware reads them

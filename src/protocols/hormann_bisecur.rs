@@ -394,6 +394,9 @@ impl ProtocolDecoder for HormannBiSecurDecoder {
         let frame = frame_of(decoded)?;
         let mut key = FlipperKey::for_protocol(NAME, BIT_COUNT, be_u64(&frame[..8]));
         key.key_bytes = frame.to_vec();
+        // FoxFW v2.1.1 repeats the frame as `Data`, which its replay sends (Momentum and RogueMaster,
+        // KAT's references here, ignore the line).
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

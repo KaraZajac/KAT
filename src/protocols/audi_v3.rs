@@ -1,5 +1,5 @@
 //! Audi V3 (FoxFW `audi_v3.c`, `AUDI_V3_PROTOCOL_NAME = "Audi V3"`): 2-FSK VAG key fob, 96 bits —
-//! **decode only**, as the reference (its encoder is NULL).
+//! **decode only** (its encoder was NULL until FoxFW v2.1.1, which sends a saved frame back unchanged with its shared `enc_recon_manchester`; KAT does not build these frames).
 //!
 //! Ported from FoxFW (itself a port of the firmware's `audi_v3.c` via KeeLoq-RX `arke_vag.py`).
 //! **Air format** (FM, te ~383 / ~766 µs; flags 433 | 315 | AM | FM): a custom half-bit demodulator,
@@ -365,9 +365,16 @@ impl ProtocolDecoder for AudiV3Decoder {
         }
         let extra = decoded.extra?;
         let mut key = FlipperKey::for_protocol(NAME, DATA_BITS, decoded.data);
-        key.push_u32("Btn", u32::from(decoded.button?));
-        key.push_u32("Cnt", (extra >> 8) as u32 & 0xFF_FFFF);
-        key.push_u32("Chk", (extra & 0xFF) as u32);
+        let (btn, cnt, chk) = (decoded.button?, (extra >> 8) as u32 & 0xFF_FFFF, (extra & 0xFF) as u8);
+        key.push_u32("Btn", u32::from(btn));
+        key.push_u32("Cnt", cnt);
+        key.push_u32("Chk", chk.into());
+        // FoxFW v2.1.1: the whole frame — the button, the 7 hop bytes (Key's low 7), the 24-bit
+        // counter and the check byte — for its replay.
+        let mut frame = vec![btn];
+        frame.extend_from_slice(&decoded.data.to_be_bytes()[1..]);
+        frame.extend_from_slice(&[(cnt >> 16) as u8, (cnt >> 8) as u8, cnt as u8, chk]);
+        key.push_hex_bytes("Data", &frame);
         Some(key)
     }
 }

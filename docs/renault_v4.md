@@ -49,6 +49,8 @@ not reported again until the decoder is reset.
 
 `Protocol: Renault/xHorse V4`, `Bit: 88`, `Key`, `Serial`, `Btn`, `Cnt`, `Data2` (bytes 8 to 10, decimal).
 
+FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT writes it too, in FoxFW's layout, and ignores it on load: `Key`, then `Data2`'s three bytes (11 bytes).
+
 ## Validation
 
 No capture exists. Against the FoxFW C decoder (host oracle) on made-up frames: two valid frames (button `E`

@@ -1125,8 +1125,9 @@ impl App {
             return Ok(());
         }
 
+        // As the presses queued before it leave it (app/tx.rs): a rolling code never goes out twice.
         let capture = match self.captures.iter().find(|c| c.id == id) {
-            Some(c) => c.clone(),
+            Some(c) => tx::capture_as_queued(&self.pending_transmit_queue, c),
             None => {
                 self.last_error = Some(format!("Capture #{:02} not found", id));
                 return Ok(());
@@ -1247,8 +1248,9 @@ impl App {
             return Ok(());
         }
 
+        // As the presses queued before it leave it (app/tx.rs): a rolling code never goes out twice.
         let capture = match self.captures.iter().find(|c| c.id == id) {
-            Some(c) => c.clone(),
+            Some(c) => tx::capture_as_queued(&self.pending_transmit_queue, c),
             None => {
                 self.last_error = Some(format!("Capture #{:02} not found", id));
                 return Ok(());

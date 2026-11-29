@@ -259,8 +259,24 @@ impl Importer<'_> {
                 }
             };
             if let Some((protocol_name, decoded)) = decoded {
-                capture.protocol = Some(protocol_name);
-                set_decode(&mut capture, &decoded);
+                // A capture "Send next code" advanced keeps the frame it had reached: the file holds
+                // that frame's fields, but its recording is the first press, which decodes to the
+                // counter it started from, so the next send repeated a code the car had seen. Kept
+                // only as the same remote's later press (protocol, serial, frame length, and a frame
+                // the protocol counts as advanced): an older KAT's reading of the recording itself
+                // still gives way to today's decoder.
+                let stored = capture.decoded_signal();
+                let later = capture.protocol.as_deref().is_some_and(|p| {
+                    let canonical = |n: &str| crate::saved_fobs::canonical_name(self.protocols, n);
+                    canonical(p) == canonical(&protocol_name)
+                }) && stored.serial.is_some()
+                    && stored.serial == decoded.serial
+                    && stored.data_count_bit == decoded.data_count_bit
+                    && super::tx::advances(self.protocols, &protocol_name, &decoded, &stored);
+                if !later {
+                    capture.protocol = Some(protocol_name);
+                    set_decode(&mut capture, &decoded);
+                }
             }
         }
         super::key_files::fit_encoder_status(self.protocols, &mut capture);
@@ -410,6 +426,48 @@ mod tests {
         assert!(caps.iter().all(|c| c.protocol.is_some()), "no Unknown capture of the whole file");
         assert_eq!(caps.iter().map(|c| c.id).collect::<Vec<_>>(), (1..=15).collect::<Vec<_>>());
         assert_eq!(caps[0].source_file.as_deref(), Some("KIA/Kia3_5cl_5op_5tr.sub"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A `.fob` of a capture "Send next code" advanced imports at the frame it had reached: its
+    /// recording is the first press, which decodes to the counter it started from (the import took
+    /// that, and the next send repeated a code the car had seen). A capture never sent still takes
+    /// today's decode of its recording.
+    #[test]
+    fn an_advanced_fob_keeps_its_rolling_code() {
+        use super::super::tx::{advances, sent_frame, store_sent_frame};
+        crate::protocols::keys::load_keystore_from_embedded();
+        let src = Path::new("IMPORTS/KIA/Kia3_5cl_5op_5tr.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (run from crate root)");
+            return;
+        }
+        let (mut reg, mut caps, mut next) = (ProtocolRegistry::new(), Vec::new(), 1u32);
+        importer(&mut reg, &mut caps, &mut next, true).import(src);
+        let first = caps[0].clone();
+        let protocol = first.protocol.clone().unwrap();
+        // Three presses of "Send next code", kept on the capture as the app keeps them.
+        let mut c = first.clone();
+        for _ in 0..3 {
+            let from = DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
+            let upload = reg.get(&protocol).unwrap().encode_next(&from).unwrap();
+            let sent = sent_frame(&mut reg, &protocol, &from, from.button.unwrap_or(0), &upload).unwrap();
+            assert!(advances(&reg, &protocol, &from, &sent));
+            store_sent_frame(&mut c, &sent);
+        }
+        assert_ne!(c.counter, first.counter);
+        let dir = scratch("advanced-fob");
+        let (advanced, original) = (dir.join("advanced.fob"), dir.join("original.fob"));
+        crate::export::fob::export_fob(&c, &advanced, true, None).unwrap();
+        crate::export::fob::export_fob(&first, &original, true, None).unwrap();
+        let (mut again, mut next) = (Vec::new(), 100u32);
+        let mut imp = importer(&mut reg, &mut again, &mut next, true);
+        for p in [&advanced, &original] {
+            let text = std::fs::read_to_string(p).unwrap();
+            assert_eq!(imp.import_fob(p, &text), FileImport::Added(1));
+        }
+        assert_eq!(again[0].decoded_signal(), c.decoded_signal(), "the frame it had reached");
+        assert_eq!(again[1].decoded_signal(), first.decoded_signal(), "never sent: its recording's decode");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

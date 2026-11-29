@@ -281,8 +281,9 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
         if paths.is_empty() {
             return Err("--keeloq-bf needs at least one file or directory".to_string());
         }
-        if decode.is_some() || opts.iq.is_some() || all || verbose {
-            return Err("--keeloq-bf cannot be combined with --decode, --iq, --all or --verbose".to_string());
+        // --jlr-recover too: its paths went into this list and the JLR search was dropped.
+        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose {
+            return Err("--keeloq-bf cannot be combined with --decode, --jlr-recover, --iq, --all or --verbose".to_string());
         }
         if show {
             return Err("--show is a --jlr-recover option".to_string());
@@ -844,6 +845,10 @@ mod cli_tests {
         );
         assert!(parse_args(args(&["--keeloq-bf", "x", "--type", "5"])).is_err());
         assert!(parse_args(args(&["--keeloq-bf", "x", "--decode", "y"])).is_err());
+        // Both searches at once is an argument error in either order (it ran the KeeLoq search alone).
+        for a in [&["--keeloq-bf", "a.sub", "--jlr-recover", "b.sub"], &["--jlr-recover", "b.sub", "--keeloq-bf", "a.sub"]] {
+            assert!(parse_args(args(a)).unwrap_err().contains("--jlr-recover"), "{a:?}");
+        }
         assert!(parse_args(args(&["--save"])).is_err());
         assert!(parse_args(args(&["--all"])).is_err());
         assert!(parse_args(args(&["--iq", "x.cs8", "--decode", "y.sub"])).is_err());

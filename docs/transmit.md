@@ -250,6 +250,16 @@ autosave keeps it, so the next press, or the next session, sends the code after;
 (`.fob`, Flipper key file) carry the advanced state. Up to v1.6.0 every press sent the same frame, and a
 remote made with `:new` worked once after pairing.
 
+- **Presses queued before the first went out** (`:lock 1 1`, Enter held in Send button…) each continue from
+  the one queued before them, so they send successive codes; up to v1.34.1 they were all encoded from the
+  capture and sent one code several times, which a car ignores. The capture still takes each frame only as
+  it goes out.
+- **A `.fob` of an advanced capture imports at the frame it had reached.** Its recorded pulses are the first
+  press, which decode to the counter the capture started from; up to v1.34.1 the import took that decode,
+  and the next press sent a code the car had already seen. The file's frame is kept when it is the same
+  remote's later press (same protocol, serial and frame length, a counter the protocol counts as advanced);
+  otherwise today's decode of the recording wins, as for any `.fob` an older KAT wrote.
+
 - Only rolling codes change (the counter moved). Fixed codes keep their capture, also after Send button…; so
   do encoders that replay the captured frame because no key verifies it (Fiat V0, and Fiat V1 / V2 and
   Renault V1 without a verified key send it byte for byte, as the references do; a key saved in

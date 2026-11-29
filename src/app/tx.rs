@@ -140,6 +140,20 @@ pub(super) fn store_sent_frame(capture: &mut Capture, sent: &DecodedSignal) {
 /// The transmit queue (first in, first out).
 pub(super) type TransmitQueue = VecDeque<PendingTransmit>;
 
+/// `capture` as its next press is encoded from: its own frame, or the last one queued for it that
+/// has not gone out yet. Two presses queued before the first went out (`:lock 1 1`, Enter held in
+/// "Send button…") were both encoded from the capture and sent one rolling code twice, which a car
+/// ignores; each one now continues from the one queued before it. The capture itself still takes a
+/// frame only once it went out ([store_sent_frame]).
+pub(super) fn capture_as_queued(queue: &TransmitQueue, capture: &Capture) -> Capture {
+    let mut c = capture.clone();
+    let queued = queue.iter().rev().find_map(|t| t.advance.as_ref().filter(|(id, _)| *id == capture.id));
+    if let Some((_, sent)) = queued {
+        store_sent_frame(&mut c, sent);
+    }
+    c
+}
+
 /// "47 dB + amp" / "30 dB".
 pub fn tx_power_label(vga_gain: u32, amp: bool) -> String {
     format!("{vga_gain} dB{}", if amp { " + amp" } else { "" })
@@ -535,6 +549,47 @@ mod tests {
             let sent = [lock, unlock].concat();
             assert!(sent.windows(2).all(|w| w[0] != w[1]) && Some(sent[0]) != start, "{file}: {start:X?} → {sent:X?}");
         }
+    }
+
+    /// Presses queued before the first went out (`:lock 1 1`, Enter held in "Send button…") send
+    /// successive codes: each is encoded from the frame queued before it, not from the capture
+    /// (they all sent the same code, and a car ignores a code it has seen). The capture takes each
+    /// frame only as it goes out, and other captures are not touched.
+    #[test]
+    fn queued_presses_send_successive_codes() {
+        use crate::capture::ButtonCommand;
+        crate::protocols::keys::load_keystore_from_embedded();
+        let mut reg = ProtocolRegistry::new();
+        let path = std::path::Path::new("IMPORTS/KIA/KIA V5 N3.sub");
+        let Ok(crate::export::flipper::SubContent::Key(key)) = crate::export::flipper::read_sub(path) else {
+            eprintln!("Skip: {path:?} not found (run from crate root)");
+            return;
+        };
+        let mut c = crate::export::flipper::capture_from_key(&key, &reg, 7).unwrap();
+        let before = c.clone();
+        let protocol = c.protocol.clone().unwrap();
+        let lock = ButtonCommand::Lock.code();
+        let mut queue = TransmitQueue::new();
+        let mut counters = Vec::new();
+        for _ in 0..3 {
+            let from = DecodedSignal { encoder_capable: true, ..capture_as_queued(&queue, &c).decoded_signal() };
+            let upload = reg.get(&protocol).unwrap().encode(&from, lock).unwrap();
+            let sent = sent_frame(&mut reg, &protocol, &from, lock, &upload).filter(|s| advances(&reg, &protocol, &from, s)).unwrap();
+            counters.push(sent.counter.unwrap());
+            let advance = Some((c.id, sent));
+            queue.push_back(PendingTransmit { signal: upload, frequency: c.frequency, modulation: TxModulation::Ook, advance });
+        }
+        assert!(counters.windows(2).all(|w| w[0] != w[1]), "{counters:X?}");
+        assert_eq!(c.decoded_signal(), before.decoded_signal(), "nothing went out yet");
+        let mut other = before.clone();
+        other.id = 8;
+        assert_eq!(capture_as_queued(&queue, &other).decoded_signal(), other.decoded_signal());
+        // They go out in order; the capture ends on the last one, and continues from it.
+        while let Some(t) = queue.pop_front() {
+            store_sent_frame(&mut c, &t.advance.unwrap().1);
+        }
+        assert_eq!(c.counter, counters.last().copied());
+        assert_eq!(capture_as_queued(&queue, &c).decoded_signal(), c.decoded_signal());
     }
 
     /// VW-1 counts no presses: its rolling state is the register (`extra`). Lock, Lock, Unlock from

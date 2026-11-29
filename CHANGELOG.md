@@ -2,6 +2,23 @@
 
 All notable changes to KAT are documented here.
 
+## [1.34.2] - 2026-11-28
+
+"Send next code" never sends one code twice, and two fixes around the JLR key search.
+
+### Fixed
+
+- **Presses queued before the first went out sent one code several times** (`:lock 1 1`, Enter held in Send
+  button…): each was encoded from the capture, which takes a frame only once it goes out, and a car ignores a code it
+  has seen. Each now continues from the press queued before it ([docs/transmit.md](docs/transmit.md)).
+- **A `.fob` of a capture "Send next code" had advanced imported at its first press**: the import re-read the
+  recording, which is the first press, and took its counter, so the next send repeated a code the car had seen. The
+  file's frame is kept when it is the same remote's later press.
+- **Quitting during "Recover key (JLR)"** asks first, as during the KeeLoq and HiTag2 searches (it threw the search
+  away).
+- **`--keeloq-bf` with `--jlr-recover`** is an argument error (exit 2): it ran the KeeLoq search alone, over both
+  files.
+
 ## [1.34.1] - 2026-11-28
 
 Fixes from a hunt for bugs through KAT's flows, files and radios.

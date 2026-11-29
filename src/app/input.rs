@@ -559,6 +559,10 @@ impl App {
         if self.hitag2_bf_job.is_some() {
             jobs.push("the HiTag2 key search".to_string());
         }
+        // "Recover key (JLR)" runs about a minute: `q` threw it away without a word.
+        if self.jlr_bf_job.is_some() {
+            jobs.push("the JLR key search".to_string());
+        }
         // An autobf search (well under a second) is not worth a prompt.
         if self.psa_recover_job.as_ref().is_some_and(|j| !j.auto) {
             jobs.push("the PSA key search".to_string());

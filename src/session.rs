@@ -61,7 +61,10 @@ impl SessionPaths {
     pub fn in_dir(config_dir: &Path) -> Self {
         Self {
             file: config_dir.join(SESSION_FILE),
-            tmp: config_dir.join(format!("{}.tmp", SESSION_FILE)),
+            // This process's own: with one fixed name, a second KAT (a TUI and a `kat --iq`)
+            // removed the first one's temp file mid-write, and a half-written file could become
+            // session.json.
+            tmp: config_dir.join(format!("{}.tmp.{}", SESSION_FILE, std::process::id())),
             backup: config_dir.join(SESSION_BACKUP),
         }
     }
@@ -172,16 +175,40 @@ pub fn write_session_atomic(paths: &SessionPaths, snapshot: &SessionSnapshot) ->
     Ok(())
 }
 
-/// Delete the session file, its temp file and its backup (`:clear`).
+/// Delete the session file, its temp files and its backup (`:clear`). The temp files are this
+/// process's and any other left beside it (`session.json.tmp` of an older KAT, `.tmp.<pid>` of one
+/// killed mid-write): they hold captures too.
 pub fn remove_session_files(paths: &SessionPaths) -> io::Result<()> {
     remove_if_exists(&paths.file)?;
     remove_if_exists(&paths.tmp)?;
+    if let Some(dir) = paths.file.parent() {
+        let tmp = format!("{SESSION_FILE}.tmp");
+        let is_temp = |name: &str| {
+            name == tmp
+                || name
+                    .strip_prefix(tmp.as_str())
+                    .and_then(|r| r.strip_prefix('.'))
+                    .is_some_and(|pid| !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()))
+        };
+        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+            if entry.file_name().to_str().is_some_and(is_temp) {
+                remove_if_exists(&entry.path())?;
+            }
+        }
+    }
     remove_if_exists(&paths.backup)
 }
 
 /// Move the session file to the backup name (replacing an older backup).
 pub fn backup_session(paths: &SessionPaths) -> io::Result<()> {
     fs::rename(&paths.file, &paths.backup)
+}
+
+/// A loaded session with nothing to restore and nothing this version failed to read: no prompt,
+/// and the file may be replaced. One whose captures this version could not read (a newer KAT's)
+/// must be kept instead.
+pub fn nothing_to_restore(s: &LoadedSession) -> bool {
+    s.captures.is_empty() && s.skipped == 0 && s.version <= SESSION_VERSION
 }
 
 /// True if any session file (current or backup) exists.
@@ -665,8 +692,16 @@ mod tests {
         assert!(paths.backup.exists() && !paths.file.exists());
         write_session_atomic(&paths, &SessionSnapshot::new(&[full_capture(2)], 3, 0)).unwrap();
         assert!(session_files_exist(&paths));
+        // Temp files another KAT left (killed mid-write; an older KAT's name) go too; others stay.
+        let others = [dir.join("session.json.tmp"), dir.join("session.json.tmp.4242")];
+        let keep = [dir.join("session.json.tmp.notes"), dir.join("config.ini")];
+        for f in others.iter().chain(&keep) {
+            fs::write(f, b"x").unwrap();
+        }
         remove_session_files(&paths).unwrap();
         assert!(!session_files_exist(&paths));
+        assert!(others.iter().all(|f| !f.exists()));
+        assert!(keep.iter().all(|f| f.exists()));
         remove_session_files(&paths).unwrap(); // idempotent
         let _ = fs::remove_dir_all(&dir);
     }
@@ -705,6 +740,17 @@ mod tests {
             "tx_profile": {"deviation_hz": 47600}}]}"#;
         let s = parse_session(newer).unwrap();
         assert_eq!((s.version, s.captures.len(), s.next_capture_id), (99, 1, 3));
+        assert!(!nothing_to_restore(&s));
+
+        // Nothing at all this version can read (a newer capture form): kept, not replaced by an
+        // empty session (it used to count as "nothing to restore", and the exit save erased it).
+        let unreadable = r#"{"format": "kat-session", "version": 2, "next_capture_id": 3,
+            "captures": [{"id": 1, "status": {"Future": 1}}, {"id": 2, "timestamp": 7}]}"#;
+        let s = parse_session(unreadable).unwrap();
+        assert!(s.captures.is_empty() && s.skipped == 2, "{} parsed, {} skipped", s.captures.len(), s.skipped);
+        assert!(!nothing_to_restore(&s));
+        let empty = r#"{"format": "kat-session", "version": 1, "next_capture_id": 1, "captures": []}"#;
+        assert!(nothing_to_restore(&parse_session(empty).unwrap()));
     }
 
     #[test]

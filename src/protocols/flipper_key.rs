@@ -107,7 +107,9 @@ pub fn flipper_u32(text: &str) -> Option<u32> {
     if s.starts_with(['+', '-']) {
         return None;
     }
-    let prefixed = s.len() >= 2 && (s[..2].eq_ignore_ascii_case("0x") || s[..2].eq_ignore_ascii_case("0b"));
+    // By bytes: `s[..2]` panicked on a value that starts with a multi-byte character (`Bit: €`),
+    // and the file crashed KAT on every start while it stayed in the import folder.
+    let prefixed = s.as_bytes().get(..2).is_some_and(|p| p.eq_ignore_ascii_case(b"0x") || p.eq_ignore_ascii_case(b"0b"));
     let (rest, lone_zero_ok) = if prefixed {
         (&s[2..], false)
     } else if let Some(r) = s.strip_prefix('0') {
@@ -416,9 +418,13 @@ mod tests {
             ("0190", Some(190)), ("0", Some(0)), ("00", Some(0)), ("400abc", Some(400)), ("400 500", Some(400)),
             (" 7 ", Some(7)), ("0x", None), ("abc", None), ("", None), ("-5", None), ("+5", None),
             ("4294967295", Some(u32::MAX)), ("4294967296", None),
+            // A value that starts with a multi-byte character is no number (it panicked).
+            ("€", None), ("😀", None), ("—5", None), ("1²", Some(1)), ("0€", Some(0)),
         ] {
             assert_eq!(flipper_u32(text), want, "{text:?}");
         }
+        // Such a file loads or is refused; it no longer crashes KAT.
+        let _ = FlipperKey::parse("Frequency: €\nProtocol: Princeton\nBit: 😀\nKey: 00 00 00 00 00 95 D5 D4\n");
         let k = FlipperKey::parse("Frequency: 0x433920000\nProtocol: Princeton\nBit: 0x24\nKey: 00 00 00 00 00 95 D5 D4\nTE: 0x190\n").unwrap();
         assert_eq!((k.frequency, k.bits, k.u32_field("TE")), (433_920_000, 24, Some(190)));
     }

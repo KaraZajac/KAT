@@ -262,7 +262,9 @@ pub fn collect_kia_v3_v4_bits(
                         is_v3_sync = true;
                         raw_bits = [0; 32];
                     } else if is_short && duration_diff!(te_last, TE_SHORT) < TE_DELTA {
-                        header_count += 1;
+                        // As the decoder counts (wrapping): a stored capture with more than
+                        // 65 535 preamble periods panicked in a debug build.
+                        header_count = header_count.wrapping_add(1);
                     } else if is_very_long {
                         step = DecoderStep::Reset;
                     }

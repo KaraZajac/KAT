@@ -176,12 +176,20 @@ fn file_hint(path: &str) -> String {
 }
 
 /// The value of `--flag value` or `--flag=value`.
-fn flag_value(inline: Option<String>, rest: &mut impl Iterator<Item = String>, flag: &str) -> Result<String, String> {
-    inline.or_else(|| rest.next()).ok_or_else(|| format!("{flag} needs a value"))
+fn flag_value(inline: Option<String>, rest: &mut impl Iterator<Item = std::ffi::OsString>, flag: &str) -> Result<String, String> {
+    match inline {
+        Some(v) => Ok(v),
+        None => {
+            let v = rest.next().ok_or_else(|| format!("{flag} needs a value"))?;
+            v.into_string().map_err(|v| format!("{flag} {}: not valid UTF-8 text", v.to_string_lossy()))
+        }
+    }
 }
 
-/// Minimal argument parser (no extra crate needed for three flags).
-fn parse_args(args: impl IntoIterator<Item = String>) -> Result<CliAction, String> {
+/// Minimal argument parser (no extra crate needed for three flags). The arguments are OS strings:
+/// a path after `--decode`, `--keeloq-bf` or `--jlr-recover` may be any bytes the system allows (a
+/// Latin-1 file name); everything else must be UTF-8 (`std::env::args` panicked on such a name).
+fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) -> Result<CliAction, String> {
     let mut opts = CliOptions::default();
     let mut decode: Option<Vec<std::path::PathBuf>> = None;
     let mut keeloq_bf: Option<Vec<std::path::PathBuf>> = None;
@@ -191,8 +199,18 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<CliAction, Strin
     let mut show = false;
     let mut all = false;
     let mut verbose = false;
-    let mut it = args.into_iter();
-    while let Some(arg) = it.next() {
+    let mut it = args.into_iter().map(Into::into);
+    while let Some(raw) = it.next() {
+        let arg: String = match raw.into_string() {
+            Ok(arg) => arg,
+            Err(raw) => match decode.as_mut().or(keeloq_bf.as_mut()).or(jlr_recover.as_mut()) {
+                Some(paths) => {
+                    paths.push(std::path::PathBuf::from(raw));
+                    continue;
+                }
+                None => return Err(format!("{}: not valid UTF-8 text", raw.to_string_lossy())),
+            },
+        };
         // Paths after --decode / --keeloq-bf / --jlr-recover (up to the next flag).
         if let Some(paths) = decode.as_mut().or(keeloq_bf.as_mut()).or(jlr_recover.as_mut()) {
             if !arg.starts_with('-') {
@@ -317,10 +335,10 @@ impl Drop for TerminalGuard {
 
 fn main() -> Result<()> {
     // KAT's SoapySDR helper (src/radio/soapy): a process of its own, started by KAT, never a TUI.
-    if std::env::args().nth(1).as_deref() == Some(radio::SOAPY_HELPER_FLAG) {
-        std::process::exit(radio::soapy_helper_main(std::env::args().skip(2)));
+    if std::env::args_os().nth(1).is_some_and(|a| a == radio::SOAPY_HELPER_FLAG) {
+        std::process::exit(radio::soapy_helper_main(std::env::args_os().skip(2).map(|a| a.to_string_lossy().into_owned())));
     }
-    let cli = match parse_args(std::env::args().skip(1)) {
+    let cli = match parse_args(std::env::args_os().skip(1)) {
         Ok(CliAction::Run(opts)) => opts,
         Ok(CliAction::Decode(opts)) => std::process::exit(headless::run(&opts)),
         Ok(CliAction::KeeloqBf(opts)) => {
@@ -753,6 +771,22 @@ fn run_app<B: ratatui::backend::Backend>(terminal: &mut Terminal<B>, app: &mut A
 #[cfg(test)]
 mod cli_tests {
     use super::*;
+
+    /// A file name that is not UTF-8 (Latin-1 `café.sub`): kept as a path after `--decode`;
+    /// elsewhere an error, not the panic of `std::env::args`.
+    #[cfg(unix)]
+    #[test]
+    fn arguments_that_are_not_utf8() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+        let latin1 = OsString::from_vec(b"caf\xe9.sub".to_vec());
+        match parse_args(vec![OsString::from("--decode"), latin1.clone()]) {
+            Ok(CliAction::Decode(o)) => assert_eq!(o.paths, vec![std::path::PathBuf::from(latin1.clone())]),
+            other => panic!("{other:?}"),
+        }
+        assert!(parse_args(vec![OsString::from("--freq"), latin1.clone()]).unwrap_err().contains("not valid UTF-8"));
+        assert!(parse_args(vec![latin1]).unwrap_err().contains("not valid UTF-8"));
+    }
 
     fn args(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| s.to_string()).collect()

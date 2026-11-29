@@ -29,6 +29,10 @@ pub(super) struct InputState {
     /// retarget it) and its highlighted action (kept when the list changes under it).
     menu_capture: Option<u32>,
     menu_action: Option<SignalAction>,
+    /// The highlighted action left the list while the menu was open (a key search ended, …):
+    /// Enter does nothing until the highlight is moved, so it never runs the row that took its
+    /// place (with a transmitter that is Replay).
+    menu_disarmed: bool,
     /// Captures the last delete removed, with their positions in the list then (`u`).
     undo: Vec<(usize, Capture)>,
     /// Transmissions run since the queue was last empty ("Transmitting 3/20…").
@@ -299,9 +303,15 @@ fn restore_at<T>(list: &mut Vec<T>, removed: Vec<(usize, T)>) {
 
 
 /// The row to highlight in a (possibly changed) action list: the remembered action's, else the
-/// first (never the neighbour that slid under the highlight, such as "Delete Signal").
-fn highlight_row(actions: &[SignalAction], remembered: Option<SignalAction>) -> usize {
-    remembered.and_then(|a| actions.iter().position(|&b| b == a)).unwrap_or(0)
+/// first (never the neighbour that slid under the highlight, such as "Delete Signal"); and whether
+/// the remembered action is gone from the list (the menu is then disarmed: Enter must not run
+/// whatever row 0 now is).
+fn highlight_row(actions: &[SignalAction], remembered: Option<SignalAction>) -> (usize, bool) {
+    match remembered.map(|a| actions.iter().position(|&b| b == a)) {
+        Some(Some(row)) => (row, false),
+        Some(None) => (0, true),
+        None => (0, false),
+    }
 }
 
 // ── Overlays, forms, paths ───────────────────────────────────────────────────
@@ -836,6 +846,13 @@ impl App {
         self.input_mode = InputMode::SignalMenu;
         self.signal_menu_index = 0;
         self.input.menu_action = self.available_signal_actions().first().copied();
+        self.input.menu_disarmed = false;
+    }
+
+    /// The signal menu's highlighted action left the list: no row is highlighted and Enter waits
+    /// for a move ([InputState::menu_disarmed]).
+    pub fn signal_menu_disarmed(&self) -> bool {
+        self.input.menu_disarmed
     }
 
     /// Up (`down` false) / Down in the signal menu.
@@ -845,6 +862,7 @@ impl App {
         self.signal_menu_index =
             if down { (self.signal_menu_index + 1).min(last) } else { self.signal_menu_index.saturating_sub(1) };
         self.input.menu_action = actions.get(self.signal_menu_index).copied();
+        self.input.menu_disarmed = false;
     }
 
     /// Every tick while the menu is open: close it when its capture is gone, and keep the highlight
@@ -860,8 +878,12 @@ impl App {
             return;
         }
         let actions = self.available_signal_actions();
-        self.signal_menu_index = highlight_row(&actions, self.input.menu_action);
-        self.input.menu_action = actions.get(self.signal_menu_index).copied();
+        let (row, gone) = highlight_row(&actions, self.input.menu_action);
+        self.signal_menu_index = row;
+        self.input.menu_action = actions.get(row).copied();
+        if gone {
+            self.input.menu_disarmed = true;
+        }
     }
 
     // ── Forms ──
@@ -1323,10 +1345,12 @@ mod tests {
         use SignalAction::*;
         let before = [CancelKeyRecovery, Replay, ExportFob, ExportFlipper, Analyze, Delete];
         let after = [Replay, ExportFob, ExportFlipper, Analyze, Delete];
-        assert_eq!(highlight_row(&before, Some(ExportFlipper)), 3);
-        assert_eq!(highlight_row(&after, Some(ExportFlipper)), 2, "the row moved up with its action");
-        assert_eq!(highlight_row(&after, Some(CancelKeyRecovery)), 0, "gone: the top, not a neighbour");
-        assert_eq!(highlight_row(&after, None), 0);
+        assert_eq!(highlight_row(&before, Some(ExportFlipper)), (3, false));
+        assert_eq!(highlight_row(&after, Some(ExportFlipper)), (2, false), "the row moved up with its action");
+        // Gone: the top, not a neighbour, and disarmed: the top is Replay here, and the Enter the
+        // user meant for the action that left must not transmit.
+        assert_eq!(highlight_row(&after, Some(CancelKeyRecovery)), (0, true));
+        assert_eq!(highlight_row(&after, None), (0, false));
     }
 
     #[test]

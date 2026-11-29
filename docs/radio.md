@@ -247,6 +247,10 @@ frequency; `rx<target>Hz` tells `:iq` which channel to decode:
 kat_433670000Hz_2000000sps_rx433920000Hz_20261104-153000.cs8
 ```
 
+A name of your own (`:record zafira`) says none of that, so KAT writes `zafira.TXT` beside the
+recording, in a PortaPack's form (`center_frequency=`, `sample_rate=`) with `target_frequency=` added:
+`:iq` reads it, and decodes the recording on the channel it was made for.
+
 A recording never replaces a file: a name in use gets `_2`, `_3`, … before the extension. The
 extension always names the device's format, because `:iq` and other tools read the samples by it: a
 wrong IQ extension is replaced (`:record x.cu8` on a HackRF writes `x.cs8`) and any other one is kept
@@ -346,7 +350,9 @@ HackRF with transmit.
 A SoapySDR radio works as an RTL-SDR in KAT: receive only, one gain (the VGA value, `:vga`, taken
 into the radio's range; the header's "Gain:20"), offset tuning, hopping, `:record` (complex float
 samples, `.cf32`). KAT asks for 2 MS/s; a radio without that rate runs at the lowest it has above
-it up to 10 MS/s (an Airspy R2 at 2.5 MS/s, a Mini at 3 MS/s), else the highest below. After a
+it up to 10 MS/s (an Airspy R2 at 2.5 MS/s, a Mini at 3 MS/s), else the highest below. `:record`
+waits until the radio has said its rate, a moment after receiving starts, as the file's name carries
+it. After a
 retune the helper drops 20 ms of samples, which the radio may still hold from the old frequency.
 `:radios` shows each by SoapySDR's label ("AirSpy One [a74068c8…]"), and its `serial` names it in a
 `[radio.soapy.<serial>]` section. Checked with a SoapySDR module made for the test, which streams a

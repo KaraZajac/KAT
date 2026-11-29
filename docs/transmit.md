@@ -177,6 +177,12 @@ receiver that listens on the remote's channels does not hear that: a Ford V1 rem
 offset includes the receiving radio's frequency error, which cancels when the same radio transmits; another
 radio adds the difference of the two (a few kHz for a HackRF, up to some 25 kHz for an RTL-SDR without a TCXO).
 
+KAT transmits only between 300 and 928 MHz, the band `:freq` and `default_frequency` accept. A capture from a file
+goes out on the frequency the file names, and a typo there (`Frequency: 43392000`, a digit short) would key the
+radio at 43 MHz: the transmission is refused instead, nothing advances, and the status line says "Transmit failed:
+not sending at 43.392 MHz: KAT transmits only between 300 and 928 MHz (is the capture's frequency right?)". KAT
+Mobile does the same.
+
 ## Copies per press
 
 A Flipper encoder builds one upload and its TX loop sends it `encoder.repeat` times; most encoders read a key

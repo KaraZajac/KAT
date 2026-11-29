@@ -93,7 +93,7 @@ pub fn render_signal_menu(frame: &mut Frame, app: &App) {
 
     // Add action items (only available actions are shown)
     for (i, action) in actions.iter().enumerate().skip(start).take(visible) {
-        let selected = i == app.signal_menu_index;
+        let selected = i == app.signal_menu_index && !app.signal_menu_disarmed();
         let style = if selected {
             theme::HIGHLIGHT
         } else {

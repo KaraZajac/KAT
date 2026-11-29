@@ -243,7 +243,7 @@ fn remember(uid: u32, record: Record) {
 pub fn load(config_dir: &Path) -> Option<String> {
     *CONFIG_DIR.write().unwrap_or_else(|e| e.into_inner()) = Some(config_dir.to_path_buf());
     let path = config_dir.join(FILE_NAME);
-    let text = std::fs::read_to_string(&path).ok()?;
+    let text = String::from_utf8_lossy(&std::fs::read(&path).ok()?).into_owned();
     let mut keys = 0;
     {
         let mut db = DB.write().unwrap_or_else(|e| e.into_inner());
@@ -309,10 +309,15 @@ pub fn save_key(config_dir: &Path, uid: u32, key: [u8; 6], epoch: u32) -> std::i
         out.push_str(&format_line(uid, &record));
     }
     std::fs::create_dir_all(config_dir)?;
-    // Written next to it with owner-only permissions and renamed over it (`hitag2_keys.txt.tmp`).
-    let tmp = config_dir.join(format!("{FILE_NAME}.tmp"));
-    write_owner_only(&tmp, out.as_bytes())?;
-    std::fs::rename(&tmp, &path)?;
+    // Written next to it with owner-only permissions and renamed over it, under this process's own
+    // temp name (`hitag2_keys.txt.tmp.<pid>`): with one name, a second KAT saving a key at the same
+    // time removed this one's file mid-write. Not left behind when the write fails.
+    let tmp = config_dir.join(format!("{FILE_NAME}.tmp.{}", std::process::id()));
+    let saved = write_owner_only(&tmp, out.as_bytes()).and_then(|()| std::fs::rename(&tmp, &path));
+    if saved.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    saved?;
     Ok(path)
 }
 

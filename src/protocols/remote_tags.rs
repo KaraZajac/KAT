@@ -148,7 +148,7 @@ fn remember(uid: u32, tag: Option<RemoteTag>) {
 pub fn load(config_dir: &Path) -> Option<String> {
     *CONFIG_DIR.write().unwrap_or_else(|e| e.into_inner()) = Some(config_dir.to_path_buf());
     let path = config_dir.join(FILE_NAME);
-    let text = std::fs::read_to_string(&path).ok()?;
+    let text = String::from_utf8_lossy(&std::fs::read(&path).ok()?).into_owned();
     let mut tags = 0;
     {
         let mut db = DB.write().unwrap_or_else(|e| e.into_inner());
@@ -206,9 +206,13 @@ pub fn set_tag(config_dir: &Path, uid: u32, tag: Option<RemoteTag>) -> std::io::
         }
     }
     std::fs::create_dir_all(config_dir)?;
-    let tmp = config_dir.join(format!("{FILE_NAME}.tmp"));
-    std::fs::write(&tmp, out)?;
-    std::fs::rename(&tmp, &path)?;
+    // This process's own temp name, as hitag2_keys.txt's; not left behind when the write fails.
+    let tmp = config_dir.join(format!("{FILE_NAME}.tmp.{}", std::process::id()));
+    let saved = std::fs::write(&tmp, out).and_then(|()| std::fs::rename(&tmp, &path));
+    if saved.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    saved?;
     Ok(path)
 }
 

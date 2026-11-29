@@ -132,12 +132,17 @@ pub fn parse_name_hints(name: &str) -> NameHints {
 /// "433.92 mhz", "433920k", "433920000", "433920000Hz"). A bare number is MHz below 10 000, else
 /// Hz. None outside 24 MHz–4.29 GHz (what a u32 in Hz holds).
 pub fn parse_frequency_arg(s: &str) -> Option<u32> {
-    let t: String = s.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_ascii_lowercase();
+    // Spaces around the value and before its unit, never inside the number: removing them all
+    // read `:freq 433.92 315` as 433.92315 MHz.
+    let t = s.trim().to_ascii_lowercase();
     let units = [("ghz", 1e9), ("mhz", 1e6), ("khz", 1e3), ("hz", 1.0), ("g", 1e9), ("m", 1e6), ("k", 1e3)];
     let (num, scale) = units
         .iter()
-        .find_map(|&(unit, scale)| t.strip_suffix(unit).map(|n| (n, Some(scale))))
+        .find_map(|&(unit, scale)| t.strip_suffix(unit).map(|n| (n.trim_end(), Some(scale))))
         .unwrap_or((t.as_str(), None));
+    if num.chars().any(char::is_whitespace) {
+        return None;
+    }
     let v: f64 = num.parse().ok()?;
     let hz = v * scale.unwrap_or(if v < 10_000.0 { 1e6 } else { 1.0 });
     (24e6..=7.25e9).contains(&hz).then(|| hz.round()).filter(|&hz| hz <= f64::from(u32::MAX)).map(|hz| hz as u32)
@@ -169,7 +174,9 @@ const SIDECAR_MAX_BYTES: u64 = 4096;
 /// `metadata_file.cpp`): lines `center_frequency=<Hz>` and `sample_rate=<S/s>`, decimal. Other
 /// lines (its `latitude`, `longitude`, …), values that are not a number above 0 and a centre below
 /// 24 MHz are ignored; a byte-order mark (the file saved again by an editor) is skipped. The rate
-/// is kept as written: [IqFileSpec::resolve] refuses one the pipeline cannot use.
+/// is kept as written: [IqFileSpec::resolve] refuses one the pipeline cannot use. KAT adds
+/// `target_frequency=<Hz>` to the ones it writes (a user-named `:record`, `recorder::write_recording_sidecar`):
+/// the channel the recording was made for, which is not the centre.
 pub fn parse_sidecar(text: &str) -> NameHints {
     let mut hints = NameHints::default();
     for line in text.trim_start_matches('\u{feff}').lines() {
@@ -178,6 +185,7 @@ pub fn parse_sidecar(text: &str) -> NameHints {
         match key.trim() {
             "center_frequency" if value >= MIN_SIDECAR_CENTRE => hints.centre = Some(value),
             "sample_rate" => hints.rate = Some(value),
+            "target_frequency" if value >= MIN_SIDECAR_CENTRE => hints.target = Some(value),
             _ => {}
         }
     }
@@ -223,9 +231,12 @@ impl IqFileSpec {
         let side = sidecar_hints(&path);
         let hints = parse_name_hints(name);
         let centre = freq.or(side.centre).or(hints.centre).unwrap_or(default_freq);
-        // A KAT recording names its target relative to its centre; keep that offset.
-        let target = match (hints.centre, hints.target) {
-            (Some(c), Some(t)) => (centre as i64 + t as i64 - c as i64).clamp(1, u32::MAX as i64) as u32,
+        // A KAT recording names its target relative to its centre (in its name, or in the
+        // sidecar of a recording the user named); keep that offset.
+        let target = match (side.centre, side.target, hints.centre, hints.target) {
+            (Some(c), Some(t), _, _) | (_, _, Some(c), Some(t)) => {
+                (centre as i64 + t as i64 - c as i64).clamp(1, u32::MAX as i64) as u32
+            }
             _ => centre,
         };
         let sample_rate = rate.or(side.rate).or(hints.rate).unwrap_or(DEFAULT_FILE_RATE);
@@ -450,7 +461,8 @@ mod tests {
         assert_eq!(parse_frequency_arg("4.29GHz"), Some(4_290_000_000));
         // Units mean what they say ("433.92Hz" is 433.92 Hz); out of range (9999 MHz, 4.3 GHz no
         // longer fits a u32 in Hz) or junk is None.
-        for s in ["433.92Hz", "5", "5M", "9999", "4.3GHz", "", "MHz", "433.92 MHz MHz", "-433.92", "NaN", "inf", "433,92"] {
+        // Two numbers are no frequency ("433.92 315" was read as 433.92315 MHz).
+        for s in ["433.92Hz", "5", "5M", "9999", "4.3GHz", "", "MHz", "433.92 MHz MHz", "-433.92", "NaN", "inf", "433,92", "433.92 315", "433 920 000"] {
             assert_eq!(parse_frequency_arg(s), None, "{s}");
         }
     }

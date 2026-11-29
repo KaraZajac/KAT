@@ -65,7 +65,7 @@ fn on_air(upload: &[LevelDuration], merge: bool) -> Vec<LevelDuration> {
     let mut stream: Vec<LevelDuration> = Vec::with_capacity(2 * upload.len() + 2);
     for p in upload.iter().chain(&gap).chain(upload).chain(&gap) {
         match stream.last_mut() {
-            Some(last) if merge && last.level == p.level => last.duration_us += p.duration_us,
+            Some(last) if merge && last.level == p.level => last.duration_us = last.duration_us.saturating_add(p.duration_us),
             _ => stream.push(LevelDuration::new(p.level, p.duration_us)),
         }
     }
@@ -169,6 +169,20 @@ fn parse_txpower(args: &[&str], gain: u32, amp: bool) -> Option<(u32, bool)> {
     Some((gain, amp))
 }
 
+/// Why a transmission at `hz` is refused: outside the band KAT receives in (300–928 MHz, as `:freq`
+/// and `default_frequency`). None: it may be sent.
+pub(super) fn tx_band_refusal(hz: u32) -> Option<String> {
+    let band = crate::storage::FREQUENCY_RANGE;
+    (!band.contains(&hz)).then(|| {
+        format!(
+            "not sending at {} MHz: KAT transmits only between {} and {} MHz (is the capture's frequency right?)",
+            crate::radio::hopper::format_mhz(hz),
+            band.start() / 1_000_000,
+            band.end() / 1_000_000
+        )
+    })
+}
+
 impl App {
     /// Queue a transmission; the main loop draws the TX state, then runs it.
     pub(super) fn queue_transmit(
@@ -268,9 +282,12 @@ impl App {
         // The radio the queue started on (`:txradio` waits for the queue).
         let radio = self.pending_transmit_restore.map(|(i, _)| i).or(self.tx_radio());
         let start = chrono::Utc::now();
-        let result = match radio.and_then(|i| self.radios.get_mut(i)) {
-            Some(r) => r.device.transmit(&tx.signal, tx.frequency, &settings),
-            None => Ok(()),
+        let result = match (radio.and_then(|i| self.radios.get_mut(i)), tx_band_refusal(tx.frequency)) {
+            // Never outside the band KAT receives in: a capture carries the frequency its file
+            // named, and a typo (`Frequency: 43392000`) keyed the HackRF at 43 MHz, at full power.
+            (Some(_), Some(why)) => Err(anyhow::anyhow!(why)),
+            (Some(r), None) => r.device.transmit(&tx.signal, tx.frequency, &settings),
+            (None, _) => Ok(()),
         };
         if let Some(i) = radio {
             // KAT's other radios hear it: their captures of it are marked (app/radios.rs).
@@ -413,6 +430,19 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A transmission outside 300–928 MHz is refused (a `.sub` with a dropped digit keyed the
+    /// HackRF at 43.392 MHz); the band's edges and the fob frequencies are sent.
+    #[test]
+    fn transmissions_stay_in_kats_band() {
+        for hz in [43_392_000, 0, 299_999_999, 928_000_001, 2_400_000_000] {
+            assert!(tx_band_refusal(hz).is_some(), "{hz}");
+        }
+        for hz in [300_000_000, 315_000_000, 433_920_000, 868_350_000, 915_000_000, 928_000_000] {
+            assert_eq!(tx_band_refusal(hz), None, "{hz}");
+        }
+        assert!(tx_band_refusal(43_392_000).unwrap().contains("43.392 MHz"), "{:?}", tx_band_refusal(43_392_000));
+    }
 
     #[test]
     fn txpower_arguments() {

@@ -48,9 +48,10 @@ worst-case session (100 captures × 4096 pairs, 14 MB) loads in about 80 ms and 
 - Writes run on a background thread, so the UI never waits for the disk. A write that fails shows
   "session autosave failed: …" in the status bar; the session in memory is unaffected.
 
-Each write is **atomic** (temp file `session.json.tmp` in the same directory, fsync, rename over
-`session.json`, directory fsync), so a crash or power loss leaves either the old or the new session,
-never a torn file. The file is created **owner-only (0600)** because captures hold rolling codes.
+Each write is **atomic** (temp file `session.json.tmp.<process id>` in the same directory, fsync,
+rename over `session.json`, directory fsync), so a crash or power loss leaves either the old or the
+new session, never a torn file. The temp file is the process's own: two copies of KAT running at
+once never write into the same one. The file is created **owner-only (0600)** because captures hold rolling codes.
 An empty capture list removes `session.json` instead of writing an empty session.
 
 ### Restoring
@@ -88,6 +89,10 @@ is skipped.
 - **A broken capture** inside an otherwise readable file is skipped and counted. The rest is restored,
   and the original file is copied to `session.json.bak` before the next autosave rewrites it (also
   done for a file from a newer format version).
+- **Not one capture readable** (each one broken, or all in a newer KAT's format): there is nothing to
+  restore, so KAT does not ask; it keeps the file as `session.json.bak` and the status bar says
+  "The saved session holds N capture(s) this KAT cannot read (written by KAT …, format v…); kept
+  as session.json.bak". Your captures are not overwritten by the next autosave.
 - **An unreadable file** (not JSON, not a KAT session) does not stop KAT: the status bar shows
   "Saved session unreadable (…); kept as session.json.bak" and startup continues.
 

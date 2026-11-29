@@ -84,17 +84,16 @@ fn decoded_frame_end(protocols: &mut ProtocolRegistry, c: &Capture) -> Option<us
     let pairs: Vec<crate::radio::LevelDuration> =
         c.raw_pairs.iter().map(|p| crate::radio::LevelDuration::new(p.level, p.duration_us)).collect();
     let decodes = match c.received_rf {
-        Some(path) => protocols.process_signal_stream_path(&pairs, c.frequency, Some(path)),
+        Some(path) => protocols.process_signal_stream_path_located(&pairs, c.frequency, Some(path)),
         None => {
             let rf = c.rf_preset.as_ref().and_then(|p| p.rf());
-            protocols.process_signal_stream_rf(&pairs, c.frequency, rf)
+            protocols.process_signal_stream_rf_located(&pairs, c.frequency, rf)
         }
     };
-    let mut end = 0;
-    decodes.into_iter().find_map(|(name, d, seg)| {
-        end += seg.len();
+    // Each frame's own place in the pulses (segments are not always end to end, see rx.rs).
+    decodes.into_iter().find_map(|(name, d, at)| {
         let same = name == proto || crate::saved_fobs::canonical_name(protocols, &name) == canonical;
-        (same && (c.serial.is_none() || d.serial == c.serial)).then_some(end)
+        (same && (c.serial.is_none() || d.serial == c.serial)).then_some(at.end)
     })
 }
 

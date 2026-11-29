@@ -77,7 +77,7 @@ fn received_captures(
     use crate::capture::StoredLevelDuration;
     let pairs: Vec<crate::radio::LevelDuration> =
         burst.raw_pairs.iter().map(|p| crate::radio::LevelDuration::new(p.level, p.duration_us)).collect();
-    let decodes = protocols.process_signal_stream_path(&pairs, burst.frequency, burst.received_rf);
+    let decodes = protocols.process_signal_stream_path_located(&pairs, burst.frequency, burst.received_rf);
     if decodes.is_empty() {
         let mut capture = burst;
         if let Some((name, decoded)) = protocols.process_signal_path(&pairs, capture.frequency, capture.received_rf) {
@@ -86,18 +86,18 @@ fn received_captures(
         }
         return if show_unknown || capture.protocol.is_some() { vec![capture] } else { Vec::new() };
     }
-    // Consecutive decodes of the same frame (its repeats) form one group of pulses; segments are
-    // contiguous from the burst's start.
+    // Consecutive decodes of the same frame (its repeats) form one group of pulses, from its first
+    // frame's start to its last frame's end, the last group to the burst's end. Each frame's place
+    // comes from the decoder pass: segments are not always end to end (an `autobf` unchecked PSA
+    // frame lies inside the next frame's segment), so adding up their lengths shifted every later
+    // capture's pulses, and could run past the burst.
     let key = |name: &str, d: &crate::protocols::DecodedSignal| (name.to_string(), d.data, d.extra, d.serial, d.button, d.counter);
     let mut groups: Vec<(String, crate::protocols::DecodedSignal, usize, usize)> = Vec::new(); // (name, decode, start, end)
-    let mut at = 0;
-    for (name, decoded, segment) in decodes {
-        let end = at + segment.len();
+    for (name, decoded, at) in decodes {
         match groups.last_mut() {
-            Some(g) if key(&g.0, &g.1) == key(&name, &decoded) => g.3 = end,
-            _ => groups.push((name, decoded, at, end)),
+            Some(g) if key(&g.0, &g.1) == key(&name, &decoded) => g.3 = g.3.max(at.end),
+            _ => groups.push((name, decoded, at.start, at.end)),
         }
-        at = end;
     }
     if let Some(last) = groups.last_mut() {
         last.3 = pairs.len();
@@ -554,6 +554,13 @@ impl App {
         let path = crate::export::unique_path(&path);
         match radio.device.start_recording(path.clone()) {
             Ok(()) => {
+                // A name of the user's says nothing of how the samples are tuned (below the
+                // target): written beside it for `:iq`, as a PortaPack's .TXT.
+                if !args.is_empty() {
+                    if let Err(e) = crate::radio::recorder::write_recording_sidecar(&path, lo_for(target, rate), rate, target) {
+                        tracing::warn!("Recording sidecar for {}: {e}", path.display());
+                    }
+                }
                 let with = if several { format!(" from {}", radio.name) } else { String::new() };
                 self.status_message = Some(format!(
                     "Recording raw IQ{with} to {} (:record stop)",
@@ -594,12 +601,15 @@ impl App {
                 }
                 Err(_) => self.last_error = Some("Usage: :hop dwell <ms>".to_string()),
             },
-            list => match parse_frequency_list(&list.join(" ")) {
-                Ok(f) if f.len() >= 2 => {
-                    self.radios[i].hop.plan = Some(HopPlan::new(f, self.hop_plan().dwell_ms));
+            // The plan drops repeated frequencies: it is checked after that, before it replaces
+            // the radio's list (`:hop 433.92 433920000` stored a one-frequency plan, and the
+            // working list was lost).
+            list => match parse_frequency_list(&list.join(" ")).map(|f| HopPlan::new(f, self.hop_plan().dwell_ms)) {
+                Ok(plan) if plan.frequencies.len() >= 2 => {
+                    self.radios[i].hop.plan = Some(plan);
                     self.set_hopping(true);
                 }
-                Ok(_) => self.last_error = Some("Give at least two frequencies to hop between".to_string()),
+                Ok(_) => self.last_error = Some("Give at least two different frequencies to hop between".to_string()),
                 Err(e) => self.last_error = Some(format!("{e}. Usage: :hop on|off | :hop <MHz> <MHz> ... | :hop dwell <ms>")),
             },
         }
@@ -766,6 +776,42 @@ mod tests {
         let got = received_captures(&mut reg, b.clone(), true, false);
         assert_eq!((got.len(), got[0].protocol.as_deref(), got[0].raw_pairs.len()), (1, None, 60));
         assert!(received_captures(&mut reg, b, false, false).is_empty());
+    }
+
+    /// With `autobf` an unchecked PSA frame lies inside the next frame's segment
+    /// (`Lock_honda.sub`: Honda Static chips and noise, which PSA's AM path takes for a frame). The
+    /// captures were cut by adding up segment lengths, which shifted every later capture's pulses
+    /// (and could run past the burst); each capture's pulses are now its own frame's.
+    #[test]
+    fn overlapping_frames_keep_their_own_pulses() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let mut reg = crate::protocols::ProtocolRegistry::new();
+        reg.set_auto_key_search(true);
+        let b = burst("IMPORTS/honda/Lock_honda.sub");
+        let pairs: Vec<crate::radio::LevelDuration> =
+            b.raw_pairs.iter().map(|p| crate::radio::LevelDuration::new(p.level, p.duration_us)).collect();
+        let located = reg.process_signal_stream_path_located(&pairs, b.frequency, b.received_rf);
+        assert!(
+            located.windows(2).any(|w| w[1].2.start < w[0].2.end),
+            "the recording has overlapping segments: {:?}",
+            located.iter().map(|(n, _, at)| (n.as_str(), at.clone())).collect::<Vec<_>>()
+        );
+        let got = received_captures(&mut reg, b.clone(), true, false);
+        let decoded: Vec<&Capture> = got.iter().filter(|c| c.protocol.as_deref() != Some(crate::protocols::PSA_UNCHECKED_NAME)).collect();
+        assert!(!decoded.is_empty());
+        for c in decoded {
+            assert!(c.raw_pairs.len() <= b.raw_pairs.len());
+            let own: Vec<crate::radio::LevelDuration> =
+                c.raw_pairs.iter().map(|p| crate::radio::LevelDuration::new(p.level, p.duration_us)).collect();
+            let again = reg.process_signal_stream_path(&own, c.frequency, c.received_rf);
+            assert!(
+                again.iter().any(|(n, d, _)| Some(n.as_str()) == c.protocol.as_deref() && d.data == c.data),
+                "{:?} {:X}: its pulses decode as {:?}",
+                c.protocol,
+                c.data,
+                again.iter().map(|(n, d, _)| (n.as_str(), d.data)).collect::<Vec<_>>()
+            );
+        }
     }
 
     /// Each capture of a burst is on the air when its own pulses were: back to back from the

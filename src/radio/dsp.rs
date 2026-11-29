@@ -97,10 +97,14 @@ impl IqFormat {
                 }
             }
             IqFormat::Cf32 => {
+                // A NaN or infinite sample (or one that overflows when scaled) is silence: one of
+                // them made the DC estimate NaN for good, and nothing after it decoded (the
+                // integer formats cannot hold one).
+                let finite = |v: f32| Some(v * 128.0).filter(|x| x.is_finite()).unwrap_or(0.0);
                 for (o, b) in dst.iter_mut().zip(bytes.chunks_exact(8)) {
                     let i = f32::from_le_bytes([b[0], b[1], b[2], b[3]]);
                     let q = f32::from_le_bytes([b[4], b[5], b[6], b[7]]);
-                    *o = C32::new(i * 128.0, q * 128.0);
+                    *o = C32::new(finite(i), finite(q));
                 }
             }
         }
@@ -693,6 +697,15 @@ mod tests {
         b.extend_from_slice(&(-0.25f32).to_le_bytes());
         IqFormat::Cf32.convert(&b, &mut out);
         assert_eq!(out, vec![C32::new(64.0, -32.0)]);
+        // NaN, infinity and a value that overflows when scaled are silence: one made the DC
+        // estimate NaN, and the receiver decoded nothing after it.
+        out.clear();
+        let mut b = Vec::new();
+        for v in [f32::NAN, f32::INFINITY, f32::MAX, 0.5] {
+            b.extend_from_slice(&v.to_le_bytes());
+        }
+        IqFormat::Cf32.convert(&b, &mut out);
+        assert_eq!(out, vec![C32::new(0.0, 0.0), C32::new(0.0, 64.0)]);
         // 16-bit: little-endian, on the 8-bit scale (a trailing partial sample is ignored).
         out.clear();
         IqFormat::Cs16.convert(&[0x00, 0x7F, 0x00, 0x80, 0x80, 0xFF, 0x40, 0x00, 9], &mut out);

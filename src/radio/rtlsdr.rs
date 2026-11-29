@@ -180,12 +180,16 @@ impl RtlSdrController {
             if rtlsdr_available {
                 if let Err(e) = run_receiver_rtlsdr(live.clone(), event_tx.clone(), gain_settings, &device) {
                     // RX ended on its own (open failure, unplug): its recording ends and the meter
-                    // drops; the app goes back to idle.
-                    live.receiving.store(false, Ordering::SeqCst);
+                    // drops; the app goes back to idle. An error while a stop the app asked for
+                    // closes the device is only logged: sent, it reached the app after `:freq` had
+                    // started the next run, and marked that one idle while it kept receiving.
+                    let on_its_own = live.receiving.swap(false, Ordering::SeqCst);
                     live.end_recording_with_rx();
                     live.rssi.store(0, Ordering::Relaxed);
                     tracing::warn!("RTL-SDR receiver stopped: {e:#}");
-                    let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                    if on_its_own {
+                        let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                    }
                 }
             } else {
                 run_demo_receiver(receiving, event_tx, freq);

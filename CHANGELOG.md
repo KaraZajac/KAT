@@ -2,6 +2,49 @@
 
 All notable changes to KAT are documented here.
 
+## [1.34.1] - 2026-11-28
+
+Fixes from a hunt for bugs through KAT's flows, files and radios.
+
+### Changed
+
+- **No transmission outside 300–928 MHz**, the band `:freq` and `default_frequency` accept. A capture goes out on the
+  frequency its file names, and a typo there (`Frequency: 43392000`) keyed a HackRF at 43 MHz; the status line now
+  says why nothing was sent ([docs/transmit.md](docs/transmit.md#frequency)).
+- **`config.ini` comments are whole lines** starting with `;` or `#`, as KAT writes them: a value keeps those
+  characters, so `export_directory = ~/Flipper #2/exports` is no longer cut at the `#`.
+- **`:record <name>` writes `<name>.TXT`** beside the recording (a PortaPack's `center_frequency` and `sample_rate`,
+  and `target_frequency`). The samples are tuned below the channel, which only KAT's own file names said, so `:iq`
+  read such a recording 250 kHz high ([docs/radio.md](docs/radio.md)).
+- **`kat --decode` exits 2 for a path that does not exist**, as `--help` says (it exited 1), once the other paths are
+  decoded; a folder it cannot read is reported and counts as a failure.
+
+### Fixed
+
+- **A burst's captures got another frame's pulses** when its frames overlapped (an unchecked PSA frame of `autobf`
+  lies inside the next frame): each capture now has its own frame's pulses, for Replay, export and Analyze.
+- **The signal menu could run another action**: when the highlighted one left the list while the menu was open (a
+  key search ending), Enter ran the row that took its place, with a transmitter Replay. Enter now waits until a row
+  is chosen again. The rows that depend on the capture follow the menu's capture, not the list's selection.
+- **A saved session none of whose captures this KAT can read** (a newer KAT's) was replaced on exit: it is kept as
+  `session.json.bak`, and the status bar says so ([docs/session.md](docs/session.md)).
+- **Two copies of KAT running at once** no longer write into one temp file: the session, `hitag2_keys.txt` and the
+  remote tags use one per process, and `:clear` removes any a killed KAT left.
+- **Crashes**: a command-line argument that is not UTF-8 (a Latin-1 file name, now taken as a path after
+  `--decode`, `--keeloq-bf` or `--jlr-recover`); a key file value that starts with a multi-byte character
+  (`Bit: €`), which crashed KAT at every start while the file was in the import folder; overflows in the Kia V3/V4
+  and Star Line bit collectors and in very long runs of one level.
+- **A key file with one byte that is not UTF-8** (a Latin-1 name) was ignored without a word: it loads.
+- **`:freq 433.92 315`** was read as 433.92315 MHz, and **`:hop` with a repeated frequency** stored a plan of one
+  frequency and lost the list: both are refused.
+- **Settings typed with no radio** (`:freq 315`, `:lna 32`) were lost when a radio was found: the first one takes
+  them, over its start settings.
+- **One NaN or infinite sample in a `.cf32` file** silenced the receiver for the rest of it: such a sample is silence.
+- **SoapySDR**: `:record` right after the start named the file with 2 MS/s before the radio had said its rate (it
+  waits for it now), and the helper could end after a driver's message that is not UTF-8.
+- **A receiver's error after a stop you asked for** (RTL-SDR, HackRF, SoapySDR) could reach the app after `:freq` had
+  restarted the radio and show the new run idle: it is only logged.
+
 ## [1.34.0] - 2026-11-28
 
 A Flipper Zero's external CC1101 module, and a probe of what a Flipper offers.

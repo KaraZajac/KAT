@@ -169,11 +169,14 @@ impl HackRfController {
                 if let Err(e) = run_receiver_hackrf(live.clone(), event_tx.clone(), gain_settings, serial.as_deref()) {
                     // RX ended on its own (open/configure failure, unplug): nothing streams any
                     // more, so its recording ends and the meter drops; the app goes back to idle.
-                    live.receiving.store(false, Ordering::SeqCst);
+                    // An error from a stop the app asked for is only logged (see rtlsdr.rs).
+                    let on_its_own = live.receiving.swap(false, Ordering::SeqCst);
                     live.end_recording_with_rx();
                     live.rssi.store(0, Ordering::Relaxed);
                     tracing::warn!("HackRF receiver stopped: {e:#}");
-                    let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                    if on_its_own {
+                        let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                    }
                 }
             } else {
                 run_demo_receiver(receiving, event_tx, freq);

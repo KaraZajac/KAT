@@ -288,7 +288,8 @@ pub fn collect_star_line_bits(
                 if level {
                     if duration_diff!(duration, HEADER_DURATION) < TE_DELTA * 2 {
                         step = DecoderStep::CheckPreamble;
-                        header_count += 1;
+                        // Wrapping, as the decoder itself counts (see above).
+                        header_count = header_count.wrapping_add(1);
                     } else if header_count > 4 {
                         decode_data = 0;
                         decode_count_bit = 0;

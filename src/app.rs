@@ -1486,6 +1486,12 @@ impl App {
     pub fn execute_signal_action(&mut self) -> Result<()> {
         // A new action: the previous message goes.
         self.clear_messages();
+        // The highlighted action left the list (a key search ended, say): run nothing until the
+        // user picks a row again; the row now at the top can be Replay.
+        if self.signal_menu_disarmed() {
+            self.status_message = Some("The highlighted action is gone; choose one with ↑ / ↓".to_string());
+            return Ok(());
+        }
         // The row on screen, which follows its action when the list changes (sync_signal_menu);
         // never clamped onto another row (that landed on "Delete Signal").
         let Some(action) = self.available_signal_actions().get(self.signal_menu_index).copied() else {

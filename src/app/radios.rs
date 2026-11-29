@@ -73,6 +73,22 @@ impl Tuning {
         }
     }
 
+    /// Take each setting of `typed` that differs from `defaults` (set by hand), keep the others.
+    pub fn apply_changes(&mut self, typed: &Tuning, defaults: &Tuning) {
+        if typed.frequency != defaults.frequency {
+            self.frequency = typed.frequency;
+        }
+        if typed.lna_gain != defaults.lna_gain {
+            self.lna_gain = typed.lna_gain;
+        }
+        if typed.vga_gain != defaults.vga_gain {
+            self.vga_gain = typed.vga_gain;
+        }
+        if typed.amp != defaults.amp {
+            self.amp = typed.amp;
+        }
+    }
+
     /// A radio's start settings: the defaults, then its kind's `[radio.<kind>]` sections, then its
     /// own `[radio.<kind>.<serial>]` ones (the more specific wins).
     pub fn for_radio(found: &FoundRadio, config: &Config) -> Self {
@@ -501,8 +517,19 @@ impl App {
             d.radios.into_iter().filter(|f| !self.radios.iter().any(|r| r.found.same_device(f))).collect();
         let existing: Vec<RadioKind> = self.radios.iter().map(Radio::kind).collect();
         let names = radio_names(&new, &existing);
+        // What was set while KAT had no radio (`:freq 315`, `:lna 32`) goes to the first radio
+        // found, once: it got its start settings alone, and `r` received elsewhere. Only what was
+        // changed: its own config sections keep the rest.
+        let defaults = Tuning::defaults(&self.storage.config);
+        let mut offline = (self.radios.is_empty() && !new.is_empty()).then_some(self.offline_tuning);
+        if offline.is_some() {
+            self.offline_tuning = defaults;
+        }
         for (found, name) in new.into_iter().zip(names.iter().cloned()) {
-            let tuning = Tuning::for_radio(&found, &self.storage.config);
+            let mut tuning = Tuning::for_radio(&found, &self.storage.config);
+            if let Some(typed) = offline.take() {
+                tuning.apply_changes(&typed, &defaults);
+            }
             self.radios.push(Radio::new(found, name, tuning, &self.storage.config));
         }
         // Why kinds KAT has none of are not in use (a radio KAT itself has open can look busy to
@@ -722,6 +749,29 @@ mod tests {
         assert_eq!((second.frequency, second.lna_gain), (868_350_000, 40));
         let hackrf = Tuning::for_radio(&FoundRadio::hackrf(None), &config);
         assert_eq!(hackrf, Tuning::defaults(&config));
+    }
+
+    /// `:freq 315` typed with no radio reaches the first radio found; its own section keeps the
+    /// gain it sets, as nothing was typed for it.
+    #[test]
+    fn settings_typed_without_a_radio_reach_the_first_one() {
+        let mut config = Config { default_frequency: 433_920_000, ..Config::default() };
+        config.radio_sections = vec![RadioSection {
+            kind: RadioKind::RtlSdr,
+            serial: None,
+            frequency: Some(868_350_000),
+            lna_gain: None,
+            vga_gain: Some(40),
+            amp: None,
+        }];
+        let defaults = Tuning::defaults(&config);
+        let typed = Tuning { frequency: 315_000_000, ..defaults };
+        let mut t = Tuning::for_radio(&rtl(0), &config);
+        t.apply_changes(&typed, &defaults);
+        assert_eq!((t.frequency, t.vga_gain), (315_000_000, 40));
+        let mut untouched = Tuning::for_radio(&rtl(0), &config);
+        untouched.apply_changes(&defaults, &defaults);
+        assert_eq!(untouched, Tuning::for_radio(&rtl(0), &config), "nothing typed: its start settings");
     }
 
     fn three_radios() -> Vec<Radio> {

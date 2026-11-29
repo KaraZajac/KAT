@@ -61,8 +61,12 @@ fn spawn_helper(args: &[String], stdin: Stdio) -> std::io::Result<Child> {
         .spawn()?;
     if let Some(stderr) = child.stderr.take() {
         thread::spawn(move || {
-            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-                tracing::info!("SoapySDR: {line}");
+            // Bytes, decoded lossily: `lines()` stopped at the first line that was not UTF-8 (a
+            // driver's localized message) and closed the pipe, and the helper's next message
+            // panicked on it (the receiver ended with nothing in kat.log).
+            for line in BufReader::new(stderr).split(b'\n') {
+                let Ok(line) = line else { break };
+                tracing::info!("SoapySDR: {}", String::from_utf8_lossy(&line).trim_end_matches('\r'));
             }
         });
     }
@@ -133,6 +137,10 @@ pub struct SoapyController {
     gain: Arc<Mutex<Option<f64>>>,
     /// The sample rate the radio runs at (KAT's 2 MS/s until it says otherwise).
     rate: Arc<AtomicU32>,
+    /// The helper said READY (with the radio's real rate) since this receive run started: until
+    /// then `rate` is a guess, and `:record` refuses (it named the file with 2 MS/s while an
+    /// Airspy ran at 2.5, and the recording then decoded 25 % long).
+    rate_known: Arc<AtomicBool>,
     rssi_value: Arc<AtomicU32>,
     live: Arc<LiveShared>,
 }
@@ -149,6 +157,7 @@ impl SoapyController {
             rx_thread: None,
             gain: Arc::new(Mutex::new(None)),
             rate: Arc::new(AtomicU32::new(SAMPLE_RATE)),
+            rate_known: Arc::new(AtomicBool::new(false)),
             rssi_value,
             live,
         }
@@ -172,15 +181,20 @@ impl SoapyController {
         }
         self.live.home.store(frequency, Ordering::SeqCst);
         self.receiving.store(true, Ordering::SeqCst);
+        self.rate_known.store(false, Ordering::SeqCst);
         let (live, event_tx, gain, rate, device) =
             (self.live.clone(), self.event_tx.clone(), self.gain.clone(), self.rate.clone(), self.device.clone());
+        let rate_known = self.rate_known.clone();
         match thread::Builder::new().name("kat-soapy-ctrl".to_string()).spawn(move || {
-            if let Err(e) = run_receiver(&live, event_tx.clone(), &gain, &rate, &device) {
-                live.receiving.store(false, Ordering::SeqCst);
+            if let Err(e) = run_receiver(&live, event_tx.clone(), &gain, &rate, &rate_known, &device) {
+                // Sent only when RX ended on its own, as the RTL-SDR's (rtlsdr.rs).
+                let on_its_own = live.receiving.swap(false, Ordering::SeqCst);
                 live.end_recording_with_rx();
                 live.rssi.store(0, Ordering::Relaxed);
                 tracing::warn!("SoapySDR receiver stopped: {e:#}");
-                let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                if on_its_own {
+                    let _ = event_tx.send(RadioEvent::Error(format!("{e:#}")));
+                }
             }
         }) {
             Ok(handle) => {
@@ -249,6 +263,9 @@ impl SoapyController {
     }
 
     pub fn start_recording(&mut self, path: std::path::PathBuf) -> Result<()> {
+        if !self.rate_known.load(Ordering::SeqCst) {
+            anyhow::bail!("the SoapySDR radio is still opening (its sample rate is not known yet): :record again in a moment");
+        }
         self.live.start_recording(path)
     }
 
@@ -408,6 +425,8 @@ struct ReceiverSession<'a> {
     event_tx: Sender<RadioEvent>,
     gain: &'a Mutex<Option<f64>>,
     rate: &'a AtomicU32,
+    /// Set once `rate` holds the radio's own (READY).
+    rate_known: &'a AtomicBool,
     target: u32,
     applied: Option<f64>,
 }
@@ -418,6 +437,7 @@ fn run_receiver(
     event_tx: Sender<RadioEvent>,
     gain: &Mutex<Option<f64>>,
     rate: &AtomicU32,
+    rate_known: &AtomicBool,
     device: &[(String, String)],
 ) -> Result<()> {
     let target = live.start_frequency();
@@ -425,12 +445,12 @@ fn run_receiver(
     let applied = *gain.lock().unwrap_or_else(|e| e.into_inner());
     let child = spawn_helper(&protocol::rx_args(target, applied, device), Stdio::piped())
         .context("Cannot start KAT's SoapySDR helper")?;
-    let session = ReceiverSession { live, event_tx, gain, rate, target, applied };
+    let session = ReceiverSession { live, event_tx, gain, rate, rate_known, target, applied };
     run_receiver_with_child(session, child, DEFAULT_TIMEOUTS)
 }
 
 fn run_receiver_with_child(session: ReceiverSession<'_>, child: Child, timeouts: HelperTimeouts) -> Result<()> {
-    let ReceiverSession { live, event_tx, gain, rate, target, mut applied } = session;
+    let ReceiverSession { live, event_tx, gain, rate, rate_known, target, mut applied } = session;
     let mut helper = HelperProcess::new(child);
     let stdout = helper.child.stdout.take().context("no output from the SoapySDR helper")?;
     let frame_rx = spawn_frame_reader(stdout).context("Cannot start SoapySDR frame reader")?;
@@ -478,6 +498,7 @@ fn run_receiver_with_child(session: ReceiverSession<'_>, child: Child, timeouts:
         }
     };
     rate.store(ready.rate, Ordering::SeqCst);
+    rate_known.store(true, Ordering::SeqCst);
     tracing::info!(
         "SoapySDR {} ({}) streaming: target={target} Hz, {} S/s, gain {}..{} dB",
         ready.driver,
@@ -590,6 +611,18 @@ fn run_receiver_with_child(session: ReceiverSession<'_>, child: Child, timeouts:
 mod tests {
     use super::*;
 
+    /// `:record` before the helper said READY is refused: the file would be named with the
+    /// default rate, not the radio's.
+    #[test]
+    fn recording_waits_for_the_radios_rate() {
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let mut c = SoapyController::new(tx, Vec::new());
+        let path = std::env::temp_dir().join(format!("kat_soapy_rate_{}.cf32", std::process::id()));
+        let err = c.start_recording(path.clone()).unwrap_err();
+        assert!(err.to_string().contains("still opening"), "{err}");
+        assert!(!path.exists());
+    }
+
     /// A radio found by SoapySDR keeps the arguments that open it, its serial for config
     /// sections, and its label in `:radios`.
     #[test]
@@ -659,6 +692,7 @@ mod tests {
             tx: mpsc::Sender<RadioEvent>,
             gain: Arc<Mutex<Option<f64>>>,
             rate: Arc<AtomicU32>,
+            rate_known: AtomicBool,
         }
 
         impl TestState {
@@ -667,7 +701,7 @@ mod tests {
                 let rssi = Arc::new(AtomicU32::new(0));
                 let live = Arc::new(LiveShared::new(receiving, rssi, 433_920_000));
                 let (tx, _rx) = mpsc::channel();
-                Self { live, tx, gain: Arc::new(Mutex::new(None)), rate: Arc::new(AtomicU32::new(0)) }
+                Self { live, tx, gain: Arc::new(Mutex::new(None)), rate: Arc::new(AtomicU32::new(0)), rate_known: AtomicBool::new(false) }
             }
 
             fn session(&self) -> ReceiverSession<'_> {
@@ -676,6 +710,7 @@ mod tests {
                     event_tx: self.tx.clone(),
                     gain: &self.gain,
                     rate: &self.rate,
+                    rate_known: &self.rate_known,
                     target: 433_920_000,
                     applied: None,
                 }

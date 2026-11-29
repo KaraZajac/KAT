@@ -128,6 +128,30 @@ pub fn recording_file_name(centre_hz: u32, rate: u32, target_hz: u32, format: Iq
     format!("kat_{centre_hz}Hz_{rate}sps{target}_{ts}.{}", format.extension())
 }
 
+/// The sidecar of a recording whose name does not say how it was tuned (a `:record <name>`):
+/// `<name>.TXT` in a PortaPack's form (`center_frequency=`, `sample_rate=`) plus KAT's
+/// `target_frequency=`. The samples are tuned below the target (`rx::lo_for`), which
+/// only KAT's own file names said, so `:iq` on such a file put every capture 250 kHz high. Never
+/// over an existing file. Returns whether it was written.
+pub fn write_recording_sidecar(recording: &Path, centre_hz: u32, rate: u32, target_hz: u32) -> std::io::Result<bool> {
+    let name = recording.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let hints = crate::radio::iq_file::parse_name_hints(name);
+    let target = (target_hz != centre_hz).then_some(target_hz);
+    if hints.centre == Some(centre_hz) && hints.rate == Some(rate) && hints.target == target {
+        return Ok(false);
+    }
+    let text = format!("center_frequency={centre_hz}\nsample_rate={rate}\ntarget_frequency={target_hz}\n");
+    match std::fs::OpenOptions::new().write(true).create_new(true).open(recording.with_extension("TXT")) {
+        Ok(mut f) => {
+            use std::io::Write;
+            f.write_all(text.as_bytes())?;
+            Ok(true)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 /// Resolve a user-supplied `:record` path: relative paths go into `dir`, a folder gets
 /// `default_name` in it, and the extension always names the device's format, because `:iq` and
 /// other tools read the samples by it: a wrong IQ extension is replaced (`x.cu8` on a HackRF holds
@@ -162,6 +186,27 @@ pub fn resolve_record_path(dir: &Path, user: &str, format: IqFormat, default_nam
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `:record zafira` at 433.92 MHz: the sidecar beside it makes `:iq` read the samples where they
+    /// were tuned (they were read 250 kHz high); a KAT-named recording needs none, and an existing
+    /// `.TXT` is never replaced.
+    #[test]
+    fn user_named_recordings_get_a_sidecar() {
+        use crate::radio::iq_file::IqFileSpec;
+        let dir = std::env::temp_dir().join(format!("kat_rec_sidecar_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (lo, rate, target) = (433_670_000, 2_000_000, 433_920_000);
+        let mine = dir.join("zafira.cs8");
+        std::fs::write(&mine, [0u8; 64]).unwrap();
+        assert!(write_recording_sidecar(&mine, lo, rate, target).unwrap());
+        let spec = IqFileSpec::resolve(mine.clone(), None, None, 433_920_000).unwrap();
+        assert_eq!((spec.centre_hz, spec.sample_rate, spec.target_hz), (lo, rate, target));
+        assert!(!write_recording_sidecar(&mine, lo, rate, target).unwrap(), "never over the existing one");
+        let named = dir.join(recording_file_name(lo, rate, target, IqFormat::Cs8));
+        assert!(!write_recording_sidecar(&named, lo, rate, target).unwrap(), "KAT's name says it all");
+        assert!(!named.with_extension("TXT").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("kat-rec-test-{}-{name}", std::process::id()));

@@ -528,8 +528,10 @@ pub(crate) const RTL433_PORTS: &[&str] = &[
 ];
 
 /// `pairs[start..=end]` as stored on a capture.
-fn segment(pairs: &[LevelDuration], start: usize, end: usize) -> Vec<LevelDuration> {
-    pairs[start..=end].iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect()
+/// Where a frame's pulses lie in `pairs`: `start..=end`, within `pairs`.
+fn segment(pairs: &[LevelDuration], start: usize, end: usize) -> std::ops::Range<usize> {
+    let end = (end + 1).min(pairs.len());
+    start.min(end)..end
 }
 
 /// Whether a decoder flagged `decoder_rf` may see a capture received as `capture_rf` (Flipper-ARF's
@@ -545,8 +547,17 @@ pub fn modulation_allows(decoder_rf: crate::capture::RfModulation, capture_rf: O
 /// ([PSA_UNCHECKED_NAME]): they exist only while a key search decides on them, so they decide
 /// neither which passes run nor what the other decoders read ([ProtocolRegistry::
 /// process_signal_stream_inner]). With `autobf` on, every other decode is the same as with it off.
-fn decodes_any(frames: &[(String, DecodedSignal, Vec<LevelDuration>)]) -> bool {
+fn decodes_any<T>(frames: &[(String, DecodedSignal, T)]) -> bool {
     frames.iter().any(|(name, _, _)| name != PSA_UNCHECKED_NAME)
+}
+
+/// A stream decode with where its pulses lie in the input (`start..end`; segments can overlap:
+/// an `autobf` unchecked PSA frame lies inside the next frame's segment).
+pub type LocatedDecode = (String, DecodedSignal, std::ops::Range<usize>);
+
+/// The decodes with their pulses copied out of `pairs`.
+fn with_segments(pairs: &[LevelDuration], located: Vec<LocatedDecode>) -> Vec<(String, DecodedSignal, Vec<LevelDuration>)> {
+    located.into_iter().map(|(name, decoded, at)| (name, decoded, pairs[at].to_vec())).collect()
 }
 
 /// Car protocols left out of the inverted-polarity pass (no reference has that pass). Ford V3's
@@ -1300,6 +1311,18 @@ impl ProtocolRegistry {
         frequency: u32,
         path: Option<crate::capture::RfModulation>,
     ) -> Vec<(String, DecodedSignal, Vec<LevelDuration>)> {
+        let located = self.process_signal_stream_path_located(pairs, frequency, path);
+        with_segments(pairs, located)
+    }
+
+    /// [Self::process_signal_stream_path] with each frame's place in `pairs` instead of a copy of
+    /// its pulses: what cuts a burst into captures needs it, as segments are not always end to end.
+    pub fn process_signal_stream_path_located(
+        &mut self,
+        pairs: &[LevelDuration],
+        frequency: u32,
+        path: Option<crate::capture::RfModulation>,
+    ) -> Vec<LocatedDecode> {
         let fsk = path == Some(crate::capture::RfModulation::FM);
         let gated = self.process_signal_stream_opts(pairs, frequency, path, fsk);
         let settled = gated
@@ -1326,6 +1349,17 @@ impl ProtocolRegistry {
         frequency: u32,
         rf: Option<crate::capture::RfModulation>,
     ) -> Vec<(String, DecodedSignal, Vec<LevelDuration>)> {
+        let located = self.process_signal_stream_rf_located(pairs, frequency, rf);
+        with_segments(pairs, located)
+    }
+
+    /// [Self::process_signal_stream_rf] with each frame's place in `pairs`.
+    pub fn process_signal_stream_rf_located(
+        &mut self,
+        pairs: &[LevelDuration],
+        frequency: u32,
+        rf: Option<crate::capture::RfModulation>,
+    ) -> Vec<LocatedDecode> {
         self.process_signal_stream_opts(pairs, frequency, rf, rf == Some(crate::capture::RfModulation::FM))
     }
 
@@ -1339,7 +1373,7 @@ impl ProtocolRegistry {
         frequency: u32,
         rf: Option<crate::capture::RfModulation>,
         fsk: bool,
-    ) -> Vec<(String, DecodedSignal, Vec<LevelDuration>)> {
+    ) -> Vec<LocatedDecode> {
         let with_normal = self.process_signal_stream_inner(pairs, frequency, false, rf, fsk);
         if decodes_any(&with_normal) {
             return with_normal;
@@ -1362,7 +1396,7 @@ impl ProtocolRegistry {
         invert_level: bool,
         rf: Option<crate::capture::RfModulation>,
         fsk: bool,
-    ) -> Vec<(String, DecodedSignal, Vec<LevelDuration>)> {
+    ) -> Vec<LocatedDecode> {
         // The inverted-polarity pass on OOK/unknown input (a capture whose carrier-on was recorded
         // as LOW) is a KAT addition for the strongly-gated car protocols: the Flipper has no such
         // pass, and the gate/garage formats (many of them loose fixed codes such as Princeton or
@@ -1371,7 +1405,7 @@ impl ProtocolRegistry {
         let allowed = self.allowed(rf, invert_level, fsk);
         // Each frame with the pulse that completed it, which puts them in stream order at the end
         // (a held rtl_433 frame is added after frames that completed later).
-        let mut out: Vec<(usize, String, DecodedSignal, Vec<LevelDuration>)> = Vec::new();
+        let mut out: Vec<(usize, String, DecodedSignal, std::ops::Range<usize>)> = Vec::new();
         let mut segment_start = 0_usize;
         // A frame an rtl_433 port read, held back until it is clear that no Flipper decoder reads
         // the signal. Once a Flipper decoder has read the signal a port held a frame of, that
@@ -1559,7 +1593,8 @@ impl ProtocolRegistry {
         let mut on_air: Vec<LevelDuration> = Vec::with_capacity(pulses.len() + 1);
         for p in pulses.iter().chain(std::iter::once(&LevelDuration::new(false, 20_000))) {
             match on_air.last_mut() {
-                Some(last) if last.level == p.level => last.duration_us += p.duration_us,
+                // Saturating: a file's run of HIGHs past 4295 s overflowed (a panic in debug).
+                Some(last) if last.level == p.level => last.duration_us = last.duration_us.saturating_add(p.duration_us),
                 _ => on_air.push(*p),
             }
         }

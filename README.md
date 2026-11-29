@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.34.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.34.0-x86_64-linux.tar.gz
-./kat-v1.34.0-x86_64-linux/kat
+sha256sum -c kat-v1.34.1-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.34.1-x86_64-linux.tar.gz
+./kat-v1.34.1-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.34.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.34.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.34.0-x86_64-windows.zip .
-.\kat-v1.34.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.34.1-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.34.1-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.34.1-x86_64-windows.zip .
+.\kat-v1.34.1-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -385,7 +385,7 @@ include_raw_pairs = true
 session_autosave = true
 ```
 
-Switches take `true`/`false`, `yes`/`no`, `on`/`off` or `1`/`0`. A value KAT cannot use, an unknown key (a typo such as `default_frequncy`) or an export/import folder that cannot be created (an unplugged SD card) is reported at startup in the status line and in `kat.log`, and the default is used instead.
+Comments are whole lines starting with `;` or `#`; a value keeps those characters (`export_directory = ~/Flipper #2/exports`). Switches take `true`/`false`, `yes`/`no`, `on`/`off` or `1`/`0`. A value KAT cannot use, an unknown key (a typo such as `default_frequncy`) or an export/import folder that cannot be created (an unplugged SD card) is reported at startup in the status line and in `kat.log`, and the default is used instead.
 
 - **import_directory** — directory scanned at startup for .fob and .sub files to import (default `~/.config/KAT/import`). Exports are still saved to **export_directory**.
 - **default_frequency** — MHz (`433.92`) or Hz (`433920000`), 300–928 MHz.

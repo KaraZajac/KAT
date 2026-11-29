@@ -91,9 +91,16 @@ const MAX_SCAN_DEPTH: usize = 32;
 /// Files under `path` that `--decode` understands (.sub and IQ recordings), sorted; `path` itself
 /// when it is a file.
 pub fn collect_files(path: &Path) -> Vec<PathBuf> {
+    collect_files_checked(path).0
+}
+
+/// [`collect_files`], and the folders under `path` it could not read (no permission, …): they
+/// were skipped without a word, and `--decode` exited 0 on the files it never saw.
+pub fn collect_files_checked(path: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
     if path.is_file() {
-        return vec![path.to_path_buf()];
+        return (vec![path.to_path_buf()], Vec::new());
     }
+    let mut unreadable = Vec::new();
     let mut out = Vec::new();
     let mut visited = std::collections::HashSet::new();
     let mut stack = vec![(path.to_path_buf(), 0usize)];
@@ -105,7 +112,10 @@ pub fn collect_files(path: &Path) -> Vec<PathBuf> {
         if !visited.insert(canon) {
             continue;
         }
-        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            unreadable.push(dir);
+            continue;
+        };
         for entry in rd.flatten() {
             let p = entry.path();
             if p.is_dir() {
@@ -116,7 +126,8 @@ pub fn collect_files(path: &Path) -> Vec<PathBuf> {
         }
     }
     out.sort();
-    out
+    unreadable.sort();
+    (out, unreadable)
 }
 
 fn is_decodable(p: &Path) -> bool {
@@ -347,13 +358,20 @@ pub fn run(opts: &DecodeOptions) -> i32 {
 /// change what the keystore-dependent tests decode.
 fn decode_paths(reg: &mut ProtocolRegistry, opts: &DecodeOptions) -> i32 {
     let mut failed = false;
+    // A missing path is a bad argument (exit 2, as --help says and --keeloq-bf / --iq do); the
+    // other paths are still decoded.
+    let mut missing = false;
     for root in &opts.paths {
         if !root.exists() {
             println!("{} | error: no such file or directory", root.display());
-            failed = true;
+            missing = true;
             continue;
         }
-        let files = collect_files(root);
+        let (files, unreadable) = collect_files_checked(root);
+        for dir in &unreadable {
+            println!("{} | error: cannot read the folder", dir.display());
+            failed = true;
+        }
         if files.is_empty() {
             // An empty folder (or one of .fob files) used to print nothing and exit 0.
             eprintln!("{}", nothing_to_decode(root));
@@ -367,7 +385,11 @@ fn decode_paths(reg: &mut ProtocolRegistry, opts: &DecodeOptions) -> i32 {
             }
         }
     }
-    i32::from(failed)
+    if missing {
+        2
+    } else {
+        i32::from(failed)
+    }
 }
 
 /// The embedded keys and the user's `keeloq_mfcodes_user`, before any decode. Never from a test
@@ -728,6 +750,33 @@ mod tests {
         );
         let e = decode_file(&mut reg, &empty_raw, None, None, false).unwrap_err();
         assert!(e.contains("No RAW_Data"), "{e}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A missing path exits 2 (a bad argument, as `--help` says) once the other paths are decoded;
+    /// a folder that cannot be read is reported and counts as a failure (exit 1).
+    #[test]
+    fn missing_paths_and_unreadable_folders() {
+        let dir = std::env::temp_dir().join(format!("kat_headless_missing_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::copy("IMPORTS/FORD/3_unlock_ford.sub", dir.join("ford.sub")).unwrap();
+        let opts = DecodeOptions { paths: vec![dir.join("nope.sub"), dir.clone()], ..Default::default() };
+        assert_eq!(decode_paths(&mut ProtocolRegistry::new(), &opts), 2);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let locked = dir.join("locked");
+            std::fs::create_dir_all(&locked).unwrap();
+            std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+            // Root reads it anyway: the check only means something when the folder is unreadable.
+            if std::fs::read_dir(&locked).is_err() {
+                let (files, unreadable) = collect_files_checked(&dir);
+                assert_eq!((files.len(), unreadable), (1, vec![locked.clone()]));
+                let opts = DecodeOptions { paths: vec![dir.clone()], ..Default::default() };
+                assert_eq!(decode_paths(&mut ProtocolRegistry::new(), &opts), 1);
+            }
+            std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -62,11 +62,13 @@ impl App {
         flipper::capture_flipper_key(capture, &self.protocols).is_some()
     }
 
-    /// Fit the signal menu to the selected capture: without raw pairs, no Replay, no RAW `.sub`
-    /// export and no Analyze; "Export Flipper key" (after the RAW export's place) when
-    /// the protocol writes key files.
+    /// Fit the signal menu to its capture: without raw pairs, no Replay, no RAW `.sub` export and
+    /// no Analyze; "Export Flipper key" (after the RAW export's place) when the protocol writes key
+    /// files. The menu's capture, not the list selection: under a filter the selection can move to
+    /// another capture while the menu is open, and these rows followed it (Replay offered for a
+    /// capture with no recorded pulses).
     pub(super) fn adjust_signal_actions(&self, actions: &mut Vec<SignalAction>) {
-        if let Some(c) = self.selected_capture.and_then(|idx| self.captures.get(idx)) {
+        if let Some(c) = self.signal_menu_capture() {
             fit_signal_actions(actions, c.has_raw_data(), self.can_export_flipper_key(c));
         }
     }

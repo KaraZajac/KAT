@@ -143,6 +143,10 @@ impl Config {
     fn parse_ini(text: &str, config_dir: &std::path::Path) -> (Self, Vec<String>) {
         let defaults = Config::default_for(config_dir);
         let mut ini = Ini::new();
+        // Comments are whole lines starting with `;` or `#` (as the template says); configparser
+        // also cut values at either character, so `export_directory = /home/u/Flipper #2/exports`
+        // became `/home/u/Flipper`.
+        ini.set_inline_comment_symbols(Some(&[]));
         if let Err(e) = ini.read(text.to_string()) {
             return (defaults, vec![format!("config.ini is not valid ({e}); using the default settings")]);
         }
@@ -554,7 +558,7 @@ const KNOWN_KEYS: &[(&str, &[&str])] = &[
 ];
 
 /// Receive frequencies `default_frequency` may name: the range `:freq` accepts.
-const FREQUENCY_RANGE: std::ops::RangeInclusive<u32> = 300_000_000..=928_000_000;
+pub(crate) const FREQUENCY_RANGE: std::ops::RangeInclusive<u32> = 300_000_000..=928_000_000;
 
 /// `config.ini` switches: true/false, yes/no, on/off or 1/0, in any case.
 fn parse_switch(value: &str) -> Result<bool, String> {
@@ -1168,6 +1172,14 @@ mod config_warning_tests {
         assert!(cfg.tx_amp, "defaults");
         assert_eq!(warnings.len(), 1);
         assert!(warnings[0].starts_with("config.ini is not valid ("), "{warnings:?}");
+    }
+
+    /// A value may hold `#` and `;` (a folder named "Flipper #2"); comments are whole lines.
+    #[test]
+    fn values_keep_hash_and_semicolon() {
+        let (cfg, warnings) = parse("; a comment\n[general]\n# another\nexport_directory = /tmp/kat-test/Flipper #2; old\n");
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert_eq!(cfg.export_directory, std::path::PathBuf::from("/tmp/kat-test/Flipper #2; old"));
     }
 
     /// `flipper_radio`: internal by default, `external` (or `ext`) asks for the module, anything

@@ -135,7 +135,25 @@ impl App {
         if self.storage.config.session_autosave {
             match session::load_session(&paths.file) {
                 SessionLoad::Missing => {}
-                SessionLoad::Loaded(s) if s.captures.is_empty() => {}
+                // Nothing this version could not read: nothing to restore.
+                SessionLoad::Loaded(s) if session::nothing_to_restore(&s) => {}
+                // Not one capture this version can read (a newer KAT's file): keep the file as the
+                // backup and say so. This arm used to be the empty one above, so nothing was kept
+                // and the save on exit replaced the file with an empty session.
+                SessionLoad::Loaded(s) if s.captures.is_empty() => {
+                    tracing::warn!("Saved session v{}: none of its {} capture(s) readable here", s.version, s.skipped);
+                    let kept = session::backup_session(&paths).is_ok();
+                    let what = match s.skipped {
+                        0 => "nothing this KAT can read".to_string(),
+                        n => format!("{n} capture(s) this KAT cannot read"),
+                    };
+                    self.last_error = Some(format!(
+                        "The saved session holds {what} (written by KAT {}, format v{}){}",
+                        s.kat_version.as_deref().unwrap_or("?"),
+                        s.version,
+                        if kept { "; kept as session.json.bak" } else { "" }
+                    ));
+                }
                 SessionLoad::Loaded(s) => {
                     tracing::info!(
                         "Saved session: {} capture(s), format v{}, written by KAT {}",

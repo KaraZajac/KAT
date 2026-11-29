@@ -114,6 +114,37 @@ transponder and send the **same frame on the air**. There is no separate "Marell
 key of either system as Fiat V1, and registers [MARELLI](fiat_marelli.md) only so that Flipper-ARF's saved key
 files still load and transmit. The difference is in how the BSI is coded, not in the radio.
 
+## The epoch, and the counter wrap
+
+The authenticator's IV is `epoch(18) ‖ control(10) ‖ button(4)`. Only the 10-bit `control` rides on the air
+(KAT's **counter**); the 18-bit **epoch** is the high part of the transponder's `SYNC` page, which steps by one
+every time `control` wraps `1023 → 0`. So the full press counter is `epoch · 1024 + control`, and a remote in
+everyday use sits at some epoch the radio never reveals.
+
+Key recovery only ever sees `control`, so it recovers the **epoch-0-equivalent** key: in the cipher,
+`authenticator(key, epoch)` is unchanged if you XOR `epoch ^ d` into the epoch *and* `d << 14` into the key's
+top bytes (bytes 0–2 in the cipher's order), so the key KAT finds is `real ^ (epoch << 14)` — identical to the
+real key except in those top bytes. That is why, when the counter crosses a wrap, a tester sees the recovered
+key "change" in bytes 3–5 (standard order) while the UID and the lower bytes stay put: it is the same physical
+key, re-expressed for the new epoch.
+
+**KAT keeps the key stable across a wrap.** When a saved key stops verifying because `control` has wrapped since
+it was stored, KAT retries it at the 18 epochs one wrap can reach — `epoch ^ (2^(t+1) − 1)` for `t = 0..18`,
+because `E ^ (E+1)` is always a run of trailing ones for the unknown real epoch `E` — and adopts the one that
+fits (`resolve_saved_key`). The **key stays the same and only its Epoch moves**, instead of a fresh search
+returning a different equivalent key. This runs only after the plain lookup fails, so the common path is
+untouched. Two or more wraps with no decode in between (a remote KAT recovered long ago and only sees again
+after a very long gap) are past that single step, so they no longer fit the passive retry and the menu offers a
+search — but **Recover key (HiTag2)**'s first step is then a full epoch sweep of the saved key (`0..2^18`, ~0.2 s,
+`saved_key_any_epoch`): if it fits at any epoch, KAT returns the same key at that Epoch with no brute force and
+no second press needed, and only a genuinely unknown key falls through to the Hitag2Hell search.
+
+**Transmitting across the wrap itself.** The one frame KAT cannot sign is the first code *after* a wrap built
+from a capture taken *before* it: the car is now at `epoch + 1`, but the real epoch is not on the air, so KAT
+has no way to know the new value from the old capture alone (the equivalent-key algebra needs it). Capture one
+frame after the wrap and KAT re-syncs by the rule above; until then a code sent across the boundary may be
+rejected. In normal use the counter wraps only once every 1024 presses, and KAT re-syncs on the next decode.
+
 ## RF
 
 - **Encoding:** Manchester (bit 1 = HIGH then LOW)

@@ -105,20 +105,90 @@ pub fn tx_copies(decoder: &str) -> TxCopies {
     TABLE.iter().find(|(names, _)| names.contains(&decoder)).map_or(WHOLE, |&(_, c)| c)
 }
 
+/// How far a capture's measured clock may pull the transmitted upload from the encoder's nominal
+/// timing. A real remote's clock sits within a few percent of nominal — the widest the corpus shows
+/// is PSA at −10 % and Fiat V1's fast variant at +4 % (`docs/transmit.md`) — so a ratio outside this
+/// band means the measurement is unreliable (a noisy capture, a mis-picked harmonic), and the upload
+/// goes out at nominal instead. The decoder's own TE tolerance is wider than this, so a frame KAT
+/// decoded at all is comfortably inside it.
+const TX_CLOCK_MIN: f32 = 0.80;
+const TX_CLOCK_MAX: f32 = 1.25;
+
+/// The fundamental base time element (TE, in µs) of a pulse train: the mean of the smallest
+/// well-populated width cluster. Modulation-agnostic (a Manchester half-bit, a PWM frame's short
+/// pulse) and, measured the same way on a capture and on the upload built from it, any method bias
+/// cancels in their ratio. `None` when there are too few pulses to be sure (a fob with no recording).
+pub(crate) fn base_te(durations: impl IntoIterator<Item = u32>) -> Option<f32> {
+    let mut ds: Vec<f64> = durations.into_iter().filter(|&d| d > 0).map(f64::from).collect();
+    if ds.len() < 8 {
+        return None;
+    }
+    ds.sort_unstable_by(f64::total_cmp);
+    // Greedy single pass over the sorted widths: a width joins the current cluster while it stays
+    // within 25 % of the cluster's running mean, else it opens a new one. TE and 2·TE fall into
+    // separate clusters (2·TE > 1.25·TE), as do a lead-in and an inter-frame gap.
+    let mut clusters: Vec<(f64, u32)> = Vec::new(); // (sum, count)
+    for d in ds {
+        match clusters.last_mut() {
+            Some((sum, count)) if d <= 1.25 * (*sum / f64::from(*count)) => {
+                *sum += d;
+                *count += 1;
+            }
+            _ => clusters.push((d, 1)),
+        }
+    }
+    let max_count = clusters.iter().map(|&(_, c)| c).max()?;
+    // Among clusters holding at least a fifth of the busiest one's pulses (so lead-ins, gaps and
+    // stray noise drop out), the smallest mean is the fundamental TE.
+    clusters
+        .iter()
+        .filter(|&&(_, c)| c * 5 >= max_count)
+        .map(|&(sum, c)| sum / f64::from(c))
+        .min_by(f64::total_cmp)
+        .map(|te| te as f32)
+}
+
+/// Scale `upload` so its bit clock matches `measured_te` (the capture's own TE), when doing so pulls
+/// it no further than [`TX_CLOCK_MIN`]..=[`TX_CLOCK_MAX`] from nominal. Every duration scales by the
+/// one factor, so the frame's shape (lead, bits, gap) is kept and identical copies stay identical. A
+/// no-op when the upload's own TE can't be read or the ratio is out of band (the upload then goes out
+/// at the encoder's nominal timing).
+fn scale_to_clock(upload: &mut [LevelDuration], measured_te: f32) {
+    let Some(nominal_te) = base_te(upload.iter().map(|l| l.duration_us)) else {
+        return;
+    };
+    if nominal_te <= 0.0 {
+        return;
+    }
+    let scale = measured_te / nominal_te;
+    if !(TX_CLOCK_MIN..=TX_CLOCK_MAX).contains(&scale) {
+        return;
+    }
+    for l in upload.iter_mut() {
+        l.duration_us = (f64::from(l.duration_us) * f64::from(scale)).round() as u32;
+    }
+}
+
 /// What KAT transmits for `decoded` and `button` (None: the captured button, "Send next code",
 /// [ProtocolDecoder::encode_next]): the encoder's upload sent [TxCopies::default] times, or `repeat`
 /// times (a key file's `Repeat` line) where the reference reads that line. None when the encoder has
-/// nothing to send, or for `Repeat: 0`, with which a Flipper sends nothing.
+/// nothing to send, or for `Repeat: 0`, with which a Flipper sends nothing. `measured_te_us` is the
+/// capture's own bit clock ([`base_te`]); the upload is scaled to it when it stays within a few
+/// percent of nominal ([`scale_to_clock`]), so KAT re-emits at the remote's timing, not the preset's.
 pub fn transmission(
     p: &dyn ProtocolDecoder,
     decoded: &DecodedSignal,
     button: Option<u8>,
     repeat: Option<u32>,
+    measured_te_us: Option<f32>,
 ) -> Option<Vec<LevelDuration>> {
-    let out = match button {
+    let mut out = match button {
         Some(b) => p.encode(decoded, b)?,
         None => p.encode_next(decoded)?,
     };
+    if let Some(te) = measured_te_us {
+        scale_to_clock(&mut out, te);
+    }
     let c = tx_copies(p.name());
     let n = match repeat {
         Some(n) if c.repeat_line => n,
@@ -346,7 +416,7 @@ mod tests {
         let reg = ProtocolRegistry::new();
         let len = |name: &str, d: &DecodedSignal, repeat: Option<u32>| {
             let p = reg.get(name).unwrap();
-            transmission(p, d, Some(d.button.unwrap_or(0)), repeat).map(|t| t.iter().map(|l| u64::from(l.duration_us)).sum::<u64>())
+            transmission(p, d, Some(d.button.unwrap_or(0)), repeat, None).map(|t| t.iter().map(|l| u64::from(l.duration_us)).sum::<u64>())
         };
         let one = |name: &str, d: &DecodedSignal| {
             reg.get(name).unwrap().encode(d, d.button.unwrap_or(0)).unwrap().iter().map(|l| u64::from(l.duration_us)).sum::<u64>()
@@ -376,5 +446,56 @@ mod tests {
         assert_eq!(len("Proteco", &pt, None), Some(ten));
         assert_eq!(len("Proteco", &pt, Some(1)), Some(ten / 10));
         assert_eq!(len("Proteco", &pt, Some(3)), Some(ten / 10 * 3));
+    }
+
+    /// [`base_te`] returns the fundamental TE, not a harmonic, and ignores lead-ins, gaps and noise.
+    #[test]
+    fn base_te_finds_the_fundamental() {
+        // Manchester-ish: mostly one-TE pulses, some two-TE, a lead-in and a gap outlier.
+        let mut p = vec![2_000u32];
+        p.extend(std::iter::repeat_n(100, 40));
+        p.extend(std::iter::repeat_n(200, 15));
+        p.push(20_000);
+        assert!((base_te(p).unwrap() - 100.0).abs() < 5.0);
+        // PWM-ish: equal short and long pulses — the short one is the TE.
+        let mut q = vec![8_000u32];
+        for _ in 0..30 {
+            q.push(250);
+            q.push(750);
+        }
+        q.push(15_000);
+        assert!((base_te(q).unwrap() - 250.0).abs() < 10.0);
+        // A little jitter around the TE still clusters to it.
+        let jittery: Vec<u32> = (0..40).map(|i| [92, 98, 104, 110, 100][i % 5]).collect();
+        assert!((base_te(jittery).unwrap() - 100.0).abs() < 6.0);
+        // Too few pulses to be sure: None (a fob with no recording).
+        assert!(base_te(vec![100, 100, 100]).is_none());
+    }
+
+    /// `transmission` sends at the capture's own clock when it is close to nominal, and falls back to
+    /// the encoder's nominal timing when the asked clock is implausibly far off.
+    #[test]
+    fn transmits_at_the_captured_clock() {
+        let reg = ProtocolRegistry::new();
+        let mut kia = DecodedSignal::new(0, 57);
+        (kia.serial, kia.button, kia.counter, kia.encoder_capable) = (Some(0x1234_5678), Some(1), Some(0x123), true);
+        let p = reg.get("Kia V1").unwrap();
+        let send = |te: Option<f32>| transmission(p, &kia, Some(1), None, te).unwrap();
+
+        let nominal = send(None);
+        let nom_te = base_te(nominal.iter().map(|l| l.duration_us)).unwrap();
+
+        // Ask to transmit 8 % slower: every pulse stretches by that factor, the frame's shape kept.
+        let slow_te = nom_te * 1.08;
+        let slow = send(Some(slow_te));
+        let got = base_te(slow.iter().map(|l| l.duration_us)).unwrap();
+        assert!((got - slow_te).abs() < 2.0, "sent TE {got} µs, asked {slow_te} µs");
+        assert_eq!(slow.len(), nominal.len(), "structure unchanged");
+        assert!(slow != nominal, "the upload actually moved");
+
+        // An absurd clock (2× nominal) is refused: the nominal upload goes out unchanged.
+        assert_eq!(send(Some(nom_te * 2.0)), nominal, "out-of-band clock falls back to nominal");
+        // No capture clock (a fob without pulses): nominal.
+        assert_eq!(send(None), nominal);
     }
 }

@@ -2,6 +2,29 @@
 
 All notable changes to KAT are documented here.
 
+## [1.34.4] - 2026-11-29
+
+Transmitting at the captured remote's clock, and the Fiat V1 key held across a counter wrap.
+
+### Added
+
+- **Transmit at the captured remote's clock**: a fresh, key-signed frame now goes out at the bit
+  clock measured from the capture it came from, not the encoder's nominal preset timing, so the
+  HackRF re-emits at the remote's own timing (PSA fobs run about 10 % off nominal, Fiat V1's fast
+  variant about 4 %). The whole upload scales by the one factor — frame structure and copies kept —
+  clamped to a safe band so a noisy capture falls back to nominal, and a key file loaded without a
+  recording still transmits at nominal ([docs/transmit.md](docs/transmit.md)).
+
+### Fixed
+
+- **The Fiat V1 recovered key across a counter wrap**: when the 10-bit counter wraps the 18-bit
+  epoch steps, and the equivalent key KAT had recovered stopped verifying — the detail panel showed
+  a "different" key in its upper bytes and a fresh search returned yet another. KAT now re-fits the
+  saved key at the stepped epoch, so the key stays the same and only its Epoch moves; "Recover key
+  (HiTag2)" sweeps a saved key across the full epoch range before the brute force, and the module
+  documents the epoch and why a code sent exactly across the wrap may be rejected
+  ([docs/fiat_v1.md](docs/fiat_v1.md)).
+
 ## [1.34.3] - 2026-11-29
 
 Fixes in key recovery: KeeLoq from two captures, JLR on an unconfigured module, the HiTag2 search offered after a tag change, and the GPU search falling back to the CPU.

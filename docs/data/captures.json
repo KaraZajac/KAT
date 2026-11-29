@@ -8680,6 +8680,106 @@
    "type": "raw"
   },
   {
+   "bytes": 69131,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 4798,
+    "deviation_hz": 9521,
+    "keying": "2-FSK"
+   },
+   "folder": "VAG",
+   "frequency": 868350000,
+   "more": true,
+   "path": "VAG/more/audi_v3_r1_lock.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 15072,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Audi V3"
+    }
+   ],
+   "seconds": 16.89,
+   "type": "raw"
+  },
+  {
+   "bytes": 68686,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 4798,
+    "deviation_hz": 9521,
+    "keying": "2-FSK"
+   },
+   "folder": "VAG",
+   "frequency": 868350000,
+   "more": true,
+   "path": "VAG/more/audi_v3_r1_unlock.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 14965,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Audi V3"
+    }
+   ],
+   "seconds": 18.0,
+   "type": "raw"
+  },
+  {
+   "bytes": 57679,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 4798,
+    "deviation_hz": 9521,
+    "keying": "2-FSK"
+   },
+   "folder": "VAG",
+   "frequency": 868350000,
+   "more": true,
+   "path": "VAG/more/audi_v3_r2_lock.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 12573,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Audi V3"
+    }
+   ],
+   "seconds": 15.88,
+   "type": "raw"
+  },
+  {
+   "bytes": 53156,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 4798,
+    "deviation_hz": 9521,
+    "keying": "2-FSK"
+   },
+   "folder": "VAG",
+   "frequency": 868350000,
+   "more": true,
+   "path": "VAG/more/audi_v3_r2_unlock.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 11573,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Audi V3"
+    }
+   ],
+   "seconds": 15.95,
+   "type": "raw"
+  },
+  {
    "bytes": 240,
    "folder": "VAG",
    "frequency": 434420000,

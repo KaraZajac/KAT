@@ -499,6 +499,14 @@ impl Capture {
         !self.raw_pairs.is_empty()
     }
 
+    /// This capture's own bit clock (base TE, µs), measured from its recorded pulses, for
+    /// transmitting at the remote's timing rather than the encoder's nominal preset
+    /// ([crate::protocols::transmission]). None for a capture with no stored pulses (a key file
+    /// loaded without a recording), so the upload then goes out at nominal.
+    pub fn tx_clock_te(&self) -> Option<f32> {
+        crate::protocols::base_te(self.raw_pairs.iter().map(|p| p.duration_us))
+    }
+
     /// The decode this capture holds, as the protocols take it (`encode`, `to_flipper_key`): the
     /// capture's protocol name is the decode's display name (e.g. "KeeLoq (DoorHan)").
     pub fn decoded_signal(&self) -> crate::protocols::DecodedSignal {

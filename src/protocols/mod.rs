@@ -308,6 +308,8 @@ pub use common::DecodedSignal;
 pub use rtl433::{is_keeloq_chip, redecode_keeloq_chip};
 pub use flipper_key::FlipperKey;
 pub use tx_copies::transmission;
+pub(crate) use tx_copies::base_te;
+pub(crate) use fiat_v1::saved_key_any_epoch as fiat_v1_saved_key_any_epoch;
 pub use stream_locator::{LocatedFrame, StreamLocator};
 pub use info::{has_checksum_for, lookup as protocol_info, ProtocolInfo};
 /// PSA TEA key recovery for the signal menu's "Recover key" action (ProtoPirate's brute force,

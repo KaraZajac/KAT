@@ -38,6 +38,27 @@ nothing drifts).
 - **TX power:** `tx_vga_gain` (0–47 dB) and `tx_amp` (RF amplifier, about +11 dB) in `config.ini`, the **TX**
   settings tab, or `:txpower <0-47> [amp on|off]`. The defaults (47 dB, amp on) are KAT ≤ 1.4's full power.
 
+## The bit clock
+
+A protocol encoder builds its upload at the protocol's **nominal** base time element (TE) — 250 µs for a Fiat V1
+variant A bit, say. But a real remote runs on its own crystal, a few percent off that nominal (the corpus shows
+PSA fobs at −10 % and Fiat V1's fast variant at +4 %; `REFERENCES/.../timing`), and a Flipper recording captures
+the remote's clock, not the preset's. So for a fresh, key-signed frame KAT **scales the whole upload to the clock
+of the capture it came from**, re-emitting at the remote's timing rather than the encoder's nominal
+(`protocols::tx_copies::transmission`):
+
+- The capture's TE is the mean of the smallest well-populated cluster of its pulse widths (`Capture::tx_clock_te`
+  → `base_te`) — a Manchester half-bit, a PWM frame's short pulse. The upload's own TE is measured the same way,
+  so any method bias cancels in their ratio, and the whole upload (lead, bits, gap) scales by that one factor —
+  identical copies stay identical.
+- The scale is clamped to **0.80–1.25**. A real remote's clock is well inside this; a ratio outside it means the
+  capture was too noisy to measure (or a harmonic was mis-picked), so the upload goes out at nominal instead.
+- A key file loaded with no recording (a `.fob` without raw pairs) has no clock to read, so it, too, transmits at
+  nominal. Replay already sends the capture's own pairs, so it is unaffected.
+
+This subsumes per-protocol TE corrections: a Fiat V1 fast-variant capture now transmits at its measured ~104 µs
+without changing the decoder's 100 µs definition.
+
 ## Choosing the modulation
 
 For every transmission (Lock/Unlock/…, Send next code, Replay) KAT picks a preset, and with it OOK or 2-FSK and

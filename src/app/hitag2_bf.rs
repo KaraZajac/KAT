@@ -190,6 +190,25 @@ impl App {
                 return;
             }
         };
+        // Fiat V1 first step: a key may already be saved for this remote but at an epoch two or more
+        // counter wraps have moved past, so `resolve_saved_key`'s one-wrap retry missed it and the
+        // menu offered a search. A full epoch sweep of the saved key re-fits it in ~0.2 s — the same
+        // key, a new Epoch — with no brute force and no second press needed (`docs/fiat_v1.md`).
+        if f1.remote == Hitag2Remote::FiatV1 {
+            if let Some((key, epoch)) = crate::protocols::fiat_v1_saved_key_any_epoch(f1.uid, f1.btn, f1.cnt as u16, f1.hop) {
+                let saved = match hitag2_keys::save_key(self.storage.config_dir(), f1.uid, key, epoch) {
+                    Ok(path) => format!("saved in {}", path.display()),
+                    Err(e) => format!("not saved ({e}), usable until KAT exits"),
+                };
+                let fresh = mark_recovered(&mut self.captures, f1.uid);
+                self.status_message = Some(format!(
+                    "Remote {:08X}: its saved HiTag2 key fits at Epoch {epoch} after a counter wrap — no search needed ({saved}); {fresh} capture{} can now send fresh codes",
+                    f1.uid,
+                    crate::plural(fresh)
+                ));
+                return;
+            }
+        }
         let Some((partner, f2)) = partner_of(&self.captures, capture, &f1) else {
             self.last_error = Some(format!(
                 "Recover key (HiTag2) needs a second press of remote {:08X}: capture it once more (any button) and try again",

@@ -569,15 +569,38 @@ impl FiatV1Decoder {
         uid_derived.chain(last_byte).chain(epochs)
     }
 
+    /// The 18 epoch values a single 10-bit counter wrap can move a saved epoch to: `epoch ^ (2^(t+1)
+    /// − 1)` for t = 0..18. For every real epoch E, `E ^ (E + 1)` is a run of trailing ones, so one of
+    /// these masks is the right step whatever epoch the remote is really at (see [`resolve_saved_key`]
+    /// and `docs/fiat_v1.md`). Masked to the epoch's 18 bits.
+    fn one_wrap_epochs(epoch: u32) -> impl Iterator<Item = u32> {
+        (0..18u32).map(move |t| (epoch ^ ((1u32 << (t + 1)) - 1)) & 0x3FFFF)
+    }
+
     /// The key saved for this remote (`hitag2_keys.txt`, e.g. by "Recover key (HiTag2)"):
     /// Flipper-ARF's `hitag2_key_db_find` lookup after the embedded keys, verified with the
     /// record's epoch for the frame's button or, as doctor-firmware also accepts, any of 1/2/4/8.
+    ///
+    /// When the record's epoch no longer fits because the 10-bit counter has wrapped since the key
+    /// was saved (the 18-bit epoch stepped), the same equivalent key is tried at the 18 epochs one
+    /// wrap can reach ([`one_wrap_epochs`]): the recovered key is `real ^ (epoch << 14)` in its top
+    /// bytes, so stepping the epoch alone re-fits it. The key stays the same and only its Epoch
+    /// moves, where a fresh search would return a different equivalent key (the tester report in
+    /// `docs/fiat_v1.md`). The sweep runs only when the plain lookup already failed, so the common
+    /// path is unchanged.
     fn resolve_saved_key(f: &Fields) -> Option<([u8; 6], u32)> {
-        hitag2_keys::keys_for(f.uid, KeyOrder::FiatBcm).into_iter().find(|(key, epoch)| {
+        let keys = hitag2_keys::keys_for(f.uid, KeyOrder::FiatBcm);
+        let verifies = |key: &[u8; 6], epoch: u32| {
             let matches =
-                |button: u8| hitag2::fiat_bcm_authenticator(f.uid, button, f.control & 0x03FF, key, *epoch) == f.hop;
+                |button: u8| hitag2::fiat_bcm_authenticator(f.uid, button, f.control & 0x03FF, key, epoch) == f.hop;
             matches(f.button) || BUTTONS.iter().any(|&b| matches(b))
-        })
+        };
+        if let Some(found) = keys.iter().copied().find(|(key, epoch)| verifies(key, *epoch)) {
+            return Some(found);
+        }
+        keys.iter()
+            .copied()
+            .find_map(|(key, epoch)| Self::one_wrap_epochs(epoch).find(|&e| verifies(&key, e)).map(|e| (key, e)))
     }
 
     /// The key a `.sub` names on its `Hitag2 Key` / `Hitag2 Epoch` lines: an embedded one
@@ -1031,6 +1054,24 @@ impl Default for FiatV1Decoder {
     }
 }
 
+/// A full epoch sweep (0..2^18) of every key saved for `uid` against one Fiat V1 frame
+/// (`uid`/`button`/`control`/`hop`): the cheap first step of "Recover key (HiTag2)" when a saved
+/// key's counter has wrapped more than once past its stored epoch, so the single-wrap retry in
+/// [`FiatV1Decoder::resolve_saved_key`] no longer re-fits it. It returns the **same** key at its
+/// current epoch, so no brute force runs. The frame's own button is tried first (≈ 2^18 authenticator
+/// runs, ~0.2 s); `None` when no saved key fits at any epoch. See `docs/fiat_v1.md`.
+pub(crate) fn saved_key_any_epoch(uid: u32, button: u8, control: u16, hop: u32) -> Option<([u8; 6], u32)> {
+    let keys = hitag2_keys::keys_for(uid, KeyOrder::FiatBcm);
+    let buttons: Vec<u8> = std::iter::once(button).chain(BUTTONS.iter().copied().filter(|&b| b != button)).collect();
+    keys.into_iter().find_map(|(key, _)| {
+        buttons.iter().find_map(|&b| {
+            (0u32..(1 << 18))
+                .find(|&e| hitag2::fiat_bcm_authenticator(uid, b, control & 0x03FF, &key, e) == hop)
+                .map(|e| (key, e))
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1258,6 +1299,56 @@ mod tests {
             assert_eq!(d.extra, sig.extra);
             assert!(d.crc_valid && d.encoder_capable, "known key must verify");
         }
+    }
+
+    /// A saved key that stops verifying because the 10-bit counter wrapped (so the 18-bit epoch
+    /// stepped) is found again at the stepped epoch — the same key, a new Epoch — not reported as a
+    /// different key. It is reached through `resolve_key` too, so `encode` signs the next code at the
+    /// wrapped epoch. Two wraps without an intervening decode are beyond one step and fall through to
+    /// the full search (no wrong key forced).
+    #[test]
+    fn saved_key_follows_a_counter_wrap() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let key = [0x3A, 0x71, 0x0C, 0x55, 0x9E, 0x42];
+        let uid = 0x0BAD_F00Du32;
+        let button = BUTTON_UNLOCK;
+        let stored_epoch = 5u32;
+        hitag2_keys::adopt_file_key(uid, key, stored_epoch);
+
+        let frame = |ctrl: u16, epoch: u32| {
+            let hop = hitag2::fiat_bcm_authenticator(uid, button, ctrl, &key, epoch);
+            FiatV1Decoder::fields(&FiatV1Decoder::build_raw(uid, button, ctrl, hop, 0))
+        };
+        // At the stored epoch, the plain lookup finds it.
+        assert_eq!(FiatV1Decoder::resolve_saved_key(&frame(0x120, stored_epoch)), Some((key, stored_epoch)));
+
+        // One wrap later: real epoch stored+1, the control restarted low. The record's epoch no
+        // longer fits, but the one-wrap sweep returns the same key at the stepped epoch.
+        let wrapped = frame(0x007, stored_epoch + 1);
+        assert_eq!(FiatV1Decoder::resolve_saved_key(&wrapped), Some((key, stored_epoch + 1)), "same key, stepped epoch");
+        assert_eq!(FiatV1Decoder::resolve_key(&wrapped), Some((key, stored_epoch + 1)), "encode's resolver reaches it");
+
+        // Two wraps at once is past a single step: no false key, the full search takes over.
+        assert_eq!(FiatV1Decoder::resolve_saved_key(&frame(0x003, stored_epoch + 2)), None, "two wraps need a fresh search");
+    }
+
+    /// The full epoch sweep behind "Recover key (HiTag2)"'s Fiat V1 first step finds a saved key at a
+    /// two-wrap epoch the passive one-wrap retry misses, returning the same key at its real epoch; and
+    /// `None` when no key is saved for the remote.
+    #[test]
+    fn full_epoch_sweep_finds_a_multiwrap_key() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let key = [0x77, 0x2C, 0x91, 0x0E, 0xB3, 0x5A];
+        let uid = 0x0C0F_FEE1u32;
+        let button = BUTTON_LOCK;
+        hitag2_keys::adopt_file_key(uid, key, 3);
+        // Real epoch 5: two wraps past the stored epoch 3, so the one-wrap retry misses it.
+        let control = 0x012u16;
+        let hop = hitag2::fiat_bcm_authenticator(uid, button, control, &key, 5);
+        let f = FiatV1Decoder::fields(&FiatV1Decoder::build_raw(uid, button, control, hop, 0));
+        assert_eq!(FiatV1Decoder::resolve_saved_key(&f), None, "one-wrap retry misses two wraps");
+        assert_eq!(super::saved_key_any_epoch(uid, button, control, hop), Some((key, 5)), "full sweep finds it");
+        assert_eq!(super::saved_key_any_epoch(0x0DEAD000, button, control, hop), None, "no key saved: None");
     }
 
     /// Variant A's ±150 µs window: a frame with short and long pulses 110 to 140 µs off decodes

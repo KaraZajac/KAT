@@ -1148,7 +1148,7 @@ mod tests {
             let serial = if ty == KiaV0Type::Honda { 0x00AB_CDEF } else { 0x0ABC_DEF1 };
             let src = DecodedSignal { protocol_display_name: Some(ty.display_name().into()), ..signal(ty, serial, captured, 0x0100) };
             let entry = if ty == KiaV0Type::Mitsubishi { "Mitsubishi V0" } else { "Kia V0" };
-            let wire = super::super::tx_copies::transmission(reg.get(entry).unwrap(), &src, None, None).unwrap();
+            let wire = super::super::tx_copies::transmission(reg.get(entry).unwrap(), &src, None, None, None).unwrap();
             let got = feed_all(&mut KiaV0Decoder::new(), &wire);
             assert!(!got.is_empty() && got.iter().all(|d| d.button == Some(captured) && d.counter == Some(0x0101)), "{ty:?} {captured}: {got:?}");
         }

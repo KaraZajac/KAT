@@ -25,7 +25,7 @@ pub(super) struct JlrBfJob {
     /// The fob's folded ID (`data` low 16 bits); the full ID comes out of the recovered key.
     pub(super) folded: u16,
     pub(super) ctl: Arc<RecoverControl>,
-    pub(super) handle: std::thread::JoinHandle<Vec<u32>>,
+    pub(super) handle: std::thread::JoinHandle<Vec<[u8; 16]>>,
     pub(super) started: Instant,
 }
 
@@ -160,8 +160,7 @@ impl App {
     /// Save the recovered key (in-memory keystore and `jlr_keys`), re-decipher the fob's captures so
     /// they show the button, counter and full ID and can send, and report it. The key bytes are a
     /// vehicle secret and are never shown.
-    fn apply_jlr_key(&mut self, folded: u16, x: u32, took: &str) {
-        let key = jlr::candidate_key(x);
+    fn apply_jlr_key(&mut self, folded: u16, key: [u8; 16], took: &str) {
         let name = format!("fob {folded:04X}");
         crate::protocols::keys::get_keystore_mut().add_jlr_key(name.clone(), key);
         let saved = match crate::keystore::append_jlr_key(self.storage.config_dir(), &name, &key) {

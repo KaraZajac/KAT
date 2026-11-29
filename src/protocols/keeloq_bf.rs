@@ -158,22 +158,51 @@ pub fn check_input(frames: &[Frame], learnings: &[u32]) -> Result<(), String> {
     Ok(())
 }
 
-/// Search the learning types in order, all their candidates; stops at the first type with a hit.
+/// Search the learning types for keys that decrypt every capture, closest counters first.
+///
+/// With three or more captures a hit is almost certainly the true key, so the search stops at the
+/// first type that yields one. With only two, a wrong key passes [`verify`] about once per 2^35
+/// candidates (~0.125 expected over a 2^32 type; the module doc derives this), so stopping at the
+/// first type can return a false key and never search the remote's real type. Two captures therefore
+/// search *every* requested type and return all candidates together: the caller saves one only when
+/// it is alone and otherwise asks for a third capture ([`crate::app`], [`crate::headless`]).
+///
+/// Keys found before a cancel are kept, as the HiTag2, PSA and JLR searches do.
 pub fn search(frames: &[Frame], learnings: &[u32], ctl: &Control) -> Outcome {
     if check_input(frames, learnings).is_err() {
         return Outcome::NotFound;
     }
     ctl.total.store(learnings.iter().map(|&l| space(l)).sum(), Ordering::Relaxed);
+    search_within(frames, learnings, |l| 0..space(l), ctl)
+}
+
+/// [`search`] over a chosen range per type (the whole space in production; a window in tests).
+fn search_within(frames: &[Frame], learnings: &[u32], range_of: impl Fn(u32) -> Range<u64>, ctl: &Control) -> Outcome {
+    let confident = frames.len() >= 3;
+    let mut found: Vec<Candidate> = Vec::new();
     for &learning in learnings {
-        let found = search_range(frames, learning, 0..space(learning), ctl);
+        found.extend(search_range(frames, learning, range_of(learning), ctl));
         if ctl.cancel.load(Ordering::Relaxed) {
-            return Outcome::Cancelled;
+            return outcome(found, true);
         }
-        if !found.is_empty() {
-            return Outcome::Found(found);
+        // Enough captures: the first type with a hit is the answer. Two captures keep going, so a
+        // true key on a later type is not hidden behind a false one on an earlier type.
+        if confident && !found.is_empty() {
+            break;
         }
     }
-    Outcome::NotFound
+    outcome(found, false)
+}
+
+/// The outcome of a search from its candidates and whether it was cancelled: closest counters
+/// first, and keys found before a cancel are kept (the HiTag2, PSA and JLR searches do the same).
+fn outcome(mut found: Vec<Candidate>, cancelled: bool) -> Outcome {
+    found.sort_by_key(|c| (c.spread(), c.man_key));
+    match (found.is_empty(), cancelled) {
+        (false, _) => Outcome::Found(found),
+        (true, true) => Outcome::Cancelled,
+        (true, false) => Outcome::NotFound,
+    }
 }
 
 /// Try the candidates `range` of one learning type on all cores. A candidate is the unknown part
@@ -184,13 +213,19 @@ pub fn search_range(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Co
     // is identical to the CPU scan. It declines small ranges and returns `None` on any error, then
     // the CPU path runs.
     #[cfg(feature = "gpu")]
-    if let Some(mans) = crate::gpu::keeloq::filter(frames, learning, range.clone(), ctl) {
-        let mut found: Vec<Candidate> = mans
-            .into_iter()
-            .filter_map(|man| verify(frames, learning, man).map(|counters| Candidate { learning, man_key: man, counters }))
-            .collect();
-        found.sort_by_key(|c| (c.spread(), c.man_key));
-        return found;
+    {
+        let tested_before = ctl.tested.load(Ordering::Relaxed);
+        if let Some(mans) = crate::gpu::keeloq::filter(frames, learning, range.clone(), ctl) {
+            let mut found: Vec<Candidate> = mans
+                .into_iter()
+                .filter_map(|man| verify(frames, learning, man).map(|counters| Candidate { learning, man_key: man, counters }))
+                .collect();
+            found.sort_by_key(|c| (c.spread(), c.man_key));
+            return found;
+        }
+        // The GPU declined or failed after counting some of this range; drop that so the CPU scan
+        // below, which redoes the whole range, does not count it twice (the bar would pass 100 %).
+        ctl.tested.store(tested_before, Ordering::Relaxed);
     }
 
     let (shift, width) = layout(learning);
@@ -616,6 +651,46 @@ mod tests {
             assert_eq!(found, vec![Candidate { learning, man_key: man, counters: vec![0x0412, 0x0413] }]);
             assert_eq!(ctl.tested.load(Ordering::Relaxed), 10_000);
         }
+    }
+
+    /// Two captures search every requested type and merge the hits (a false key on type 6 must not
+    /// hide the true key on type 7); three or more stop at the first type with a hit. Keys found
+    /// before a cancel are kept. Uses narrow windows around planted keys so the search is quick.
+    #[test]
+    fn two_captures_search_all_types_and_cancel_keeps_hits() {
+        let fix = 0x20C4_9A51; // button 2, serial 0x0C49A51
+        let (m6, m7) = (0x6D2A_91C3u64, 0x0F31_77E4u64);
+        let window = |m: u64, l: u32| press_frames(l, m, fix);
+        let range_of = |l: u32| if l == lt::MAGIC_SERIAL_TYPE_1 { m6 - 2000..m6 + 2000 } else { m7 - 2000..m7 + 2000 };
+
+        // Two captures of a type-7 remote: both types are searched, so the type-7 key is found
+        // (search() alone would have stopped at type 6).
+        let two7 = window(m7, lt::MAGIC_SERIAL_TYPE_2);
+        let Outcome::Found(got) = search_within(&two7, &AUTO_TYPES, range_of, &Control::default()) else {
+            panic!("type-7 key not found across both types");
+        };
+        assert!(got.iter().any(|c| c.learning == lt::MAGIC_SERIAL_TYPE_2 && c.man_key == m7));
+
+        // Three captures of a type-6 remote stop at type 6: the type-7 window is not searched.
+        let three6 = [press(lt::MAGIC_SERIAL_TYPE_1, m6, fix, 1), press(lt::MAGIC_SERIAL_TYPE_1, m6, fix | 0x4000_0000, 2), press(lt::MAGIC_SERIAL_TYPE_1, m6, fix | 0x8000_0000, 3)];
+        let Outcome::Found(got) = search_within(&three6, &AUTO_TYPES, range_of, &Control::default()) else {
+            panic!("type-6 key not found");
+        };
+        assert!(got.iter().all(|c| c.learning == lt::MAGIC_SERIAL_TYPE_1), "type 7 should not be searched: {got:?}");
+
+        // A cancel after a hit keeps it (it used to be discarded).
+        let ctl = Control::default();
+        let one = search_range(&two7, lt::MAGIC_SERIAL_TYPE_2, range_of(lt::MAGIC_SERIAL_TYPE_2), &ctl);
+        assert!(!one.is_empty());
+        assert!(matches!(outcome(one, true), Outcome::Found(_)));
+        assert!(matches!(outcome(Vec::new(), true), Outcome::Cancelled));
+        assert!(matches!(outcome(Vec::new(), false), Outcome::NotFound));
+    }
+
+    /// Two presses of one remote (counters one apart), the second with a flipped high serial bit as
+    /// the other tests use.
+    fn press_frames(learning: u32, man: u64, fix: u32) -> [Frame; 2] {
+        [press(learning, man, fix, 0x0412), press(learning, man, fix | 0x4000_0000, 0x0413)]
     }
 
     /// The GPU filter (feature `gpu`) and the CPU scan return the same candidate for a planted key:

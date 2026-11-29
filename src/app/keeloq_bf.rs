@@ -198,9 +198,16 @@ impl App {
         let best = &found[0];
         let name = format!("BF_{serial:07X}");
         add_keeloq_key(MfKey { name: name.clone(), learning: best.learning, key: best.man_key });
-        let saved = match crate::keystore::append_user_key(self.storage.config_dir(), &name, best.learning, best.man_key) {
-            Ok(path) => format!("saved as {name} in {}", path.display()),
-            Err(e) => format!("not saved ({e}), usable until KAT exits"),
+        // Only a single candidate is written to the keystore. When more than one key fits (two
+        // captures can match a wrong key as well as the real one), none is saved: the closest-counter
+        // one is used this session, and the user captures another press to tell them apart.
+        let saved = if found.len() > 1 {
+            "not saved while more than one key fits — capture another press of the remote and recover again".to_string()
+        } else {
+            match crate::keystore::append_user_key(self.storage.config_dir(), &name, best.learning, best.man_key) {
+                Ok(path) => format!("saved as {name} in {}", path.display()),
+                Err(e) => format!("not saved ({e}), usable until KAT exits"),
+            }
         };
         let mut decoded = 0;
         for c in self.captures.iter_mut().filter(|c| is_keeloq(c) && c.serial == Some(serial)) {

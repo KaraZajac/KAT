@@ -1098,15 +1098,24 @@ fn recover_with(kernel: &Kernel, reqs: &[Hitag2Request], range: Range<u32>, ctl:
                 full_nonce: u32::from(r.full_nonce),
             })
             .collect();
+        let progress_before = ctl.progress.load(Ordering::Relaxed);
         match crate::gpu::hitag2::lowest_hit(first.hop, &gpu_reqs, &kernel.candidates, range.clone(), &ctl.cancel, &ctl.progress) {
             crate::gpu::hitag2::GpuSearch::Hit(cidx) => {
                 let mut out = Vec::new();
                 kernel.states(cidx, &mut out);
-                return check(cidx, &out).map_or(BruteForceOutcome::NotFound, BruteForceOutcome::Found);
+                if let Some(found) = check(cidx, &out) {
+                    return BruteForceOutcome::Found(found);
+                }
+                // The GPU's lowest hit did not verify on the CPU (a driver/CPU divergence; none is
+                // known). Fall back to the authoritative CPU scan of the whole range rather than
+                // reporting no key — it cannot miss the real key, wherever it lies.
+                ctl.progress.store(progress_before, Ordering::Relaxed);
             }
             crate::gpu::hitag2::GpuSearch::NoHit => return BruteForceOutcome::NotFound,
             crate::gpu::hitag2::GpuSearch::Cancelled => return BruteForceOutcome::Cancelled,
-            crate::gpu::hitag2::GpuSearch::Unavailable => {}
+            // No GPU, or a device error mid-run that already counted part of the range: reset the
+            // bar so the CPU scan below, which redoes the whole range, does not count it twice.
+            crate::gpu::hitag2::GpuSearch::Unavailable => ctl.progress.store(progress_before, Ordering::Relaxed),
         }
     }
     match search(range, ctl, |c, out| kernel.states(c, out), check) {

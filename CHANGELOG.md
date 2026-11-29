@@ -2,6 +2,27 @@
 
 All notable changes to KAT are documented here.
 
+## [1.34.3] - 2026-11-29
+
+Fixes in key recovery: KeeLoq from two captures, JLR on an unconfigured module, the HiTag2 search offered after a tag change, and the GPU search falling back to the CPU.
+
+### Fixed
+
+- **"Recover key (HiTag2)" after a Nissan tag**: tagging a Fiat V1 capture Nissan changes which key signs its frames,
+  but the menu kept its earlier answer (the search not offered) until another capture was selected; it follows the
+  remote tags now, as the detail panel's key does.
+- **KeeLoq key recovery from two captures**: two captures can match a wrong key about once every 2^35 tried, so the
+  search now tries every requested learning type and keeps all the keys that fit (a false key on type 6 used to hide
+  the true key on type 7, which was then never searched). A key is saved to the keystore only when it is the sole fit;
+  when more than one fits, none is saved and KAT asks for a third press to tell them apart. Keys found before the
+  search is cancelled are kept (`:klbf`, `kat --keeloq-bf`).
+- **JLR key recovery on an unconfigured module**: such a module uses the all-zero key, which the 2^32 search never
+  produces, so "Recover key (JLR)" and `kat --jlr-recover` reported "no key". The all-zero key is tried first now, and
+  those fobs are recovered at once.
+- **The GPU key search falling back to the CPU** (KeeLoq and HiTag2): the progress bar no longer runs past 100 % with
+  a stuck ETA when the GPU is unavailable or errors mid-search, and a GPU hit the CPU cannot confirm no longer ends a
+  HiTag2 search as "no key" — the CPU scan finishes the range.
+
 ## [1.34.2] - 2026-11-28
 
 "Send next code" never sends one code twice, and two fixes around the JLR key search.

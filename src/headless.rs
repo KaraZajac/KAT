@@ -522,6 +522,12 @@ pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
             if found.len() > 1 {
                 println!("{} keys decrypt every capture; the first has the closest counters. A further capture would tell them apart.", found.len());
             }
+            if opts.save && found.len() > 1 {
+                // Two captures can match a wrong key as well as the real one; a single fit is saved,
+                // several are not (the user captures another press to tell them apart).
+                println!("Not saved: more than one key fits. Capture another press of the remote and search again.");
+                return 1;
+            }
             if opts.save {
                 let best = &found[0];
                 let name = format!("BF_{serial:07X}");
@@ -635,9 +641,8 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
             println!("No key found. The presses may be from more than one fob, or not this scheme.");
             1
         }
-        [x] => {
-            let key = jlr::candidate_key(*x);
-            let p = jlr::x_matches(&presses, *x).unwrap();
+        [key] => {
+            let p = jlr::key_matches(&presses, key).unwrap();
             println!("Recovered the car key for fob {:08X} (last press: {}, counter {:06X}).", p.id, jlr::button_name(p.button).unwrap_or("?"), p.counter);
             if opts.show {
                 let hex: String = key.iter().map(|b| format!("{b:02X}")).collect();
@@ -649,7 +654,7 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
                 let name = format!("fob {:08X}", p.id);
                 match crate::storage::resolve_config_dir()
                     .ok_or_else(|| "no config directory".to_string())
-                    .and_then(|d| crate::keystore::append_jlr_key(&d, &name, &key).map_err(|e| e.to_string()))
+                    .and_then(|d| crate::keystore::append_jlr_key(&d, &name, key).map_err(|e| e.to_string()))
                 {
                     Ok(path) => println!("Saved to {}", path.display()),
                     Err(e) => {

@@ -23,9 +23,9 @@ use crate::protocols::hitag2_keys::{self, KeyOrder, ShownKey};
 /// How the detail panel names the search ("Recovery: key recovered (HiTag2 Hell)").
 pub(super) const LABEL: &str = "HiTag2 Hell";
 
-/// [`App::hitag2_bf_offered`]'s last answer: (capture id, data, extra, key database version) and
-/// whether the menu offers the search.
-pub(super) type OfferMemo = ((u32, u64, Option<u64>, u64), bool);
+/// [`App::hitag2_bf_offered`]'s last answer: (capture id, data, extra, key database version, remote
+/// tags version) and whether the menu offers the search.
+pub(super) type OfferMemo = ((u32, u64, Option<u64>, u64, u64), bool);
 
 /// [`App::hitag2_shown_key`]'s last answer, keyed as [`OfferMemo`]: the capture's key, if KAT has
 /// one.
@@ -127,7 +127,9 @@ impl App {
         if !is_hitag2_remote(c) {
             return false;
         }
-        let memo_key = (c.id, c.data, c.data_extra, hitag2_keys::generation());
+        // The remote tags too, as the detail panel's: a Nissan tag changes which key signs the frame,
+        // and the menu kept the answer from before the tag until another capture was selected.
+        let memo_key = (c.id, c.data, c.data_extra, hitag2_keys::generation(), crate::protocols::remote_tags::generation());
         if let Some((key, was_offered)) = self.hitag2_offer_memo.get() {
             if key == memo_key {
                 return was_offered;

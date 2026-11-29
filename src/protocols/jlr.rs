@@ -201,15 +201,14 @@ pub fn candidate_key(x: u32) -> [u8; 16] {
     k
 }
 
-/// Is `x` consistent with every captured press of one fob — each deciphers under `candidate_key(x)` to
-/// a valid button, folds to that press's header value, and all share one ID? Returns the most recent
-/// press's fields (highest counter) when so, which the caller can use to make the next code.
-pub fn x_matches(presses: &[(u16, [u8; 8])], x: u32) -> Option<Press> {
-    let key = candidate_key(x);
+/// Is `key` consistent with every captured press of one fob — each deciphers to a valid button,
+/// folds to that press's header value, and all share one ID? Returns the most recent press's fields
+/// (highest counter) when so, which the caller can use to make the next code.
+pub fn key_matches(presses: &[(u16, [u8; 8])], key: &[u8; 16]) -> Option<Press> {
     let mut id = None;
     let mut best: Option<Press> = None;
     for (folded, payload) in presses {
-        let p = try_decipher(payload, *folded, &key)?;
+        let p = try_decipher(payload, *folded, key)?;
         if id.replace(p.id).is_some_and(|prev| prev != p.id) {
             return None;
         }
@@ -219,6 +218,15 @@ pub fn x_matches(presses: &[(u16, [u8; 8])], x: u32) -> Option<Press> {
     }
     best
 }
+
+/// [`key_matches`] for the `candidate_key(x)` of a swept `X`.
+pub fn x_matches(presses: &[(u16, [u8; 8])], x: u32) -> Option<Press> {
+    key_matches(presses, &candidate_key(x))
+}
+
+/// The all-zero key an unconfigured module uses (`docs/ford_v1_jlr.md`). It is not `candidate_key(x)`
+/// for any `X`, so the 2^32 sweep never reaches it; [`recover_with`] tries it first.
+pub const UNCONFIGURED_KEY: [u8; 16] = [0u8; 16];
 
 /// Sweep `X` in `[lo, hi)` and return the values consistent with all presses (single-threaded; the
 /// caller splits the 2^32 space across threads). Used by `kat --jlr-recover`.
@@ -240,15 +248,26 @@ pub struct RecoverControl {
 
 /// Recover the 32-bit key from captured presses of one fob: sweep all 2^32 values of `X` across all
 /// cores and return the values consistent with every press (normally exactly one). Uses AES-NI where
-/// available (~a minute on a modern x86-64), else the portable path (much slower). The caller turns a
-/// unique `X` into the key with [`candidate_key`].
-pub fn recover(presses: &[(u16, [u8; 8])]) -> Vec<u32> {
+/// available (~a minute on a modern x86-64), else the portable path (much slower). Returns the 16-byte
+/// keys consistent with every press (normally exactly one), ready to use.
+pub fn recover(presses: &[(u16, [u8; 8])]) -> Vec<[u8; 16]> {
     recover_with(presses, &RecoverControl::default())
 }
 
 /// [`recover`] with progress and cancellation (for the TUI's "Recover key (JLR)"). Returns the
-/// consistent `X` values; an empty vec if cancelled before one was found.
-pub fn recover_with(presses: &[(u16, [u8; 8])], ctl: &RecoverControl) -> Vec<u32> {
+/// consistent keys; an empty vec if cancelled before one was found. The all-zero
+/// [`UNCONFIGURED_KEY`] is tried first, since the sweep over `candidate_key(X)` never produces it.
+pub fn recover_with(presses: &[(u16, [u8; 8])], ctl: &RecoverControl) -> Vec<[u8; 16]> {
+    if key_matches(presses, &UNCONFIGURED_KEY).is_some() {
+        ctl.tested.store(RECOVER_TOTAL, std::sync::atomic::Ordering::Relaxed);
+        return vec![UNCONFIGURED_KEY];
+    }
+    recover_x(presses, ctl).into_iter().map(candidate_key).collect()
+}
+
+/// The 2^32 sweep over `X`, returning the consistent values (see [`recover_with`], which turns them
+/// into keys and also tries the all-zero key).
+fn recover_x(presses: &[(u16, [u8; 8])], ctl: &RecoverControl) -> Vec<u32> {
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as u64;
     let chunk = RECOVER_TOTAL.div_ceil(threads.max(1));
     std::thread::scope(|s| {
@@ -376,6 +395,28 @@ mod tests {
         assert_eq!(recover_range(&presses, 0, 0x2_0000), vec![x], "the planted X is uniquely recovered");
         // one press alone leaves more than one candidate in the same short range (needs a second press)
         assert!(recover_range(&presses[..1], 0, 0x2_0000).len() >= 1);
+    }
+
+    /// An unconfigured module uses the all-zero key, which `candidate_key(X)` never produces, so the
+    /// 2^32 sweep never reaches it. `recover` tries it first and returns it at once (no sweep).
+    #[test]
+    fn recover_finds_the_unconfigured_all_zero_key() {
+        let id = 0x2F47_AB35u32;
+        let presses: Vec<(u16, [u8; 8])> = [0x0012_3400u32, 0x0012_3402]
+            .iter()
+            .map(|&c| (fold_id(id), encipher(&plain_bytes(Press { button: 0x04, counter: c, id }), &UNCONFIGURED_KEY)))
+            .collect();
+        let ctl = RecoverControl::default();
+        assert_eq!(recover_with(&presses, &ctl), vec![UNCONFIGURED_KEY]);
+        // The bar shows complete and no 2^32 sweep ran.
+        assert_eq!(ctl.tested.load(std::sync::atomic::Ordering::Relaxed), RECOVER_TOTAL);
+        // A configured fob is unaffected: its key comes from the sweep, not the all-zero key.
+        let key = candidate_key(0x0001_ABCD);
+        let configured: Vec<(u16, [u8; 8])> = [0x0055_6600u32, 0x0055_6602]
+            .iter()
+            .map(|&c| (fold_id(id), encipher(&plain_bytes(Press { button: 0x01, counter: c, id }), &key)))
+            .collect();
+        assert!(key_matches(&configured, &UNCONFIGURED_KEY).is_none());
     }
 
     /// On x86-64 with AES-NI, the fast sweep agrees with the portable one over a range.

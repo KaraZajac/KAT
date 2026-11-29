@@ -293,6 +293,10 @@ VAG/more/audi_v1_19641x_unlock.sub | 433920000 | Fiat V1 | x198 | 48 distinct | 
 VAG/more/audi_v1_2128x_unlock.sub | 433920000 | Fiat V1 | x178 | 53 distinct | fnv=B327596D09FB657A
 VAG/more/audi_v1_3233x_unlock.sub | 433920000 | Fiat V1 | x191 | 45 distinct | fnv=0B76F017531D96C9
 VAG/more/audi_v1_4412x_unlock.sub | 433920000 | Fiat V1 | x193 | 60 distinct | fnv=FEBA4043AB045996
+VAG/more/audi_v3_r1_lock.sub | 868350000 | Audi V3 | x10 | 10 distinct | fnv=0C30B753B49B4B72
+VAG/more/audi_v3_r1_unlock.sub | 868350000 | Audi V3 | x10 | 10 distinct | fnv=6B99D1AF047954E9
+VAG/more/audi_v3_r2_lock.sub | 868350000 | Audi V3 | x10 | 10 distinct | fnv=96CD1175996A419A
+VAG/more/audi_v3_r2_unlock.sub | 868350000 | Audi V3 | x10 | 10 distinct | fnv=1B99ADFBCFC750ED
 VAG/more/fftr.sub | 434420000 | key | VAG | data=C01E87B3D168B438/80 extra=800000010204FD2B sn=7C8F963 btn=2 cnt=4E50 crc=1 tx=1
 VAG/more/jjjhf.sub | 434420000 | key | VAG | data=C00E8D59ECC90538/80 extra=800000DB01037A47 sn=B4EFE282 btn=4 cnt=5527 crc=1 tx=1
 VAG/more/old_vw_remote_lock_x300.sub | 433930000 | VW-1 | x613 | 311 distinct | fnv=388755F3EC811061

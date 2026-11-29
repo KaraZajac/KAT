@@ -117,6 +117,14 @@ time (not reconstructed). The counter block is wear-levelled, so the stored valu
 presses — harmless, KAT resyncs on the first real frame. Extractor:
 `REFERENCES/tools/scripts/bmw-cas-porsche-2026-11-24/tools/extract_cas3_keys.py`.
 
+A CAS key tool that opens the same EEPROM (for example the "CAS3+ editor") shows these per learned slot as **Remote
+ID**, **Remote LOW**, **Remote HI** and **R SYNCH**: the air ID (`b2 b3`), the 32-bit low and 16-bit high halves of
+the 48-bit HITAG2 key (`KEY48 = Remote HI ‖ Remote LOW`), and the counter. It lists them beside a separate **KEY ID /
+LO / HI / CFG-PASS** group — the 125 kHz immobiliser transponder's own key and config, which the RF remote does not
+use. The remote and the engine immobiliser therefore hold different keys, as the Fiat PCF7946 keeps its RSK apart from
+its immobiliser pages ([Fiat V1](fiat_v1.md)). Such a tool's columns line up with KAT's `bmw_cas3_keys` fields (ID,
+KEY48, counter) — an independent check of the offsets above.
+
 ## Key file
 
 `Protocol: BMW/Mini V3`, `Bit: 64`, `Key` = the payload, then `Serial`, `Btn`, `Cnt` (decimal; KAT writes `b8`,

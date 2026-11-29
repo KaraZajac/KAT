@@ -88,6 +88,32 @@ embedded keys use epoch 0). See `hitag2.rs` for the shared cipher core.
 | `data_count_bit` | 104 |
 | `encoder_capable` | always true (fresh frames with a key, replay without) |
 
+## The key's transponder (PCF7946 page map)
+
+The physical key is a PCF7946 — a HITAG2 transponder (the 125 kHz immobiliser chip) and the RF remote
+in one package. Its EEPROM is eight 4-byte pages (P0–P7), and a locksmith "precodes" a virgin key by
+writing the remote pages by hand, with values a programmer (TrueCode and the like) supplies for the car,
+before the key is learned to the car over OBD. Those pages are where the fields KAT reads off the air live:
+
+| Page | Name | KAT field |
+|------|------|-----------|
+| P0 | IDE | the 32-bit **UID** (frame bytes 2–5); factory-set, never rewritten |
+| P1–P3 | config / immobiliser key | the 125 kHz HITAG2 immobiliser secret and its config — not used by the RF remote |
+| P4–P5 | RSK LOW / RSK HIGH | the 48-bit **HITAG2 key** that signs the rolling `hop` — the key KAT recovers with **Recover key (HiTag2)** and keeps in `hitag2_keys.txt` |
+| P6 | RCF | remote config, a fixed constant tied to the key's board (it differs by the RF chip's package) |
+| P7 | SYNC | the rolling **counter** (KAT's `control`) |
+
+So a key's RF identity is three of its pages: the UID it was born with (P0), the secret key its locksmith
+wrote (P4–P5) and the counter it keeps (P7). Recovering the HITAG2 key from two captures
+([HiTag2 key recovery](hitag2_hell.md)) recovers exactly what P4–P5 hold, which is why a recovered key then
+lets KAT emit fresh frames rather than replay.
+
+**Marelli vs Delphi.** Fiat/PSA sold these keys behind two BSI suppliers, Magneti Marelli and Delphi, and a
+blank key is switched between the two systems by a button sequence — but both use the same PCF7946/HITAG2
+transponder and send the **same frame on the air**. There is no separate "Marelli" RF format: KAT decodes a
+key of either system as Fiat V1, and registers [MARELLI](fiat_marelli.md) only so that Flipper-ARF's saved key
+files still load and transmit. The difference is in how the BSI is coded, not in the radio.
+
 ## RF
 
 - **Encoding:** Manchester (bit 1 = HIGH then LOW)

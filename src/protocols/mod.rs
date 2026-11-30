@@ -2251,15 +2251,27 @@ mod tests {
     /// Decode a capture file the way the app imports it (keystore loaded, streaming decode).
     /// Decode a `.sub` the way the app imports it: gated by the file's preset modulation.
     fn decode_import(reg: &mut ProtocolRegistry, path: &Path) -> anyhow::Result<(u32, Vec<(String, DecodedSignal)>)> {
-        let sub = crate::export::flipper::import_sub(path)?;
-        let pairs: Vec<LevelDuration> = sub
-            .pairs
-            .iter()
-            .map(|p| LevelDuration::new(p.level, p.duration_us))
-            .collect();
-        let rf = sub.preset.as_ref().and_then(|p| p.rf());
-        let results = reg.process_signal_stream_rf(&pairs, sub.frequency, rf);
-        Ok((sub.frequency, results.into_iter().map(|(n, d, _)| (n, d)).collect()))
+        let text = std::fs::read_to_string(path)?;
+        match crate::export::flipper::parse_sub_content(&text)? {
+            crate::export::flipper::SubContent::Raw(sub) => {
+                let pairs: Vec<LevelDuration> = sub
+                    .pairs
+                    .iter()
+                    .map(|p| LevelDuration::new(p.level, p.duration_us))
+                    .collect();
+                let rf = sub.preset.as_ref().and_then(|p| p.rf());
+                let results = reg.process_signal_stream_rf(&pairs, sub.frequency, rf);
+                Ok((sub.frequency, results.into_iter().map(|(n, d, _)| (n, d)).collect()))
+            }
+            // A key file carries one decode directly, exactly as `kat --decode` reads it (headless
+            // `decode_sub`). Without this branch the sweep went through `import_sub` (RAW only) and
+            // mislabelled every key file as "No RAW_Data", so the golden under-reported and never
+            // guarded the key-file path.
+            crate::export::flipper::SubContent::Key(key) => match reg.decode_key(&key) {
+                Some((name, d)) => Ok((key.frequency, vec![(name, d)])),
+                None => anyhow::bail!("{}", reg.key_refusal(&key)),
+            },
+        }
     }
 
     fn golden_fields(d: &DecodedSignal) -> String {

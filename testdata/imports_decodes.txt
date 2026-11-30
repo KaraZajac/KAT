@@ -23,8 +23,8 @@ FIAT/Fiat Panda.sub | 433920000 | Fiat V1 | data=1EFB82D662234/104 extra=A66F54F
 FIAT/Fiat Panda.sub | 433920000 | Fiat V1 | data=1EFB82D662234/104 extra=A66F54FA6D sn=EFB82D66 btn=2 cnt=8D crc=1 tx=1
 FIAT/Fiat Panda.sub | 433920000 | Fiat V1 | data=1EFB82D662234/104 extra=A66F54FA6D sn=EFB82D66 btn=2 cnt=8D crc=1 tx=1
 FIAT/Fiat Panda.sub | 433920000 | Fiat V1 | data=1EFB82D662234/104 extra=A66F54FA6D sn=EFB82D66 btn=2 cnt=8D crc=1 tx=1
-FIAT/Fiat type 0 N1.sub | ERR No RAW_Data in .sub file
-FIAT/Fiat type 0 N2.sub | ERR No RAW_Data in .sub file
+FIAT/Fiat type 0 N1.sub | 433889000 | Fiat V0 | data=A03BF86854536200/71 sn=54536200 btn=3B cnt=F868 crc=0 tx=1
+FIAT/Fiat type 0 N2.sub | ERR Not a RAW or key .sub file: no Protocol in key file
 FORD/0000_Ford_ts_x4.sub | 433920000 | Ford V0 | data=55DA59BD61897199/64 extra=B099 sn=43C024F8 btn=1 cnt=B9C8 crc=1 tx=1
 FORD/0000_Ford_ts_x4.sub | 433920000 | Ford V0 | data=55DA59BD61897199/64 extra=B099 sn=43C024F8 btn=1 cnt=B9C8 crc=1 tx=1
 FORD/0000_Ford_ts_x4.sub | 433920000 | Ford V0 | data=55DA59BD61897199/64 extra=B099 sn=43C024F8 btn=1 cnt=B9C8 crc=1 tx=1
@@ -690,8 +690,8 @@ HYUNDAI/18_hyun_santafe_ll_uu_t_p.sub | 433889000 | (none)
 HYUNDAI/18_hyunai_santa_fe_l2_u2_t2_p2.sub | 433889000 | (none)
 HYUNDAI/2017_Hyundai_Elantra_panic.sub | 433920000 | (none)
 HYUNDAI/25_hyundai_sonata_l2_u2_rs2_p2.sub | 433920000 | (none)
-HYUNDAI/HYU V0 N1.sub | ERR No RAW_Data in .sub file
-HYUNDAI/HYU V0_great_konserva.sub | ERR No RAW_Data in .sub file
+HYUNDAI/HYU V0 N1.sub | 433920000 | Kia V0 | data=F739167BD75B2BD/61 sn=67BD75B btn=2 cnt=7391 crc=1 tx=1
+HYUNDAI/HYU V0_great_konserva.sub | 433920000 | Kia V0 | data=F6F4667BD75B2BF/61 sn=67BD75B btn=2 cnt=6F46 crc=1 tx=1
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E016602/57 sn=B444706E btn=1 cnt=66 crc=1 tx=1
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E016701/57 sn=B444706E btn=1 cnt=67 crc=1 tx=1
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E016800/57 sn=B444706E btn=1 cnt=68 crc=1 tx=1
@@ -707,11 +707,11 @@ HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E027105/57 sn=B444
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E027208/57 sn=B444706E btn=2 cnt=72 crc=1 tx=1
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E027307/57 sn=B444706E btn=2 cnt=73 crc=1 tx=1
 HYUNDAI/HYU V1  N1 RAW.sub | 315000000 | Kia V1 | data=B444706E027402/57 sn=B444706E btn=2 cnt=74 crc=1 tx=1
-HYUNDAI/HYU V2 N1.sub | ERR No RAW_Data in .sub file
-HYUNDAI/HYU V2_random_habar.sub | ERR No RAW_Data in .sub file
-HYUNDAI/HYU V4 N1.sub | ERR No RAW_Data in .sub file
-HYUNDAI/HYU V6_test.sub | ERR No RAW_Data in .sub file
-HYUNDAI/test_new_kia_hyu.sub | ERR No RAW_Data in .sub file
+HYUNDAI/HYU V2 N1.sub | 433920000 | Kia V2 | data=E18CC1429A2CE/53 sn=E18CC142 btn=9 cnt=CA2 crc=1 tx=1
+HYUNDAI/HYU V2_random_habar.sub | 433920000 | Kia V2 | data=E18CC1422E6B2/53 sn=E18CC142 btn=2 cnt=BE6 crc=1 tx=1
+HYUNDAI/HYU V4 N1.sub | 433920000 | Kia V4 | data=C3B1790C8FC0C864/68 extra=0 sn=61303F1 btn=2 cnt=BDE9 crc=1 tx=1
+HYUNDAI/HYU V6_test.sub | 433920000 | Kia V6 | data=ED028AE751F0ECAE/144 extra=D2 sn=1AD9C3 btn=1 cnt=2012 crc=1 tx=1
+HYUNDAI/test_new_kia_hyu.sub | 433920000 | Kia V5 | data=7AA31142AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3B54 crc=0 tx=1
 Isuzu/Isuzu_Lock.sub | 433889000 | Isuzu Rolling | data=6A3502F469186AD7/105 extra=1 sn=4A0D2EC btn=4 cnt=- crc=0 tx=0
 Isuzu/Isuzu_Lock.sub | 433889000 | Isuzu Rolling | data=6A3502F469186AD7/105 extra=1 sn=4A0D2EC btn=4 cnt=- crc=0 tx=0
 Isuzu/Isuzu_Lock.sub | 433889000 | Isuzu Rolling | data=6A3502F469186AD7/105 extra=1 sn=4A0D2EC btn=4 cnt=- crc=0 tx=0
@@ -1083,8 +1083,8 @@ KIA/KIA V5 N2 RAW.sub | 433920000 | Kia V5 | data=245999EF70A4EE88/67 extra=0 sn
 KIA/KIA V5 N2 RAW.sub | 433920000 | Kia V5 | data=245999EF70A4EE88/67 extra=0 sn=177250E btn=1 cnt=2DF6 crc=1 tx=1
 KIA/KIA V5 N2 RAW.sub | 433920000 | Kia V5 | data=FB5C70D270A4EE88/67 extra=3 sn=177250E btn=1 cnt=2DF7 crc=1 tx=1
 KIA/KIA V5 N2 RAW.sub | 433920000 | Kia V5 | data=FB5C70D270A4EE88/67 extra=3 sn=177250E btn=1 cnt=2DF7 crc=1 tx=1
-KIA/KIA V5 N3.sub | ERR No RAW_Data in .sub file
-KIA/KIA V6 N2.sub | ERR No RAW_Data in .sub file
+KIA/KIA V5 N3.sub | 433920000 | Kia V5 | data=4CD2BB72AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3C12 crc=0 tx=1
+KIA/KIA V6 N2.sub | 433920000 | Kia V6 | data=DA07827EFCA4EA82/144 extra=1C106A7 sn=109DA7 btn=B cnt=C04B crc=1 tx=1
 KIA/KIA_V5_x20.sub | 433920000 | Kia V5 | data=9CAF491D68030228/67 extra=1 sn=440C016 btn=1 cnt=5360 crc=1 tx=1
 KIA/KIA_V5_x20.sub | 433920000 | Kia V5 | data=9CAF491D68030228/67 extra=1 sn=440C016 btn=1 cnt=5360 crc=1 tx=1
 KIA/KIA_V5_x20.sub | 433920000 | Kia V5 | data=561D6DAA68030228/67 extra=2 sn=440C016 btn=1 cnt=5361 crc=1 tx=1
@@ -2143,7 +2143,7 @@ VAG/20_vw_atlas_l2_u2_t2_rs2.sub | 314980000 | VAG Polo | data=B77EFDA7A67B5430/
 VAG/20_vw_atlas_l2_u2_t2_rs2.sub | 314980000 | VAG Polo | data=C71646071DB45329/80 extra=F746 sn=46C71646 btn=4 cnt=- crc=0 tx=0
 VAG/20_vw_atlas_l2_u2_t2_rs2.sub | 314980000 | VAG Polo | data=B31503787DD8F9E1/80 extra=F765 sn=65B31503 btn=4 cnt=- crc=0 tx=0
 VAG/24_vw_atlas_l2_t2_ul2.sub | 433420000 | (none)
-VAG/Audi A3 2012 key.sub | ERR No RAW_Data in .sub file
+VAG/Audi A3 2012 key.sub | 434420000 | VAG | data=C129194B7ABCFEC2/80 extra=8000000101032F1D sn=3BF8E083 btn=1 cnt=9C61 crc=1 tx=1
 VAG/Golf4.sub | 434420000 | VAG | data=C0B4A66EF3E921B1/80 extra=800000000204CB2B sn=A2F9F3C btn=2 cnt=5195 crc=1 tx=1
 VAG/Golf4.sub | 434420000 | VAG | data=C0B4A66EF3E921B1/80 extra=800000000204CB2B sn=A2F9F3C btn=2 cnt=5195 crc=1 tx=1
 VAG/Golf4.sub | 434420000 | VAG | data=C0B4A66EF3E921B1/80 extra=800000000204CB2B sn=A2F9F3C btn=2 cnt=5195 crc=1 tx=1
@@ -2190,7 +2190,7 @@ VAG/Passat_2015.sub | 434420000 | VAG | data=A42FEFCD6BE5EE/80 extra=80000000000
 VAG/Passat_2015.sub | 434420000 | VAG | data=A42FEFCD6BE5EE/80 extra=8000000000011B1C sn=FD779294 btn=10 cnt=9393 crc=1 tx=1
 VAG/Passat_2015.sub | 434420000 | VAG | data=29C8F39C20AC3C/80 extra=800000000001BF1C sn=FD779294 btn=10 cnt=9394 crc=1 tx=1
 VAG/Passat_2015.sub | 434420000 | VAG | data=29C8F39C20AC3C/80 extra=800000000001BF1C sn=FD779294 btn=10 cnt=9394 crc=1 tx=1
-VAG/Passat_b5_3bg.sub | ERR No RAW_Data in .sub file
+VAG/Passat_b5_3bg.sub | 434390000 | VAG | data=C09EBD0792CA7FC3/80 extra=800000010204A72B sn=C21578B btn=2 cnt=2B06 crc=1 tx=1
 VAG/Test_55_unlock_and_55_lock_suran.sub | 434620000 | VAG | data=32628E1C42455F/80 extra=80000000FF023D1C sn=10C70EF7 btn=1 cnt=7873 crc=1 tx=1
 VAG/Test_55_unlock_and_55_lock_suran.sub | 434620000 | VAG | data=D48C1689BC7457/80 extra=80000000FF02EC1C sn=10C70EF7 btn=1 cnt=7874 crc=1 tx=1
 VAG/Test_55_unlock_and_55_lock_suran.sub | 434620000 | VAG | data=AD48F90031FF06/80 extra=80000000FF021A1C sn=10C70EF7 btn=1 cnt=7875 crc=1 tx=1

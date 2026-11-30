@@ -27,7 +27,7 @@ them first-match with and without Mazda Infinity on 300 random frames (both pola
 results are unchanged.
 Mazda Infinity also decodes KAT's own Mazda Siemens TX upload.
 
-**Experimental:** not registered (see above). `IMPORTS/Mazda/more/Mazda_F2.sub` and `Mazda_Visteon_TS.sub`
+**Experimental:** not registered (see above). `IMPORTS/mazda/more/mazda_f2.sub` and `Mazda_Visteon_TS.sub`
 (FM476) hold frames this decoder reads (sync, payload, `0x5A` trailer, valid checksum); KAT reads them as
 Mazda V0 (`Mazda_F2.sub` also as Mazda Siemens), and Mazda Infinity, flagged AM, would not be fed these files
 if registered. No other recording in `IMPORTS` holds a frame it reads; the four RX-8 and the CX-50 recordings

@@ -35,7 +35,7 @@
 //! Decrypted, KIAVersion — except that there is no CRC line (KAT does not keep the CRC nibble; see
 //! `to_flipper_key`) and the preset is the full Flipper name (the C writes the short "FM476"). Loading follows ProtoPirate's encoder and Flipper-ARF's
 //! decoder (whose current "KIA/HYU V3/V4" files have the same lines; older ARF builds wrote
-//! "KIA/HYU V4" + Key + CRC only, e.g. `IMPORTS/HYUNDAI/HYU V4 N1.sub`): the frame must pass the
+//! "KIA/HYU V4" + Key + CRC only, e.g. `IMPORTS/kia-hyundai/hyu_v4_n1.sub`): the frame must pass the
 //! decoder's KeeLoq check, and edited Serial/Btn/Cnt rebuild it (see `from_flipper_key`).
 
 use super::keeloq_common::{keeloq_decrypt, keeloq_encrypt};
@@ -540,7 +540,7 @@ mod tests {
         }
     }
 
-    /// The real `IMPORTS/KIA/KIA V4 N1 RAW.sub` / `KIA V3 N1 RAW.sub` frames as the C
+    /// The real `IMPORTS/kia-hyundai/kia4_5cl_5op_5tr.sub` / `KIA V3 N1 RAW.sub` frames as the C
     /// (`kia_v3_v4.c` on the host, KIA key) decodes them: key, serial, button, counter, version.
     const C_CAPTURE: &[(u64, u32, u8, u16, u64)] = &[
         (0x20FD_5790_60B7_0384, 0x01C0_ED06, 0x2, 0x0013, 0),
@@ -593,7 +593,7 @@ mod tests {
         assert!(feed_all(&bad).is_empty());
     }
 
-    /// Real fob data: `IMPORTS/HYUNDAI/HYU V4 N1.sub` (Flipper-ARF "KIA/HYU V4", CRC field 6) passes
+    /// Real fob data: `IMPORTS/kia-hyundai/hyu_v4_n1.sub` (Flipper-ARF "KIA/HYU V4", CRC field 6) passes
     /// the KeeLoq check, and the encoder's burst for its fields carries the same 64 bits.
     #[test]
     fn real_key_file_rebuilds() {
@@ -639,7 +639,7 @@ mod tests {
         // The Flipper's spaced bytes load the same (the C's encoder reads both).
         let spaced = key(&v4_text.replace("Key: 20FD579060B70384", "Key: 20 FD 57 90 60 B7 03 84"));
         assert_eq!(dec.from_flipper_key(&spaced).as_ref(), Some(v4));
-        // IMPORTS/HYUNDAI/HYU V4 N1.sub (old Flipper-ARF: name, Key and CRC only).
+        // IMPORTS/kia-hyundai/hyu_v4_n1.sub (old Flipper-ARF: name, Key and CRC only).
         let arf = key(
             "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\n\
              Preset: FuriHalSubGhzPreset2FSKDev476Async\nProtocol: KIA/HYU V4\nBit: 68\n\

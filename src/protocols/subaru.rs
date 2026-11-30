@@ -634,7 +634,7 @@ mod tests {
     use crate::export::flipper::import_sub_raw;
     use std::path::Path;
 
-    /// The five consecutive frames of `IMPORTS/SUBARU/Subaro Impreza RAW .sub` (counters
+    /// The five consecutive frames of `IMPORTS/subaru/subaro_impreza_raw.sub` (counters
     /// 0xC90A..=0xC90E, serial 0xCB715E, button 1), as ProtoPirate's and ARF's C decoders read them.
     const IMPREZA: [(u64, u16); 5] = [
         (0xE1CB_715E_4FD1_C3F8, 0xC90A),
@@ -654,7 +654,7 @@ mod tests {
 
     #[test]
     fn decodes_impreza_capture_like_the_references() {
-        let path = Path::new("IMPORTS/SUBARU/Subaro Impreza RAW .sub");
+        let path = Path::new("IMPORTS/subaru/subaro_impreza_raw.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;

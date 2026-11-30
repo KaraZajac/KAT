@@ -33,7 +33,7 @@
 //! final LOW short if the last bit is 1, and a 1600µs LOW end marker.
 //! **Deviation from C**: the C sends a first data bit of 1 as one long HIGH, which its own
 //! decoder cannot lock onto (the frame decodes shifted by one bit); real fobs send `H s, L s, H s`
-//! (IMPORTS/FIAT/Fiat Bravo...: frames with hop bit 31 = 1 start `-754 +201 -218 +145`), i.e. a
+//! (IMPORTS/fiat/2010_fiat_bravo...: frames with hop bit 31 = 1 start `-754 +201 -218 +145`), i.e. a
 //! short HIGH followed by the normal transition from an implied 1. KAT does that; for a first bit
 //! of 0 the output is identical to the C.
 //!
@@ -44,7 +44,7 @@
 //! bits on decode; equal on every real capture, and its deserialize keeps 7). Loading accepts Bit
 //! 64 or 71 (ProtoPirate's encoder and doctor-firmware's decoder; ProtoPirate's own decoder
 //! `deserialize` checks for 64 and so rejects the 71-bit files it writes) and takes the tail from
-//! EndByte, else `CRC` (doctor-firmware's fallback — `IMPORTS/FIAT/Fiat type 0 N1.sub`, saved as
+//! EndByte, else `CRC` (doctor-firmware's fallback — `IMPORTS/fiat/fiat_type_0_n1.sub`, saved as
 //! "Fiat type 0", carries only `CRC: 59`), else Btn; Serial/Cnt are not read (fix and hop come
 //! from the Key, as in all three C files).
 
@@ -472,7 +472,7 @@ mod tests {
         signal.iter().filter_map(|p| dec.feed(p.level, p.duration_us)).collect()
     }
 
-    /// Encode → decode for real frames (IMPORTS/FIAT/Fiat Bravo...), one with hop bit 31 = 0 and one
+    /// Encode → decode for real frames (IMPORTS/fiat/2010_fiat_bravo...), one with hop bit 31 = 0 and one
     /// with hop bit 31 = 1. Bursts 1 and 2 decode; burst 3 has no following preamble to supply the
     /// 71st bit (C behaviour).
     #[test]
@@ -569,7 +569,7 @@ mod tests {
              Cnt: 2688284776\nEndByte: 59\nDisp: Fiat V0 - Unlock\n"
         ));
 
-        // IMPORTS/FIAT/Fiat type 0 N1.sub, inlined (CRLF-free copy of the file's lines).
+        // IMPORTS/fiat/fiat_type_0_n1.sub, inlined (CRLF-free copy of the file's lines).
         let file = key(
             "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433889000\n\
              Preset: FuriHalSubGhzPresetOok650Async\nProtocol: Fiat type 0\nBit: 71\n\
@@ -579,12 +579,12 @@ mod tests {
         let (name, loaded) = reg.decode_key(&file).expect("Fiat type 0 loads as Fiat V0");
         assert_eq!(name, "Fiat V0");
         assert_eq!(loaded, frame(0xA03B_F868, FIX, 0x3B));
-        let path = Path::new("IMPORTS/FIAT/Fiat type 0 N1.sub");
+        let path = Path::new("IMPORTS/fiat/fiat_type_0_n1.sub");
         if path.exists() {
             let on_disk = key(&std::fs::read_to_string(path).unwrap());
             assert_eq!(reg.decode_key(&on_disk), Some((name.clone(), loaded.clone())));
         }
-        let raw = Path::new("IMPORTS/FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub");
+        let raw = Path::new("IMPORTS/fiat/2010_fiat_bravo_s_croce_433_88_am650.sub");
         if raw.exists() {
             let (freq, pairs) = import_sub_raw(raw).unwrap();
             let pairs: Vec<LevelDuration> =
@@ -626,12 +626,12 @@ mod tests {
         }
     }
 
-    /// Real capture: IMPORTS/FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub decodes as Fiat V0 with
+    /// Real capture: IMPORTS/fiat/2010_fiat_bravo_s_croce_433_88_am650.sub decodes as Fiat V0 with
     /// one fix (serial) and a rolling hop, and one frame equals the saved key file
-    /// IMPORTS/FIAT/Fiat type 0 N1.sub (Key: A0 3B F8 68 54 53 62 00).
+    /// IMPORTS/fiat/fiat_type_0_n1.sub (Key: A0 3B F8 68 54 53 62 00).
     #[test]
     fn decodes_real_capture() {
-        let path = Path::new("IMPORTS/FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub");
+        let path = Path::new("IMPORTS/fiat/2010_fiat_bravo_s_croce_433_88_am650.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;

@@ -4,7 +4,7 @@
 //! include shared logic for Suzuki V0 and Honda V0" and 1287d10 "merge Mitsubishi protocol into Kia
 //! V0"). Its Kia type is older than ProtoPirate: the official Flipper firmware's "KIA" decoder
 //! (Skorpionm, 2021-10, `lib/subghz/protocols/kia.c`, "KIA Seed" since 2022), of which ProtoPirate's
-//! first `kia_v0.c` is a copy; its test recording is `IMPORTS/KIA/more/kia_seed_raw.sub`.
+//! first `kia_v0.c` is a copy; its test recording is `IMPORTS/kia-hyundai/more/kia_seed_raw.sub`.
 //! ProtoPirate retired its standalone `suzuki.c` and `mitsubishi_v0.c` in favour of these Kia V0
 //! types; doctor-firmware's `kia_v0.c` carries the same four types and Flipper-ARF's `kia_v0.c` the
 //! first three (no Mitsubishi), so this module is the union. **Where KAT departs from the C**: Honda
@@ -1285,7 +1285,7 @@ mod tests {
         let text = assert_round_trip(&dec, &mitsu);
         assert!(text.ends_with("Type: 4\n"), "{text}");
 
-        // IMPORTS/HYUNDAI/HYU V0 N1.sub (Flipper-ARF "KIA/HYU V0", no Type line: 61 bits = Kia).
+        // IMPORTS/kia-hyundai/hyu_v0_n1.sub (Flipper-ARF "KIA/HYU V0", no Type line: 61 bits = Kia).
         let arf = key(
             "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\n\
              Preset: FuriHalSubGhzPreset2FSKDev476Async\nProtocol: KIA/HYU V0\nBit: 61\n\
@@ -1313,7 +1313,7 @@ mod tests {
         super::signal(data, ty)
     }
 
-    /// Real fob data: the IMPORTS key files `HYUNDAI/HYU V0 N1.sub` and `HYU V0_great_konserva.sub`
+    /// Real fob data: the IMPORTS key files `kia-hyundai/hyu_v0_n1.sub` and `HYU V0_great_konserva.sub`
     /// (saved by Flipper-ARF as "KIA/HYU V0"). Their CRC checks and the encoder rebuilds each key
     /// exactly from its fields.
     #[test]
@@ -1417,20 +1417,20 @@ mod tests {
         use super::super::f_common::test_support::{feed_resetting, sub_pulses};
         let (mut pairs, mut trunk, mut shapes) = (0, 0, 0);
         for rel in [
-            "KIA/more/Kia_0_orig.sub",
-            "KIA/more/kia_seed_raw.sub",
-            "SUZUKI/Suzuki_v0_kd.sub",
-            "MITSUBISHI/Mitsubishi pajero 2011.sub",
-            "honda/more/honda_civic_2005_27.sub",
-            "honda/more/honda_civic_2005_28.sub",
-            "honda/more/honda_civic_2005_29.sub",
-            "honda/more/honda_civic_2005_30.sub",
-            "honda/more/Honda_V0_kd_10_10_10.sub",
-            "honda/more/Honda_v0_1tr_kd_hnd.sub",
-            "honda/more/HondaV0_xHorse_20lck.sub",
-            "honda/more/HondaV0_xHorse_20trk.sub",
-            "honda/more/HondaV0_BD661FCA_300lck.sub",
-            "honda/more/HondaV0_BD661FCA_300ulk.sub",
+            "kia-hyundai/more/kia_0_orig.sub",
+            "kia-hyundai/more/kia_seed_raw.sub",
+            "suzuki/suzuki_v0_kd.sub",
+            "mitsubishi/2011_mitsubishi_pajero.sub",
+            "honda/more/2005_honda_civic_27.sub",
+            "honda/more/2005_honda_civic_28.sub",
+            "honda/more/2005_honda_civic_29.sub",
+            "honda/more/2005_honda_civic_30.sub",
+            "honda/more/honda_v0_kd_10_10_10.sub",
+            "honda/more/honda_v0_1tr_kd_hnd.sub",
+            "honda/more/hondav0_xhorse_20lck.sub",
+            "honda/more/hondav0_xhorse_20trk.sub",
+            "honda/more/hondav0_bd661fca_300lck.sub",
+            "honda/more/hondav0_bd661fca_300ulk.sub",
         ] {
             let path = std::path::Path::new("IMPORTS").join(rel);
             if !path.is_file() {

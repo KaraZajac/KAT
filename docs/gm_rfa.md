@@ -18,8 +18,8 @@ clear; the 64 bits behind it change from burst to burst. No checksum is known an
 It is none of KAT's other GM formats: [gm.md](gm.md) is PPM, and [chevrolet_v0.md](chevrolet_v0.md) /
 [opel_v1.md](opel_v1.md) read the 433 MHz family's frame, which runs at the same speed.
 
-The decoder was worked out from two recordings: `IMPORTS/cadillac/more/2008-2012_Cadilla_CTS_315mhz_AM650.sub`
-(2026-11) and `IMPORTS/gmc/15_gmc_acadia_rs2_l2_u2_t2_p2.sub`.
+The decoder was worked out from two recordings: `IMPORTS/gm/more/2008_2012_cadilla_cts_315mhz_am650.sub`
+(2026-11) and `IMPORTS/gm/2015_gmc_acadia_rs2_l2_u2_t2_p2.sub`.
 
 ## Timing / modulation
 

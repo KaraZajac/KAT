@@ -71,9 +71,9 @@ does KAT. For a first bit of 0 the upload is identical to the C's.
 
 ## Validation
 
-- `IMPORTS/FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub` decodes as 11 Fiat V0 frames with one fix
+- `IMPORTS/fiat/2010_fiat_bravo_s_croce_433_88_am650.sub` decodes as 11 Fiat V0 frames with one fix
   (0x54536200) and a rolling hop; one frame (hop 0xA03BF868) equals the saved key file
-  `IMPORTS/FIAT/Fiat type 0 N1.sub` (`Key: A0 3B F8 68 54 53 62 00`).
+  `IMPORTS/fiat/fiat_type_0_n1.sub` (`Key: A0 3B F8 68 54 53 62 00`).
 - C oracle: the capture above decodes to the same 11 frames in ProtoPirate, Flipper-ARF (`fiat_v0.c` and its
   older duplicate "FIAT SPA", `fiat_spa.c`, also registered in ARF) and doctor-firmware; 1500 randomized
   bursts decode identically in all four (2524 frames). The replay uploads equal ProtoPirate's except the

@@ -52,12 +52,12 @@ registry. The module is kept like `audi.rs` and `hyundai.rs`.
 
 ## Captures (2026-11): the frames are Fiat V1's
 
-`IMPORTS/VAG/more/` has 18 recordings named after this protocol (`Audi_v1_*`, `audi_v1_*x_unlock.sub`: two fobs,
+`IMPORTS/vag/more/` has 18 recordings named after this protocol (`Audi_v1_*`, `audi_v1_*x_unlock.sub`: two fobs,
 one of them a Touareg's). FoxFW's C lists 4323 of their frames as Audi V1 and 265 as Fiat V1. KAT lists 4583, all
 as [Fiat V1](fiat_v1.md), the same count as ProtoPirate's and Flipper-ARF's C in every one of the 18 files.
 
 They are one frame format: FoxFW's Audi V1 serial is KAT's Fiat V1 serial with every bit inverted (`F96F98D4` and
-`0690672B` on the first fob). FoxFW's C also listed most frames of the Fiat Panda recordings in `IMPORTS/FIAT/more/`
+`0690672B` on the first fob). FoxFW's C also listed most frames of the Fiat Panda recordings in `IMPORTS/fiat/more/`
 as Audi V1 (673 against 194 as Fiat V1).
 
 FoxFW v2.1.1 refuses an Audi V1 button byte with bit 2 or 3 set (KAT followed), which is a Fiat 10-bit counter below

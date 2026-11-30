@@ -680,7 +680,7 @@ mod tests {
     /// serial and ` key=BF1`, the XOR fob's frame (decrypted already) is left as it was.
     #[test]
     fn autobf_recovers_psa_keys_in_line() {
-        let path = Path::new("IMPORTS/GROUPE PSA/PSA_523_536.sub");
+        let path = Path::new("IMPORTS/psa/psa_523_536.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;
@@ -700,7 +700,7 @@ mod tests {
     #[test]
     fn decodes_a_raw_sub_file() {
         crate::protocols::keys::load_keystore_from_embedded();
-        let path = Path::new("IMPORTS/KIA/Kia_v3_lock.sub");
+        let path = Path::new("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub");
         if !path.exists() {
             return;
         }
@@ -764,7 +764,7 @@ mod tests {
     fn missing_paths_and_unreadable_folders() {
         let dir = std::env::temp_dir().join(format!("kat_headless_missing_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy("IMPORTS/FORD/3_unlock_ford.sub", dir.join("ford.sub")).unwrap();
+        std::fs::copy("IMPORTS/ford/3_unlock_ford.sub", dir.join("ford.sub")).unwrap();
         let opts = DecodeOptions { paths: vec![dir.join("nope.sub"), dir.clone()], ..Default::default() };
         assert_eq!(decode_paths(&mut ProtocolRegistry::new(), &opts), 2);
         #[cfg(unix)]

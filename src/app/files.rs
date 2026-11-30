@@ -408,7 +408,7 @@ mod tests {
     #[test]
     fn reimporting_a_sub_adds_nothing() {
         crate::protocols::keys::load_keystore_from_embedded();
-        let src = Path::new("IMPORTS/KIA/Kia3_5cl_5op_5tr.sub");
+        let src = Path::new("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub");
         if !src.exists() {
             eprintln!("Skip: {src:?} not found (run from crate root)");
             return;
@@ -416,7 +416,7 @@ mod tests {
         let (mut reg, mut caps, mut next) = (ProtocolRegistry::new(), Vec::new(), 1u32);
         let mut imp = importer(&mut reg, &mut caps, &mut next, true);
         let (name, first) = imp.import(src);
-        assert_eq!((name.as_str(), &first), ("Kia3_5cl_5op_5tr.sub", &FileImport::Added(15)));
+        assert_eq!((name.as_str(), &first), ("kia3_5cl_5op_5tr.sub", &FileImport::Added(15)));
         let dir = scratch("upper");
         let upper = dir.join("Garage.SUB");
         std::fs::copy(src, &upper).unwrap();
@@ -425,7 +425,7 @@ mod tests {
         assert_eq!(caps.len(), 15);
         assert!(caps.iter().all(|c| c.protocol.is_some()), "no Unknown capture of the whole file");
         assert_eq!(caps.iter().map(|c| c.id).collect::<Vec<_>>(), (1..=15).collect::<Vec<_>>());
-        assert_eq!(caps[0].source_file.as_deref(), Some("KIA/Kia3_5cl_5op_5tr.sub"));
+        assert_eq!(caps[0].source_file.as_deref(), Some("kia-hyundai/kia3_5cl_5op_5tr.sub"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -437,7 +437,7 @@ mod tests {
     fn an_advanced_fob_keeps_its_rolling_code() {
         use super::super::tx::{advances, sent_frame, store_sent_frame};
         crate::protocols::keys::load_keystore_from_embedded();
-        let src = Path::new("IMPORTS/KIA/Kia3_5cl_5op_5tr.sub");
+        let src = Path::new("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub");
         if !src.exists() {
             eprintln!("Skip: {src:?} not found (run from crate root)");
             return;
@@ -502,7 +502,7 @@ mod tests {
     #[test]
     fn kept_duplicates_import_again() {
         crate::protocols::keys::load_keystore_from_embedded();
-        let src = Path::new("IMPORTS/KIA/Kia3_5cl_5op_5tr.sub");
+        let src = Path::new("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub");
         if !src.exists() {
             eprintln!("Skip: {src:?} not found (run from crate root)");
             return;

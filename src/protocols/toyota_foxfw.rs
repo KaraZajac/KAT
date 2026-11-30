@@ -69,7 +69,7 @@
 //! file has none); KAT derives it from the button (the two lists do not overlap), so a reloaded key keeps
 //! the variant it was decoded with; a button in neither list loads as variant 0. Nothing else differs.
 //!
-//! **Evidence**: `IMPORTS/Toyota + Lexus/Toyota_Prius2006_lock.sub` / `_unlock.sub`, 8 frames each (68
+//! **Evidence**: `IMPORTS/toyota/2006_toyota_prius_lock.sub` / `_unlock.sub`, 8 frames each (68
 //! bits, hop 0x3F2E5098 / 0x29CD45FF, serial 0x7231804, button 0xB / 0xE, tail 0xF), identical to the
 //! host build of FoxFW's C frame for frame; so are the tests' synthetic bursts (both variants, every
 //! button, the frame ends and restarts, the refused frames) and 416 perturbed copies of the 16 base
@@ -77,7 +77,7 @@
 //!
 //! **Kia V3** has variant C's air format (HIGH 400 + LOW 1200 sync, 400/800 µs PWM) and its lock /
 //! unlock buttons read 0xB / 0xD here: FoxFW's decoder alone reports the frames of
-//! `IMPORTS/KIA/KIA V3 N1 RAW.sub` (its full registry reports KIA/HYU V3/V4, which completes first).
+//! `IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub` (its full registry reports KIA/HYU V3/V4, which completes first).
 //! Those files are FSK, and a `.sub` import feeds this AM-only decoder only AM captures. On KAT's own
 //! AM receive path Kia V3/V4 (FM-flagged) runs only in the ungated second pass: `NOT_FINAL_ON_GATED_PASS`
 //! (`mod.rs`) runs that pass when this decoder's frames are all the gated pass found, so an OOK Kia V3
@@ -1043,10 +1043,10 @@ mod tests {
     #[test]
     fn prius_captures_match_the_reference() {
         for (file, key) in [
-            ("Toyota_Prius2006_lock.sub", 0x3F2E5098_7231804B_u64),
-            ("Toyota_Prius2006_unlock.sub", 0x29CD45FF_7231804E),
+            ("2006_toyota_prius_lock.sub", 0x3F2E5098_7231804B_u64),
+            ("2006_toyota_prius_unlock.sub", 0x29CD45FF_7231804E),
         ] {
-            let path = std::path::Path::new("IMPORTS/Toyota + Lexus").join(file);
+            let path = std::path::Path::new("IMPORTS/toyota").join(file);
             if !path.exists() {
                 eprintln!("Skip: {path:?} not found (run from crate root)");
                 return;
@@ -1104,8 +1104,8 @@ mod tests {
         use crate::capture::RfModulation::AM;
         let _keystore = crate::protocols::keeloq_common::KEYSTORE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         crate::protocols::keys::load_keystore_from_embedded();
-        let kia = std::path::Path::new("IMPORTS/KIA/KIA V3 N1 RAW.sub");
-        let prius = std::path::Path::new("IMPORTS/Toyota + Lexus/Toyota_Prius2006_lock.sub");
+        let kia = std::path::Path::new("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub");
+        let prius = std::path::Path::new("IMPORTS/toyota/2006_toyota_prius_lock.sub");
         if !kia.exists() || !prius.exists() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

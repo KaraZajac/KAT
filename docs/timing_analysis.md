@@ -22,7 +22,7 @@ under this name as well, are the other sections of that report; they are describ
 
 Press `a` on a decoded capture, choose **Analyze** in its Signal menu (Enter), or run `:analyze`
 (`:analyze 7` for capture 7; `:timing` still works). The section is near the end of the report. For
-`IMPORTS/FORD/2008_Focus_Lock.sub`:
+`IMPORTS/ford/2008_focus_lock.sub`:
 
 ```
 PROTOCOL TIMING   Ford V0: 250/500 us, +/-120 us
@@ -66,7 +66,7 @@ KAT differs where real captures gave a reason:
 | ProtoPirate | KAT | Why |
 |---|---|---|
 | Valid window floored at 100 µs | floored at `min(100, te_short / 2)` µs (identical for every `te_short` ≥ 200 µs) | the 100 µs floor drops every short pulse of Ford V1 (65 µs), Honda Static (63 µs), BMW (62 µs) and Mercedes V1 (50 µs), leaving nothing to analyse |
-| The last 512 durations before the decode | the decoded frame: the last `2·min_count_bit + 32` pairs (at most 512), ending where the decoder completes the frame when the capture is decoded again | a `.sub` file's first decoded segment can be thousands of noise pulses followed by one frame (`FORD/0000_Ford_ts_x4.sub`: 6168 pairs), and a live burst goes on after the frame. With the frame window the Ford V0 comparison reads "Timing matches fob!" instead of noise averages |
+| The last 512 durations before the decode | the decoded frame: the last `2·min_count_bit + 32` pairs (at most 512), ending where the decoder completes the frame when the capture is decoded again | a `.sub` file's first decoded segment can be thousands of noise pulses followed by one frame (`ford/0000_ford_ts_x4.sub`: 6168 pairs), and a live burst goes on after the frame. With the frame window the Ford V0 comparison reads "Timing matches fob!" instead of noise averages |
 | A class without samples prints "LOW by te" and `Set te_long=0` | "NO SAMPLES" and the verdict **INCOMPLETE** ("no long durations (>= N us) in the analysed pairs") | e.g. Honda Static's `te_long` is its 700 µs sync, which the frame does not contain |
 | One definition per protocol | a protocol sent with more than one timing is compared with the one the capture fits | see below |
 

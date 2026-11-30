@@ -14,7 +14,7 @@ An Isuzu remote that sends a **105-bit differential Manchester frame, eight copi
 that changes with every frame, a 28-bit fob ID and the button in the clear. No checksum is known and the cipher
 is not known: **decode and display only**.
 
-The decoder was worked out from two recordings of one remote (`IMPORTS/Isuzu/Isuzu_Lock.sub` and
+The decoder was worked out from two recordings of one remote (`IMPORTS/isuzu/isuzu_lock.sub` and
 `Isuzu_Unlock.sub`, 433.889 MHz, Flipper preset AM650, three presses each).
 
 ## Timing / modulation

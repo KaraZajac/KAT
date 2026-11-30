@@ -74,7 +74,7 @@ bytes, known button) is refused, as the C refuses it.
 
 ## Validation
 
-No local capture is available (`IMPORTS/FORD/22_ford_escape_u2_l2_t2_p2.sub` has 240 µs-based bursts but
+No local capture is available (`IMPORTS/ford/2022_ford_escape_u2_l2_t2_p2.sub` has 240 µs-based bursts but
 not this frame structure; KAT reads it as Ford V3). Differential tests against the compiled C: 1500
 randomized bursts (valid and invalid buttons, broken sync, jitter, short preambles) decode identically to
 ProtoPirate's decoder (1809 frames); 2500 uploads equal Flipper-ARF's encoder pulse for pulse. Unit tests:

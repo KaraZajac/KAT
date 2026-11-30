@@ -77,7 +77,7 @@ byte for Type 1, nibble otherwise), Panic → 8 (nibble types only); other comma
 button.
 
 **Deviation:** ProtoPirate and ARF convert a Type 1 frame with type byte 0x00 into Type 2 (XTEA, prefix
-0xAF1C) before sending. The real Type 1 captures `IMPORTS/VAG/Passat_2015.sub` and `Vw pasat B7.sub`
+0xAF1C) before sending. The real Type 1 captures `IMPORTS/vag/2015_passat.sub` and `Vw pasat B7.sub`
 carry type byte 0x00 and decrypt as Type 1 with AUT64 key 1 (consistent serial, consecutive counters),
 so KAT keeps Type 1.
 
@@ -95,7 +95,7 @@ every IMPORTS capture of the time (v1.4.0; the recordings added since are listed
 polarities (198 frames: Golf4 38, Test_55 69, VW_Skoda_Seat_2008 31, Vw_passat_b5_3bg 27, Vw pasat B7 12,
 Passat_2015 8, VAG_2 8, Skoda Fabia 5) and on 4508 frames from 3000 C-encoded uploads (plain, ±70/±115 µs
 jitter, glitched); encoder upload identical pulse-for-pulse on 3000 random vectors (all types, key indices,
-buttons, counter wrap). `IMPORTS/VAG/Passat_b5_3bg.sub` (a decoded key file) is one of the
+buttons, counter wrap). `IMPORTS/vag/passat_b5_3bg.sub` (a decoded key file) is one of the
 `Vw_passat_b5_3bg.sub` frames. The VW Atlas captures decode in no reference (KAT reads the 2020 one as
 [VAG Polo](vag_polo.md)). Unit tests cover the captures, every type's encode→decode round trip, the legacy
 `extra` layout and AUT64 golden vectors.
@@ -105,7 +105,7 @@ buttons, counter wrap). `IMPORTS/VAG/Passat_b5_3bg.sub` (a decoded key file) is 
 ProtoPirate's lines: `Key` (Key1), `Key2`, `Type` (after parsing: 3 → 4 for key 3) and, for a decrypted frame,
 `Serial`, `Btn`, `Cnt` and `KeyIdx`. KAT loads `Type: 4` as the decoder parses every 500 µs frame (as Type 3,
 key 3 first); ProtoPirate's loader parses it strictly as Type 4 (dispatch 0x2B/0x1D/0x47 matching the button)
-and loses the frames that fail that. `Key_2` is read for `Key2` (`IMPORTS/VAG/Passat_b5_3bg.sub`). A file with `Bit: 0` (`IMPORTS/VAG/more/VAG_032.sub`, written by a tool that left the count at zero but
+and loses the frames that fail that. `Key_2` is read for `Key2` (`IMPORTS/vag/passat_b5_3bg.sub`). A file with `Bit: 0` (`IMPORTS/vag/more/vag_032.sub`, written by a tool that left the count at zero but
 kept every other line) is read as 80 bits when its frame decrypts to the file's own `Serial`, `Btn` and `Cnt`;
 every reference's loader refuses it, as it wants exactly 80 bits. Serial, Btn
 or Cnt that differ from the decrypted fields rebuild the frame, as ProtoPirate's encoder transmits from them.

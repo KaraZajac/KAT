@@ -15,8 +15,8 @@ The smart key of a 2021 Lexus UX 250, the European model: two-tone FSK, a **256-
 back** with every press. The frame carries the key's ID and the button in the clear, 128 bits that change with
 every press, and a **CRC-16**. The cipher behind the 128 bits is not known: **decode and display only**.
 
-Worked out from two recordings of one key, five presses each: `IMPORTS/Toyota + Lexus/Lexus UX 250 2021 lock.sub`
-and `IMPORTS/Toyota + Lexus/Lexus UX 250 2021 unlock.sub` (433.66 MHz, Flipper preset FM476). Until this decoder,
+Worked out from two recordings of one key, five presses each: `IMPORTS/toyota/2021_lexus_ux_250_lock.sub`
+and `IMPORTS/toyota/2021_lexus_ux_250_unlock.sub` (433.66 MHz, Flipper preset FM476). Until this decoder,
 nothing read them ([Unread recordings](unidentified_captures.md)).
 
 ## Timing / modulation

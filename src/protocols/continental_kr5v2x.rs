@@ -42,7 +42,7 @@
 //!
 //! **Deviation: button 0 is a button.** The C also drops a frame whose button nibble is 0 (one of
 //! its sanity checks). Two aftermarket remotes in IMPORTS send it for their third button
-//! (`honda/HondaV2_PandoraTS_cell0_btn123.sub`, `honda/more/Honda_v6_TS_10_10_10.sub`): the frames carry the
+//! (`honda/hondav2_pandorats_cell0_btn123.sub`, `honda/more/honda_v6_ts_10_10_10.sub`): the frames carry the
 //! remote's ID, the next sequence number after the Lock and Unlock presses before them and a
 //! checksum that holds. FoxFW's port of the decoder lists them (it has no such check); KAT does
 //! too, as button 0 ("Other"). An OEM fob and a KeyDIY clone send 9 / 0xA for that button.
@@ -50,7 +50,7 @@
 //! **Honda V10** (FoxFW's `honda_v10.c`) is another reading of this frame: the same Manchester
 //! bits inverted and one bit further on, with no check. On a fob whose bits happen to pass its
 //! gate it reports every frame, on the pulse that ends the burst, where this port (which KAT
-//! holds back for the Flipper decoders) lost the frame to it: `honda/more/HondaV2_3lck.sub` was
+//! holds back for the Flipper decoders) lost the frame to it: `honda/more/hondav2_3lck.sub` was
 //! listed as "Honda V10" with a serial of its own. Honda V10 now asks [frame_in_half_bits] first
 //! and leaves a burst with a frame whose checksum holds to this decoder (`honda_v10.rs`).
 //!
@@ -461,7 +461,7 @@ mod tests {
 
     /// A frame held back for the Flipper decoders is dropped when one of them reads the signal,
     /// and listed when what that decoder reads is another transmission, a pause behind it
-    /// (`IMPORTS/honda/more/HondaCivic2008.sub`: this remote, then a Honda V5 fob 0.6 s later).
+    /// (`IMPORTS/honda/more/2008_hondacivic.sub`: this remote, then a Honda V5 fob 0.6 s later).
     #[test]
     fn a_later_transmission_does_not_drop_the_press() {
         let f = frame(0x5804_6885, 0x1, 0xAA48, 0x0B90_4056);
@@ -588,7 +588,7 @@ mod tests {
         assert_eq!(got[0].1.serial, Some(0x2A79_1780));
     }
 
-    /// The first frame of `IMPORTS/honda/more/HondaV2_3lck.sub`: Honda V10's gate passes on its own
+    /// The first frame of `IMPORTS/honda/more/hondav2_3lck.sub`: Honda V10's gate passes on its own
     /// reading of the same bits, but the burst is this remote's, checksum and all. Honda V10 leaves
     /// it to this decoder (it used to be listed as "Honda V10", serial 7BBE4F); with a wrong
     /// checksum the frame is Honda V10's as before.

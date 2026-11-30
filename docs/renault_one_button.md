@@ -11,7 +11,7 @@ layout: default
 
 An old one-button Renault remote: the board is dated 1999 and carries an 8-pin chip (marked `B 89AN`, `S1080`,
 `49004`) and a SAW resonator. 433.87 MHz, on-off keying. Worked out from one recording of one remote that a
-tester sent in, 110 presses (`IMPORTS/RENAULT/renault_one_button_remote_x110.sub`).
+tester sent in, 110 presses (`IMPORTS/renault/renault_one_button_remote_x110.sub`).
 
 Which car this remote belongs to is not known. One seller's listing of a one-button Renault remote quotes this
 chip marking (`S1080 49004`) together with the reference `S108627BN0`; another gives `S108627BN0` as the number

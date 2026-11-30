@@ -56,11 +56,11 @@
 //! refuse it. The fob itself sends one preamble and the frame twice back to back.
 //!
 //! **AM and FM.** FoxFW flags the protocol AM only (its receiver does not gate by modulation). The
-//! captures of real fobs in IMPORTS (`Mazda/`, FM476) are 2-FSK, so KAT reads it on both.
+//! captures of real fobs in IMPORTS (`mazda/`, FM476) are 2-FSK, so KAT reads it on both.
 //!
-//! IMPORTS: `Mazda/MazdaV1F4_OEM2_LU.sub` (one lock, one unlock: two frames, each twice),
-//! `Mazda/mazda_key3_10x_trunk.sub` (button 0x26: 10 presses, 20 frames), and the 300-press and
-//! held-button recordings in `Mazda/more/`. Counts against the references: `docs/mazda_v2.md`.
+//! IMPORTS: `mazda/mazdav1f4_oem2_lu.sub` (one lock, one unlock: two frames, each twice),
+//! `mazda/mazda_key3_10x_trunk.sub` (button 0x26: 10 presses, 20 frames), and the 300-press and
+//! held-button recordings in `mazda/more/`. Counts against the references: `docs/mazda_v2.md`.
 
 use super::{DecodedSignal, ProtocolDecoder, ProtocolTiming};
 use crate::radio::demodulator::LevelDuration;

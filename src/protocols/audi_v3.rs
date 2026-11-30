@@ -23,7 +23,7 @@
 //! (`audi_v3_process` returns below 96).
 //!
 //! **Deviation: the BCM2 key's frame.** A key specialist's 2008–2015 Audi A4 key (BCM2 system,
-//! 868.35 MHz; `IMPORTS/VAG/more/2008-2015_audi_a4_bcm2_*`, 20 presses of each button) sends this
+//! 868.35 MHz; `IMPORTS/vag/more/2008_2015_audi_a4_bcm2_*`, 20 presses of each button) sends this
 //! signal, with a frame the C does not read: its first eight bits are 0x05 or 0x04, outside the
 //! whitelist. The frame is 97 bits, the opening long pulse's bit (0, a start bit) and 12 bytes:
 //! ```text
@@ -768,7 +768,7 @@ mod tests {
 
     /// Byte 0's bit 7 is never set in a key's frame: such a frame is read in neither layout. Nor is
     /// a frame whose MAC is all 0x00 or all 0xFF, though its sum holds: 12 zero bytes are what a
-    /// run of one level reads as (`IMPORTS/OPEL/more/opel_two_button_remote_*_x300.sub` have one).
+    /// run of one level reads as (`IMPORTS/opel/more/opel_two_button_remote_*_x300.sub` have one).
     #[test]
     fn a_frame_with_bit_7_set_or_a_degenerate_mac_is_not_read() {
         let degenerate = |fill: u8| {
@@ -834,9 +834,9 @@ mod tests {
     fn the_a4_bcm2_recordings_read_as_their_buttons() {
         let mut last: Option<u32> = None;
         for (rel, button, presses) in [
-            ("VAG/more/2008-2015_audi_a4_bcm2_lock.sub", 0x0A, 21),
-            ("VAG/more/2008-2015_audi_a4_bcm2_unlock.sub", 0x08, 20),
-            ("VAG/more/2008-2015_audi_a4_bcm2_trunk.sub", 0x09, 20),
+            ("vag/more/2008_2015_audi_a4_bcm2_lock.sub", 0x0A, 21),
+            ("vag/more/2008_2015_audi_a4_bcm2_unlock.sub", 0x08, 20),
+            ("vag/more/2008_2015_audi_a4_bcm2_trunk.sub", 0x09, 20),
         ] {
             let path = std::path::Path::new("IMPORTS").join(rel);
             if !path.exists() {

@@ -601,7 +601,7 @@ mod tests {
         c.model = Some("Golf".to_string());
         c.region = Some("EU".to_string());
         c.command = Some("Lock".to_string());
-        c.source_file = Some("VAG/Golf4.sub".to_string());
+        c.source_file = Some("vag/golf4.sub".to_string());
         c.radio = Some("HackRF".to_string());
         c.measured = Some(crate::capture::RfMeasurement {
             offset_hz: -12_500.0,

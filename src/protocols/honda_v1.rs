@@ -36,7 +36,7 @@
 //! doctor-firmware and FoxFW carry the same code). On the fob in IMPORTS (`honda/` and
 //! `honda/more/`: `Honda_433AM_*` and six more captures of it; serial 4119B5A, all four buttons,
 //! 249 codes, 3254 frames) that holds for a quarter of the frames (803), and a Flipper sends the
-//! fob's codes with nibbles the fob never sends (`honda/more/Fz_10l_10u_10t_10p.sub` has such
+//! fob's codes with nibbles the fob never sends (`honda/more/fz_10l_10u_10t_10p.sub` has such
 //! transmissions, recorded: 46 of its 158 frames). The fob's rule, which every one of its 3254 frames follows: with N the XOR of the
 //! key's 16 nibbles, one nibble is `N ^ 4`; the other has the opposite top bit and the low three
 //! bits one higher (mod 8); the one whose top bit is clear is sent first. ProtoPirate's alternate
@@ -630,7 +630,7 @@ mod tests {
         );
     }
 
-    /// The check nibbles of the fob in IMPORTS (`honda/Honda_433AM_*`), as it sent them: (key,
+    /// The check nibbles of the fob in IMPORTS (`honda/honda_433am_*`), as it sent them: (key,
     /// first, second) for each button and for keys on both sides of every case of the rule.
     #[test]
     fn check_nibbles_are_the_fobs() {

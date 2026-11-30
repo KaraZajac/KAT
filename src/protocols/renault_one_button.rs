@@ -2,7 +2,7 @@
 //! a SAW resonator) — **decode and display only**.
 //!
 //! **KAT's own decoder**, worked out from one recording of one remote
-//! (`IMPORTS/RENAULT/renault_one_button_remote_x110.sub`, 433.87 MHz, on-off keying, 110 presses).
+//! (`IMPORTS/renault/renault_one_button_remote_x110.sub`, 433.87 MHz, on-off keying, 110 presses).
 //! No reference reads the signal; the name is KAT's. None of the other Renault protocols.
 //!
 //! **Air format**: Manchester (carrier then pause is a 1), 473.5 µs per half bit (1056 bit/s). A
@@ -227,7 +227,7 @@ mod tests {
     /// The recording: 110 presses, each with its own frame, the ID `0A84DC` in all.
     #[test]
     fn imports_recording() {
-        let path = std::path::Path::new("IMPORTS/RENAULT/renault_one_button_remote_x110.sub");
+        let path = std::path::Path::new("IMPORTS/renault/renault_one_button_remote_x110.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

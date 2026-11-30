@@ -55,7 +55,7 @@ FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT wr
 
 - Reference oracle `subghz_oracle_foxfw`: 7 synthetic frames (made-up keys, minimum 40-short preamble) give the same
   key and trailer; a wrong trailer, a 39-short preamble, a wrong separator and a short frame are rejected by both.
-- `IMPORTS/VAG/20_vw_atlas_l2_u2_t2_rs2.sub` (315 MHz VW Atlas): the only capture that decodes, in both: key
+- `IMPORTS/vag/2020_vw_atlas_l2_u2_t2_rs2.sub` (315 MHz VW Atlas): the only capture that decodes, in both: key
   `C032425BAF60633E`, trailer `0x93`. **A weak hit.** The file holds 23 well-formed 72-bit frames (428 clean 280 µs
   preamble pulses each, the constant prefix `C032`, a rolling body) and the 8-bit tail differs in all of them
   (`A5 93 77 85 B4 2A 01 22 D3 76 8D D9 48 52 F8 F8 AF 56 4E 90 59 E2 82`): this decoder passes the one frame whose tail

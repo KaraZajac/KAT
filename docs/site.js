@@ -103,8 +103,17 @@
     // Rows of tables, and the cards of a grid of remotes.
     const rows = blocks.flatMap((el) => Array.from(el.querySelectorAll('tbody tr[data-q], a.fob-card[data-q]')));
     if (!rows.length) { find.hidden = true; return; }
+    // Its buttons: each shows only the rows that have its word ("All" has none), with the typed words.
+    const chips = Array.from(find.querySelectorAll('button[data-word]'));
+    let chip = '';
+    chips.forEach((b) => b.addEventListener('click', () => {
+      chip = b.dataset.word;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.word === chip)));
+      apply();
+    }));
     const apply = () => {
       const words = norm(input.value).split(' ').filter(Boolean);
+      if (chip) words.push(chip);
       let n = 0;
       rows.forEach((tr) => {
         const hit = words.every((w) => tr.dataset.q.includes(w));
@@ -144,6 +153,7 @@
           const td = tr.cells[col];
           if (!td) return '';
           if (td.dataset.v !== undefined) return parseFloat(td.dataset.v) || 0;
+          if (td.dataset.s !== undefined) return td.dataset.s;
           return td.textContent.trim().toLowerCase();
         };
         const rows = Array.from(body.rows).map((tr, i) => [key(tr), i, tr]);

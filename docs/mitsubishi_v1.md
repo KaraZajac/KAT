@@ -50,14 +50,14 @@ the two meet is what the reader takes for the frame's first 0.
 ## FoxFW's "sync word" is a fob's id
 
 FoxFW takes the first 32 bits for a constant, `0x1E4C11A7`, searches the collected bits for it and says the frame
-has no per-fob serial. IMPORTS has two fobs (`MITSUBISHI/`):
+has no per-fob serial. IMPORTS has two fobs (`mitsubishi/`):
 
 | Captures | Id | Presses read | Buttons |
 |----------|----|--------------|---------|
-| `more/KeyFob1_1.sub` … `KeyFob1_6.sub` | `0x1E4C11A7` | 109 | Lock, Unlock, Trunk; three short-press and three held recordings |
+| `more/keyfob1_1.sub` … `keyfob1_6.sub` | `0x1E4C11A7` | 109 | Lock, Unlock, Trunk; three short-press and three held recordings |
 | `Mitsh_all_x1_fm476.sub`, `more/Mitsh_lock_x20_f3.sub`, `…unlock…`, `…btn3…` | `0x1260F206` | 60 | Lock, Unlock, Trunk |
 
-`KeyFob1` is by its counts the fob FoxFW's decoder was written from ("6 captures / 111 presses" in the C's
+`keyfob1` is by its counts the fob FoxFW's decoder was written from ("6 captures / 111 presses" in the C's
 header). The second fob has the same fix byte, the same three button codes, and a counter that goes up by one
 from the first press of its first file to the last of its last (`0x36F` … `0x3B8`). The word is the fob's id.
 

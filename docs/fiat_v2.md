@@ -17,9 +17,9 @@ frame at 210/420 µs between long LOW gaps. In the references the frame holds a 
 2-bit button selector, an 11- or 14-bit counter and a 32-bit hop code; the real fobs send button flags and a
 14-bit counter ([below](#the-fca-fobs-layout-kats-from-the-captures)), and the Maserati keys the HiTag2 remotes'
 frame with an XOR check ([below](#the-maserati-keys-hitag2-frame-kats-from-the-captures)). Real captures in
-IMPORTS: `chrysler/19_chrysler_pacifica*`, `jeep/22_jeep_renegade*`, and a key specialist's Alfa Romeo Giulia and
-Stelvio (`ALFA ROMEO/more/2016-2025_*`), Jeep Wrangler (`jeep/more/2019-2025_*`) and Maserati Ghibli and Levante
-(`MASERATI/more/2016-2021_maserati_*`).
+IMPORTS: `stellantis-us/2019_chrysler_pacifica*`, `stellantis-us/2022_jeep_renegade*`, and a key specialist's Alfa Romeo Giulia and
+Stelvio (`fiat/more/2016_2025_*`), Jeep Wrangler (`stellantis-us/more/2019_2025_*`) and Maserati Ghibli and Levante
+(`fiat/more/2016_2021_maserati_*`).
 
 ## Timing
 
@@ -82,8 +82,8 @@ goes up by one with every press: on the Pacifica and the Renegade (below), and o
 
 | Recording | Presses (flag, counter) |
 |---|---|
-| `chrysler/19_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub` | Unlock `37F7` `37F8`, Lock `37F9` `37FA`, Trunk `37FB` `37FC`, Remote start `37FD` `37FE`, Sliding door 1 `37FF` `3800`, Sliding door 2 `3801` `3802`, Panic `3803`, Trunk `3804` `3805` |
-| `jeep/22_jeep_renegade_ul2_l2_rs2_p2.sub` | Unlock `1F5` `1F6`, Lock `1F7` `1F8`, Remote start `1F9` `1FA`, Panic `1FB` `1FC` |
+| `stellantis-us/2019_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub` | Unlock `37F7` `37F8`, Lock `37F9` `37FA`, Trunk `37FB` `37FC`, Remote start `37FD` `37FE`, Sliding door 1 `37FF` `3800`, Sliding door 2 `3801` `3802`, Panic `3803`, Trunk `3804` `3805` |
+| `stellantis-us/2022_jeep_renegade_ul2_l2_rs2_p2.sub` | Unlock `1F5` `1F6`, Lock `1F7` `1F8`, Remote start `1F9` `1FA`, Panic `1FB` `1FC` |
 | The Giulia's, the Stelvio's and the Wrangler's (`*_lock`, `*_unlock`, `*_trunk`) | 20 presses each, every one the button its recording is named after |
 
 The Pacifica's recording is named for two Panic presses, but the counter goes straight on from its one Panic
@@ -108,7 +108,7 @@ a constant `0x07`, and so reads no other fob (not the Pacifica).
 
 ### The Maserati keys' HiTag2 frame (KAT's, from the captures)
 
-A key specialist's 2016–2021 Maserati Ghibli and Levante keys (`MASERATI/more/2016-2021_maserati_*`: the Ghibli
+A key specialist's 2016–2021 Maserati Ghibli and Levante keys (`fiat/more/2016_2021_maserati_*`: the Ghibli
 in two sessions, 90 presses, the Levante 32; each recording named after the button pressed) send the frame of the
 HiTag2 remotes in Garcia et al., "Lock It and Still Lose It" (USENIX Security 2016, Figure 11: `0x0001`, UID, a
 4-bit button, `lctr` = the counter's low 10 bits, 32 bits of keystream, a `0`, and an 8-bit check "computed by
@@ -176,7 +176,7 @@ which the C reaches through its inverted try.
    frame is reported then, as the C, which reports when its window completes, has.
 
 The end-of-burst gate is the one deviation from the C. The C's sliding window also matches 15 bits of any
-Manchester preamble plus the first 97 bits of a longer frame. On `LDV/LDV-T80_unlock` it would complete before
+Manchester preamble plus the first 97 bits of a longer frame. On `ldv/ldv_t80_unlock` it would complete before
 Ford V3 does and steal that frame (LDV V0's now) in KAT's first-match registry. Genuine FCA bursts always end
 with the frame, so all 47 Pacifica and 29 Renegade frames still decode. doctor-firmware's extra type-nibble exclusions
 (0x1/0x7/0xA) were not adopted, because the genuine Renegade frames have type 7.
@@ -218,7 +218,7 @@ captures do not match.
 A volunteer's Alfa Romeo Giulia (2015–2026, 433.92 MHz, not in `IMPORTS`) uses Fiat V2
 too: 5 lock and 5 unlock codes, the frames doctor-firmware, ProtoPirate and Flipper-ARF read. Its unlock
 frames also form a valid Ford V3 US frame in the opposite polarity; KAT 1.8.5 listed 28 of those 30 frames as
-Ford V3 ([ford_v3.md](ford_v3.md)). The Fiat Bravo capture (`FIAT/Fiat Bravo 2010 …`) is not Fiat V2: its
+Ford V3 ([ford_v3.md](ford_v3.md)). The Fiat Bravo capture (`fiat/2010_fiat_bravo_…`) is not Fiat V2: its
 bursts are 70-bit frames after a ~756 µs sync. Unit tests cover synthetic frames in both polarities, a
 stretched first pulse, the merged-LOW boundary, FCA field parsing, the 6-copy encode→decode round trip (frames
 ending HIGH and LOW), and rejection of bad markers, UID, selector and Manchester, plus a window inside a

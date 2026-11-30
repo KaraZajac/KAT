@@ -17,6 +17,7 @@
   "Ford V3": "Ford V3",
   "GM RFA": "GM RFA",
   "Hitag2": "Hitag2",
+  "Holtek_HT12X": "Holtek_HT12X",
   "Honda V0": "Honda V0",
   "Honda V1": "Honda V1",
   "Honda V2": "Honda V2",
@@ -46,6 +47,7 @@
   "Kia Mobis": "Kia Mobis",
   "Kia V0": "Kia V0",
   "Kia V1": "Kia V1",
+  "Kia V2": "Kia V2",
   "Kia V3": "Kia V3/V4",
   "Kia V4": "Kia V3/V4",
   "Kia V5": "Kia V5",
@@ -77,6 +79,7 @@
   "Somfy Keytis": "Somfy Keytis",
   "Somfy Telis": "Somfy Telis",
   "Subaru": "Subaru",
+  "Subaru V2": "Subaru V2",
   "Suzuki TS002": "Suzuki TS002",
   "Suzuki V0": "Suzuki V0",
   "Toyota": "Toyota",
@@ -90,6 +93,7 @@
   "Audiovox PRO": "Audiovox-PROOE3B",
   "Fiat V1": "Fiat V1",
   "Fiat type 0": "Fiat V0",
+  "Ford V3": "Ford V3",
   "KIA/HYU V0": "Kia V0",
   "KIA/HYU V2": "Kia V2",
   "KIA/HYU V4": "Kia V3/V4",
@@ -21968,5 +21972,5 @@
    "te_short": null
   }
  ],
- "version": "1.34.4"
+ "version": "1.35.0"
 }

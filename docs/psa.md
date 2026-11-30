@@ -249,14 +249,14 @@ Deviations).
   when the XOR checksum passes and runs the XOR path without ProtoPirate's key2 filter. It
   misdecodes the genuine TEA frame `F47A2EA11A4C7CAF/2927` as serial E3ED81, button 9 (ProtoPirate's
   brute force finds the fob's serial 0x014590), and accepts 7 frames of
-  `VAG/Test_55_unlock_and_55_lock_suran.sub` / `VAG/Vw pasat B7.sub` (no 0xA sync).
+  `vag/test_55_unlock_and_55_lock_suran.sub` / `vag/vw_pasat_b7.sub` (no 0xA sync).
 - **The publish gate of doctor-firmware's first file not used.** It reports an undecrypted frame only
   when key2 fails the XOR filter, which drops the genuine TEA frame `F47A25DEC980F0DE/1621` (and would
   hide 2 of the 10 key files a tester's doctor-firmware build saved). Its current file has dropped the
   gate and routes frames as ProtoPirate does.
 - **Frames only doctor-firmware's 80th-bit rule reads must decrypt (KAT gate).** The rule alone
   also reads the first 80 bits of longer Manchester frames at similar timing whose bits 12–15
-  happen to be 0xA: on `VAG/VW Polo 5 2017 lock x5.sub` it reports `FCFA7B0B8272C8FF/9020`, which
+  happen to be 0xA: on `vag/2017_vw_polo_5_lock_x5.sub` it reports `FCFA7B0B8272C8FF/9020`, which
   decrypts neither by XOR nor by BF1/BF2 (the publish gate of doctor-firmware's first file hides that
   one; KAT does not use the gate, above). A frame ProtoPirate's end-pulse rule also takes is reported as
   before; the others are checked like AM-path frames. The IMPORTS decodes are unchanged without
@@ -273,7 +273,7 @@ Deviations).
   KAT listed five of that file's presses.
 - **AM-path frames must decrypt (KAT gate).** ARF's AM completion is weak (8 preamble cells, then any
   80/88-bit window with the 0xA nibble at one of up to 9 offsets) and KAT's registry resets re-arm
-  it: on `honda/Lock_honda.sub` it accepts Honda Static chips plus inter-frame noise as
+  it: on `honda/lock_honda.sub` it accepts Honda Static chips plus inter-frame noise as
   `4CDA57A60039A20E/4FF4` (the unmodified ARF psa.c, replayed with the registry's reset points,
   reports the same window), which decrypts neither by XOR nor by BF1/BF2. Without `autobf` an AM-path
   frame the fast (XOR) path cannot decrypt is dropped, so a TEA fob whose half-bits only ARF's
@@ -511,7 +511,7 @@ for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions sw
     125 µs with a 125 µs end or none: 84/84 (1.8.4 decodes 12 of these files, those with a 900 µs end);
   - 1.8.4's own check files (stock OOK / 2-FSK, Flipper and fob ends, last bit 0 / 1): 8/8;
   - `IMPORTS` replays: every frame of the four GROUPE PSA recordings, with its key (as from the
-    files); `honda/Lock_honda.sub` and two VW Polo 5 files give no PSA frame and the same Honda
+    files); `honda/lock_honda.sub` and two VW Polo 5 files give no PSA frame and the same Honda
     Static frames as from the file.
 - **doctor-firmware's current machine:** that machine alone
   (`F_FILES=<list> cargo test adaptive_machine_dump -- --ignored --nocapture`) against the host build

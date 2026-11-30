@@ -89,8 +89,8 @@ false although check and tail are right.
 ## Validation
 
 Two recordings in IMPORTS read as Honda V2, with the same frames in KAT as in ProtoPirate's, Flipper-ARF's and
-doctor-firmware's C (and FoxFW's "Land Rover V0"): `honda/more/HondaV2_synthetic_testvector.sub`, which its name
-calls a synthetic test vector (16 frames, Lock and Unlock, one serial), and `honda/more/RAW_super_door000.sub`
+doctor-firmware's C (and FoxFW's "Land Rover V0"): `honda/more/hondav2_synthetic_testvector.sub`, which its name
+calls a synthetic test vector (16 frames, Lock and Unlock, one serial), and `honda/more/raw_super_door000.sub`
 (one Lock frame). Differential tests
 against the compiled C: 1200 randomized bursts (known/unknown signatures, jitter, a doubled pulse, both
 polarities) decode identically to ProtoPirate, Flipper-ARF and doctor-firmware (1172 frames); 1564 uploads

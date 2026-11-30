@@ -76,7 +76,7 @@ the C), learn's counter limit, decode of the reference upload, encode→decode f
 of checksum errors / short preambles / 87- and 89-bit frames, glitch gluing, and a registry round trip.
 
 Real captures: no `IMPORTS/nissan` or `IMPORTS/Skyline` capture contains an XOR-valid 88-bit frame in either
-polarity, so none decodes. The only hit in all of IMPORTS was `FIAT/Fiat Panda.sub` in inverted polarity
+polarity, so none decodes. The only hit in all of IMPORTS was `fiat/fiat_panda.sub` in inverted polarity
 (Fiat V1 / Marelli PCF7946 uses the same 11-byte frame shape with a 29-toggle pre-sync run); it does not
 pass learn, so the preamble gate rejects it and the capture still decodes as Fiat V1 (regression test).
 

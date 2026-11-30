@@ -36,7 +36,7 @@
 //!
 //! The variant is not stored by KAT: the bit count tells it (45, 135..140, or even 60..120).
 //!
-//! **Evidence.** On the Honda captures in IMPORTS (`honda/more/HondaH1_*`, `Honda_313_*`) the 313 path
+//! **Evidence.** On the Honda captures in IMPORTS (`honda/more/hondah1_*`, `honda_313_*`) the 313 path
 //! reads every frame, each with another "serial" (`d2[63:32]` is the first 16 pulse widths of an
 //! encrypted block) and a trit count that changes with the block's bits (44..56). On other makes'
 //! captures it reads noise: 16 frames in three Toyota Estima files, an Opel Vectra and a Subaru

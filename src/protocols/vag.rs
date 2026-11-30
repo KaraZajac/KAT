@@ -72,7 +72,7 @@
 //!
 //! **Deviation:** both references turn a Type 1 frame whose type byte is 0x00 into a Type 2 (XTEA,
 //! prefix 0xAF1C) frame before transmitting ("Passat … key2 issue"). The real Type 1 captures
-//! `IMPORTS/VAG/Passat_2015.sub` and `Vw pasat B7.sub` both carry type byte 0x00 and decrypt as Type 1
+//! `IMPORTS/vag/2015_passat.sub` and `Vw pasat B7.sub` both carry type byte 0x00 and decrypt as Type 1
 //! with AUT64 key 1 (consistent serial, consecutive counters), i.e. those fobs speak Type 1; KAT
 //! therefore keeps Type 1. (Using the full-byte button form for Type 1 avoids the nibble-button
 //! problem that conversion papered over.)
@@ -83,8 +83,8 @@
 //! 00 00 00 00 <Key2>`, `Type`, and for decrypted frames Serial, Btn, Cnt (24 bit) and `KeyIdx`.
 //! Loading is `_deserialize`: Key1/Key2/Type → `vag_parse_data` (Flipper-ARF's "VAG GROUP" files
 //! carry the same lines; it also writes BtnFlags, ignored). Also read: `Key_2` for `Key2`, as in
-//! `IMPORTS/VAG/Passat_b5_3bg.sub` (whose `Type: 11011` the C truncates to 3), which loads as the
-//! Type 4 frame of `IMPORTS/VAG/Vw_passat_b5_3bg.sub`, and `IMPORTS/VAG/Audi A3 2012 key.sub`
+//! `IMPORTS/vag/passat_b5_3bg.sub` (whose `Type: 11011` the C truncates to 3), which loads as the
+//! Type 4 frame of `IMPORTS/vag/vw_passat_b5_3bg.sub`, and `IMPORTS/vag/2012_audi_a3_key.sub`
 //! (`Type: 7428`, i.e. Type 4). That writer stores `Type` as (last `Key_2` byte << 8) | type; the
 //! Audi file loads with serial 3BF8E083, Unlock, counter 019C61, and its sender's screenshot of a
 //! later press of the same fob reads "Ser:3BF8E083 Btn:10:OP Cnt:019C63". `Type: 4` is parsed as the decoder parses
@@ -918,12 +918,12 @@ impl ProtocolDecoder for VagDecoder {
 
     /// Key files: `subghz_protocol_decoder_vag_deserialize` — Bit 80, Key = Key1, `Key2` (8 hex
     /// bytes, the low two used), `Type` read as the C does (`(uint8_t)` of the number), then
-    /// `vag_parse_data`. `Key_2` is accepted for `Key2` (`IMPORTS/VAG/Passat_b5_3bg.sub`, written by
+    /// `vag_parse_data`. `Key_2` is accepted for `Key2` (`IMPORTS/vag/passat_b5_3bg.sub`, written by
     /// a build no reference matches, spells it so; its `Type: 11011` is Type 3 to the C). The C
     /// encoder transmits from Serial/Btn/Cnt (+ KeyIdx): when those differ from the decrypted
     /// fields, KAT rebuilds Key1/Key2 from them the same way.
     fn from_flipper_key(&self, key: &FlipperKey) -> Option<DecodedSignal> {
-        // A writer that left `Bit: 0` (IMPORTS/VAG/more/VAG_032.sub, which has Key, Key2, Type,
+        // A writer that left `Bit: 0` (IMPORTS/vag/more/vag_032.sub, which has Key, Key2, Type,
         // Serial, Btn, Cnt and KeyIdx) loses the key in every reference: their loaders want exactly
         // 80 bits. KAT reads it as 80 bits when the frame decrypts to the file's own Serial, Btn and
         // Cnt; a decrypt alone is no proof (the button check passes about 49 plaintexts in 256).
@@ -935,7 +935,7 @@ impl ProtocolDecoder for VagDecoder {
         let key2 = key.hex_field("Key2").or_else(|| key.hex_field("Key_2")).unwrap_or(0) as u16;
         // A 500 µs frame is parsed as Type 3 (key 3 first, reported as Type 4), as the decoder
         // does: the C saves the post-parse Type 4, which its own deserialize then parses strictly
-        // and rejects when the dispatch byte is not a Type 3/4 one (e.g. some IMPORTS/VAG/Golf4.sub
+        // and rejects when the dispatch byte is not a Type 3/4 one (e.g. some IMPORTS/vag/golf4.sub
         // frames).
         let vag_type = match key.u32_field("Type").unwrap_or(0) as u8 {
             4 => 3,
@@ -1072,13 +1072,13 @@ mod tests {
         // (file, frames, decrypted frames, a known frame: key1, key2, type, serial, cnt, btn, kidx)
         type Frame = (u64, u16, u8, u32, u32, u8, u8);
         let cases: [(&str, usize, usize, Frame); 7] = [
-            ("VAG/Vw_passat_b5_3bg.sub", 27, 27, (0xC09E_BD07_92CA_7FC3, 0xA72B, 4, 0x0C21_578B, 0x012B06, 2, 2)),
-            ("VAG/Golf4.sub", 38, 36, (0xC0C2_7ADB_B703_4BD1, 0x292B, 4, 0x0A2F_9F3C, 0x005196, 2, 2)),
-            ("VAG/VW_Skoda_Seat_2008.sub", 31, 31, (0xC0E4_3A01_2D9E_B632, 0x2A1D, 4, 0x1530_2419, 0x000038, 1, 2)),
-            ("SKODA/Skoda_Fabia_2007 RAW.sub", 5, 5, (0xC0D6_1B7A_4201_7AFA, 0x7B2B, 4, 0x0768_7620, 0x00847A, 0, 2)),
-            ("VAG/Passat_2015.sub", 8, 8, (0x00D7_11F8_6F28_58A1, 0x662A, 1, 0xFD77_9294, 0x009392, 0x20, 0)),
-            ("VAG/Vw pasat B7.sub", 12, 12, (0x009E_E4BD_B292_62F3, 0x832A, 1, 0x3C07_EAA9, 0x018299, 0x20, 0)),
-            ("VAG/VAG_2.sub", 8, 8, (0x0072_44E6_232F_D8DC, 0xFE1C, 2, 0x0DED_2BA3, 0x002FEF, 1, NO_KEY)),
+            ("vag/vw_passat_b5_3bg.sub", 27, 27, (0xC09E_BD07_92CA_7FC3, 0xA72B, 4, 0x0C21_578B, 0x012B06, 2, 2)),
+            ("vag/golf4.sub", 38, 36, (0xC0C2_7ADB_B703_4BD1, 0x292B, 4, 0x0A2F_9F3C, 0x005196, 2, 2)),
+            ("vag/2008_vw_skoda_seat.sub", 31, 31, (0xC0E4_3A01_2D9E_B632, 0x2A1D, 4, 0x1530_2419, 0x000038, 1, 2)),
+            ("vag/2007_skoda_fabia_raw.sub", 5, 5, (0xC0D6_1B7A_4201_7AFA, 0x7B2B, 4, 0x0768_7620, 0x00847A, 0, 2)),
+            ("vag/2015_passat.sub", 8, 8, (0x00D7_11F8_6F28_58A1, 0x662A, 1, 0xFD77_9294, 0x009392, 0x20, 0)),
+            ("vag/vw_pasat_b7.sub", 12, 12, (0x009E_E4BD_B292_62F3, 0x832A, 1, 0x3C07_EAA9, 0x018299, 0x20, 0)),
+            ("vag/vag_2.sub", 8, 8, (0x0072_44E6_232F_D8DC, 0xFE1C, 2, 0x0DED_2BA3, 0x002FEF, 1, NO_KEY)),
         ];
         for (rel, n, n_dec, (k1, k2, ty, ser, cnt, btn, kidx)) in cases {
             let Some(frames) = sub_frames(rel) else { continue };
@@ -1091,7 +1091,7 @@ mod tests {
             assert!(f.crc_valid && f.encoder_capable, "{rel}");
             assert_eq!(fields(f), (ser, btn, cnt, ty, kidx), "{rel}");
         }
-        // The decoded key file IMPORTS/VAG/Passat_b5_3bg.sub (Key C0 9E BD 07 92 CA 7F C3, Key_2
+        // The decoded key file IMPORTS/vag/passat_b5_3bg.sub (Key C0 9E BD 07 92 CA 7F C3, Key_2
         // …A7 2B, Type 3) is one of Vw_passat_b5_3bg.sub's frames (checked above): Type 3 → 4.
         let p = VagDecoder::parse_data(3, 0xC09E_BD07_92CA_7FC3, 0xA72B);
         assert_eq!((p.decrypted, p.vag_type, p.serial, p.cnt, p.btn, p.key_idx), (true, 4, 0x0C21_578B, 0x012B06, 2, 2));
@@ -1100,7 +1100,7 @@ mod tests {
     #[test]
     fn test55_type2_capture() {
         load_keys();
-        let Some(frames) = sub_frames("VAG/Test_55_unlock_and_55_lock_suran.sub") else { return };
+        let Some(frames) = sub_frames("vag/test_55_unlock_and_55_lock_suran.sub") else { return };
         assert_eq!(frames.len(), 69);
         assert!(frames.iter().all(|f| f.crc_valid && f.serial == Some(0x10C7_0EF7)));
         assert!(frames.iter().all(|f| VagDecoder::parse_extra(f.extra.unwrap()).0 == 2));
@@ -1206,7 +1206,7 @@ mod tests {
     #[test]
     fn passat_type1_stays_type1() {
         load_keys();
-        let Some(frames) = sub_frames("VAG/Passat_2015.sub") else { return };
+        let Some(frames) = sub_frames("vag/2015_passat.sub") else { return };
         let f = &frames[0];
         let up = VagDecoder::new().encode(f, 0x02).unwrap();
         let back = decode_all(&up);
@@ -1378,13 +1378,13 @@ mod tests {
         use crate::protocols::flipper_key::testing::{assert_round_trip, key};
         load_keys();
         let dec = VagDecoder::new();
-        let Some(passat) = sub_frames("VAG/Vw_passat_b5_3bg.sub") else { return };
-        for rel in ["VAG/Passat_2015.sub", "VAG/VAG_2.sub", "VAG/Golf4.sub"] {
+        let Some(passat) = sub_frames("vag/vw_passat_b5_3bg.sub") else { return };
+        for rel in ["vag/2015_passat.sub", "vag/vag_2.sub", "vag/golf4.sub"] {
             for f in sub_frames(rel).unwrap_or_default() {
                 assert_round_trip(&dec, &f);
             }
         }
-        // IMPORTS/VAG/Passat_b5_3bg.sub is a frame of Vw_passat_b5_3bg.sub.
+        // IMPORTS/vag/passat_b5_3bg.sub is a frame of Vw_passat_b5_3bg.sub.
         let file = key(
             "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 434390000\n\
              Preset: FuriHalSubGhzPresetOok650Async\nProtocol: VAG\nBit: 80\nKey: C0 9E BD 07 92 CA 7F C3\n\
@@ -1410,7 +1410,7 @@ mod tests {
         let e = dec.from_flipper_key(&key(&text.replace("Cnt: 76550", "Cnt: 76600"))).unwrap();
         assert_eq!(fields(&e), (0x0C21_578B, 2, 76600, 4, 2));
         assert!(dec.from_flipper_key(&key(&text.replace("Bit: 80", "Bit: 64"))).is_none());
-        // `Bit: 0` (IMPORTS/VAG/more/VAG_032.sub): read as 80 bits when the frame decrypts to the
+        // `Bit: 0` (IMPORTS/vag/more/vag_032.sub): read as 80 bits when the frame decrypts to the
         // file's own Serial / Btn / Cnt, refused when one of them differs.
         let zero = "Filetype: Flipper SubGhz Key File\nVersion: 1\nProtocol: VAG\nBit: 0\nKey: C0 B4 B9 D1 10 83 8A 13\n\
                     Frequency: 434420000\nPreset: FuriHalSubGhzPresetOok650Async\nSerial: 130611555\nBtn: 2\nCnt: 20045\n\

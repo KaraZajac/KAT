@@ -73,7 +73,7 @@ None — receive only, as rtl_433 (KAT's KeeLoq encoder sends the HCS200 coding)
   packages FSK and runs no OOK decoder) — identical, 16 PWM + 16 MC frames; KAT's own pipeline pulses (40 burst
   paths and polarities) — identical; 1000 synthetic packages — identical (PWM 42, MC 88 frames). The fuzz found a
   bit-buffer inversion bug in the first port (a whole last byte was re-inverted), fixed.
-- **IMPORTS**: no decode. `FIAT/Fiat Bravo 2010` (ProtoPirate "Fiat V0") holds HCS362-MC-shaped frames (the second
+- **IMPORTS**: no decode. `fiat/2010_fiat_bravo` (ProtoPirate "Fiat V0") holds HCS362-MC-shaped frames (the second
   copy of each press passes the 2-bit CRC in 11 of 11 presses) but with a 16-pulse preamble: rtl_433 rejects them
   (33-bit preamble row), and so does KAT, since a decoder reset by another decoder's report waits for silence
   instead of slicing the rest of a package.

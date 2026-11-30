@@ -100,8 +100,8 @@ const DEVICES: [Device; 6] = [
 
 /// KAT gate (not in the C): the preamble row is all 1s (PWM) or 1010… (PIWM), which the C requires
 /// of the 6-, 7- and 12-bit rows it checks, at any length. Without it, the PWM r_device with sync
-/// reads one row in four of Opel V1's 120/240 µs Manchester (IMPORTS `HOLDEN/Holden Barina 2016
-/// AU.sub`) as a 67-bit frame that passes the 2-bit CRC (and a chance KeeLoq key); every
+/// reads one row in four of Opel V1's 120/240 µs Manchester (IMPORTS
+/// `gm/2016_holden_barina_au.sub`) as a 67-bit frame that passes the 2-bit CRC (and a chance KeeLoq key); every
 /// rtl_433_tests HCS361 recording has a 6-, 7-, 12- or 19-bit preamble of that form.
 fn preamble_is_plausible(row: &[u8], bits: usize) -> bool {
     let bit = |i: usize| (row[i / 8] >> (7 - i % 8)) & 1 == 1;

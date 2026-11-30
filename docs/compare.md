@@ -187,9 +187,9 @@ from the same captures. The comparison is given the buttons' names and nothing o
 
 | Recording | Presses | What Compare finds |
 |---|---|---|
-| Kia V1 (`KIA/KiaV1_5cl_5op.sub`) | 5 Lock, 5 Unlock | the counter and the button's bits, on both sides; the four bits left over are the frame's checksum |
-| Kia V3 (`KIA/Kia3_5cl_5op_5tr.sub`) | 15, read as two buttons | the first 32 bits have no pattern and no counter (the KeeLoq part, where the counter is encrypted); the button's bits beside them |
-| Suzuki V0 (`SUZUKI/Suzuki_v0_kd.sub`) | 5 each of Lock, Unlock, Trunk | the counter and the button's bits, also in rows of 375 to 381 bits lined up by what they hold |
+| Kia V1 (`kia-hyundai/kiav1_5cl_5op.sub`) | 5 Lock, 5 Unlock | the counter and the button's bits, on both sides; the four bits left over are the frame's checksum |
+| Kia V3 (`kia-hyundai/kia3_5cl_5op_5tr.sub`) | 15, read as two buttons | the first 32 bits have no pattern and no counter (the KeeLoq part, where the counter is encrypted); the button's bits beside them |
+| Suzuki V0 (`suzuki/suzuki_v0_kd.sub`) | 5 each of Lock, Unlock, Trunk | the counter and the button's bits, also in rows of 375 to 381 bits lined up by what they hold |
 
 "The counter" means: one counter is found, and from frame to frame it counts as the decoder's
 counter does. "The button's bits" means: they are equal for two frames exactly when the decoder

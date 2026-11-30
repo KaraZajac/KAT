@@ -59,7 +59,7 @@ differs.
 | ProtoPirate's rule | 803 of 3254 |
 
 A Flipper running a reference's encoder therefore sends this fob's codes with nibbles the fob never sends:
-`IMPORTS/honda/more/Fz_10l_10u_10t_10p.sub` holds such transmissions (46 of its 158 frames), next to
+`IMPORTS/honda/more/fz_10l_10u_10t_10p.sub` holds such transmissions (46 of its 158 frames), next to
 `Orig_10l_10u_10t_10p.sub`, the same presses from the fob. KAT checks and sends the fob's nibbles. Only one
 serial is in the corpus; the rule covers every nibble of the key, the serial's included, but a second fob has
 not confirmed that part.

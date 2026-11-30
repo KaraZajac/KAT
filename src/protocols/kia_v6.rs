@@ -27,7 +27,7 @@
 //! Unlock 2, Trunk 3, Panic 4; anything else keeps the captured button.
 //!
 //! `extra` bits 24..39 (KAT): plaintext byte 0 XOR Fx and stored CRC XOR computed CRC — 0 for the
-//! encoder's frames; a real fob may differ (`IMPORTS/KIA/KIA V6 N2.sub`: byte 0 = Fx ^ 1). The
+//! encoder's frames; a real fob may differ (`IMPORTS/kia-hyundai/kia_v6_n2.sub`: byte 0 = Fx ^ 1). The
 //! encoder ignores them (it builds what the C builds); key files need them to rebuild parts 2/3.
 //!
 //! Key files (ProtoPirate `kia_protocol_decoder_v6_serialize` / `_deserialize`): "Kia V6", Bit 144,
@@ -896,7 +896,7 @@ mod tests {
         }
     }
 
-    /// Real fob data: `IMPORTS/HYUNDAI/HYU V6_test.sub` (Flipper-ARF "KIA/HYU V6": Key = part 1,
+    /// Real fob data: `IMPORTS/kia-hyundai/hyu_v6_test.sub` (Flipper-ARF "KIA/HYU V6": Key = part 1,
     /// Key_2 = part 2, Key_3 = part 3) decrypts with a valid CRC, and re-encrypting its fields gives
     /// the same parts 2 and 3 and the same transmitted part-1 bits (60..0; the top three are not
     /// sent). (`KIA V6 N2.sub` decrypts too, but its plaintext byte 0 differs from the header Fx in
@@ -940,7 +940,7 @@ mod tests {
         let (d, text) = first.unwrap();
         assert!(text.contains("\nProtocol: Kia V6\nBit: 144\n"), "{text}");
         assert!(text.contains("\nSerial: 13790100\nBtn: 1\nCnt: 1123614721\nKey_2: "), "{text}");
-        // IMPORTS/HYUNDAI/HYU V6_test.sub and KIA/KIA V6 N2.sub.
+        // IMPORTS/kia-hyundai/hyu_v6_test.sub and kia-hyundai/kia_v6_n2.sub.
         for (k, k2, k3, serial, button, counter) in [
             ("ED 02 8A E7 51 F0 EC AE", "DA 18 11 51 A0 E5 66 9D", "00 00 0E 02", 0x1A_D9C3, 0x01, 0x2012u32),
             ("DA 07 82 7E FC A4 EA 82", "A7 25 6C 30 73 33 1F 84", "00 00 2B F7", 0x10_9DA7, 0x0B, 0xC106_C04B),

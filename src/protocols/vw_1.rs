@@ -2,8 +2,8 @@
 //! **decode and transmit**.
 //!
 //! **KAT's own decoder**, worked out from three recordings of one VW flip key a tester sent in
-//! (`IMPORTS/VAG/old_vw_remote_hold_5lock_5unlock.sub` and the 300-press
-//! `IMPORTS/VAG/more/old_vw_remote_{lock,unlock}_x300.sub`, 433.93 MHz, on-off keying, 628 presses
+//! (`IMPORTS/vag/old_vw_remote_hold_5lock_5unlock.sub` and the 300-press
+//! `IMPORTS/vag/more/old_vw_remote_{lock,unlock}_x300.sub`, 433.93 MHz, on-off keying, 628 presses
 //! read). The key's transmitter is Hella's (labelled `HLO 1J0 959 753 A`, the Golf Mk4 / Bora
 //! generation, radio approvals of 1998); its controller is a Motorola `ZC421689CDW`. No reference
 //! in KAT's set reads the signal.
@@ -451,7 +451,7 @@ mod tests {
     /// 300-press files. Every frame reads with UID `2AA93AC5`; consecutive presses step the register.
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/VAG");
+        let dir = std::path::Path::new("IMPORTS/vag");
         let hold = dir.join("old_vw_remote_hold_5lock_5unlock.sub");
         if !hold.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");

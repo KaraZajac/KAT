@@ -1149,7 +1149,7 @@ impl App {
         };
 
         if !protocol.supports_encoding() {
-            self.last_error = Some(format!("Protocol {} does not support encoding", protocol_name));
+            self.last_error = Some(receive_only_reason(protocol_name));
             return Ok(());
         }
 
@@ -1272,7 +1272,7 @@ impl App {
         };
 
         if !protocol.supports_encoding() {
-            self.last_error = Some(format!("Protocol {} does not support encoding", protocol_name));
+            self.last_error = Some(receive_only_reason(protocol_name));
             return Ok(());
         }
 
@@ -2220,5 +2220,52 @@ fn tx_failure(key_repeat: Option<u32>, otherwise: &str) -> String {
         "Nothing sent: the key file says Repeat: 0 (a Flipper sends nothing either)".to_string()
     } else {
         otherwise.to_string()
+    }
+}
+
+/// Why a decoded protocol can't be transmitted, for the TX-refusal toast. A decode-only protocol
+/// is receive-only in KAT by design; for the rolling/encrypted ones — nearly all of them, since
+/// that is *why* they have no encoder — we also say a captured press can't be replayed, which is
+/// the usual reason someone expects "emulate" to work and it doesn't. A Fixed-Code decode-only
+/// protocol gets no replay caveat: a captured code there could in principle be replayed, KAT just
+/// has no transmitter for it.
+fn receive_only_reason(protocol_name: &str) -> String {
+    match crate::protocols::protocol_info(protocol_name).map(|i| i.encryption) {
+        Some(e) if e.contains("Fixed") => {
+            format!("{protocol_name} is receive-only in KAT — no transmitter for this protocol")
+        }
+        Some(e) if e.contains("Rolling") || e.contains("rolling") => {
+            format!("{protocol_name} is receive-only — it's a rolling code, so a captured press can't be replayed")
+        }
+        _ => {
+            format!("{protocol_name} is receive-only — it's an encrypted code, so a captured press can't be replayed")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tx_refusal_tests {
+    use super::receive_only_reason;
+
+    /// The TX-refusal toast tells a user *why* a decode-only protocol won't emulate, tailored to
+    /// its encryption. Rolling/encrypted codes (the reason most people expect "emulate" to work)
+    /// say a captured press can't be replayed; a fixed-code decode-only protocol does not — a
+    /// replay there could actuate, KAT just has no transmitter for it.
+    #[test]
+    fn receive_only_reason_is_tailored_by_encryption() {
+        // Ford V3: rolling code (the tester's 2017 C-Max case).
+        let ford_v3 = receive_only_reason("Ford V3");
+        assert!(ford_v3.contains("rolling code"), "{ford_v3}");
+        assert!(ford_v3.contains("can't be replayed"), "{ford_v3}");
+
+        // A Fixed-Code decode-only protocol: no replay caveat, just "no transmitter".
+        let urmet = receive_only_reason("Urmet");
+        assert!(urmet.contains("no transmitter"), "{urmet}");
+        assert!(!urmet.contains("replayed"), "{urmet}");
+
+        // An encrypted (non-"Rolling"-labelled) decode-only protocol still warns against replay.
+        let renault_v2 = receive_only_reason("Renault V2");
+        assert!(renault_v2.contains("encrypted code"), "{renault_v2}");
+        assert!(renault_v2.contains("can't be replayed"), "{renault_v2}");
     }
 }

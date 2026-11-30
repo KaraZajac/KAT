@@ -1,7 +1,7 @@
 //! Isuzu Rolling: an Isuzu remote that sends a 105-bit differential Manchester frame, eight
 //! copies at a time — **decode and display only**.
 //!
-//! **KAT's own decoder**, worked out from two recordings of one remote (`IMPORTS/Isuzu/Isuzu_Lock.sub`
+//! **KAT's own decoder**, worked out from two recordings of one remote (`IMPORTS/isuzu/isuzu_lock.sub`
 //! and `Isuzu_Unlock.sub`, 433.889 MHz, Flipper preset AM650, three presses each). No reference
 //! reads the signal, the model and year are not known and no FCC filing has been matched to it;
 //! the name is KAT's.
@@ -300,8 +300,8 @@ mod tests {
     /// The recordings: one fob; the button's frames, then the frame without a button.
     #[test]
     fn imports_recordings() {
-        for (file, button, frames) in [("Isuzu_Lock.sub", 4, 26), ("Isuzu_Unlock.sub", 2, 25)] {
-            let path = std::path::Path::new("IMPORTS/Isuzu").join(file);
+        for (file, button, frames) in [("isuzu_lock.sub", 4, 26), ("isuzu_unlock.sub", 2, 25)] {
+            let path = std::path::Path::new("IMPORTS/isuzu").join(file);
             if !path.is_file() {
                 eprintln!("Skip: IMPORTS not found (run from crate root)");
                 return;

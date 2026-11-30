@@ -35,7 +35,7 @@
 //!   `psa_am_complete`) is used, with PP's routing and a KAT decrypt gate. doctor-firmware's
 //!   current machine adds the frames behind a short preamble (16 to 70 LOWs) or on a clock away
 //!   from 250 µs, when an end HIGH follows; one only it reads must decrypt too. A real one:
-//!   the sixth press of `IMPORTS/GROUPE PSA/Peugeot 307 open.sub`, recorded with 61 preamble LOWs.
+//!   the sixth press of `IMPORTS/psa/peugeot_307_open.sub`, recorded with 61 preamble LOWs.
 //!   A fifth machine is KAT's own: ProtoPirate's with the sync LOW taken from 351 µs (Deviations).
 //! - **Encoder** — PP `psa_encoder_build_upload` (mode 0x23 XOR + mode 0x36 TEA, buffer[0..1] kept
 //!   from the captured key1, buffer[9] from the captured key2), 10 repeats (PP/ARF), counter + 1 (PP
@@ -68,7 +68,7 @@
 //!   Panic to 0x1/0x2/0x4/0x8 (its generic template, shared verbatim with Ford V1); ARF names PSA
 //!   codes 0 = Lock, 1 = Unlock, 2 = Trunk, which KAT used for every frame up to 1.15.0. A Peugeot
 //!   307 key (TEA) sends 0 to close and 1 to open; a three-button Delphi remote (mode 0x23,
-//!   `IMPORTS/GROUPE PSA/Delphi_remote_*.sub`, 30 presses) sends 1 for Lock, 2 for Unlock and 3
+//!   `IMPORTS/psa/delphi_remote_*.sub`, 30 presses) sends 1 for Lock, 2 for Unlock and 3
 //!   for its third button, and with ARF's codes KAT's Unlock locked its car. KAT numbers by frame
 //!   type ([`button_name`], `map_button`).
 //! - The button code 3: `psa_direct_xor_allowed_by_key2` lets the XOR fast path run for the codes
@@ -83,7 +83,7 @@
 //!   sends it (`next_crc`); the references send the captured byte.
 //! - AM path: ARF's completion accepts any 80/88-bit window with the 0xA nibble at one of up to
 //!   9 offsets after only 8 preamble cells; KAT's registry resets re-arm it, and on
-//!   `IMPORTS/honda/Lock_honda.sub` it then accepts Honda Static chips plus inter-frame noise (the
+//!   `IMPORTS/honda/lock_honda.sub` it then accepts Honda Static chips plus inter-frame noise (the
 //!   unmodified ARF psa.c replayed with the registry's reset points emits the same frame, which
 //!   decrypts neither by XOR nor by BF1/BF2). KAT emits AM-path frames only when they decrypt.
 //! - End marker: the references' encoder ends a frame with a 1000 µs HIGH, which after a final 0 bit
@@ -173,9 +173,9 @@ fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
 
 /// What a button code means in a frame of `mode` (module doc, Deviations).
 /// - mode 0x36 (TEA): Flipper-ARF's names, 0 Lock, 1 Unlock, 2 Trunk. A Peugeot 307 key sends 0 to
-///   close and 1 to open (`IMPORTS/GROUPE PSA/Peugeot 307 close.sub` / `open.sub`).
+///   close and 1 to open (`IMPORTS/psa/peugeot_307_close.sub` / `open.sub`).
 /// - mode 0x23 (XOR): 1 Lock, 2 Unlock, 3 the third button, from 30 presses of a three-button Delphi
-///   remote (`IMPORTS/GROUPE PSA/Delphi_remote_*.sub`). What its third button does on the car is not
+///   remote (`IMPORTS/psa/delphi_remote_*.sub`). What its third button does on the car is not
 ///   known, nor what 0 is (the code of the other mode 0x23 fob in IMPORTS, pressed twice).
 pub fn button_name(mode: u8, code: u8) -> &'static str {
     // The older code's button is a flags byte: bit 0x20 is Lock, 0x10 is Unlock, 0x40 a flag (from
@@ -1908,7 +1908,7 @@ impl PsaDecoder {
     ///
     /// AM-path frames count only when they decrypt: ARF's completion is weak (8 preamble cells,
     /// then any 80/88-bit window with the 0xA nibble at one of up to 9 offsets) and the registry's
-    /// resets re-arm it; on IMPORTS/honda/Lock_honda.sub it accepts Honda Static chips plus
+    /// resets re-arm it; on IMPORTS/honda/lock_honda.sub it accepts Honda Static chips plus
     /// inter-frame noise (the unmodified ARF psa.c, replayed with the registry's reset points,
     /// reports the same window), which decrypts neither by XOR nor by BF1/BF2. One the fast path
     /// cannot decrypt is dropped, or with `autobf` reported as [UNCHECKED_NAME] for the brute force
@@ -2485,7 +2485,7 @@ mod tests {
         // Two genuine fobs: an XOR (0x23) fob, decoded directly, and a TEA (0x36) fob, reported
         // undecrypted like the references do (the "Recover key" action brute-forces it — see
         // `brute_force_finds_the_tea_fob_like_protopirate`).
-        for (rel, golden) in [("GROUPE PSA/PSA_523_536.sub", PSA_523_536), ("GROUPE PSA/PSA_536_523.sub", PSA_536_523)] {
+        for (rel, golden) in [("psa/psa_523_536.sub", PSA_523_536), ("psa/psa_536_523.sub", PSA_536_523)] {
             let Some(results) = registry_decodes(rel) else {
                 return;
             };
@@ -2512,9 +2512,9 @@ mod tests {
 
     /// The files of the three-button Delphi remote, ten presses of one button each, and the button's code.
     const DELPHI: [(&str, u8); 3] = [
-        ("GROUPE PSA/Delphi_remote_lock_x10.sub", 1),
-        ("GROUPE PSA/Delphi_remote_unlock_x10.sub", 2),
-        ("GROUPE PSA/Delphi_remote_button3_x10.sub", 3),
+        ("psa/delphi_remote_lock_x10.sub", 1),
+        ("psa/delphi_remote_unlock_x10.sub", 2),
+        ("psa/delphi_remote_button3_x10.sub", 3),
     ];
 
     /// A three-button Delphi remote, recorded by its owner: mode 0x23, serial 0x725335, and one
@@ -3019,7 +3019,7 @@ mod tests {
     /// from the fifth press's.
     #[test]
     fn peugeot_307_sixth_press_is_read_by_the_adaptive_machine() {
-        let path = Path::new("IMPORTS/GROUPE PSA/Peugeot 307 open.sub");
+        let path = Path::new("IMPORTS/psa/peugeot_307_open.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;
@@ -3364,7 +3364,7 @@ mod tests {
         // inter-frame noise as 4CDA57A60039A20E/4FF4, which decrypts neither by XOR nor by
         // BF1/BF2. The C-equivalent decoder still sees it; the registry must not report it, and
         // every Honda frame (now Honda V5) must still decode.
-        let Some(results) = registry_decodes("honda/Lock_honda.sub") else {
+        let Some(results) = registry_decodes("honda/lock_honda.sub") else {
             return;
         };
         let names: Vec<&str> = results.iter().map(|(n, _)| n.as_str()).collect();
@@ -3372,7 +3372,7 @@ mod tests {
         // 0x56FE21 in ProtoPirate's Honda Static reading) fails Honda Static's checksum too.
         assert_eq!(names, vec!["Honda V5"; 23]);
         let mut c_like = PsaDecoder { kat_extensions: false, ..PsaDecoder::new() };
-        let (freq, raw) = import_sub_raw(Path::new("IMPORTS/honda/Lock_honda.sub")).unwrap();
+        let (freq, raw) = import_sub_raw(Path::new("IMPORTS/honda/lock_honda.sub")).unwrap();
         assert_eq!(freq, 433_657_070);
         // Replay the registry's reset after the 20th Honda Static frame (pulse 40398).
         let hit = raw[40_399..]
@@ -3409,7 +3409,7 @@ mod tests {
     /// search drops it (it decrypts neither by XOR nor by BF1/BF2); the Honda frames stay as they are.
     #[test]
     fn unchecked_noise_is_dropped_by_the_key_search() {
-        let path = Path::new("IMPORTS/honda/Lock_honda.sub");
+        let path = Path::new("IMPORTS/honda/lock_honda.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;

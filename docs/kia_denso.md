@@ -13,7 +13,7 @@ Newer Kia smart keys (an EV6 and one more late-model Kia in the recordings) that
 frame five times back to back**. A 28-bit fob ID is in the clear; the rest changes with every press. No checksum
 is known and the cipher is not known: **decode and display only**.
 
-The decoder was worked out from two recordings in `IMPORTS/KIA/more/` (2026-11, 433.92 MHz, Flipper preset FM476,
+The decoder was worked out from two recordings in `IMPORTS/kia-hyundai/more/` (2026-11, 433.92 MHz, Flipper preset FM476,
 ten presses each).
 
 ## Timing / modulation

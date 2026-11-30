@@ -118,7 +118,7 @@ Full recoveries on the same machine:
 
 - qDoctor's own sample ("Load Hell sample", two presses of one remote): qDoctor's key `E99BDE9C2813`, in
   17.5 minutes; its candidate lies 91 % into the search.
-- `IMPORTS/OPEL/Opel Vectra 2008.sub`, a real remote (six presses, all Fiat V1; one of them was listed
+- `IMPORTS/opel/2008_opel_vectra.sub`, a real remote (six presses, all Fiat V1; one of them was listed
   as Renault V1 up to 1.12.0): the key found from its first two presses signs all six, in 17.3 minutes
   (81 % into the search).
 

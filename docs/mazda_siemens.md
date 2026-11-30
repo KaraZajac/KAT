@@ -23,7 +23,7 @@ preamble/sync/bit-count structure.
 
 > **Registry:** Mazda V0 sits first and also completes a shared frame earlier (after the 64th data bit;
 > this decoder waits for the trailing gap), so a frame both read is reported as "Mazda V0". Mazda Siemens
-> only reports frames Mazda V0 rejects (54 of the 81 frames KAT reads in `IMPORTS/Mazda/more/Mazda_F2.sub`),
+> only reports frames Mazda V0 rejects (54 of the 81 frames KAT reads in `IMPORTS/mazda/more/mazda_f2.sub`),
 > and provides the Siemens-layout encoder. It is flagged FM (Mazda V0: AM and FM), so a `.sub` file with an
 > AM preset is not fed to it, and KAT's AM receive path tries it only when no protocol flagged for AM
 > (Mazda V0 among them) reads the burst.
@@ -107,7 +107,7 @@ loads, as in the C, with `crc_valid` false.
   79-bit completion pinned, corrupted checksum rejected, the obfuscation layer (both parity branches), the
   registry reporting a shared frame as Mazda V0 with equivalent fields, and key files (the C's lines
   round-trip, also through the registry's name table; a wrong checksum loads with `crc_valid` false).
-- Real captures: in `IMPORTS/Mazda/more/Mazda_F2.sub` (FM476, one fob, serial 0x15302419) KAT reads 54 frames
+- Real captures: in `IMPORTS/mazda/more/mazda_f2.sub` (FM476, one fob, serial 0x15302419) KAT reads 54 frames
   as Mazda Siemens (button bytes 0x10, 0x20, 0x40 and 0x00) and 27 as Mazda V0; host builds of Flipper-ARF's
   and FoxFW's C read 27 Mazda V0 and 21 MazdaSiemens frames there. No other recording in `IMPORTS` reads as
   Mazda Siemens (see [Mazda V0](mazda_v0.md#validation)).

@@ -65,7 +65,7 @@ button of the aftermarket remotes in IMPORTS (shown as "Other").
 ## Deviations from rtl_433 (from the captures)
 
 - **Button 0 is a button.** The aftermarket remotes send it for their third button
-  (`honda/HondaV2_PandoraTS_cell0_btn123.sub`, `honda/more/Honda_v6_TS_10_10_10.sub`): the frames carry the
+  (`honda/hondav2_pandorats_cell0_btn123.sub`, `honda/more/honda_v6_ts_10_10_10.sub`): the frames carry the
   remote's ID, the next sequence number after the Lock and Unlock presses before them, and a checksum that holds.
   FoxFW's port lists them too. The OEM fob and the KeyDIY clone send 9 / 0xA for that button.
 - **A message ends at a gap of 1000 µs.** The gap between the two copies of a press measures 1628 to 1678 µs on the
@@ -74,16 +74,16 @@ button of the aftermarket remotes in IMPORTS (shown as "Other").
   decoder, which reads the first preamble pattern of a row, lists one frame where an OEM fob gets two. No symbol
   of a message is longer than 200 µs, so KAT ends the message at 1000 µs.
 - **The end of the input ends a message.** A recording cut behind the frame's last bit has no gap there
-  (`honda/HondaV2H4_OEM2_LU.sub` ends so): the frame is reported when the input ends.
+  (`honda/hondav2h4_oem2_lu.sub` ends so): the frame is reported when the input ends.
 - **Honda V10 leaves these frames alone.** FoxFW's `honda_v10.c` is another reading of the same Manchester bits
   (inverted and one bit further on, with no check). On a fob whose bits pass its gate it reported every frame,
-  and KAT, which holds an rtl_433 port's frame back for the Flipper decoders, listed `honda/more/HondaV2_3lck.sub`
+  and KAT, which holds an rtl_433 port's frame back for the Flipper decoders, listed `honda/more/hondav2_3lck.sub`
   as "Honda V10" with a serial of its own. Honda V10 now leaves a burst that holds a frame whose checksum checks
   to this decoder ([honda_v10.md](honda_v10.md)).
 
 A frame of this decoder is held back until it is clear that no Flipper decoder reads the signal, as for every
 rtl_433 port. Since 2026-11 a frame with a pause of 250 ms or more on both sides, to the Flipper decoders' frames
-before and behind it, counts as a transmission of its own and is listed: `honda/more/HondaCivic2008.sub` holds a
+before and behind it, counts as a transmission of its own and is listed: `honda/more/2008_hondacivic.sub` holds a
 press of this remote and, 0.6 s later, a Honda V5 fob, and the press's second copy used to be dropped for it.
 
 ## Field mapping

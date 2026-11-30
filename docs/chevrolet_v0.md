@@ -86,7 +86,7 @@ The preamble word is alternating bits and one pair alike, and a pulse of 191 to 
 pulse. A long run of such pulses with a few shorter ones among them is therefore, to the C, a preamble and 96
 bits, and with the nibble `A`, which alternating bits give half the time, FoxFW's own gate passes the "frame".
 A PSA remote whose half bit is 218 µs sends about 170 such pulses before every frame: two of ten presses of
-`IMPORTS/GROUPE PSA/Delphi_remote_unlock_x10.sub` were listed as Chevrolet V0 frames (`555555556AAB5555` and
+`IMPORTS/psa/delphi_remote_unlock_x10.sub` were listed as Chevrolet V0 frames (`555555556AAB5555` and
 `5555555AAAAAD555`), and since the list of decoders starts over after a frame, [PSA](psa.md) lost those two
 presses.
 
@@ -126,13 +126,13 @@ FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT wr
 - Three deviations from the C as FoxFW builds it: its `CHEVROLET_V0_GM_ACCEPT_ANY` is on (above), a burst its
   reading drops is read again whole (below), and a frame of all but alternating bits is not reported (above).
 - With it, five more captures decode, each with one serial and a nibble whose last bit alone changes:
-  `chevy/18_chevy_malibu_…` (36 frames, serial `A8936E`, nibble 8/9), `buick/24_buick_encore_…` (34, `AA67D0`,
-  4/5), `buick/24_buick_envista_…` (38, `B6EC9C`, C/D), `HOLDEN/Holden Barina 2016 AU.sub` (358, `B61B30`, C/D)
-  and `gmc/20_gmc_acadia_…` (one frame, `BBC6E9`). No other file in IMPORTS changes.
+  `gm/2018_chevy_malibu_…` (36 frames, serial `A8936E`, nibble 8/9), `gm/2024_buick_encore_…` (34, `AA67D0`,
+  4/5), `gm/2024_buick_envista_…` (38, `B6EC9C`, C/D), `gm/2016_holden_barina_au.sub` (358, `B61B30`, C/D)
+  and `gm/2020_gmc_acadia_…` (one frame, `BBC6E9`). No other file in IMPORTS changes.
 - The second reading adds: the Acadia 25 frames instead of 1, the Trail Blazer 22 instead of 21, and one frame
-  of `buick/15_buick_lacross_…` (a 2015 LaCrosse at 315 MHz, serial `AD1053`; the rest of that capture is
+  of `gm/2015_buick_lacross_…` (a 2015 LaCrosse at 315 MHz, serial `AD1053`; the rest of that capture is
   broken up beyond it). No other file in IMPORTS changes.
-- Real capture: `IMPORTS/chevy/22_chevy_trail_blazer_l2_u2_rs_p_t.sub` (433.92 MHz, OOK270): 21 frames with the
+- Real capture: `IMPORTS/gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub` (433.92 MHz, OOK270): 21 frames with the
   constant serial `0xB809C5`, button `0xA` or `0xB`, identical to the host build of FoxFW's C frame for frame.
   Before this decoder KAT read none of it. FoxFW reads none of the other GM captures in IMPORTS (their nibbles
   are not `A`/`B`).

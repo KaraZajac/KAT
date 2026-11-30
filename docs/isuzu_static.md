@@ -11,7 +11,7 @@ layout: default
 
 The remote of an Isuzu FTS truck: a **fixed 64-bit Manchester frame**, sent for as long as the button is held.
 The code does not roll: from press to press one bit changes. Worked out from two recordings of one remote
-(`IMPORTS/Isuzu/Isuzu_fts_lock.sub` and `Isuzu_fts_unlock.sub`, 433.92 MHz, Flipper preset AM650, two presses
+(`IMPORTS/isuzu/isuzu_fts_lock.sub` and `Isuzu_fts_unlock.sub`, 433.92 MHz, Flipper preset AM650, two presses
 each). **Decode and display only**: KAT has no encoder for it.
 
 ## Timing / modulation

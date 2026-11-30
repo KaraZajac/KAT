@@ -20,7 +20,7 @@
 //!
 //! **Buttons**: the C reads a 4-bit field `(buf[5] >> 3) & 0x0F` (Panic=1, Lock=2, Unlock=4,
 //! Boot=8). Real captures show b5[7:3] is a one-hot field with a fifth bit, b5[7] = Remote start
-//! (IMPORTS/FORD/16_ford_escape_rs2_*.sub; the BS checksum includes it). KAT decodes all five bits
+//! (IMPORTS/ford/2016_ford_escape_rs2_*.sub; the BS checksum includes it). KAT decodes all five bits
 //! and reports them as KAT's generic button bits (`BUTTON_MAP`): Lock 0x01, Unlock 0x02,
 //! Trunk/Boot 0x04, Panic 0x08, Remote start 0x10 — bitwise, so the encoder can map back.
 //!
@@ -93,7 +93,7 @@ fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
 
 const TE_SHORT: u32 = 250;
 const TE_LONG: u32 = 500;
-/// Timing tolerance (µs). Ref ford_v0.c uses 100; real-world captures (e.g. IMPORTS/FORD/3_unlock_ford.sub)
+/// Timing tolerance (µs). Ref ford_v0.c uses 100; real-world captures (e.g. IMPORTS/ford/3_unlock_ford.sub)
 /// can have preamble "long" pulses ~387–397µs (103–113µs from 500), so we use 120 to decode them.
 const TE_DELTA: u32 = 120;
 const MIN_COUNT_BIT: usize = 64;
@@ -495,7 +495,7 @@ impl FordV0Decoder {
             }
 
             // KAT addition: finish a final 0 bit (LOW then HIGH on air) with its HIGH half, as real
-            // fobs do (IMPORTS/FORD/2008_Focus_Lock.sub ends "... -504 +257 -51810"). The C upload
+            // fobs do (IMPORTS/ford/2008_focus_lock.sub ends "... -504 +257 -51810"). The C upload
             // stops after the LOW half, which then merges into the gap and the last bit is lost.
             if !prev_bit {
                 Self::add_level(&mut signal, true, TE_SHORT);
@@ -776,7 +776,7 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
 
-    /// A genuine frame from IMPORTS/FORD/2008_Focus_Lock.sub (Lock, counter 0x08780).
+    /// A genuine frame from IMPORTS/ford/2008_focus_lock.sub (Lock, counter 0x08780).
     const FOCUS_LOCK_KEY1: u64 = 0x55C6_833B_D595_0785;
     const FOCUS_LOCK_KEY2: u16 = 0x6EF9;
 
@@ -785,7 +785,7 @@ mod tests {
     }
 
     fn real_decodes(rel: &str) -> Option<Vec<DecodedSignal>> {
-        let path = Path::new("IMPORTS/FORD").join(rel);
+        let path = Path::new("IMPORTS/ford").join(rel);
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return None;
@@ -911,14 +911,14 @@ mod tests {
     #[test]
     fn decodes_real_captures() {
         let cases: [(&str, u32, &[u8]); 7] = [
-            ("2008_Focus_Lock.sub", 0x4306_BE50, &[0x01]),
-            ("2008_Focus_Unlock.sub", 0x4306_BE50, &[0x02]),
-            ("2008_Focus_Trunk.sub", 0x4306_BE50, &[0x04]),
+            ("2008_focus_lock.sub", 0x4306_BE50, &[0x01]),
+            ("2008_focus_unlock.sub", 0x4306_BE50, &[0x02]),
+            ("2008_focus_trunk.sub", 0x4306_BE50, &[0x04]),
             ("3_unlock_ford.sub", 0x4818_9F19, &[0x02]),
-            ("Ford Mondeo.sub", 0x54BF_55F4, &[0x01]),
-            ("0000_Ford_ts_x4.sub", 0x43C0_24F8, &[0x01, 0x02]),
+            ("ford_mondeo.sub", 0x54BF_55F4, &[0x01]),
+            ("0000_ford_ts_x4.sub", 0x43C0_24F8, &[0x01, 0x02]),
             // rs2 l2 u2 t2 p2: Remote start, Lock, Unlock, Trunk, Panic
-            ("16_ford_escape_rs2_l2_u2_t2_p2.sub", 0xFCA7_C7BF, &[0x10, 0x01, 0x02, 0x04, 0x08]),
+            ("2016_ford_escape_rs2_l2_u2_t2_p2.sub", 0xFCA7_C7BF, &[0x10, 0x01, 0x02, 0x04, 0x08]),
         ];
         for (rel, serial, buttons) in cases {
             let Some(decodes) = real_decodes(rel) else { continue };

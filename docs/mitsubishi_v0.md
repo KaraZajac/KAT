@@ -83,7 +83,7 @@ C oracle (ARF `mitsubishi_v0.c` on the host): 2000 random frames (raw replay and
 upload equals ARF's pulse for pulse and KAT's decoder reports the same 2000 frames (fields and raw bytes).
 No IMPORTS capture contains the 96-bit format (0 decodes in both C and KAT, both polarities).
 
-The 61-bit format has a real capture since 2026-11: `IMPORTS/MITSUBISHI/Mitsubishi pajero 2011.sub` (FM476,
+The 61-bit format has a real capture since 2026-11: `IMPORTS/mitsubishi/2011_mitsubishi_pajero.sub` (FM476,
 433.92 MHz), four presses of one fob (serial `DF8ABA0`, counters 7 to 0xA). Each press is the Kia V0 frame and
 the same frame again behind the 80-pair preamble: KAT lists the first as Kia V0 and the second as Mitsubishi V0,
 both with a valid CRC-8. The references' host builds (ProtoPirate, doctor-firmware, Flipper-ARF, FoxFW) list the

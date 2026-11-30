@@ -109,7 +109,7 @@
 //! - Fiat V1 / Renault V1 (both 104-bit frames `00 01 uid btn/cnt hop tail xor`): exactly qDoctor's
 //!   fields. A Renault V1 frame the seed search recovers is refused (its key is serial-derived and
 //!   KAT already transmits it). Fiat V1 and Renault V1 frames may be paired (same frame and
-//!   cipher; `IMPORTS/OPEL/Opel Vectra 2008.sub` decodes one remote under both names).
+//!   cipher; `IMPORTS/opel/2008_opel_vectra.sub` decodes one remote under both names).
 //! - Fiat V2: qDoctor passes the raw selector and the full 11/14-bit counter, which never verifies
 //!   once the counter reaches 1024 (see "Equivalent key"). KAT uses Flipper-ARF's 10-bit counter
 //!   (`fiat_v2_iv_control`) with both of its button readings (`fiat_v2_iv_button`: the selector —
@@ -1641,7 +1641,7 @@ mod tests {
             data_count_bit: bits,
             ..DecodedSignal::new(data, bits)
         };
-        // FIAT/Fiat Panda.sub (variant A): UID EFB82D66, Trunk, control 0x08D, hop 299BD53E.
+        // fiat/fiat_panda.sub (variant A): UID EFB82D66, Trunk, control 0x08D, hop 299BD53E.
         let panda = frame_of("Fiat V1", &sig(0x0001_EFB8_2D66_2234, 0xA6_6F54_FA6D, 104)).unwrap();
         let want = Hitag2Frame { remote: Hitag2Remote::FiatV1, uid: 0xEFB8_2D66, hop: 0x299B_D53E, cnt: 0x8D, btn: 2 };
         assert_eq!(panda, want);
@@ -1649,7 +1649,7 @@ mod tests {
             requests_for(&panda, None).unwrap(),
             [Hitag2Request { hop: 0x299B_D53E, uid: 0xEFB8_2D66, cnt: 0x8D, btn: 2, second: None, full_nonce: false }]
         );
-        // OPEL/Opel Vectra 2008.sub (variant B): one remote under Fiat V1 and Renault V1.
+        // opel/2008_opel_vectra.sub (variant B): one remote under Fiat V1 and Renault V1.
         let v53 = frame_of("Fiat V1", &sig(0x0001_468F_5D25_114D, 0x01C2_6188_AE68, 104)).unwrap();
         let v57 = frame_of("Renault V1", &sig(0x0001_468F_5D25_115E, 0xFA_649B_36CD, 104)).unwrap();
         assert_eq!((v53.uid, v53.cnt, v53.btn), (0x468F_5D25, 0x53, 1));
@@ -1657,7 +1657,7 @@ mod tests {
         let reqs = requests_for(&v53, Some(&v57)).unwrap();
         assert_eq!(reqs.len(), 1);
         assert_eq!(reqs[0].second, Some(SecondFrame { hop: v57.hop, cnt: 0x57, btn: 1 }));
-        // chrysler/19_chrysler_pacifica… (Fiat V2, non-FCA layout): selector 3, counter 0x09B.
+        // stellantis-us/2019_chrysler_pacifica… (Fiat V2, non-FCA layout): selector 3, counter 0x09B.
         let fca = frame_of("Fiat V2", &sig(0x0001_D737_A2C3_5EFB, 0x2023_5C16_7DE9, 112)).unwrap();
         assert_eq!(fca, Hitag2Frame { remote: Hitag2Remote::FiatV2, uid: 0xD737_A2C3, hop: 0x235C_167D, cnt: 0x09B, btn: 3 });
         let reqs = requests_for(&fca, None).unwrap();
@@ -1761,7 +1761,7 @@ mod tests {
 
     use std::time::Instant;
 
-    /// The six presses of `IMPORTS/OPEL/Opel Vectra 2008.sub` (golden `data` / `extra`, counters
+    /// The six presses of `IMPORTS/opel/2008_opel_vectra.sub` (golden `data` / `extra`, counters
     /// 0x53 … 0x59; the 0x57 press decodes as Renault V1; bit 40 of a Fiat V1 `extra` is the TE
     /// variant, B here).
     const OPEL_VECTRA: [(&str, u64, u64); 6] = [

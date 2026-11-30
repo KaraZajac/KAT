@@ -12,8 +12,8 @@ Flavio D. Garcia, David Oswald, Timo Kasper and Pierre Pavlidès, *Lock It and S
 ## Overview
 
 An old two-button Volkswagen Group flip key (the VW roundel on the back), worked out from three recordings
-of one key a tester sent in: `IMPORTS/VAG/old_vw_remote_hold_5lock_5unlock.sub`, and the 300-press
-`IMPORTS/VAG/more/old_vw_remote_lock_x300.sub` and `..._unlock_x300.sub`. 433.93 MHz, on-off keying;
+of one key a tester sent in: `IMPORTS/vag/old_vw_remote_hold_5lock_5unlock.sub`, and the 300-press
+`IMPORTS/vag/more/old_vw_remote_lock_x300.sub` and `..._unlock_x300.sub`. 433.93 MHz, on-off keying;
 628 presses, all read.
 
 The transmitter is Hella's: the unit that holds the board is labelled `HLO 1J0 959 753 A` (`HLO` is

@@ -136,7 +136,7 @@ the copies are identical, so no code is missed).
 
 ## Validation
 
-Captures (`IMPORTS/Mazda/` and `IMPORTS/Mazda/more/`, added 2026-11): 28 recordings of several fobs (FM476,
+Captures (`IMPORTS/mazda/` and `IMPORTS/mazda/more/`, added 2026-11): 28 recordings of several fobs (FM476,
 433.92 MHz), single presses, 300-press sessions and held buttons. KAT lists 5730 frames on them: 4417 as Mazda V2
 (3126 of them only through the frames-without-a-preamble rule above) and 1313 as Mazda V1 (button `0x26`). The
 C this decoder is ported from (doctor-firmware's build, the same as Flipper-ARF's) lists 1291; FoxFW's C lists

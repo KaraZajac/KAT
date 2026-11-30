@@ -759,12 +759,12 @@ mod tests {
         crate::protocols::keys::load_keystore_from_embedded();
         let mut reg = crate::protocols::ProtocolRegistry::new();
         // Kia V1: ten presses back to back (no gap over 1.7 ms) are ten captures, in order.
-        let got = received_captures(&mut reg, burst("IMPORTS/KIA/KIA V1 N1 RAW.sub"), true, false);
+        let got = received_captures(&mut reg, burst("IMPORTS/kia-hyundai/kiav1_5cl_5op.sub"), true, false);
         assert_eq!(got.len(), 10);
         assert!(got.iter().all(|c| c.protocol.as_deref() == Some("Kia V1") && c.serial == Some(0xB444706E)));
         assert!(got.windows(2).all(|w| w[0].counter < w[1].counter), "{:?}", got.iter().map(|c| c.counter).collect::<Vec<_>>());
         // Ford V0: three frames, each repeated; one capture each, and their pulses are the burst's.
-        let b = burst("IMPORTS/FORD/3_unlock_ford.sub");
+        let b = burst("IMPORTS/ford/3_unlock_ford.sub");
         let all = b.raw_pairs.len();
         let got = received_captures(&mut reg, b, true, false);
         assert_eq!(got.iter().map(|c| c.counter).collect::<Vec<_>>(), [Some(0x872C), Some(0x872D), Some(0x872E)]);
@@ -787,7 +787,7 @@ mod tests {
         crate::protocols::keys::load_keystore_from_embedded();
         let mut reg = crate::protocols::ProtocolRegistry::new();
         reg.set_auto_key_search(true);
-        let b = burst("IMPORTS/honda/Lock_honda.sub");
+        let b = burst("IMPORTS/honda/lock_honda.sub");
         let pairs: Vec<crate::radio::LevelDuration> =
             b.raw_pairs.iter().map(|p| crate::radio::LevelDuration::new(p.level, p.duration_us)).collect();
         let located = reg.process_signal_stream_path_located(&pairs, b.frequency, b.received_rf);
@@ -820,7 +820,7 @@ mod tests {
     fn captures_carry_their_frames_on_air_time() {
         crate::protocols::keys::load_keystore_from_embedded();
         let mut reg = crate::protocols::ProtocolRegistry::new();
-        let mut b = burst("IMPORTS/FORD/3_unlock_ford.sub");
+        let mut b = burst("IMPORTS/ford/3_unlock_ford.sub");
         let total: u64 = b.raw_pairs.iter().map(|p| u64::from(p.duration_us)).sum();
         b.on_air = Some(OnAir { session: 7, start_us: 1_000_000, end_us: 1_000_000 + total });
         let got = received_captures(&mut reg, b, true, false);

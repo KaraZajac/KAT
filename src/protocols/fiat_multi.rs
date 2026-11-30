@@ -44,7 +44,7 @@
 //! # False matches
 //! KAT's registry order puts "Fiat V2" and the VAG decoders before this one (FoxFW's did too until
 //! v2.1.1 sorted its registry alphabetically, which puts "Fiat Multi" ahead of them: its false
-//! matches on `MITSUBISHI/more/KeyFob1_6.sub` went from 169 to 180).
+//! matches on `mitsubishi/more/keyfob1_6.sub` went from 169 to 180).
 
 use super::{DecodedSignal, ProtocolDecoder, ProtocolTiming};
 use crate::duration_diff;

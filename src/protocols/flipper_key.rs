@@ -41,7 +41,7 @@ pub struct FlipperKey {
 /// - doctor-firmware calls Toyota "Toyota Lexus", and its `lib/subghz/registry.c` keeps loading
 ///   legacy names ("Korea V0" … "Korea V7", "Hitag-2", "Renault", "ScherKhan", "HondaCVE",
 ///   "Passat", "VAG v1"/"VAG v2", "Audi" → VAG …);
-/// - "Fiat type 0": the name in `IMPORTS/FIAT/Fiat type 0 N1.sub` (an older third-party build; its
+/// - "Fiat type 0": the name in `IMPORTS/fiat/fiat_type_0_n1.sub` (an older third-party build; its
 ///   key is a Fiat V0 frame of the `Fiat Bravo` RAW capture in the same folder).
 ///
 /// ProtoPirate's own catalog aliases (`protocol_items.c`: "StarLine", "Kia V3", "KIA/HYU V3",
@@ -81,7 +81,7 @@ const KEY_FILE_NAMES: &[(&str, &str)] = &[
     ("VAG v1", "VAG"),
     ("VAG v2", "VAG"),
     ("Audi", "VAG"),
-    // Older third-party build (IMPORTS/FIAT/Fiat type 0 N1.sub)
+    // Older third-party build (IMPORTS/fiat/fiat_type_0_n1.sub)
     ("Fiat type 0", "Fiat V0"),
 ];
 

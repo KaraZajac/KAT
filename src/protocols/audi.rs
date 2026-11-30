@@ -790,8 +790,8 @@ mod tests {
     /// Audi frame, standalone (no registry masking) and in either polarity.
     #[test]
     fn no_decode_on_vag_imports() {
-        let Ok(dir) = std::fs::read_dir("IMPORTS/VAG") else {
-            eprintln!("Skip: IMPORTS/VAG not found (run from crate root)");
+        let Ok(dir) = std::fs::read_dir("IMPORTS/vag") else {
+            eprintln!("Skip: IMPORTS/vag not found (run from crate root)");
             return;
         };
         let mut checked = 0;

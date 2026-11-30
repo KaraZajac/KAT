@@ -74,7 +74,7 @@ changed between presses of the same fob, and it matched none of the C's frames.
 in the data step, as 67 Manchester bits `0101…`: the key `5555555555555555` (serial `AAAAAAA`, button `A`), with
 a CRC field that comes out right. The preamble of a [Honda V6](honda_v6.md) frame is such a wave (about 200 cells
 of 800 µs). ProtoPirate's, doctor-firmware's, Flipper-ARF's and FoxFW's C each list nine "Kia V5" frames with
-that key in the three 300-press Honda recordings of IMPORTS (`honda/more/HondaH1_OEM2_300*.sub`). KAT drops a key
+that key in the three 300-press Honda recordings of IMPORTS (`honda/more/hondah1_oem2_300*.sub`). KAT drops a key
 of alternating bits, in either phase: no fob has it, and in KAT's registry the decode would end the Honda V6
 frame it sits in.
 

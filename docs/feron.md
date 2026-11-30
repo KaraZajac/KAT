@@ -18,7 +18,7 @@ byte followed by its complement: ON `857A`, OFF `847B`, brightness up `8679` / d
 colours `708F` / `1AE5` / `40BF`). The decoder KAT follows checks nothing beyond the frame's shape: no reference
 checked the complement until RogueMaster's C did on 2026-11-19 (commit `99a9ba4`, "verify Feron checksum"), after
 KAT's last comparison with it. KAT does not check it yet. The one frame KAT lists from the recording library fails
-it: `15276ECF` in `GATES/more/Beninca.sub` (the complement of `6E` is `91`, not `CF`) is a false match in the
+it: `15276ECF` in `gates/more/beninca.sub` (the complement of `6E` is `91`, not `CF`) is a false match in the
 recording of a Beninca KeeLoq remote, not a Feron frame.
 
 ## Timing / modulation

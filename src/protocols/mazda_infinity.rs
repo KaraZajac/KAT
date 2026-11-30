@@ -870,8 +870,8 @@ mod tests {
     /// with an OOK preset) must not produce a Mazda Infinity frame, standalone, either polarity.
     #[test]
     fn no_decode_on_mazda_imports() {
-        let Ok(dir) = std::fs::read_dir("IMPORTS/Mazda") else {
-            eprintln!("Skip: IMPORTS/Mazda not found (run from crate root)");
+        let Ok(dir) = std::fs::read_dir("IMPORTS/mazda") else {
+            eprintln!("Skip: IMPORTS/mazda not found (run from crate root)");
             return;
         };
         let mut checked = 0;

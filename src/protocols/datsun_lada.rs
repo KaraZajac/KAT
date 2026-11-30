@@ -899,7 +899,7 @@ mod tests {
         // Fiat V1 (Marelli PCF7946) shares this 11-byte frame shape; in inverted polarity the Fiat
         // Panda capture contains an XOR-valid 88-bit frame after a 29-toggle run. The preamble gate
         // must reject it, and the registry must still report Fiat V1.
-        let path = Path::new("IMPORTS/FIAT/Fiat Panda.sub");
+        let path = Path::new("IMPORTS/fiat/fiat_panda.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;

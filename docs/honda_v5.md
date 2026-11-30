@@ -82,12 +82,12 @@ a linear function of the counter's bits, and no two presses differ by a constant
 output, so the next press cannot be worked out from the ones recorded, and KAT has no encoder for this
 protocol, as the reference has none.
 
-`IMPORTS/honda/18_honda_civic_ll_uu_rs_t_rs_t_pp.sub`, a 2018 Civic at the same frequency, reads as nothing:
+`IMPORTS/honda/2018_honda_civic_ll_uu_rs_t_rs_t_pp.sub`, a 2018 Civic at the same frequency, reads as nothing:
 it was recorded with an on-off-keying preset (`Ook270`), and this signal is FSK.
 
 ## Evidence and deviation
 
-`IMPORTS/honda/Lock_honda.sub` and `Unlock_honda.sub` (Honda1 custom preset, 433.657 MHz) decoded as Honda Static in
+`IMPORTS/honda/lock_honda.sub` and `Unlock_honda.sub` (Honda1 custom preset, 433.657 MHz) decoded as Honda Static in
 ProtoPirate's and Flipper-ARF's C and in KAT up to 1.8.7 (see [honda_static.md](honda_static.md)). Compared on the same pulses:
 
 | | Honda Static (ProtoPirate C) | Honda V5 (FoxFW C and KAT) |

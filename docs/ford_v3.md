@@ -118,7 +118,7 @@ own decoder reads them as another frame with another serial, and so does KAT's.
 - **EU path, a 2026 VW Amarok key.** The second-generation Amarok shares the Ford Ranger's platform and is built
   by Ford; a tester's key (a Valeo flip key, board B6681-2, NXP chip marked F7345FL1020) sends Ford V3 EU
   frames. Recorded with a PortaPack as IQ (centre 434.25 MHz, 250 kS/s) and converted to
-  `VAG/more/2026_vw_amarok_lock.sub` / `..._unlock.sub` with an FM discriminator (hysteresis slicer, pulses
+  `vag/more/2026_vw_amarok_lock.sub` / `..._unlock.sub` with an FM discriminator (hysteresis slicer, pulses
   under 30 µs merged): 2-FSK at about 434.24 MHz, ±24 kHz, half bit 240 µs; each press sends the frame three
   times, 100 ms long and 100 ms apart. Header `0x00`, serial, `raw[5]` `0x9B`, button `0xFE` Lock / `0xFD`
   Unlock, the counter inverted and one up per press (20 Lock and 20 Unlock presses, none missing), then the
@@ -126,7 +126,7 @@ own decoder reads them as another frame with another serial, and so does KAT's.
   (most likely samples the recorder dropped); read straight from the IQ file, one such copy passes as a frame
   with another serial and counter, since the EU path checks nothing.
 - **Held back in a stream (KAT).** The EU path checks nothing, so it also reads other remotes' Manchester at
-  250/500 µs. On an Xhorse Honda V0 remote's three recordings (`IMPORTS/honda/more/HondaV0_xHorse_*`) it read 7
+  250/500 µs. On an Xhorse Honda V0 remote's three recordings (`IMPORTS/honda/more/hondav0_xhorse_*`) it read 7
   noise frames inside the presses (all zeros, all ones, serial 0), and each of its hits reset every decoder,
   Honda V0 in the middle of its frame. KAT now holds Ford V3's frames back as it does the rtl_433 ports'
   (`HELD_LIKE_PORTS`): a frame stands unless another decoder reads the same signal, and a Ford V3 hit resets
@@ -134,7 +134,7 @@ own decoder reads them as another frame with another serial, and so does KAT's.
   Honda V0 does not read; it shows the remote's serial, button and that press's counter), and no Ford V3 frame.
   The LDV captures read as [LDV V0](ldv_v0.md), whose decoder checks the frame's fixed fields, also from a
   stored frame. The 2022 Ford Escape's 20 frames are unchanged.
-- **US path:** decodes the REAL 2022 Ford Escape capture `IMPORTS/FORD/22_ford_escape_u2_l2_t2_p2.sub`
+- **US path:** decodes the REAL 2022 Ford Escape capture `IMPORTS/ford/2022_ford_escape_u2_l2_t2_p2.sub`
   (315 MHz): serial `0x4E2464E4` in every frame, the counter rising by one per press (`0xEB0D` → `0xEB16`),
   and buttons `0x02`, `0x01`, `0x07`, `0x06` in exactly the order the file name records (unlock ×2, lock ×2,
   trunk ×2, panic ×2). **KAT deviation:** the C also requires `raw[5]` bit 7 and only buttons 1/2; every

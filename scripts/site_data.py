@@ -3,9 +3,18 @@
 
   protocols.json  KAT's own facts about every protocol (name, make, coding, RF, timing, bits,
                   encoder). A cargo test writes it from the program: src/protocols/site_data.rs.
-  captures.json   The recordings in IMPORTS: what each file is (type, frequency, preset, length)
-                  and what KAT reads from it. From the files' headers and the two pinned lists
-                  testdata/imports_decodes.txt and testdata/imports_more_decodes.txt.
+  captures.json   The recordings in IMPORTS: what each file is (type, frequency, preset, length),
+                  the car its name gives (year, make, model) and what KAT reads from it. From the
+                  files' headers and the pinned lists testdata/imports_decodes.txt,
+                  testdata/imports_more_decodes.txt and testdata/imports_iq_decodes.txt.
+
+IQ captures are kept zipped, in an `iq/` folder of a make (IMPORTS/<make>/iq/<name>.zip): one IQ
+file inside (.cs8, .cu8, .cs16, .cf32 or a PortaPack .C8/.C16), with its centre frequency and sample
+rate in its name (`…_433920000Hz_2000000sps.cs8`) or in a PortaPack .TXT beside it. Their pinned list
+is written by this script from the release binary, run with an empty HOME so that no keys of the
+machine's own keystore are used:
+
+    cargo build --release && python3 scripts/site_data.py --iq-decodes
 
 Run it from the repository root on the tree that is published, after the pinned lists were
 regenerated:
@@ -15,7 +24,7 @@ regenerated:
 
 docs/build.mjs reads only docs/, so the site builds without the rest of the repository.
 """
-import collections, json, os, re, subprocess, sys
+import collections, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
@@ -29,6 +38,89 @@ PRESETS = {
     'FuriHalSubGhzPresetCustom': 'Custom',
 }
 XTAL = 26_000_000  # the CC1101's crystal on a Flipper Zero
+# IQ file kinds KAT opens: format name and bytes per complex sample.
+IQ_EXT = {'.cs8': ('cs8', 2), '.cu8': ('cu8', 2), '.c8': ('C8', 2), '.cs16': ('cs16', 4), '.c16': ('C16', 4), '.cf32': ('cf32', 8)}
+PINNED = ('imports_decodes.txt', 'imports_more_decodes.txt', 'imports_iq_decodes.txt')
+
+
+# ---- the car a file name gives: <year>_<make>_<model>_<what was pressed> ----
+# Spellings in file names that are not a make's own token in docs/data/taxonomy.json.
+MAKE_ALIAS = {'chevy': 'Chevrolet', 'cadilla': 'Cadillac', 'volkswagen': 'VW', 'mercedes': 'Mercedes-Benz',
+              'citroen': 'Citroën', 'mitsh': 'Mitsubishi', 'subaro': 'Subaru'}
+# Makes whose models are numbers (Peugeot 208).
+NUMBER_MODELS = {'Peugeot', 'BMW', 'Mazda'}
+# Words that end a model: what was pressed, how it was recorded, who made the remote.
+NOT_MODEL = re.compile(r'''^(?:
+    (?:lock|unlock|unlk|lck|ulk|trunk|trk|boot|panic|open|close|closed|start|remote|key|keys|keyfob|fob|button|btn
+      |hold|held|long|short|raw|all|test|new|old|press|presses|signal|frames?|doors?|hatch|tailgate|apertura|keysis
+      |oem|orig|original|aftermarket|clone|copy|spare|working|clean|possibly|damaged|full|only|late|early|model
+      |type|random|unknown|great|kot|korea|dxl|roundtrip|invalid|chk|xhorse|kd|keydiy|visteon|seed|vag|gm|fts
+      |au|us|eu|uk|sk|hv|one|two|three|four|five|quantum|artefact|breeky|ute|silca|bcm|fbs)\d*
+  | ts\d{3}                                                                # a remote's type (Suzuki TS002)
+  | (?:l|u|t|p|rs|sd|ul|lu|tr|cl|op|lk|ls|ll|pl|ps|tl|ts|us|ua)\d? | [ars]       # presses: l2, u2, rs2, sd2 …
+  | [lutpa]{4,}                                                            # press sequences: lulu, lllluuuu…
+  | x\d+ | \d+x\w* | \d+[a-z]+\w* | \d{2,} | v\d+ | f\d                     # counts, frequencies, protocol names
+  | [0-9a-f]{8}                                                             # a serial
+  | (?:fm|am|ook|fsk|2fsk)\d* | \d*mhz
+)$''', re.X)
+MODEL_NAME = {'cr v': 'CR-V', 'crv': 'CR-V', 'hrv': 'HR-V', 'carnval': 'Carnival', 'frotier': 'Frontier',
+              'lacross': 'LaCrosse', 'pasat': 'Passat', 'trail blazer': 'Trailblazer', 'pt cruiser': 'PT Cruiser',
+              'nx200t': 'NX 200t', 'is300': 'IS 300', 'gle350': 'GLE 350', 'zafira sri': 'Zafira SRi',
+              'wrx impreza': 'WRX Impreza', 'rav4': 'RAV4', 'g90': 'G90', 'gv80': 'GV80', 'ev6': 'EV6',
+              'c max': 'C-Max', 'ka': 'Ka'}
+
+
+def car_makes():
+    t = json.load(open(os.path.join(DATA, 'taxonomy.json'), encoding='utf-8'))
+    makes = {}
+    for g in t['groups']:
+        if g['slug'] in ('alarms', 'chips'):
+            continue
+        for tok in g.get('tokens') or []:
+            makes[tuple(re.sub(r'[^a-z0-9]+', ' ', tok.lower()).split())] = tok
+    for k, v in MAKE_ALIAS.items():
+        makes[(k,)] = v
+    return makes
+
+
+def car_of(stem, makes):
+    """{year, make, model} from a file name in the library's style, as far as the name says them."""
+    toks = re.sub(r'[^a-z0-9]+', '_', stem.lower()).strip('_').split('_')
+    i, years = 0, []
+    while i < len(toks) and len(years) < 2 and re.fullmatch(r'(19|20)\d\d', toks[i]):
+        years.append(toks[i]); i += 1
+    found = []                                     # the makes named one after another
+    j = i
+    while j < len(toks) and len(found) < 3:
+        two, one = tuple(toks[j:j + 2]), (toks[j],)
+        if two in makes: found.append(makes[two]); j += 2
+        elif one in makes: found.append(makes[one]); j += 1
+        elif not found and j == i and j + 1 < len(toks): j += 1   # one word before the make ("36_audiovox")
+        else: break
+    out = {}
+    if years:
+        out['year'] = '–'.join(years)
+    if not found:
+        return out
+    if len(found) > 2:                             # a remote of the group: no one model
+        out['make'] = ' / '.join(found)
+        return out
+    out['make'] = found[-1]                        # "toyota_lexus_nx200t" is a Lexus
+    model = []
+    for t in toks[j:]:
+        if re.fullmatch(r'\d', t) and len(model) == 1:      # Polo 5, Atto 3
+            model.append(t); continue
+        if not model and re.fullmatch(r'\d{3}', t) and out['make'] in NUMBER_MODELS:
+            model.append(t); break                           # Peugeot 208: the number is the model
+        if not model and re.fullmatch(r'\d+', t):
+            break
+        if NOT_MODEL.match(t) or re.fullmatch(r'(19|20)\d\d', t) or (model and len(model) >= 2):
+            break
+        model.append(t)
+    if model:
+        m = ' '.join(model)
+        out['model'] = MODEL_NAME.get(m) or ' '.join(MODEL_NAME.get(w) or (w.upper() if len(w) <= 3 or re.search(r'\d', w) else w.capitalize()) for w in model)
+    return out
 
 
 def custom_preset(data):
@@ -86,7 +178,9 @@ def pinned():
         return reads[path].setdefault(proto, {'protocol': proto, 'frames': 0, 'codes': set(), 'serials': collections.Counter(),
                                               'buttons': collections.Counter(), 'crc_ok': 0, 'encodable': 0})
 
-    for name in ('imports_decodes.txt', 'imports_more_decodes.txt'):
+    for name in PINNED:
+        if not os.path.exists(os.path.join(ROOT, 'testdata', name)):
+            continue
         for line in open(os.path.join(ROOT, 'testdata', name), encoding='utf-8'):
             f = [x.strip() for x in line.rstrip('\n').split(' | ')]
             if len(f) < 2:
@@ -139,14 +233,104 @@ def pinned():
     return out, seen, notes
 
 
-def captures(key_names=None):
+def library_files():
     git = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z', 'IMPORTS'], capture_output=True)
     if git.returncode == 0 and git.stdout:
-        files = git.stdout.decode().split('\0')        # only what is in the repository
-    else:                                              # an export without .git: every file is
-        files = [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for d, _, fs in os.walk(IMPORTS) for f in fs]
+        return [f for f in git.stdout.decode().split('\0') if f]   # only what is in the repository
+    # an export without .git: every file is
+    return [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for d, _, fs in os.walk(IMPORTS) for f in fs]
+
+
+def is_iq(rel):
+    return rel.lower().endswith('.zip') and '/iq/' in rel
+
+
+def iq_member(z):
+    """The IQ file in a zip of the library, and the PortaPack .TXT beside it if there is one."""
+    iq = [i for i in z.infolist() if os.path.splitext(i.filename)[1].lower() in IQ_EXT]
+    if len(iq) != 1:
+        raise ValueError('a zip of the library holds one IQ file, not %d' % len(iq))
+    stem = os.path.splitext(iq[0].filename)[0].lower()
+    side = [i for i in z.infolist() if i.filename.lower() == stem + '.txt']
+    return iq[0], (side[0] if side else None)
+
+
+def iq_info(path):
+    """What an IQ capture is: the file in the zip, its format, centre frequency, sample rate and length."""
+    with zipfile.ZipFile(path) as z:
+        i, side = iq_member(z)
+        fmt, width = IQ_EXT[os.path.splitext(i.filename)[1].lower()]
+        out = {'inner': os.path.basename(i.filename), 'format': fmt, 'raw_bytes': i.file_size}
+        if side:
+            for line in z.read(side).decode('utf-8', 'replace').splitlines():
+                k, _, v = line.partition('=')
+                if k.strip() == 'center_frequency' and v.strip():
+                    out['frequency'] = int(float(v))
+                elif k.strip() == 'sample_rate' and v.strip():
+                    out['sample_rate'] = int(float(v))
+    for tok in re.split(r'[_ ,\-]', os.path.splitext(out['inner'])[0]):    # …_433920000Hz_2000000sps
+        m = re.fullmatch(r'(\d+)hz', tok, re.I)
+        if m and 'frequency' not in out:
+            out['frequency'] = int(m.group(1))
+        m = re.fullmatch(r'(\d+)sps', tok, re.I)
+        if m and 'sample_rate' not in out:
+            out['sample_rate'] = int(m.group(1))
+    if out.get('sample_rate'):
+        out['seconds'] = round(out['raw_bytes'] / width / out['sample_rate'], 2)
+    return out
+
+
+def iq_decodes():
+    """testdata/imports_iq_decodes.txt: every frame the release binary reads from each IQ capture,
+    one line per frame as in the other pinned lists. Run with an empty HOME: no keys of this
+    machine's own keystore are used, only those KAT carries."""
+    kat = os.path.join(ROOT, 'target', 'release', 'kat')
+    if not os.access(kat, os.X_OK):
+        sys.exit('build the release binary first: cargo build --release')
+    lines = []
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HOME': os.path.join(tmp, 'home'),
+               'XDG_CONFIG_HOME': os.path.join(tmp, 'home', '.config'), 'LANG': 'C.UTF-8'}
+        os.makedirs(env['XDG_CONFIG_HOME'])
+        for rel in sorted(f for f in library_files() if is_iq(f)):
+            path = rel[len('IMPORTS/'):]
+            work = os.path.join(tmp, 'iq')
+            os.makedirs(work)
+            with zipfile.ZipFile(os.path.join(ROOT, rel)) as z:
+                members = [m for m in iq_member(z) if m]
+                for m in members:
+                    with z.open(m) as src, open(os.path.join(work, os.path.basename(m.filename)), 'wb') as dst:
+                        shutil.copyfileobj(src, dst, 1 << 20)
+            iq = os.path.join(work, os.path.basename(members[0].filename))
+            out = subprocess.run([kat, '--decode', iq], capture_output=True, text=True, env=env, cwd=tmp)
+            n = 0
+            for line in out.stdout.splitlines():
+                f = [x.strip() for x in line.split(' | ')]
+                # <file> | <Hz> | <modulation> | <protocol> | x<N> | <frame>
+                if len(f) >= 6 and f[0] == iq and re.fullmatch(r'x\d+', f[4]):
+                    for _ in range(int(f[4][1:])):
+                        lines.append(' | '.join([path, f[1], f[3], f[5]])); n += 1
+            if not n:
+                lines.append(f'{path} | - | (none)')
+            print(f'{path}: {n} frames')
+            shutil.rmtree(work)
+    with open(os.path.join(ROOT, 'testdata', 'imports_iq_decodes.txt'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
+def captures(key_names=None):
+    files = library_files()
     reads, pinned_paths, notes = pinned()
+    makes = car_makes()
     rows = []
+    for rel in sorted(f for f in files if is_iq(f)):
+        path = rel[len('IMPORTS/'):]
+        row = {'path': path, 'folder': path.split('/')[0], 'more': False, 'bytes': os.path.getsize(os.path.join(ROOT, rel)), 'type': 'iq'}
+        row.update(iq_info(os.path.join(ROOT, rel)))
+        row.update(car_of(os.path.splitext(os.path.basename(path))[0], makes))
+        row['reads'] = reads.get(path, [])
+        row['pinned'] = path in pinned_paths
+        rows.append(row)
     for rel in sorted(f for f in files if f.lower().endswith('.sub')):
         path = rel[len('IMPORTS/'):]
         h, us, pulses = header(os.path.join(ROOT, rel))
@@ -154,6 +338,7 @@ def captures(key_names=None):
         if not h.get('Filetype') and pulses:
             kind = 'raw'
         row = {'path': path, 'folder': path.split('/')[0], 'more': '/more/' in '/' + path, 'bytes': os.path.getsize(os.path.join(ROOT, rel)), 'type': kind}
+        row.update(car_of(os.path.splitext(os.path.basename(path))[0], makes))
         try:
             row['frequency'] = int(h['Frequency'])
         except (KeyError, ValueError):
@@ -180,6 +365,7 @@ def captures(key_names=None):
                 row['reads'] = [{'protocol': key_names[row['key_protocol']], 'frames': 1, 'key': True}]
         row['pinned'] = path in pinned_paths
         rows.append(row)
+    rows.sort(key=lambda r: r['path'])
     missing = [r['path'] for r in rows if not r['pinned']]
     if missing:
         print('not in the pinned lists (%d):' % len(missing), *missing[:8], sep='\n  ')
@@ -188,8 +374,9 @@ def captures(key_names=None):
     with open(os.path.join(DATA, 'captures.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=True); f.write('\n')
     read = sum(1 for r in rows if r['reads'])
-    print('captures.json: %d files, %d read, %d protocols seen, %.1f MB' % (
-        len(rows), read, len({x['protocol'] for r in rows for x in r['reads']}), sum(r['bytes'] for r in rows) / 1e6))
+    print('captures.json: %d files (%d IQ), %d read, %d protocols seen, %.1f MB' % (
+        len(rows), sum(1 for r in rows if r['type'] == 'iq'), read, len({x['protocol'] for r in rows for x in r['reads']}),
+        sum(r['bytes'] for r in rows) / 1e6))
 
 
 def modules():
@@ -234,6 +421,9 @@ def protocols():
 
 
 if __name__ == '__main__':
+    if '--iq-decodes' in sys.argv[1:]:
+        iq_decodes()
+        sys.exit(0)
     if '--captures' in sys.argv[1:]:
         names = json.load(open(os.path.join(DATA, 'protocols.json'), encoding='utf-8')).get('key_names')
     else:

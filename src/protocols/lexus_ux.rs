@@ -2,7 +2,7 @@
 //! four times back to back, with a CRC-16 — **decode and display only**.
 //!
 //! **KAT's own decoder**, worked out from two recordings of one key
-//! (`IMPORTS/Toyota + Lexus/Lexus UX 250 2021 lock.sub` and `... unlock.sub`, Flipper preset FM476,
+//! (`IMPORTS/toyota/2021_lexus_ux_250_lock.sub` and `... unlock.sub`, Flipper preset FM476,
 //! five presses each). No reference reads the signal as it is recorded there; the name is KAT's.
 //! FoxFW's [Lexus V0](super::lexus_v0) reads the first 224 bits of the same frame as they are sent,
 //! without the differential step below (`docs/lexus_ux.md`).
@@ -346,8 +346,8 @@ mod tests {
     /// input ends that burst.)
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/Toyota + Lexus");
-        let files = [("Lexus UX 250 2021 lock.sub", 0x2), ("Lexus UX 250 2021 unlock.sub", 0x4)];
+        let dir = std::path::Path::new("IMPORTS/toyota");
+        let files = [("2021_lexus_ux_250_lock.sub", 0x2), ("2021_lexus_ux_250_unlock.sub", 0x4)];
         if !dir.join(files[0].0).is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;
@@ -387,7 +387,7 @@ mod tests {
         let got = feed_all(&mut LexusV0Decoder::new(), &press(&f));
         assert_eq!(got.len(), 3, "{got:?}");
         assert!(got.iter().all(|d| d.serial == Some(0xCAC4_E8F2) && d.data == 0x00E6_A6DE_C17A_A0AC && d.data_count_bit == 224));
-        let path = std::path::Path::new("IMPORTS/Toyota + Lexus/Lexus UX 250 2021 lock.sub");
+        let path = std::path::Path::new("IMPORTS/toyota/2021_lexus_ux_250_lock.sub");
         if path.is_file() {
             assert!(feed_all(&mut LexusV0Decoder::new(), &sub_pulses(path).1).is_empty());
         }

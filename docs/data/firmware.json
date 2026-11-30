@@ -303,6 +303,29 @@
    "note": "Runs the PSA older-code block cipher; its global 16-byte key table is already published in KAT. The BSI EEPROM (learned remotes, immobiliser data) is not published."
   },
   {
+   "slug": "jlr-rfa-dpla-a",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-dpla-a/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 262144,
+     "sha256": "1b36c349fbab6d15e3fbf0c84c8bab38bdfe5b7ebd4d068d5553fe34e0e03766",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (DPLA)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers DPLA-14C104, -14C250, -14C488",
+   "chip": "NXP MC9S12XET256 (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "specialist",
+   "note": "Receives the remote's Ford V1 (JLR) frame and checks it with the three-round, AES-based cipher KAT implements. Program flash only: the module's data flash and EEE, which hold the car's key, its fob records and the VIN, are not published."
+  },
+  {
    "slug": "tp-13188284",
    "kind": "fob",
    "title": "GM 13188284",

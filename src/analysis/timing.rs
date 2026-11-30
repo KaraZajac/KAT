@@ -1401,10 +1401,10 @@ mod tests {
         use crate::protocols::ProtocolRegistry;
         use crate::radio::LevelDuration;
         let cases = [
-            ("KIA/KIA V1 N1 RAW.sub", "Kia V1", "Manchester", 800.0),
-            ("FORD/2008_Focus_Lock.sub", "Ford V0", "Manchester", 250.0),
-            ("SUBARU/Subaro Impreza RAW .sub", "Subaru", "PWM", 800.0),
-            ("KIA/KIA V3 N1 RAW.sub", "Kia V3", "PWM", 400.0),
+            ("kia-hyundai/kiav1_5cl_5op.sub", "Kia V1", "Manchester", 800.0),
+            ("ford/2008_focus_lock.sub", "Ford V0", "Manchester", 250.0),
+            ("subaru/subaro_impreza_raw.sub", "Subaru", "PWM", 800.0),
+            ("kia-hyundai/kia3_5cl_5op_5tr.sub", "Kia V3", "PWM", 400.0),
         ];
         let mut reg = ProtocolRegistry::new();
         for (rel, proto, coding, te_us) in cases {

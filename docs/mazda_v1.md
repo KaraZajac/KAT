@@ -78,7 +78,7 @@ send the same frame, and a receiver that has seen it may refuse it.
 ## Validation
 
 - Made-up frames: the same fields as FoxFW's C decoder (sync, button, end-marker and marker gates included).
-- Captures (`IMPORTS/Mazda/`, 2026-11): button `0x26` in `mazda_key3_10x_trunk.sub` and `more/mazda_key5_10x_trunk.sub`
+- Captures (`IMPORTS/mazda/`, 2026-11): button `0x26` in `mazda_key3_10x_trunk.sub` and `more/mazda_key5_10x_trunk.sub`
   (20 frames each: 10 presses, each frame twice), in `more/mazda_visteon_6xl_5xu_5xa.sub` (10), in
   `more/mazda_key0_524x_btn5.sub` (1047) and in `more/mazda_key0_1665x_btn5.sub` (216): 1313 frames. Over the 28
   recordings of this frame format KAT lists 5730 frames (4417 of them under Mazda V2's name), FoxFW's C 5679, all

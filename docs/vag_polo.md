@@ -68,9 +68,9 @@ FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT wr
 
 - One addition to the C, for the 2020 VW Atlas: the same frame behind the sync `0x3FCD`, and behind that sync
   the button nibbles `0xD` (Trunk) and `0xF` (Remote start). Behind `0x3F91` the gate is the C's.
-- `IMPORTS/VAG/20_vw_atlas_l2_u2_t2_rs2.sub` (315 MHz, AM650; half bit 293.6 µs, a 214-bit preamble): 23 frames,
+- `IMPORTS/vag/2020_vw_atlas_l2_u2_t2_rs2.sub` (315 MHz, AM650; half bit 293.6 µs, a 214-bit preamble): 23 frames,
   5 Lock, 6 Unlock, 6 Trunk, 6 Remote start. Before, KAT and FoxFW read none of it.
-- Real captures: the eight `IMPORTS/VAG/VW Polo 5 2017 lock/unlock*.sub` files (433.92 MHz band, OOK270): 48 frames,
+- Real captures: the eight `IMPORTS/vag/2017_vw_polo_5_{lock,unlock}*.sub` files (433.92 MHz band, OOK270): 48 frames,
   three per press and fifteen in each x5 file, identical to the host build of FoxFW's C frame for frame (`Key`,
   `Serial`, `Btn`). Before this decoder KAT read none of them (`unlock2.sub` gave one junk PSA frame). No other
   file in IMPORTS or Flipper's unit-test captures changes.

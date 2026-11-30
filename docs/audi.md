@@ -100,4 +100,4 @@ encoder waveform pinned to the C layout (header + LSB-first PWM), button change
 re-scrambling with counter advance, a synthetic frame with known fields, rejection of a bad
 checksum / bad button / 63- and 65-bit frames, the measured content-gate rate (≈ 4.6e-5), random
 noise, VAG Type 2 encoder output and Type 3/4-shaped bursts (both polarities), and every RAW capture
-directly in `IMPORTS/VAG` (not `IMPORTS/VAG/more/`) standalone in both polarities (no decode).
+directly in `IMPORTS/VAG` (not `IMPORTS/vag/more/`) standalone in both polarities (no decode).

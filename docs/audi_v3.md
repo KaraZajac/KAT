@@ -12,7 +12,7 @@ layout: default
 
 A 2-FSK VAG key-fob frame. In FoxFW it is 96 bits: button, a 56-bit encrypted hop, a 24-bit counter and a check byte
 the C displays but never verifies, gated only by a button whitelist and a non-degenerate hop. The first key recorded
-in IMPORTS, a key specialist's 2008–2015 Audi A4 key (BCM2 system, 868.35 MHz; `VAG/more/2008-2015_audi_a4_bcm2_*`,
+in IMPORTS, a key specialist's 2008–2015 Audi A4 key (BCM2 system, 868.35 MHz; `vag/more/2008_2015_audi_a4_bcm2_*`,
 20 presses of each button), sends this signal with a frame FoxFW does not read. KAT reads it
 ([below](#the-bcm2-keys-frame-kats-from-the-captures)): a start bit and 12 bytes, of which the last is the sum of
 the others. The firmware of a BCM2 module ([the module's side](#the-modules-side-from-its-firmware)) reads the frame

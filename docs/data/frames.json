@@ -9,7 +9,7 @@
      "counter": "4769",
      "data": "A1E8FC5E5228F00",
      "extra": "100044769C6",
-     "file": "VAG/more/2008-2015_audi_a4_bcm2_lock.sub",
+     "file": "vag/more/2008_2015_audi_a4_bcm2_lock.sub",
      "name": "Audi V3",
      "serial": null
     },
@@ -19,7 +19,7 @@
      "counter": "47ED",
      "data": "948F3E04DEE0D00",
      "extra": "1000447EDA4",
-     "file": "VAG/more/2008-2015_audi_a4_bcm2_trunk.sub",
+     "file": "vag/more/2008_2015_audi_a4_bcm2_trunk.sub",
      "name": "Audi V3",
      "serial": null
     },
@@ -29,41 +29,41 @@
      "counter": "47AE",
      "data": "815B4EE9CD21A00",
      "extra": "1000447AE40",
-     "file": "VAG/more/2008-2015_audi_a4_bcm2_unlock.sub",
+     "file": "vag/more/2008_2015_audi_a4_bcm2_unlock.sub",
      "name": "Audi V3",
      "serial": null
     },
     {
      "bits": 96,
-     "button": 10,
-     "counter": "476C",
-     "data": "A14E705CF6E9300",
-     "extra": "10004476C91",
-     "file": "VAG/more/2008-2015_audi_a4_bcm2_lock.sub",
+     "button": 26,
+     "counter": "6288",
+     "data": "1A3D8B27DF20B000",
+     "extra": "100096288AB",
+     "file": "vag/more/audi_v3_r1_lock.sub",
      "name": "Audi V3",
      "serial": null
     }
    ],
    "fields": {
     "button": {
-     "frames": 61,
+     "frames": 101,
      "how": "",
      "offset": 56,
-     "values": 3,
-     "width": 4,
+     "values": 5,
+     "width": 8,
      "word": "data"
     },
     "counter": {
-     "frames": 61,
+     "frames": 101,
      "how": "",
      "offset": 8,
-     "values": 61,
+     "values": 101,
      "width": 16,
      "word": "extra"
     }
    },
-   "files": 3,
-   "frames": 61
+   "files": 7,
+   "frames": 101
   },
   "BMW/Mini V3": {
    "bits": 64,
@@ -74,7 +74,7 @@
      "counter": "C0",
      "data": "80BFBB3760EBAC0",
      "extra": null,
-     "file": "BMW/more/BmwE60_2004_868_FM_cl.sub",
+     "file": "bmw/more/2004_bmwe60_868_fm_cl.sub",
      "name": "BMW/Mini V3",
      "serial": "BFB"
     },
@@ -84,7 +84,7 @@
      "counter": "C3",
      "data": "BFBB766BDD4C3",
      "extra": null,
-     "file": "BMW/more/BmwE60_2004_868_FM_cl.sub",
+     "file": "bmw/more/2004_bmwe60_868_fm_cl.sub",
      "name": "BMW/Mini V3",
      "serial": "BFB"
     },
@@ -94,7 +94,7 @@
      "counter": "C5",
      "data": "100BFBB2769958C5",
      "extra": null,
-     "file": "BMW/more/BmwE60_2004_868_FM_cl.sub",
+     "file": "bmw/more/2004_bmwe60_868_fm_cl.sub",
      "name": "BMW/Mini V3",
      "serial": "BFB"
     },
@@ -104,7 +104,7 @@
      "counter": "C2",
      "data": "80BFBB36E5280C2",
      "extra": null,
-     "file": "BMW/more/BmwE60_2004_868_FM_cl.sub",
+     "file": "bmw/more/2004_bmwe60_868_fm_cl.sub",
      "name": "BMW/Mini V3",
      "serial": "BFB"
     }
@@ -147,7 +147,7 @@
      "counter": "341",
      "data": "1FAFCBEED15B667F",
      "extra": null,
-     "file": "GATES/more/came_atomo_raw.sub",
+     "file": "gates/more/came_atomo_raw.sub",
      "name": "CAME Atomo",
      "serial": "12EA4998"
     },
@@ -157,7 +157,7 @@
      "counter": "341",
      "data": "184F8DB91369D86F",
      "extra": null,
-     "file": "GATES/more/came_atomo_raw.sub",
+     "file": "gates/more/came_atomo_raw.sub",
      "name": "CAME Atomo",
      "serial": "12EA4998"
     }
@@ -171,11 +171,21 @@
    "examples": [
     {
      "bits": 96,
+     "button": 9,
+     "counter": null,
+     "data": "AD105394B4FDBE24",
+     "extra": "C2B14CA8",
+     "file": "gm/2015_buick_lacross_t2_rs2_p2_l2_u2.sub",
+     "name": "Chevrolet V0",
+     "serial": "AD1053"
+    },
+    {
+     "bits": 96,
      "button": 13,
      "counter": null,
      "data": "B61B30D388D870A2",
      "extra": "1084BD08",
-     "file": "HOLDEN/Holden Barina 2016 AU.sub",
+     "file": "gm/2016_holden_barina_au.sub",
      "name": "Chevrolet V0",
      "serial": "B61B30"
     },
@@ -185,29 +195,19 @@
      "counter": null,
      "data": "B61B30C00FDDB29A",
      "extra": "7EA5400D",
-     "file": "HOLDEN/Holden Barina 2016 AU.sub",
+     "file": "gm/2016_holden_barina_au.sub",
      "name": "Chevrolet V0",
      "serial": "B61B30"
     },
     {
      "bits": 96,
-     "button": 9,
+     "button": 8,
      "counter": null,
-     "data": "AD105394B4FDBE24",
-     "extra": "C2B14CA8",
-     "file": "buick/15_buick_lacross_t2_rs2_p2_l2_u2.sub",
+     "data": "A8936E803D1FEB25",
+     "extra": "DFCF3FF4",
+     "file": "gm/2018_chevy_malibu_l2_u2_rs2_t2_p2.sub",
      "name": "Chevrolet V0",
-     "serial": "AD1053"
-    },
-    {
-     "bits": 96,
-     "button": 4,
-     "counter": null,
-     "data": "AA67D042E153DF62",
-     "extra": "1E0759E7",
-     "file": "buick/24_buick_encore_ul2_t2_l2_rs2_p2.sub",
-     "name": "Chevrolet V0",
-     "serial": "AA67D0"
+     "serial": "A8936E"
     }
    ],
    "fields": {
@@ -240,7 +240,7 @@
      "counter": "3B85",
      "data": "7A11E7D2462A57D",
      "extra": "2462",
-     "file": "chrysler/Chrysler PT Cruiser 2006 close.sub",
+     "file": "stellantis-us/2006_chrysler_pt_cruiser_close.sub",
      "name": "Chrysler V0",
      "serial": "FD3BA1C3"
     },
@@ -250,7 +250,7 @@
      "counter": "3B8F",
      "data": "5BF14E2D7432F92D",
      "extra": "7432",
-     "file": "chrysler/Chrysler PT Cruiser 2006 open.sub",
+     "file": "stellantis-us/2006_chrysler_pt_cruiser_open.sub",
      "name": "Chrysler V0",
      "serial": "FD3BA1C3"
     },
@@ -260,7 +260,7 @@
      "counter": "3B84",
      "data": "FB4725BFA44725BF",
      "extra": "7984",
-     "file": "chrysler/Chrysler PT Cruiser 2006 close.sub",
+     "file": "stellantis-us/2006_chrysler_pt_cruiser_close.sub",
      "name": "Chrysler V0",
      "serial": "FD3BA1C3"
     },
@@ -270,7 +270,7 @@
      "counter": "3B8E",
      "data": "9B4D2FB59E4D2FB5",
      "extra": "738E",
-     "file": "chrysler/Chrysler PT Cruiser 2006 open.sub",
+     "file": "stellantis-us/2006_chrysler_pt_cruiser_open.sub",
      "name": "Chrysler V0",
      "serial": "FD3BA1C3"
     }
@@ -285,22 +285,22 @@
     {
      "bits": 112,
      "button": 1,
-     "counter": "296",
-     "data": "442F9A8560100002",
-     "extra": "962AB0BAA212",
-     "file": "honda/HondaV2H4_OEM2_LU.sub",
+     "counter": "AA48",
+     "data": "58046885701000AA",
+     "extra": "480B904056BE",
+     "file": "honda/hondav2_pandorats_cell0_btn123.sub",
      "name": "Continental-KR5V2X",
-     "serial": "442F9A85"
+     "serial": "58046885"
     },
     {
      "bits": 112,
      "button": 3,
-     "counter": "297",
-     "data": "442F9A8560300002",
-     "extra": "9741A2516467",
-     "file": "honda/HondaV2H4_OEM2_LU.sub",
+     "counter": "AA49",
+     "data": "58046885703000AA",
+     "extra": "49858FE5C23F",
+     "file": "honda/hondav2_pandorats_cell0_btn123.sub",
      "name": "Continental-KR5V2X",
-     "serial": "442F9A85"
+     "serial": "58046885"
     },
     {
      "bits": 112,
@@ -308,7 +308,7 @@
      "counter": "AA4A",
      "data": "58046885700000AA",
      "extra": "4A1CD95A49F7",
-     "file": "honda/HondaV2_PandoraTS_cell0_btn123.sub",
+     "file": "honda/hondav2_pandorats_cell0_btn123.sub",
      "name": "Continental-KR5V2X",
      "serial": "58046885"
     },
@@ -318,7 +318,7 @@
      "counter": "13",
      "data": "B6204B8220A00000",
      "extra": "13BC473E0C05",
-     "file": "honda/more/Honda_v6_kd_10_10_10.sub",
+     "file": "honda/more/honda_v6_kd_10_10_10.sub",
      "name": "Continental-KR5V2X",
      "serial": "B6204B82"
     }
@@ -353,7 +353,7 @@
      "counter": null,
      "data": "15276ECF",
      "extra": null,
-     "file": "GATES/more/Beninca.sub",
+     "file": "gates/more/beninca.sub",
      "name": "Feron",
      "serial": "1527"
     }
@@ -371,7 +371,7 @@
      "counter": "1BFE",
      "data": "DE21BFE54536200",
      "extra": null,
-     "file": "FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub",
+     "file": "fiat/2010_fiat_bravo_s_croce_433_88_am650.sub",
      "name": "Fiat V0",
      "serial": "54536200"
     },
@@ -381,7 +381,7 @@
      "counter": "E84D",
      "data": "FEC0E84D54536200",
      "extra": null,
-     "file": "FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub",
+     "file": "fiat/2010_fiat_bravo_s_croce_433_88_am650.sub",
      "name": "Fiat V0",
      "serial": "54536200"
     },
@@ -391,7 +391,7 @@
      "counter": "A311",
      "data": "52D6A31154536200",
      "extra": null,
-     "file": "FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub",
+     "file": "fiat/2010_fiat_bravo_s_croce_433_88_am650.sub",
      "name": "Fiat V0",
      "serial": "54536200"
     },
@@ -401,7 +401,7 @@
      "counter": "37D",
      "data": "9A3D037D54536200",
      "extra": null,
-     "file": "FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub",
+     "file": "fiat/2010_fiat_bravo_s_croce_433_88_am650.sub",
      "name": "Fiat V0",
      "serial": "54536200"
     }
@@ -432,33 +432,13 @@
    "examples": [
     {
      "bits": 104,
-     "button": 4,
-     "counter": "271",
-     "data": "1F4FF5F2849C4",
-     "extra": "14CB345FAB1",
-     "file": "ALFA ROMEO/more/Giulietta_Close.sub",
-     "name": "Fiat V1",
-     "serial": "F4FF5F28"
-    },
-    {
-     "bits": 104,
-     "button": 8,
-     "counter": "25D",
-     "data": "1F4FF5F288974",
-     "extra": "145FBA6D24B",
-     "file": "ALFA ROMEO/more/Giulietta_Open.sub",
-     "name": "Fiat V1",
-     "serial": "F4FF5F28"
-    },
-    {
-     "bits": 104,
      "button": 2,
-     "counter": "285",
-     "data": "1F4FF5F282A14",
-     "extra": "14BAA68C209",
-     "file": "ALFA ROMEO/more/Giulietta_Trunk.sub",
+     "counter": "8D",
+     "data": "1EFB82D662234",
+     "extra": "A66F54FA6D",
+     "file": "fiat/fiat_panda.sub",
      "name": "Fiat V1",
-     "serial": "F4FF5F28"
+     "serial": "EFB82D66"
     },
     {
      "bits": 104,
@@ -466,14 +446,34 @@
      "counter": "2D4",
      "data": "13B09152C1B52",
      "extra": "19231D52A1E",
-     "file": "FIAT/more/1 Raw Fca Fiat 2017-2024.sub",
+     "file": "fiat/more/2017_1_raw_fca_fiat_2024.sub",
      "name": "Fiat V1",
      "serial": "3B09152C"
+    },
+    {
+     "bits": 104,
+     "button": 4,
+     "counter": "2D9",
+     "data": "13B09152C4B66",
+     "extra": "10299DDEA8A",
+     "file": "fiat/more/2017_1_raw_fca_fiat_2024.sub",
+     "name": "Fiat V1",
+     "serial": "3B09152C"
+    },
+    {
+     "bits": 104,
+     "button": 8,
+     "counter": "A9",
+     "data": "106FF1C2E82A5",
+     "extra": "6F99B01EB4",
+     "file": "fiat/more/fiatv1_100_open.sub",
+     "name": "Fiat V1",
+     "serial": "6FF1C2E"
     }
    ],
    "fields": {
     "button": {
-     "frames": 5986,
+     "frames": 6171,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -481,24 +481,24 @@
      "word": "data"
     },
     "counter": {
-     "frames": 5986,
+     "frames": 6171,
      "how": "",
      "offset": 2,
-     "values": 685,
+     "values": 773,
      "width": 10,
      "word": "data"
     },
     "serial": {
-     "frames": 5986,
+     "frames": 6171,
      "how": "",
      "offset": 16,
-     "values": 10,
+     "values": 11,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 46,
-   "frames": 5986
+   "files": 49,
+   "frames": 6171
   },
   "Fiat V2": {
    "bits": 112,
@@ -506,32 +506,32 @@
     {
      "bits": 112,
      "button": 2,
-     "counter": "97",
-     "data": "1D62D5EC25FBB",
-     "extra": "FDA0B9E80739",
-     "file": "ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_lock.sub",
+     "counter": "160",
+     "data": "1CCD219CC3FB4",
+     "extra": "1F93BA4609355",
+     "file": "fiat/more/2016_2021_maserati_ghibli_lock.sub",
      "name": "Fiat V2",
-     "serial": "D62D5EC2"
+     "serial": "CCD219CC"
     },
     {
      "bits": 112,
      "button": 3,
-     "counter": "BF",
-     "data": "1D62D5EC25F7B",
-     "extra": "FD00598E2775",
-     "file": "ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_trunk.sub",
+     "counter": "188",
+     "data": "1CCD219CC3F73",
+     "extra": "1BA3F6869F3C1",
+     "file": "fiat/more/2016_2021_maserati_ghibli_trunk.sub",
      "name": "Fiat V2",
-     "serial": "D62D5EC2"
+     "serial": "CCD219CC"
     },
     {
      "bits": 112,
      "button": 4,
-     "counter": "AB",
-     "data": "1D62D5EC25EFB",
-     "extra": "FD53DA001505",
-     "file": "ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_unlock.sub",
+     "counter": "174",
+     "data": "1CCD219CC3EF4",
+     "extra": "1581B17A5C8ED",
+     "file": "fiat/more/2016_2021_maserati_ghibli_unlock.sub",
      "name": "Fiat V2",
-     "serial": "D62D5EC2"
+     "serial": "CCD219CC"
     },
     {
      "bits": 112,
@@ -539,7 +539,7 @@
      "counter": "37FD",
      "data": "1D737A2C357FB",
      "extra": "200A55E511ED",
-     "file": "chrysler/19_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
+     "file": "stellantis-us/2019_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
      "name": "Fiat V2",
      "serial": "D737A2C3"
     }
@@ -566,7 +566,7 @@
      "counter": "0",
      "data": "0",
      "extra": "0",
-     "file": "FIAT/more/Unstable_Fiat_v1_3.sub",
+     "file": "fiat/more/unstable_fiat_v1_3.sub",
      "name": "Ford V0",
      "serial": "0"
     },
@@ -576,7 +576,7 @@
      "counter": "B9C8",
      "data": "55DA59BD61897199",
      "extra": "B099",
-     "file": "FORD/0000_Ford_ts_x4.sub",
+     "file": "ford/0000_ford_ts_x4.sub",
      "name": "Ford V0",
      "serial": "43C024F8"
     },
@@ -586,19 +586,19 @@
      "counter": "B9CA",
      "data": "55D85BBF63BB739B",
      "extra": "C29F",
-     "file": "FORD/0000_Ford_ts_x4.sub",
+     "file": "ford/0000_ford_ts_x4.sub",
      "name": "Ford V0",
      "serial": "43C024F8"
     },
     {
      "bits": 64,
-     "button": 16,
-     "counter": "B07D",
-     "data": "55C49FFF87B8CD38",
-     "extra": "D68E",
-     "file": "FORD/16_ford_escape_rs2_l2_u2_t2_p2.sub",
+     "button": 4,
+     "counter": "8782",
+     "data": "55C1843CD2C28205",
+     "extra": "A055",
+     "file": "ford/2008_focus_trunk.sub",
      "name": "Ford V0",
-     "serial": "FCA7C7BF"
+     "serial": "4306BE50"
     }
    ],
    "fields": {},
@@ -614,29 +614,29 @@
      "counter": "DB4",
      "data": "D3950E26008983",
      "extra": "E5BE2C2684B9A549",
-     "file": "FORD/more/Ford2011_2015_f3.sub",
+     "file": "ford/more/2011_ford_2015_f3.sub",
      "name": "Ford V1",
      "serial": "401B8983"
     },
     {
      "bits": 136,
      "button": 1,
-     "counter": "5A",
-     "data": "D3950E260853A1",
-     "extra": "9D9D59AB1A5A0A8C",
-     "file": "FORD/more/FordV1_orig1_10US_10LS_TS.sub",
+     "counter": "D9B",
+     "data": "D3950E26088983",
+     "extra": "CF94060C9E968F20",
+     "file": "ford/more/2026_raw_02_23_20_14_50.sub",
      "name": "Ford V1",
-     "serial": "979753A1"
+     "serial": "401B8983"
     },
     {
      "bits": 136,
      "button": 4,
-     "counter": "64",
-     "data": "D3950E260053A1",
-     "extra": "D3D317E5044464C6",
-     "file": "FORD/more/FordV1_orig1_10US_10LS_TS.sub",
+     "counter": "2C7D",
+     "data": "D3950E2608D4E5",
+     "extra": "28AFA9983D7D51C9",
+     "file": "ford/more/2026_raw_03_16_14_55_14.sub",
      "name": "Ford V1",
-     "serial": "979753A1"
+     "serial": "55D2D4E5"
     },
     {
      "bits": 136,
@@ -644,7 +644,7 @@
      "counter": "0",
      "data": "D3950E26008472",
      "extra": "F330ACEB22A6436E",
-     "file": "JAGUAR/2017_jaguar_xj_key1_lock.sub",
+     "file": "land-rover/2017_jaguar_xj_key1_lock.sub",
      "name": "Ford V1 (JLR)",
      "serial": "8472"
     }
@@ -662,7 +662,7 @@
      "counter": "EB0D",
      "data": "FF4E2464E40802EB",
      "extra": "DD7DCEFA7",
-     "file": "FORD/22_ford_escape_u2_l2_t2_p2.sub",
+     "file": "ford/2022_ford_escape_u2_l2_t2_p2.sub",
      "name": "Ford V3",
      "serial": "4E2464E4"
     },
@@ -672,7 +672,7 @@
      "counter": "EB0F",
      "data": "FF4E2464E40801EB",
      "extra": "F8F588C22",
-     "file": "FORD/22_ford_escape_u2_l2_t2_p2.sub",
+     "file": "ford/2022_ford_escape_u2_l2_t2_p2.sub",
      "name": "Ford V3",
      "serial": "4E2464E4"
     },
@@ -682,7 +682,7 @@
      "counter": "EB11",
      "data": "FF4E2464E40807EB",
      "extra": "113E15FA11",
-     "file": "FORD/22_ford_escape_u2_l2_t2_p2.sub",
+     "file": "ford/2022_ford_escape_u2_l2_t2_p2.sub",
      "name": "Ford V3",
      "serial": "4E2464E4"
     },
@@ -692,23 +692,23 @@
      "counter": "EB15",
      "data": "FF4E2464E40806EB",
      "extra": "15C7D1FEBF",
-     "file": "FORD/22_ford_escape_u2_l2_t2_p2.sub",
+     "file": "ford/2022_ford_escape_u2_l2_t2_p2.sub",
      "name": "Ford V3",
      "serial": "4E2464E4"
     }
    ],
    "fields": {
     "serial": {
-     "frames": 100,
+     "frames": 113,
      "how": "",
      "offset": 24,
-     "values": 2,
+     "values": 4,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 3,
-   "frames": 100
+   "files": 7,
+   "frames": 113
   },
   "GM RFA": {
    "bits": 84,
@@ -717,31 +717,31 @@
      "bits": 84,
      "button": null,
      "counter": null,
-     "data": "400315751307AAC2",
-     "extra": "DFA04",
-     "file": "cadillac/more/2008-2012_Cadilla_CTS_315mhz_AM650.sub",
-     "name": "GM RFA",
-     "serial": "FA04"
-    },
-    {
-     "bits": 84,
-     "button": null,
-     "counter": null,
-     "data": "8DA1F726177A3967",
-     "extra": "DFA04",
-     "file": "cadillac/more/2008-2012_Cadilla_CTS_315mhz_AM650.sub",
-     "name": "GM RFA",
-     "serial": "FA04"
-    },
-    {
-     "bits": 84,
-     "button": null,
-     "counter": null,
      "data": "B6CCAF769454A44B",
      "extra": "D0178",
-     "file": "gmc/15_gmc_acadia_rs2_l2_u2_t2_p2.sub",
+     "file": "gm/2015_gmc_acadia_rs2_l2_u2_t2_p2.sub",
      "name": "GM RFA",
      "serial": "178"
+    },
+    {
+     "bits": 84,
+     "button": null,
+     "counter": null,
+     "data": "46FF62A042023697",
+     "extra": "D0178",
+     "file": "gm/2015_gmc_acadia_rs2_l2_u2_t2_p2.sub",
+     "name": "GM RFA",
+     "serial": "178"
+    },
+    {
+     "bits": 84,
+     "button": null,
+     "counter": null,
+     "data": "400315751307AAC2",
+     "extra": "DFA04",
+     "file": "gm/more/2008_2012_cadilla_cts_315mhz_am650.sub",
+     "name": "GM RFA",
+     "serial": "FA04"
     }
    ],
    "fields": {
@@ -766,7 +766,7 @@
      "counter": "132",
      "data": "5352000A04C828E4",
      "extra": "C0A390185",
-     "file": "OPEL/more/opel_two_button_remote_unlock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_unlock_x300.sub",
      "name": "Hitag2",
      "serial": "5352000A"
     },
@@ -776,7 +776,7 @@
      "counter": "F",
      "data": "80000081803C81C0",
      "extra": "BC20703011",
-     "file": "OPEL/more/opel_two_button_remote_unlock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_unlock_x300.sub",
      "name": "Hitag2",
      "serial": "80000081"
     },
@@ -786,7 +786,7 @@
      "counter": "1",
      "data": "FFFFFFFE0007FFFF",
      "extra": "FFFFFFFE",
-     "file": "RENAULT/more/Renault_Duster_2010_KD_300ulk.sub",
+     "file": "renault/more/2010_renault_duster_kd_300ulk.sub",
      "name": "Hitag2",
      "serial": "FFFFFFFE"
     }
@@ -812,48 +812,66 @@
    "files": 2,
    "frames": 3
   },
+  "Holtek_HT12X": {
+   "bits": 12,
+   "examples": [
+    {
+     "bits": 12,
+     "button": 15,
+     "counter": "FF",
+     "data": "FFF",
+     "extra": "D4",
+     "file": "fiat/more/fiatv1_100_trunk.sub",
+     "name": "Holtek_HT12X",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 9
+  },
   "Honda V0": {
    "bits": 72,
    "examples": [
     {
      "bits": 72,
      "button": 3,
-     "counter": "1ABA",
-     "data": "F0585D72D9E4CA9C",
+     "counter": "2C4A",
+     "data": "F0345281D60DCAC3",
      "extra": null,
-     "file": "honda/more/HondaV0_72D9E4CA_300lck.sub",
+     "file": "honda/more/2005_honda_civic_27.sub",
      "name": "Honda V0",
-     "serial": "4E9B27"
-    },
-    {
-     "bits": 72,
-     "button": 5,
-     "counter": "1D04",
-     "data": "F0B82072D9E4AA35",
-     "extra": null,
-     "file": "honda/more/HondaV0_72D9E4CA_300trk.sub",
-     "name": "Honda V0",
-     "serial": "4E9B27"
-    },
-    {
-     "bits": 72,
-     "button": 15,
-     "counter": "1D05",
-     "data": "F0B8A072D9E4FAA9",
-     "extra": null,
-     "file": "honda/more/HondaV0_72D9E4CA_300trk.sub",
-     "name": "Honda V0",
-     "serial": "4E9B27"
+     "serial": "816BB0"
     },
     {
      "bits": 72,
      "button": 4,
-     "counter": "1BDC",
-     "data": "F0D83B72D9E42AE8",
+     "counter": "2C5F",
+     "data": "F034FA81D60D2A59",
      "extra": null,
-     "file": "honda/more/HondaV0_72D9E4CA_300ulk.sub",
+     "file": "honda/more/2005_honda_civic_28.sub",
      "name": "Honda V0",
-     "serial": "4E9B27"
+     "serial": "816BB0"
+    },
+    {
+     "bits": 72,
+     "button": 5,
+     "counter": "2F2",
+     "data": "F0404FA80C24AAE5",
+     "extra": null,
+     "file": "honda/more/honda_v0_1tr_kd_hnd.sub",
+     "name": "Honda V0",
+     "serial": "153024"
+    },
+    {
+     "bits": 72,
+     "button": 15,
+     "counter": "2F3",
+     "data": "F040CFA80C24FA79",
+     "extra": null,
+     "file": "honda/more/honda_v0_1tr_kd_hnd.sub",
+     "name": "Honda V0",
+     "serial": "153024"
     }
    ],
    "fields": {
@@ -878,7 +896,7 @@
      "counter": "31",
      "data": "4119B5A888880031",
      "extra": null,
-     "file": "honda/Honda_433AM_20LS.sub",
+     "file": "honda/honda_433am_20ls.sub",
      "name": "Honda V1",
      "serial": "4119B5A"
     },
@@ -888,7 +906,7 @@
      "counter": "34",
      "data": "4119B5A808080034",
      "extra": null,
-     "file": "honda/more/0 (2).sub",
+     "file": "honda/more/0_2.sub",
      "name": "Honda V1",
      "serial": "4119B5A"
     },
@@ -898,7 +916,7 @@
      "counter": "3E",
      "data": "4119B5A99190003E",
      "extra": null,
-     "file": "honda/more/0 (2).sub",
+     "file": "honda/more/0_2.sub",
      "name": "Honda V1",
      "serial": "4119B5A"
     },
@@ -908,7 +926,7 @@
      "counter": "48",
      "data": "4119B5AFA7A00048",
      "extra": null,
-     "file": "honda/more/0 (2).sub",
+     "file": "honda/more/0_2.sub",
      "name": "Honda V1",
      "serial": "4119B5A"
     }
@@ -943,7 +961,7 @@
      "counter": "5",
      "data": "A285E34B1D2C0283",
      "extra": "7FFF",
-     "file": "honda/more/HondaV2_synthetic_testvector.sub",
+     "file": "honda/more/hondav2_synthetic_testvector.sub",
      "name": "Honda V2",
      "serial": "4B1D2C"
     },
@@ -953,7 +971,7 @@
      "counter": "5",
      "data": "C203634B1D2C0283",
      "extra": "7FFF",
-     "file": "honda/more/HondaV2_synthetic_testvector.sub",
+     "file": "honda/more/hondav2_synthetic_testvector.sub",
      "name": "Honda V2",
      "serial": "4B1D2C"
     },
@@ -963,7 +981,7 @@
      "counter": "6",
      "data": "A285E34B1D2C0304",
      "extra": "FFFF",
-     "file": "honda/more/HondaV2_synthetic_testvector.sub",
+     "file": "honda/more/hondav2_synthetic_testvector.sub",
      "name": "Honda V2",
      "serial": "4B1D2C"
     },
@@ -973,7 +991,7 @@
      "counter": "1CA",
      "data": "C20363EE3184E507",
      "extra": "7FFF",
-     "file": "honda/more/RAW_super_door000.sub",
+     "file": "honda/more/raw_super_door000.sub",
      "name": "Honda V2",
      "serial": "EE3184"
     }
@@ -1028,19 +1046,19 @@
      "counter": "1C07",
      "data": "6C0F6208B53EFF72",
      "extra": "21001C075C4974E9",
-     "file": "honda/Lock_honda.sub",
+     "file": "honda/lock_honda.sub",
      "name": "Honda V5",
      "serial": "B53EFF72"
     },
     {
      "bits": 135,
-     "button": 34,
-     "counter": "1BF2",
-     "data": "6C0F620AB53EFF72",
-     "extra": "22001BF252E38A7C",
-     "file": "honda/Unlock_honda.sub",
+     "button": 33,
+     "counter": "123",
+     "data": "6C0F620ADEADBEEF",
+     "extra": "21000123CAFEF00D",
+     "file": "honda/more/2005_honda_v5.sub",
      "name": "Honda V5",
-     "serial": "B53EFF72"
+     "serial": "DEADBEEF"
     }
    ],
    "fields": {},
@@ -1056,7 +1074,7 @@
      "counter": null,
      "data": "DFB79FDC6D0A8691",
      "extra": null,
-     "file": "honda/Honda_V1_Ferrari_10_10.sub",
+     "file": "honda/honda_v1_ferrari_10_10.sub",
      "name": "Honda V6",
      "serial": null
     },
@@ -1066,7 +1084,7 @@
      "counter": null,
      "data": "110A26BF1E04E96",
      "extra": null,
-     "file": "honda/Honda_V1_Ferrari_10_10.sub",
+     "file": "honda/honda_v1_ferrari_10_10.sub",
      "name": "Honda V6",
      "serial": null
     },
@@ -1074,9 +1092,9 @@
      "bits": 64,
      "button": null,
      "counter": null,
-     "data": "2C36839A6B02FAC7",
+     "data": "401498DD27203F20",
      "extra": null,
-     "file": "honda/more/HondaH1_OEM2_20lck_hold.sub",
+     "file": "honda/more/honda_313_lock_long_20.sub",
      "name": "Honda V6",
      "serial": null
     },
@@ -1084,9 +1102,9 @@
      "bits": 64,
      "button": null,
      "counter": null,
-     "data": "AAB0051CED847C77",
+     "data": "EE90867229C93309",
      "extra": null,
-     "file": "honda/more/HondaH1_OEM2_300lck.sub",
+     "file": "honda/more/honda_313_unlock_long_20.sub",
      "name": "Honda V6",
      "serial": null
     }
@@ -1104,7 +1122,7 @@
      "counter": "3",
      "data": "CDB000000",
      "extra": "83F02C9B121C9B6C",
-     "file": "honda/more/Honda_v2_v3_Ferrari_10_10.sub",
+     "file": "honda/more/honda_v2_v3_ferrari_10_10.sub",
      "name": "HondaV2&V3",
      "serial": "0"
     },
@@ -1114,7 +1132,7 @@
      "counter": "4",
      "data": "39888A120B000000",
      "extra": "9779BB1BFC16484F",
-     "file": "honda/more/Honda_v2_v3_Ferrari_10_10.sub",
+     "file": "honda/more/honda_v2_v3_ferrari_10_10.sub",
      "name": "HondaV2&V3",
      "serial": "3988"
     },
@@ -1124,7 +1142,7 @@
      "counter": "8",
      "data": "39888C2009000000",
      "extra": "C97912990616DB69",
-     "file": "honda/more/Honda_v2_v3_Ferrari_10_10.sub",
+     "file": "honda/more/honda_v2_v3_ferrari_10_10.sub",
      "name": "HondaV2&V3",
      "serial": "3988"
     },
@@ -1134,7 +1152,7 @@
      "counter": "4",
      "data": "39888A1001000000",
      "extra": "39791C3EE6168C49",
-     "file": "honda/more/Honda_v2_v3_Ferrari_10_10.sub",
+     "file": "honda/more/honda_v2_v3_ferrari_10_10.sub",
      "name": "HondaV2&V3",
      "serial": "3988"
     }
@@ -1177,7 +1195,7 @@
      "counter": null,
      "data": "6A3502F469186AD7",
      "extra": "1",
-     "file": "Isuzu/Isuzu_Lock.sub",
+     "file": "isuzu/isuzu_lock.sub",
      "name": "Isuzu Rolling",
      "serial": "4A0D2EC"
     },
@@ -1187,7 +1205,7 @@
      "counter": null,
      "data": "DADEA72D77B2C81B",
      "extra": "7",
-     "file": "Isuzu/Isuzu_Lock.sub",
+     "file": "isuzu/isuzu_lock.sub",
      "name": "Isuzu Rolling",
      "serial": "4A0D2EC"
     },
@@ -1197,7 +1215,7 @@
      "counter": null,
      "data": "491804E88F2BBDA",
      "extra": "C",
-     "file": "Isuzu/Isuzu_Unlock.sub",
+     "file": "isuzu/isuzu_unlock.sub",
      "name": "Isuzu Rolling",
      "serial": "4A0D2EC"
     },
@@ -1207,7 +1225,7 @@
      "counter": null,
      "data": "9B1D4D891C3A4203",
      "extra": "C",
-     "file": "Isuzu/Isuzu_Lock.sub",
+     "file": "isuzu/isuzu_lock.sub",
      "name": "Isuzu Rolling",
      "serial": "4A0D2EC"
     }
@@ -1225,7 +1243,7 @@
      "counter": null,
      "data": "1100183250E81FF",
      "extra": null,
-     "file": "Isuzu/Isuzu_fts_lock.sub",
+     "file": "isuzu/isuzu_fts_lock.sub",
      "name": "Isuzu Static",
      "serial": null
     },
@@ -1235,7 +1253,7 @@
      "counter": null,
      "data": "1100183410E81FF",
      "extra": null,
-     "file": "Isuzu/Isuzu_fts_unlock.sub",
+     "file": "isuzu/isuzu_fts_unlock.sub",
      "name": "Isuzu Static",
      "serial": null
     },
@@ -1245,7 +1263,7 @@
      "counter": null,
      "data": "1100183270E81FF",
      "extra": null,
-     "file": "Isuzu/Isuzu_fts_lock.sub",
+     "file": "isuzu/isuzu_fts_lock.sub",
      "name": "Isuzu Static",
      "serial": null
     },
@@ -1255,7 +1273,7 @@
      "counter": null,
      "data": "1100183430E81FF",
      "extra": null,
-     "file": "Isuzu/Isuzu_fts_unlock.sub",
+     "file": "isuzu/isuzu_fts_unlock.sub",
      "name": "Isuzu Static",
      "serial": null
     }
@@ -1278,11 +1296,21 @@
    "examples": [
     {
      "bits": 64,
+     "button": 1,
+     "counter": "4386",
+     "data": "A863EBBBA3CD4588",
+     "extra": null,
+     "file": "gates/more/aerf_motorgate.sub",
+     "name": "KeeLoq (Cenmax_St-5)",
+     "serial": "1A2B3C5"
+    },
+    {
+     "bits": 64,
      "button": 12,
      "counter": "6",
      "data": "EAD89130885E3A83",
      "extra": null,
-     "file": "GATES/more/Beninca.sub",
+     "file": "gates/more/beninca.sub",
      "name": "KeeLoq (Beninca)",
      "serial": "15C7A11"
     },
@@ -1292,7 +1320,7 @@
      "counter": "2BAA",
      "data": "D43590BC5CF9B302",
      "extra": null,
-     "file": "GATES/more/Ultra_kit.sub",
+     "file": "gates/more/ultra_kit.sub",
      "name": "KeeLoq (Beninca)",
      "serial": "CD9F3A"
     },
@@ -1302,19 +1330,9 @@
      "counter": "3",
      "data": "1E99977AD3EFB004",
      "extra": null,
-     "file": "GATES/more/Bft.sub",
+     "file": "gates/more/bft.sub",
      "name": "KeeLoq (BFT)",
      "serial": "DF7CB"
-    },
-    {
-     "bits": 64,
-     "button": 0,
-     "counter": null,
-     "data": "7F24EBEA4A7DF820",
-     "extra": null,
-     "file": "GATES/more/Fan_high.sub",
-     "name": "KeeLoq (Unknown)",
-     "serial": "41FBE52"
     }
    ],
    "fields": {
@@ -1347,7 +1365,7 @@
      "counter": null,
      "data": "8F9CB789A1AFB264",
      "extra": "FF9359AC9D77",
-     "file": "KIA/more/22-26_Kia_EV6_433.92mhz_FM476.sub",
+     "file": "kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub",
      "name": "Kia Denso",
      "serial": "9AC9D77"
     },
@@ -1357,7 +1375,7 @@
      "counter": null,
      "data": "8FA3484170819572",
      "extra": "FF9359AC9D77",
-     "file": "KIA/more/22-26_Kia_EV6_433.92mhz_FM476.sub",
+     "file": "kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub",
      "name": "Kia Denso",
      "serial": "9AC9D77"
     },
@@ -1367,7 +1385,7 @@
      "counter": null,
      "data": "8F8F5287759B52B6",
      "extra": "FF9357B74E67",
-     "file": "KIA/more/Random_late_model_KIA_remote_433.92mhz_FM476.sub",
+     "file": "kia-hyundai/more/random_late_model_kia_remote_433_92mhz_fm476.sub",
      "name": "Kia Denso",
      "serial": "7B74E67"
     }
@@ -1394,7 +1412,7 @@
      "counter": null,
      "data": "ECD69B5E46B08AD",
      "extra": "10199",
-     "file": "KIA/more/Forte_315mhz_FM.sub",
+     "file": "kia-hyundai/more/forte_315mhz_fm.sub",
      "name": "Kia Forte",
      "serial": "990ECD"
     },
@@ -1404,7 +1422,7 @@
      "counter": null,
      "data": "ECD97A08B8C689D",
      "extra": "10299",
-     "file": "KIA/more/Forte_315mhz_FM.sub",
+     "file": "kia-hyundai/more/forte_315mhz_fm.sub",
      "name": "Kia Forte",
      "serial": "990ECD"
     },
@@ -1414,7 +1432,7 @@
      "counter": null,
      "data": "ECDF5187433F10D",
      "extra": "10199",
-     "file": "KIA/more/Forte_315mhz_FM.sub",
+     "file": "kia-hyundai/more/forte_315mhz_fm.sub",
      "name": "Kia Forte",
      "serial": "990ECD"
     }
@@ -1441,7 +1459,7 @@
      "counter": "5",
      "data": "5147424D845F",
      "extra": "0",
-     "file": "KIA/more/2019-2022_Kia_Sportage_QL__433.92_FM.sub",
+     "file": "kia-hyundai/more/2019_2022_kia_sportage_ql_433_92_fm.sub",
      "name": "Kia Mobis",
      "serial": null
     },
@@ -1451,7 +1469,7 @@
      "counter": "A",
      "data": "A257763C572A",
      "extra": "0",
-     "file": "KIA/more/2019-2022_Kia_Sportage_QL__433.92_FM.sub",
+     "file": "kia-hyundai/more/2019_2022_kia_sportage_ql_433_92_fm.sub",
      "name": "Kia Mobis",
      "serial": null
     },
@@ -1461,7 +1479,7 @@
      "counter": "6",
      "data": "614D511CD172",
      "extra": "0",
-     "file": "KIA/more/2019-2022_Kia_Sportage_QL__433.92_FM.sub",
+     "file": "kia-hyundai/more/2019_2022_kia_sportage_ql_433_92_fm.sub",
      "name": "Kia Mobis",
      "serial": null
     },
@@ -1469,9 +1487,9 @@
      "bits": 72,
      "button": 1,
      "counter": "2",
-     "data": "2135DA9B0A9D",
+     "data": "21AE949288C3",
      "extra": "0",
-     "file": "KIA/more/KIA_Niro_late_model_433.92_FM.sub",
+     "file": "kia-hyundai/more/kia_k7_433_92_fm.sub",
      "name": "Kia Mobis",
      "serial": null
     }
@@ -1503,10 +1521,10 @@
     {
      "bits": 61,
      "button": 2,
-     "counter": "7391",
-     "data": "F739167BD75B2BD",
+     "counter": "6F46",
+     "data": "F6F4667BD75B2BF",
      "extra": null,
-     "file": "HYUNDAI/HYU V0 N1.sub",
+     "file": "kia-hyundai/hyu_v0_great_konserva.sub",
      "name": "Kia V0",
      "serial": "67BD75B"
     },
@@ -1516,7 +1534,7 @@
      "counter": "3145",
      "data": "F3145B11554C382",
      "extra": null,
-     "file": "HYUNDAI/more/HYU V0_kurwa_door.sub",
+     "file": "kia-hyundai/more/hyu_v0_kurwa_door.sub",
      "name": "Kia V0",
      "serial": "B11554C"
     },
@@ -1526,7 +1544,7 @@
      "counter": "7CA4",
      "data": "F7CA437BA08C171",
      "extra": null,
-     "file": "HYUNDAI/more/HYU V0_little_breeky.sub",
+     "file": "kia-hyundai/more/hyu_v0_little_breeky.sub",
      "name": "Kia V0",
      "serial": "37BA08C"
     },
@@ -1536,7 +1554,7 @@
      "counter": "7",
      "data": "1F0007DF8ABA04B5",
      "extra": null,
-     "file": "MITSUBISHI/Mitsubishi pajero 2011.sub",
+     "file": "mitsubishi/2011_mitsubishi_pajero.sub",
      "name": "Kia V0",
      "serial": "DF8ABA0"
     }
@@ -1579,7 +1597,7 @@
      "counter": "66",
      "data": "B444706E016602",
      "extra": null,
-     "file": "HYUNDAI/HYU V1  N1 RAW.sub",
+     "file": "kia-hyundai/hyu_v1_n1_raw.sub",
      "name": "Kia V1",
      "serial": "B444706E"
     },
@@ -1589,7 +1607,7 @@
      "counter": "6B",
      "data": "B444706E026B00",
      "extra": null,
-     "file": "HYUNDAI/HYU V1  N1 RAW.sub",
+     "file": "kia-hyundai/hyu_v1_n1_raw.sub",
      "name": "Kia V1",
      "serial": "B444706E"
     },
@@ -1599,7 +1617,7 @@
      "counter": "67",
      "data": "B444706E016701",
      "extra": null,
-     "file": "HYUNDAI/HYU V1  N1 RAW.sub",
+     "file": "kia-hyundai/hyu_v1_n1_raw.sub",
      "name": "Kia V1",
      "serial": "B444706E"
     },
@@ -1609,14 +1627,14 @@
      "counter": "91",
      "data": "B444706E01910A",
      "extra": null,
-     "file": "KIA/KIA V1 N1 RAW.sub",
+     "file": "kia-hyundai/kiav1_5cl_5op.sub",
      "name": "Kia V1",
      "serial": "B444706E"
     }
    ],
    "fields": {
     "button": {
-     "frames": 37,
+     "frames": 27,
      "how": "",
      "offset": 16,
      "values": 2,
@@ -1624,7 +1642,7 @@
      "word": "data"
     },
     "counter": {
-     "frames": 37,
+     "frames": 27,
      "how": "",
      "offset": 8,
      "values": 25,
@@ -1632,7 +1650,7 @@
      "word": "data"
     },
     "serial": {
-     "frames": 37,
+     "frames": 27,
      "how": "",
      "offset": 24,
      "values": 1,
@@ -1640,8 +1658,8 @@
      "word": "data"
     }
    },
-   "files": 5,
-   "frames": 37
+   "files": 4,
+   "frames": 27
   },
   "Kia V2": {
    "bits": 53,
@@ -1652,7 +1670,7 @@
      "counter": "CA2",
      "data": "E18CC1429A2CE",
      "extra": null,
-     "file": "HYUNDAI/HYU V2 N1.sub",
+     "file": "kia-hyundai/hyu_v2_n1.sub",
      "name": "Kia V2",
      "serial": "E18CC142"
     },
@@ -1662,7 +1680,7 @@
      "counter": "BE6",
      "data": "E18CC1422E6B2",
      "extra": null,
-     "file": "HYUNDAI/HYU V2_random_habar.sub",
+     "file": "kia-hyundai/hyu_v2_random_habar.sub",
      "name": "Kia V2",
      "serial": "E18CC142"
     }
@@ -1697,7 +1715,7 @@
      "counter": "BDE9",
      "data": "C3B1790C8FC0C864",
      "extra": "0",
-     "file": "HYUNDAI/HYU V4 N1.sub",
+     "file": "kia-hyundai/hyu_v4_n1.sub",
      "name": "Kia V4",
      "serial": "61303F1"
     },
@@ -1707,7 +1725,7 @@
      "counter": "18",
      "data": "7E0E0C0860B70382",
      "extra": "0",
-     "file": "KIA/KIA V4 N1 RAW.sub",
+     "file": "kia-hyundai/kia4_5cl_5op_5tr.sub",
      "name": "Kia V4",
      "serial": "1C0ED06"
     },
@@ -1717,7 +1735,7 @@
      "counter": "7",
      "data": "D82D5BD5A2C48008",
      "extra": "0",
-     "file": "KIA/more/kia_v4_1.sub",
+     "file": "kia-hyundai/more/kia_v4_1.sub",
      "name": "Kia V4",
      "serial": "12345"
     },
@@ -1727,14 +1745,14 @@
      "counter": "13",
      "data": "20FD579060B70384",
      "extra": "0",
-     "file": "KIA/KIA V4 N1 RAW.sub",
+     "file": "kia-hyundai/kia4_5cl_5op_5tr.sub",
      "name": "Kia V4",
      "serial": "1C0ED06"
     }
    ],
    "fields": {
     "button": {
-     "frames": 647,
+     "frames": 497,
      "how": "reversed",
      "offset": 1,
      "values": 3,
@@ -1742,7 +1760,7 @@
      "word": "data"
     },
     "serial": {
-     "frames": 647,
+     "frames": 497,
      "how": "reversed",
      "offset": 4,
      "values": 4,
@@ -1750,8 +1768,8 @@
      "word": "data"
     }
    },
-   "files": 9,
-   "frames": 647
+   "files": 7,
+   "frames": 497
   },
   "Kia V5": {
    "bits": 67,
@@ -1759,47 +1777,47 @@
     {
      "bits": 67,
      "button": 1,
-     "counter": "5360",
-     "data": "9CAF491D68030228",
-     "extra": "1",
-     "file": "HYUNDAI/more/HYU V5_great_juzyk.sub",
+     "counter": "2DE4",
+     "data": "B8BEDC9270A4EE88",
+     "extra": "2",
+     "file": "kia-hyundai/kia_v5_n2_raw.sub",
      "name": "Kia V5",
-     "serial": "440C016"
+     "serial": "177250E"
     },
     {
      "bits": 67,
      "button": 2,
-     "counter": "3B54",
-     "data": "7AA31142AF951B84",
+     "counter": "3C12",
+     "data": "4CD2BB72AF951B84",
      "extra": "3",
-     "file": "HYUNDAI/test_new_kia_hyu.sub",
+     "file": "kia-hyundai/kia_v5_n3.sub",
      "name": "Kia V5",
      "serial": "1D8A9F5"
     },
     {
      "bits": 67,
      "button": 1,
-     "counter": "5361",
-     "data": "561D6DAA68030228",
-     "extra": "2",
-     "file": "KIA/KIA V5 N1 RAW.sub",
+     "counter": "2DE5",
+     "data": "A07F45FC70A4EE88",
+     "extra": "3",
+     "file": "kia-hyundai/kia_v5_n2_raw.sub",
      "name": "Kia V5",
-     "serial": "440C016"
+     "serial": "177250E"
     },
     {
      "bits": 67,
      "button": 1,
-     "counter": "2DE4",
-     "data": "B8BEDC9270A4EE88",
-     "extra": "2",
-     "file": "KIA/KIA V5 N2 RAW.sub",
+     "counter": "5360",
+     "data": "9CAF491D68030228",
+     "extra": "1",
+     "file": "kia-hyundai/kia_v5_x20.sub",
      "name": "Kia V5",
-     "serial": "177250E"
+     "serial": "440C016"
     }
    ],
    "fields": {
     "serial": {
-     "frames": 122,
+     "frames": 82,
      "how": "reversed",
      "offset": 4,
      "values": 3,
@@ -1807,8 +1825,8 @@
      "word": "data"
     }
    },
-   "files": 6,
-   "frames": 122
+   "files": 5,
+   "frames": 82
   },
   "Kia V6": {
    "bits": 144,
@@ -1819,19 +1837,9 @@
      "counter": "2012",
      "data": "ED028AE751F0ECAE",
      "extra": "D2",
-     "file": "HYUNDAI/HYU V6_test.sub",
+     "file": "kia-hyundai/hyu_v6_test.sub",
      "name": "Kia V6",
      "serial": "1AD9C3"
-    },
-    {
-     "bits": 144,
-     "button": 2,
-     "counter": "4074",
-     "data": "ED0331A6D1CE8E66",
-     "extra": "D3",
-     "file": "HYUNDAI/more/HYU V6_small_breeky.sub",
-     "name": "Kia V6",
-     "serial": "61F622"
     },
     {
      "bits": 144,
@@ -1839,19 +1847,29 @@
      "counter": "C04B",
      "data": "DA07827EFCA4EA82",
      "extra": "1C106A7",
-     "file": "KIA/KIA V6 N2.sub",
+     "file": "kia-hyundai/kia_v6_n2.sub",
      "name": "Kia V6",
      "serial": "109DA7"
     },
     {
      "bits": 144,
-     "button": 1,
-     "counter": "1663",
-     "data": "2D032668D0AF3F80",
-     "extra": "1D3",
-     "file": "HYUNDAI/more/Tucson2.sub",
+     "button": 2,
+     "counter": "4074",
+     "data": "ED0331A6D1CE8E66",
+     "extra": "D3",
+     "file": "kia-hyundai/more/hyu_v6_small_breeky.sub",
      "name": "Kia V6",
-     "serial": "5B9CFE"
+     "serial": "61F622"
+    },
+    {
+     "bits": 144,
+     "button": 1,
+     "counter": "8",
+     "data": "2D0219B74A48165B",
+     "extra": "310000D2",
+     "file": "kia-hyundai/more/kia_v6.sub",
+     "name": "Kia V6",
+     "serial": "F90590"
     }
    ],
    "fields": {},
@@ -1867,7 +1885,7 @@
      "counter": "57",
      "data": "4C0057153024B19C",
      "extra": null,
-     "file": "KIA/more/kia_v7_Korea_H6_DXL.sub",
+     "file": "kia-hyundai/more/kia_v7_korea_h6_dxl.sub",
      "name": "Kia V7",
      "serial": "153024B"
     },
@@ -1877,7 +1895,7 @@
      "counter": "5C",
      "data": "4C005C153024B268",
      "extra": null,
-     "file": "KIA/more/kia_v7_Korea_H6_DXL.sub",
+     "file": "kia-hyundai/more/kia_v7_korea_h6_dxl.sub",
      "name": "Kia V7",
      "serial": "153024B"
     },
@@ -1887,7 +1905,7 @@
      "counter": "58",
      "data": "4C0058153024B19F",
      "extra": null,
-     "file": "KIA/more/kia_v7_Korea_H6_DXL.sub",
+     "file": "kia-hyundai/more/kia_v7_korea_h6_dxl.sub",
      "name": "Kia V7",
      "serial": "153024B"
     }
@@ -1930,7 +1948,7 @@
      "counter": "7B5",
      "data": "BBBC57706F9A97FF",
      "extra": "FFF6B712282CC6AA",
-     "file": "LDV/LDV-T80_lock.sub",
+     "file": "ldv/ldv_t80_lock.sub",
      "name": "LDV V0",
      "serial": "BBBC5770"
     },
@@ -1940,7 +1958,7 @@
      "counter": "7B8",
      "data": "BBBC57706F9A8FFF",
      "extra": "FFF70FF9F2CC1624",
-     "file": "LDV/LDV-T80_unlock.sub",
+     "file": "ldv/ldv_t80_unlock.sub",
      "name": "LDV V0",
      "serial": "BBBC5770"
     }
@@ -1983,7 +2001,7 @@
      "counter": null,
      "data": "BD58A18FC3D03C6F",
      "extra": "9DCE65C443419258",
-     "file": "Toyota + Lexus/Lexus UX 250 2021 lock.sub",
+     "file": "toyota/2021_lexus_ux_250_lock.sub",
      "name": "Lexus UX",
      "serial": "AFA69C8B"
     },
@@ -1993,7 +2011,7 @@
      "counter": null,
      "data": "AD01C90911F5FFC",
      "extra": "5348971838F251F1",
-     "file": "Toyota + Lexus/Lexus UX 250 2021 unlock.sub",
+     "file": "toyota/2021_lexus_ux_250_unlock.sub",
      "name": "Lexus UX",
      "serial": "AFA69C8B"
     },
@@ -2003,7 +2021,7 @@
      "counter": null,
      "data": "2D204D0C780AF416",
      "extra": "4AA4295913242547",
-     "file": "Toyota + Lexus/Lexus UX 250 2021 lock.sub",
+     "file": "toyota/2021_lexus_ux_250_lock.sub",
      "name": "Lexus UX",
      "serial": "AFA69C8B"
     },
@@ -2013,7 +2031,7 @@
      "counter": null,
      "data": "2A7B876C637380EE",
      "extra": "BF0FFF4A09824299",
-     "file": "Toyota + Lexus/Lexus UX 250 2021 unlock.sub",
+     "file": "toyota/2021_lexus_ux_250_unlock.sub",
      "name": "Lexus UX",
      "serial": "AFA69C8B"
     }
@@ -2031,7 +2049,7 @@
      "counter": "13",
      "data": "15302419100013A5",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda Siemens",
      "serial": "15302419"
     },
@@ -2041,7 +2059,7 @@
      "counter": "14",
      "data": "1530241900001496",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda Siemens",
      "serial": "15302419"
     },
@@ -2051,7 +2069,7 @@
      "counter": "18",
      "data": "15302419200018BA",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda Siemens",
      "serial": "15302419"
     },
@@ -2061,7 +2079,7 @@
      "counter": "1D",
      "data": "1530241940001DDF",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda Siemens",
      "serial": "15302419"
     }
@@ -2104,7 +2122,7 @@
      "counter": "13",
      "data": "4213508011113A5",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda V0",
      "serial": "15302419"
     },
@@ -2114,7 +2132,7 @@
      "counter": "13",
      "data": "421350811111395",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda V0",
      "serial": "15302419"
     },
@@ -2124,7 +2142,7 @@
      "counter": "18",
      "data": "1D382C11281808BA",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda V0",
      "serial": "15302419"
     },
@@ -2134,7 +2152,7 @@
      "counter": "1D",
      "data": "1D382C11481D08DF",
      "extra": null,
-     "file": "Mazda/more/Mazda_F2.sub",
+     "file": "mazda/more/mazda_f2.sub",
      "name": "Mazda V0",
      "serial": "15302419"
     }
@@ -2152,7 +2170,7 @@
      "counter": "8",
      "data": "EC2614DE723323AD",
      "extra": "51",
-     "file": "Mazda/mazda_key3_10x_trunk.sub",
+     "file": "mazda/mazda_key3_10x_trunk.sub",
      "name": "Mazda V1",
      "serial": "5"
     },
@@ -2162,7 +2180,7 @@
      "counter": "9",
      "data": "EC26169E511566EC",
      "extra": "5",
-     "file": "Mazda/mazda_key3_10x_trunk.sub",
+     "file": "mazda/mazda_key3_10x_trunk.sub",
      "name": "Mazda V1",
      "serial": "5"
     },
@@ -2172,7 +2190,7 @@
      "counter": "1D",
      "data": "EC2652ADA109341C",
      "extra": "55",
-     "file": "Mazda/more/mazda_key0_1665x_btn5.sub",
+     "file": "mazda/more/mazda_key0_1665x_btn5.sub",
      "name": "Mazda V1",
      "serial": "14"
     },
@@ -2182,7 +2200,7 @@
      "counter": "0",
      "data": "EC2651DDB130021A",
      "extra": "7B",
-     "file": "Mazda/more/mazda_key0_524x_btn5.sub",
+     "file": "mazda/more/mazda_key0_524x_btn5.sub",
      "name": "Mazda V1",
      "serial": "14"
     }
@@ -2209,7 +2227,7 @@
      "counter": "49",
      "data": "661F64B5A4F535A",
      "extra": null,
-     "file": "Mazda/MazdaV1F4_OEM2_LU.sub",
+     "file": "mazda/mazdav1f4_oem2_lu.sub",
      "name": "Mazda V2",
      "serial": null
     },
@@ -2219,27 +2237,27 @@
      "counter": "52",
      "data": "A6134EB9A91870E",
      "extra": null,
-     "file": "Mazda/MazdaV1F4_OEM2_LU.sub",
+     "file": "mazda/mazdav1f4_oem2_lu.sub",
      "name": "Mazda V2",
      "serial": null
     },
     {
      "bits": 63,
      "button": 134,
-     "counter": "83",
-     "data": "865A7B3BD41A691A",
+     "counter": "B7",
+     "data": "8659B5638DBC0052",
      "extra": null,
-     "file": "Mazda/more/20x_Long_Lock-B.sub",
+     "file": "mazda/more/20x_long_lock.sub",
      "name": "Mazda V2",
      "serial": null
     },
     {
      "bits": 63,
      "button": 138,
-     "counter": "7A",
-     "data": "8A5B272013D4F672",
+     "counter": "89",
+     "data": "8A5A4B63B448C8E2",
      "extra": null,
-     "file": "Mazda/more/20x_Long_Unlock-B.sub",
+     "file": "mazda/more/20x_long_unlock.sub",
      "name": "Mazda V2",
      "serial": null
     }
@@ -2339,7 +2357,7 @@
      "counter": null,
      "data": "55596A66A5696AA5",
      "extra": "4",
-     "file": "GATES/more/Beninca.sub",
+     "file": "gates/more/beninca.sub",
      "name": "Microchip-HCS361 [KeeLoq (Unknown)]",
      "serial": "55696A5"
     }
@@ -2357,7 +2375,7 @@
      "counter": "7",
      "data": "1F0007DF8ABA04B5",
      "extra": null,
-     "file": "MITSUBISHI/Mitsubishi pajero 2011.sub",
+     "file": "mitsubishi/2011_mitsubishi_pajero.sub",
      "name": "Mitsubishi V0",
      "serial": "DF8ABA0"
     },
@@ -2367,7 +2385,7 @@
      "counter": "8",
      "data": "1F0008DF8ABA03B4",
      "extra": null,
-     "file": "MITSUBISHI/Mitsubishi pajero 2011.sub",
+     "file": "mitsubishi/2011_mitsubishi_pajero.sub",
      "name": "Mitsubishi V0",
      "serial": "DF8ABA0"
     },
@@ -2377,7 +2395,7 @@
      "counter": "9",
      "data": "1F0009DF8ABA06EA",
      "extra": null,
-     "file": "MITSUBISHI/Mitsubishi pajero 2011.sub",
+     "file": "mitsubishi/2011_mitsubishi_pajero.sub",
      "name": "Mitsubishi V0",
      "serial": "DF8ABA0"
     },
@@ -2387,7 +2405,7 @@
      "counter": "A",
      "data": "1F000ADF8ABA0673",
      "extra": null,
-     "file": "MITSUBISHI/Mitsubishi pajero 2011.sub",
+     "file": "mitsubishi/2011_mitsubishi_pajero.sub",
      "name": "Mitsubishi V0",
      "serial": "DF8ABA0"
     }
@@ -2430,7 +2448,7 @@
      "counter": "36F",
      "data": "1260F206E08DBE52",
      "extra": "2528B2FDBE5",
-     "file": "MITSUBISHI/Mitsh_all_x1_fm476.sub",
+     "file": "mitsubishi/mitsh_all_x1_fm476.sub",
      "name": "Mitsubishi V1",
      "serial": "1260F206"
     },
@@ -2440,7 +2458,7 @@
      "counter": "370",
      "data": "1260F206E02DC272",
      "extra": "272DBECFEC9",
-     "file": "MITSUBISHI/Mitsh_all_x1_fm476.sub",
+     "file": "mitsubishi/mitsh_all_x1_fm476.sub",
      "name": "Mitsubishi V1",
      "serial": "1260F206"
     },
@@ -2450,7 +2468,7 @@
      "counter": "3C2",
      "data": "1E4C11A7E04F0BEE",
      "extra": "3EE1D726EBF",
-     "file": "MITSUBISHI/more/KeyFob1_3.sub",
+     "file": "mitsubishi/more/keyfob1_3.sub",
      "name": "Mitsubishi V1",
      "serial": "1E4C11A7"
     },
@@ -2460,7 +2478,7 @@
      "counter": "391",
      "data": "1E4C11A7E02E47E6",
      "extra": "3E66BEAFFD3",
-     "file": "MITSUBISHI/more/KeyFob1_1.sub",
+     "file": "mitsubishi/more/keyfob1_1.sub",
      "name": "Mitsubishi V1",
      "serial": "1E4C11A7"
     }
@@ -2503,7 +2521,7 @@
      "counter": "6B",
      "data": "6B12B74355FC00",
      "extra": "FC00",
-     "file": "honda/more/HondaV0_xHorse_20trk.sub",
+     "file": "honda/more/hondav0_xhorse_20trk.sub",
      "name": "Nidec RKE",
      "serial": "12B743"
     }
@@ -2521,7 +2539,7 @@
      "counter": null,
      "data": "C489264442430893",
      "extra": null,
-     "file": "VAG/more/old_vw_remote_lock_x300.sub",
+     "file": "vag/more/old_vw_remote_lock_x300.sub",
      "name": "Nissan V0",
      "serial": null
     },
@@ -2531,7 +2549,7 @@
      "counter": null,
      "data": "C6448E4C4C4E0938",
      "extra": null,
-     "file": "VAG/more/old_vw_remote_unlock_x300.sub",
+     "file": "vag/more/old_vw_remote_unlock_x300.sub",
      "name": "Nissan V0",
      "serial": null
     }
@@ -2549,7 +2567,7 @@
      "counter": "2F7",
      "data": "B71597D857F251B",
      "extra": "ACA2F7",
-     "file": "OPEL/more/opel_two_button_remote_lock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_lock_x300.sub",
      "name": "Opel Rolling",
      "serial": "71597D"
     },
@@ -2559,7 +2577,7 @@
      "counter": "421",
      "data": "A71597D768EF12B",
      "extra": "ACA421",
-     "file": "OPEL/more/opel_two_button_remote_unlock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_unlock_x300.sub",
      "name": "Opel Rolling",
      "serial": "71597D"
     },
@@ -2569,7 +2587,7 @@
      "counter": "2FA",
      "data": "B71597DA752A54C",
      "extra": "ACA2FA",
-     "file": "OPEL/more/opel_two_button_remote_lock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_lock_x300.sub",
      "name": "Opel Rolling",
      "serial": "71597D"
     },
@@ -2579,7 +2597,7 @@
      "counter": "422",
      "data": "A71597DB2BAC3E5",
      "extra": "ACA422",
-     "file": "OPEL/more/opel_two_button_remote_unlock_x300.sub",
+     "file": "opel/more/opel_two_button_remote_unlock_x300.sub",
      "name": "Opel Rolling",
      "serial": "71597D"
     }
@@ -2606,7 +2624,7 @@
      "counter": "6B5E",
      "data": "127933CB45276D80",
      "extra": "8AB37A9",
-     "file": "HOLDEN/Holden Barina 2016 AU.sub",
+     "file": "gm/2016_holden_barina_au.sub",
      "name": "Opel V1",
      "serial": "4F2679"
     }
@@ -2633,7 +2651,7 @@
      "counter": "68EE",
      "data": "B6DA3125DF76B704",
      "extra": "A3F7",
-     "file": "GROUPE PSA/Delphi_remote_button3_x10.sub",
+     "file": "psa/delphi_remote_button3_x10.sub",
      "name": "PSA",
      "serial": "725335"
     },
@@ -2643,7 +2661,7 @@
      "counter": "68DA",
      "data": "B6DAFAEE20BD48CF",
      "extra": "61F7",
-     "file": "GROUPE PSA/Delphi_remote_lock_x10.sub",
+     "file": "psa/delphi_remote_lock_x10.sub",
      "name": "PSA",
      "serial": "725335"
     },
@@ -2653,19 +2671,19 @@
      "counter": "68E4",
      "data": "B6DA697D8D2EE55C",
      "extra": "C2F7",
-     "file": "GROUPE PSA/Delphi_remote_unlock_x10.sub",
+     "file": "psa/delphi_remote_unlock_x10.sub",
      "name": "PSA",
      "serial": "725335"
     },
     {
      "bits": 128,
      "button": 0,
-     "counter": "39B",
-     "data": "6EDAE3B4785F7BC6",
-     "extra": "70F6",
-     "file": "GROUPE PSA/PSA_523_536.sub",
+     "counter": "D381",
+     "data": "FF5A34B657455304",
+     "extra": "D82E",
+     "file": "psa/peugeot_307_close.sub",
      "name": "PSA",
-     "serial": "99EB25"
+     "serial": "2F0AB"
     }
    ],
    "fields": {},
@@ -2681,7 +2699,7 @@
      "counter": "B346",
      "data": "B378FD3A36973C21",
      "extra": "CE3",
-     "file": "GROUPE PSA/citroen_two_button_valeo_key_lock_x50.sub",
+     "file": "psa/citroen_two_button_valeo_key_lock_x50.sub",
      "name": "PSA 2-Button",
      "serial": null
     },
@@ -2691,7 +2709,7 @@
      "counter": "B316",
      "data": "B328FDAEA2033C71",
      "extra": "CEC",
-     "file": "GROUPE PSA/citroen_two_button_valeo_key_unlock_x50.sub",
+     "file": "psa/citroen_two_button_valeo_key_unlock_x50.sub",
      "name": "PSA 2-Button",
      "serial": null
     },
@@ -2701,7 +2719,7 @@
      "counter": "B347",
      "data": "3E6921DA47EF740A",
      "extra": "CE3",
-     "file": "GROUPE PSA/citroen_two_button_valeo_key_lock_x50.sub",
+     "file": "psa/citroen_two_button_valeo_key_lock_x50.sub",
      "name": "PSA 2-Button",
      "serial": null
     },
@@ -2711,7 +2729,7 @@
      "counter": "B319",
      "data": "BA2088F2D804495A",
      "extra": "CEC",
-     "file": "GROUPE PSA/citroen_two_button_valeo_key_unlock_x50.sub",
+     "file": "psa/citroen_two_button_valeo_key_unlock_x50.sub",
      "name": "PSA 2-Button",
      "serial": null
     }
@@ -2738,7 +2756,7 @@
      "counter": null,
      "data": "30A84DCF9013E860",
      "extra": "11",
-     "file": "RENAULT/renault_one_button_remote_x110.sub",
+     "file": "renault/renault_one_button_remote_x110.sub",
      "name": "Renault 1-Button",
      "serial": "A84DC"
     },
@@ -2748,7 +2766,7 @@
      "counter": null,
      "data": "30A84DC05A6C788E",
      "extra": "D5",
-     "file": "RENAULT/renault_one_button_remote_x110.sub",
+     "file": "renault/renault_one_button_remote_x110.sub",
      "name": "Renault 1-Button",
      "serial": "A84DC"
     }
@@ -2772,40 +2790,40 @@
     {
      "bits": 82,
      "button": 6,
-     "counter": "23",
-     "data": "4804CE06238E9097",
-     "extra": "37681",
-     "file": "RENAULT/more/Renault_v1_000R3X.sub",
+     "counter": "10",
+     "data": "4804CE0610EAD85B",
+     "extra": "2B60F",
+     "file": "renault/more/kangoo_1.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     },
     {
      "bits": 82,
      "button": 10,
-     "counter": "26",
-     "data": "4804CE0A268B9C42",
-     "extra": "2685",
-     "file": "RENAULT/more/Renault_v1_000R3X.sub",
+     "counter": "12",
+     "data": "4804CE0A12AE5F4D",
+     "extra": "33EE9",
+     "file": "renault/more/kangoo_1.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     },
     {
      "bits": 82,
      "button": 6,
-     "counter": "24",
-     "data": "4804CE0624CB0BD4",
-     "extra": "2D64A",
-     "file": "RENAULT/more/Renault_v1_000R3X.sub",
+     "counter": "15",
+     "data": "4804CE0615CE5553",
+     "extra": "27E55",
+     "file": "renault/more/kangoo_1.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     },
     {
      "bits": 82,
      "button": 6,
-     "counter": "10",
-     "data": "4804CE0610EAD85B",
-     "extra": "2B60F",
-     "file": "RENAULT/more/kangoo_1.sub",
+     "counter": "2A",
+     "data": "4804CE062ACEC9FC",
+     "extra": "61F",
+     "file": "renault/more/kangoo_2.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     }
@@ -2844,33 +2862,13 @@
    "examples": [
     {
      "bits": 104,
-     "button": 2,
-     "counter": "13B",
-     "data": "18BB002E624ED",
-     "extra": "C0F9F012CD",
-     "file": "RENAULT/more/Renault_Duster_2010_KD_300ulk.sub",
-     "name": "Renault V1",
-     "serial": "8BB002E6"
-    },
-    {
-     "bits": 104,
      "button": 1,
-     "counter": "2A7D",
-     "data": "1CA61542A19F4",
-     "extra": "A447D10E04",
-     "file": "RENAULT/more/Renault_v1_PSA_A5_1_1U1L.sub",
+     "counter": "213",
+     "data": "112B7432E184D",
+     "extra": "5D63DA562F",
+     "file": "nissan/more/2014_nissan_almera_xhorse_300lck.sub",
      "name": "Renault V1",
-     "serial": "CA61542A"
-    },
-    {
-     "bits": 104,
-     "button": 4,
-     "counter": "227",
-     "data": "1C61A6328489D",
-     "extra": "38B5912678",
-     "file": "RENAULT/more/trunk_300.sub",
-     "name": "Renault V1",
-     "serial": "C61A6328"
+     "serial": "12B7432E"
     },
     {
      "bits": 104,
@@ -2878,7 +2876,27 @@
      "counter": "2D9",
      "data": "112B7432E8B64",
      "extra": "15A6AB0639",
-     "file": "nissan/more/Nissan_Almera_2014_xHorse_5pnc_hold10s.sub",
+     "file": "nissan/more/2014_nissan_almera_xhorse_5pnc_hold10s.sub",
+     "name": "Renault V1",
+     "serial": "12B7432E"
+    },
+    {
+     "bits": 104,
+     "button": 4,
+     "counter": "2D4",
+     "data": "112B7432E4B50",
+     "extra": "1FC2DB7EAB",
+     "file": "nissan/more/2014_nissan_almera_xhorse_5trk_hold10s.sub",
+     "name": "Renault V1",
+     "serial": "12B7432E"
+    },
+    {
+     "bits": 104,
+     "button": 2,
+     "counter": "2CF",
+     "data": "112B7432E2B3D",
+     "extra": "68E185CE1C",
+     "file": "nissan/more/2014_nissan_almera_xhorse_5ulk_hold10s.sub",
      "name": "Renault V1",
      "serial": "12B7432E"
     }
@@ -2913,7 +2931,7 @@
      "counter": "29",
      "data": "4804CE0529AAD5C6",
      "extra": "1001425F",
-     "file": "RENAULT/more/Renault_v1_000R3X.sub",
+     "file": "renault/more/renault_v1_000r3x.sub",
      "name": "Renault V1 (ARF) [Dynamic 0x10]",
      "serial": "4804CE"
     },
@@ -2923,7 +2941,7 @@
      "counter": "2A",
      "data": "4804CE052ACEC9FC",
      "extra": "1000061F",
-     "file": "RENAULT/more/Renault_v1_000R3X.sub",
+     "file": "renault/more/renault_v1_000r3x.sub",
      "name": "Renault V1 (ARF) [Dynamic 0x10]",
      "serial": "4804CE"
     }
@@ -2958,29 +2976,19 @@
      "counter": "77",
      "data": "B00A0D7D5DFB292",
      "extra": "DC0D78",
-     "file": "ALFA ROMEO/more/Giulietta_Trunk.sub",
+     "file": "fiat/more/giulietta_trunk.sub",
      "name": "Renault/xHorse V4",
      "serial": "B00A0D7"
     },
     {
      "bits": 88,
      "button": 14,
-     "counter": "6B",
-     "data": "359EABD5E5AD5E09",
-     "extra": "60132",
-     "file": "RENAULT/more/Renault_v1_PSA_A5_1_20U20L.sub",
+     "counter": "EC",
+     "data": "ED48BCD1E7B2A29C",
+     "extra": "25A9D0",
+     "file": "nissan/more/2014_nissan_almera_xhorse_300lck.sub",
      "name": "Renault/xHorse V4",
-     "serial": "359EABD5"
-    },
-    {
-     "bits": 88,
-     "button": 11,
-     "counter": "D7",
-     "data": "39E59CD7B75FD346",
-     "extra": "140D0C",
-     "file": "RENAULT/more/trunk_300.sub",
-     "name": "Renault/xHorse V4",
-     "serial": "39E59CD7"
+     "serial": "ED48BCD1"
     },
     {
      "bits": 88,
@@ -2988,7 +2996,17 @@
      "counter": "26",
      "data": "ED48BCD1749BEA59",
      "extra": "54F9C6",
-     "file": "nissan/more/Nissan_Almera_2014_xHorse_5pnc_hold10s.sub",
+     "file": "nissan/more/2014_nissan_almera_xhorse_5pnc_hold10s.sub",
+     "name": "Renault/xHorse V4",
+     "serial": "ED48BCD1"
+    },
+    {
+     "bits": 88,
+     "button": 11,
+     "counter": "2B",
+     "data": "ED48BCD1B4AFE03D",
+     "extra": "248154",
+     "file": "nissan/more/2014_nissan_almera_xhorse_5trk_hold10s.sub",
      "name": "Renault/xHorse V4",
      "serial": "ED48BCD1"
     }
@@ -3031,7 +3049,7 @@
      "counter": "126",
      "data": "3D2831556836",
      "extra": "3C008C54241D",
-     "file": "GATES/more/2668A_315.sub",
+     "file": "gates/more/2668a_315.sub",
      "name": "Security+ 2.0",
      "serial": "5BC6914C"
     },
@@ -3041,7 +3059,7 @@
      "counter": "24C",
      "data": "3D299F0FF6DB",
      "extra": "3C168DBAD4EE",
-     "file": "GATES/more/891LM_7359_raw.sub",
+     "file": "gates/more/891lm_7359_raw.sub",
      "name": "Security+ 2.0",
      "serial": "60C4C080"
     },
@@ -3051,7 +3069,7 @@
      "counter": "F3",
      "data": "3D203B59C4B4",
      "extra": "3C099E7C3E17",
-     "file": "GATES/more/893LM_7359_r_1.1.sub",
+     "file": "gates/more/893lm_7359_r_1_1.sub",
      "name": "Security+ 2.0",
      "serial": "424C81AC"
     },
@@ -3061,7 +3079,7 @@
      "counter": "1C",
      "data": "3D28AE6794C9",
      "extra": "3C156EB8CAEE",
-     "file": "GATES/more/893LM_7359_r_1.2.sub",
+     "file": "gates/more/893lm_7359_r_1_2.sub",
      "name": "Security+ 2.0",
      "serial": "424C81AC"
     }
@@ -3079,7 +3097,7 @@
      "counter": "223D",
      "data": "780F066110223D9B",
      "extra": "AB5C5526",
-     "file": "chrysler/more/fca_siemens_5wy72xx_door_button_10_x50.sub",
+     "file": "stellantis-us/more/fca_siemens_5wy72xx_door_button_10_x50.sub",
      "name": "Siemens-5WY72XX",
      "serial": "61060F78"
     },
@@ -3089,7 +3107,7 @@
      "counter": "2281",
      "data": "780F06612022818B",
      "extra": "A9AB7F65",
-     "file": "chrysler/more/fca_siemens_5wy72xx_door_button_20_x51.sub",
+     "file": "stellantis-us/more/fca_siemens_5wy72xx_door_button_20_x51.sub",
      "name": "Siemens-5WY72XX",
      "serial": "61060F78"
     },
@@ -3099,7 +3117,7 @@
      "counter": "21C8",
      "data": "780F06610121C801",
      "extra": "DA85C00",
-     "file": "chrysler/more/fca_siemens_5wy72xx_lock_x49.sub",
+     "file": "stellantis-us/more/fca_siemens_5wy72xx_lock_x49.sub",
      "name": "Siemens-5WY72XX",
      "serial": "61060F78"
     },
@@ -3109,7 +3127,7 @@
      "counter": "2164",
      "data": "780F066108216491",
      "extra": "29FE9388",
-     "file": "chrysler/more/fca_siemens_5wy72xx_panic_x50.sub",
+     "file": "stellantis-us/more/fca_siemens_5wy72xx_panic_x50.sub",
      "name": "Siemens-5WY72XX",
      "serial": "61060F78"
     }
@@ -3144,7 +3162,7 @@
      "counter": "44",
      "data": "A45F5F1B2DFE33",
      "extra": "C40019",
-     "file": "GATES/more/somfy_keytis_raw.sub",
+     "file": "gates/more/somfy_keytis_raw.sub",
      "name": "Somfy Keytis",
      "serial": "36D3CD"
     }
@@ -3162,7 +3180,7 @@
      "counter": "165F",
      "data": "8DC3D58AC2EACC",
      "extra": null,
-     "file": "GATES/more/Somfy_Telis_electronic_shades.sub",
+     "file": "gates/more/somfy_telis_electronic_shades.sub",
      "name": "Somfy Telis",
      "serial": "482826"
     },
@@ -3172,7 +3190,7 @@
      "counter": "208",
      "data": "A78381899B8888",
      "extra": null,
-     "file": "GATES/more/somfy_telis_raw.sub",
+     "file": "gates/more/somfy_telis_raw.sub",
      "name": "Somfy Telis",
      "serial": "121300"
     },
@@ -3182,7 +3200,7 @@
      "counter": "209",
      "data": "A79391988A9999",
      "extra": null,
-     "file": "GATES/more/somfy_telis_raw.sub",
+     "file": "gates/more/somfy_telis_raw.sub",
      "name": "Somfy Telis",
      "serial": "121300"
     },
@@ -3192,7 +3210,7 @@
      "counter": "20B",
      "data": "A7B3B1BAA8BBBB",
      "extra": null,
-     "file": "GATES/more/somfy_telis_raw.sub",
+     "file": "gates/more/somfy_telis_raw.sub",
      "name": "Somfy Telis",
      "serial": "121300"
     }
@@ -3206,33 +3224,13 @@
    "examples": [
     {
      "bits": 64,
-     "button": 1,
-     "counter": "C90A",
-     "data": "E1CB715E4FD1C3F8",
-     "extra": null,
-     "file": "SUBARU/Subaro Impreza RAW .sub",
-     "name": "Subaru",
-     "serial": "CB715E"
-    },
-    {
-     "bits": 64,
      "button": 2,
      "counter": "32",
      "data": "E2324AFE5BE7500A",
      "extra": null,
-     "file": "SUBARU/Subaru Forester 2012 AU.sub",
+     "file": "subaru/2012_subaru_forester_au.sub",
      "name": "Subaru",
      "serial": "324AFE"
-    },
-    {
-     "bits": 64,
-     "button": 1,
-     "counter": "C90B",
-     "data": "E1CB715E16DDF787",
-     "extra": null,
-     "file": "SUBARU/Subaro Impreza RAW .sub",
-     "name": "Subaru",
-     "serial": "CB715E"
     },
     {
      "bits": 64,
@@ -3240,9 +3238,29 @@
      "counter": "1904",
      "data": "E12A90CEF2FEDF44",
      "extra": null,
-     "file": "SUBARU/Subaru WRX Impreza 2018 AU.sub",
+     "file": "subaru/2018_subaru_wrx_impreza_au.sub",
      "name": "Subaru",
      "serial": "2A90CE"
+    },
+    {
+     "bits": 64,
+     "button": 1,
+     "counter": "1905",
+     "data": "E12A90CEADCA8B6F",
+     "extra": null,
+     "file": "subaru/2018_subaru_wrx_impreza_au.sub",
+     "name": "Subaru",
+     "serial": "2A90CE"
+    },
+    {
+     "bits": 64,
+     "button": 1,
+     "counter": "C910",
+     "data": "E1CB715EFDC30287",
+     "extra": null,
+     "file": "subaru/more/subaru_impreza_full_fob.sub",
+     "name": "Subaru",
+     "serial": "CB715E"
     }
    ],
    "fields": {
@@ -3266,6 +3284,63 @@
    "files": 4,
    "frames": 10
   },
+  "Subaru V2": {
+   "bits": 128,
+   "examples": [
+    {
+     "bits": 128,
+     "button": null,
+     "counter": null,
+     "data": "81808494E887B2AA",
+     "extra": "B0B4DBFFCCE8AD00",
+     "file": "subaru/more/subaru_geetee.sub",
+     "name": "Subaru V2",
+     "serial": "B0B4DBFF"
+    },
+    {
+     "bits": 128,
+     "button": null,
+     "counter": null,
+     "data": "C1908482A8B2F0DB",
+     "extra": "B0B4DBFFCDFE9B00",
+     "file": "subaru/more/subaru_geetee.sub",
+     "name": "Subaru V2",
+     "serial": "B0B4DBFF"
+    },
+    {
+     "bits": 128,
+     "button": null,
+     "counter": null,
+     "data": "8180848C99C58EFD",
+     "extra": "B0B4DBFFCCC2B500",
+     "file": "subaru/more/subaru_gt_sti.sub",
+     "name": "Subaru V2",
+     "serial": "B0B4DBFF"
+    },
+    {
+     "bits": 128,
+     "button": null,
+     "counter": null,
+     "data": "8180829E8DA0ECE9",
+     "extra": "B0B4DBFFCFE5A500",
+     "file": "subaru/more/subaru_liberty_gt.sub",
+     "name": "Subaru V2",
+     "serial": "B0B4DBFF"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 22,
+     "how": "",
+     "offset": 32,
+     "values": 1,
+     "width": 32,
+     "word": "extra"
+    }
+   },
+   "files": 3,
+   "frames": 22
+  },
   "Suzuki TS002": {
    "bits": 72,
    "examples": [
@@ -3275,7 +3350,7 @@
      "counter": "197",
      "data": "1402ADE9980B5EB6",
      "extra": "BC",
-     "file": "SUZUKI/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
+     "file": "suzuki/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
      "name": "Suzuki TS002",
      "serial": "ADE998"
     },
@@ -3285,7 +3360,7 @@
      "counter": "197",
      "data": "1422ADE9980B5EB6",
      "extra": "BC",
-     "file": "SUZUKI/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
+     "file": "suzuki/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
      "name": "Suzuki TS002",
      "serial": "ADE998"
     },
@@ -3295,7 +3370,7 @@
      "counter": "19C",
      "data": "1401ADE998EA44AE",
      "extra": "11",
-     "file": "SUZUKI/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
+     "file": "suzuki/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
      "name": "Suzuki TS002",
      "serial": "ADE998"
     },
@@ -3305,7 +3380,7 @@
      "counter": "19C",
      "data": "1421ADE998EA44AE",
      "extra": "11",
-     "file": "SUZUKI/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
+     "file": "suzuki/more/suzuki_ts002_held_unlock_x5_lock_x5.sub",
      "name": "Suzuki TS002",
      "serial": "ADE998"
     }
@@ -3340,7 +3415,7 @@
      "counter": "19",
      "data": "F001915302423C10",
      "extra": null,
-     "file": "SUZUKI/Suzuki_v0_kd.sub",
+     "file": "suzuki/suzuki_v0_kd.sub",
      "name": "Suzuki V0",
      "serial": "1530242"
     },
@@ -3350,7 +3425,7 @@
      "counter": "1E",
      "data": "F001E153024242C0",
      "extra": null,
-     "file": "SUZUKI/Suzuki_v0_kd.sub",
+     "file": "suzuki/suzuki_v0_kd.sub",
      "name": "Suzuki V0",
      "serial": "1530242"
     },
@@ -3360,7 +3435,7 @@
      "counter": "23",
      "data": "F002315302422FF0",
      "extra": null,
-     "file": "SUZUKI/Suzuki_v0_kd.sub",
+     "file": "suzuki/suzuki_v0_kd.sub",
      "name": "Suzuki V0",
      "serial": "1530242"
     },
@@ -3370,7 +3445,7 @@
      "counter": "1A",
      "data": "F001A15302423580",
      "extra": null,
-     "file": "SUZUKI/Suzuki_v0_kd.sub",
+     "file": "suzuki/suzuki_v0_kd.sub",
      "name": "Suzuki V0",
      "serial": "1530242"
     }
@@ -3410,10 +3485,10 @@
     {
      "bits": 96,
      "button": 209,
-     "counter": "64",
-     "data": "91A081A6C8A6D3",
-     "extra": "A3D2FBA1",
-     "file": "Toyota + Lexus/Toyota Estima 2000 ACR30 2.sub",
+     "counter": "66",
+     "data": "88E1D1ACDAA6C0",
+     "extra": "B183BFA5",
+     "file": "toyota/2000_toyota_estima_acr30.sub",
      "name": "Toyota",
      "serial": "4AB9A1"
     },
@@ -3423,27 +3498,27 @@
      "counter": null,
      "data": "9CE182BE9A8AC2",
      "extra": "B3D6F781",
-     "file": "Toyota + Lexus/Toyota Estima 2000 ACR30 3.sub",
+     "file": "toyota/2000_toyota_estima_acr30_3.sub",
      "name": "Toyota",
      "serial": "4AB9A1"
     },
     {
      "bits": 96,
      "button": 209,
-     "counter": "60",
-     "data": "DFA0C0B6CEAB92",
-     "extra": "A3CBB7A1",
-     "file": "Toyota + Lexus/Toyota Estima 2000 ACR30 3.sub",
+     "counter": "65",
+     "data": "AAE199948A8B91",
+     "extra": "BB93FF81",
+     "file": "toyota/2000_toyota_estima_acr30.sub",
      "name": "Toyota",
      "serial": "4AB9A1"
     },
     {
      "bits": 96,
      "button": 209,
-     "counter": "66",
-     "data": "88E1D1ACDAA6C0",
-     "extra": "B183BFA5",
-     "file": "Toyota + Lexus/Toyota Estima 2000 ACR30.sub",
+     "counter": "64",
+     "data": "91A081A6C8A6D3",
+     "extra": "A3D2FBA1",
+     "file": "toyota/2000_toyota_estima_acr30_2.sub",
      "name": "Toyota",
      "serial": "4AB9A1"
     }
@@ -3461,7 +3536,7 @@
      "counter": "2",
      "data": "D6A209D69F48FCFB",
      "extra": "9",
-     "file": "MISC/more/vag_1_2_3_4__kia_0_1_3_4_5.sub",
+     "file": "misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub",
      "name": "Toyota (FoxFW)",
      "serial": "9F48FCF"
     },
@@ -3471,7 +3546,7 @@
      "counter": "2",
      "data": "29CD45FF7231804E",
      "extra": "F",
-     "file": "Toyota + Lexus/Toyota_Prius2006_unlock.sub",
+     "file": "toyota/2006_toyota_prius_unlock.sub",
      "name": "Toyota (FoxFW)",
      "serial": "7231804"
     },
@@ -3481,7 +3556,7 @@
      "counter": "2",
      "data": "3F2E50987231804B",
      "extra": "F",
-     "file": "Toyota + Lexus/Toyota_Prius2006_lock.sub",
+     "file": "toyota/2006_toyota_prius_lock.sub",
      "name": "Toyota (FoxFW)",
      "serial": "7231804"
     }
@@ -3516,7 +3591,7 @@
      "counter": "9391",
      "data": "976AC900C8799",
      "extra": "800000000001142A",
-     "file": "MISC/more/vag_1_2_3_4__kia_0_1_3_4_5.sub",
+     "file": "misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub",
      "name": "VAG",
      "serial": "FD779294"
     },
@@ -3526,7 +3601,7 @@
      "counter": "2FED",
      "data": "DDDC5D8521FD0F",
      "extra": "80000000FF02972A",
-     "file": "MISC/more/vag_1_2_3_4__kia_0_1_3_4_5.sub",
+     "file": "misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub",
      "name": "VAG",
      "serial": "DED2BA3"
     },
@@ -3536,19 +3611,19 @@
      "counter": "8477",
      "data": "C0F195199E9C29A3",
      "extra": "800000000204392B",
-     "file": "SKODA/Skoda_Fabia_2007 RAW.sub",
+     "file": "vag/2007_skoda_fabia_raw.sub",
      "name": "VAG",
      "serial": "7687620"
     },
     {
      "bits": 80,
-     "button": 4,
-     "counter": "4B3C",
-     "data": "1B1FD16503F33F",
-     "extra": "80000000FF023546",
-     "file": "SKODA/more/Skoda_trunk.sub",
+     "button": 1,
+     "counter": "38",
+     "data": "C0E43A012D9EB632",
+     "extra": "8000000002042A1D",
+     "file": "vag/2008_vw_skoda_seat.sub",
      "name": "VAG",
-     "serial": "E2C36A6F"
+     "serial": "15302419"
     }
    ],
    "fields": {},
@@ -3562,21 +3637,21 @@
      "bits": 80,
      "button": 2,
      "counter": null,
-     "data": "6712BD975ADB881A",
-     "extra": "BD03",
-     "file": "VAG/20_vw_atlas_l2_u2_t2_rs2.sub",
+     "data": "89D78AC00EB2C231",
+     "extra": "BD48",
+     "file": "vag/2017_vw_polo_5_lock1.sub",
      "name": "VAG Polo",
-     "serial": "36712BD"
+     "serial": "4889D78A"
     },
     {
      "bits": 80,
      "button": 1,
      "counter": null,
-     "data": "C9AF51F1D5BB08BE",
-     "extra": "7D91",
-     "file": "VAG/20_vw_atlas_l2_u2_t2_rs2.sub",
+     "data": "523659C665CB296E",
+     "extra": "7FC3",
+     "file": "vag/2017_vw_polo_5_unlock1.sub",
      "name": "VAG Polo",
-     "serial": "91C9AF51"
+     "serial": "C3523659"
     },
     {
      "bits": 80,
@@ -3584,7 +3659,7 @@
      "counter": null,
      "data": "55CC261266330B5",
      "extra": "DD15",
-     "file": "VAG/20_vw_atlas_l2_u2_t2_rs2.sub",
+     "file": "vag/2020_vw_atlas_l2_u2_t2_rs2.sub",
      "name": "VAG Polo",
      "serial": "15055CC2"
     },
@@ -3594,7 +3669,7 @@
      "counter": null,
      "data": "50532D3EA96825C5",
      "extra": "F536",
-     "file": "VAG/20_vw_atlas_l2_u2_t2_rs2.sub",
+     "file": "vag/2020_vw_atlas_l2_u2_t2_rs2.sub",
      "name": "VAG Polo",
      "serial": "3650532D"
     }
@@ -3612,7 +3687,7 @@
      "counter": null,
      "data": "25AE2FE837CEF6C",
      "extra": "5AE2FE",
-     "file": "VAG/more/old_vw_remote_lock_x300.sub",
+     "file": "vag/more/old_vw_remote_lock_x300.sub",
      "name": "VW-1",
      "serial": "2AA93AC5"
     },
@@ -3622,7 +3697,7 @@
      "counter": null,
      "data": "1075D6BF40B981B",
      "extra": "75D6B",
-     "file": "VAG/more/old_vw_remote_unlock_x300.sub",
+     "file": "vag/more/old_vw_remote_unlock_x300.sub",
      "name": "VW-1",
      "serial": "2AA93AC5"
     },
@@ -3632,7 +3707,7 @@
      "counter": null,
      "data": "27AE29FC23DAE2D",
      "extra": "7AE29F",
-     "file": "VAG/more/old_vw_remote_lock_x300.sub",
+     "file": "vag/more/old_vw_remote_lock_x300.sub",
      "name": "VW-1",
      "serial": "2AA93AC5"
     },
@@ -3642,7 +3717,7 @@
      "counter": null,
      "data": "15D130C8778EB68",
      "extra": "5D130C",
-     "file": "VAG/more/old_vw_remote_unlock_x300.sub",
+     "file": "vag/more/old_vw_remote_unlock_x300.sub",
      "name": "VW-1",
      "serial": "2AA93AC5"
     }
@@ -3669,7 +3744,7 @@
      "counter": "EC",
      "data": "2D376746E42A3386",
      "extra": "208D",
-     "file": "VOLVO/Volvo S40 1999 unlock.sub",
+     "file": "volvo/1999_volvo_s40_unlock.sub",
      "name": "Volvo S40",
      "serial": "A8ECBB8"
     },
@@ -3679,7 +3754,7 @@
      "counter": "EB",
      "data": "CD66CB532065E1EB",
      "extra": "208D",
-     "file": "VOLVO/Volvo S40 1999 unlock.sub",
+     "file": "volvo/1999_volvo_s40_unlock.sub",
      "name": "Volvo S40",
      "serial": "A8ECBB8"
     }

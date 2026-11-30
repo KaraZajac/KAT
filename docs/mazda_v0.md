@@ -102,7 +102,7 @@ C (shown "CRC:BAD"), with `crc_valid` false.
   315 and 433.92 MHz, key files (the C's lines round-trip; a wrong checksum loads with `crc_valid` false;
   only `Bit: 64` loads).
 - Real captures: two FM476 recordings of one fob (serial 0x15302419) decode:
-  `IMPORTS/Mazda/more/Mazda_Visteon_TS.sub` (75 frames, buttons 1, 2, 4) and `IMPORTS/Mazda/more/Mazda_F2.sub`
+  `IMPORTS/mazda/more/mazda_visteon_ts.sub` (75 frames, buttons 1, 2, 4) and `IMPORTS/mazda/more/mazda_f2.sub`
   (27 frames, buttons 0, 1, 2, 4; KAT reads 54 other frames of it as [Mazda Siemens](mazda_siemens.md)).
   Host builds of ProtoPirate's, doctor-firmware's, Flipper-ARF's and FoxFW's C read 75 and 27 Mazda V0
   frames there too. No other capture in `IMPORTS` decodes as Mazda V0. The RX-8 and CX-50 files decode with

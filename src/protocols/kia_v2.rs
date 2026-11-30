@@ -10,7 +10,7 @@
 //! data bit (`1`). 53-bit frame: `1 << 52 | serial32 << 20 | button4 << 16 | raw_cnt12 << 4 |
 //! crc4`, where `raw_cnt = cnt_lo8 << 4 | cnt_hi4` (counter 12 bits) and the CRC-4 is the XOR of
 //! every nibble of bits 4..51 plus 1. The C only displays it ("CRC BAD") and emits regardless; KAT
-//! reports only CRC-valid frames: both real Kia V2 keys in IMPORTS (`HYUNDAI/HYU V2 N1.sub`,
+//! reports only CRC-valid frames: both real Kia V2 keys in IMPORTS (`kia-hyundai/hyu_v2_n1.sub`,
 //! `HYU V2_random_habar.sub`) carry a valid CRC, while real EV1527 garage-remote and Hyundai
 //! recordings from rtl_433_tests (`EV1527-Universal-Remote/g021`, `g027`,
 //! `hyundai_remote/02/gfile003`) produced CRC-invalid Kia V2 "frames" without the gate.
@@ -47,7 +47,7 @@ use super::info::prelude::*;
 
 /// Metadata (see `info.rs`). The references disagree: ProtoPirate's flags and catalog route say
 /// AM (as do Flipper-ARF and doctor-firmware), its help text and README "FM476" — and the two real
-/// Kia V2 key files in IMPORTS (`HYUNDAI/HYU V2 N1.sub`, `HYU V2_random_habar.sub`, saved by
+/// Kia V2 key files in IMPORTS (`kia-hyundai/hyu_v2_n1.sub`, `HYU V2_random_habar.sub`, saved by
 /// Flipper-ARF) were received with FM476. KAT takes the union: AM/FM, transmitting FM476 unless
 /// the capture says otherwise.
 pub(super) const INFO: ProtocolInfo = ProtocolInfo {
@@ -368,7 +368,7 @@ mod tests {
         }
     }
 
-    /// Real fob data: the IMPORTS key files `HYUNDAI/HYU V2 N1.sub` and `HYU V2_random_habar.sub`
+    /// Real fob data: the IMPORTS key files `kia-hyundai/hyu_v2_n1.sub` and `HYU V2_random_habar.sub`
     /// (Flipper-ARF "KIA/HYU V2", decoder form without the start bit): CRC valid, and the encoder
     /// rebuilds each frame from its fields.
     #[test]
@@ -403,7 +403,7 @@ mod tests {
             ),
             "{text}"
         );
-        // IMPORTS/HYUNDAI/HYU V2 N1.sub and HYU V2_random_habar.sub.
+        // IMPORTS/kia-hyundai/hyu_v2_n1.sub and HYU V2_random_habar.sub.
         for (k, button, counter, crc_valid) in [
             ("00 0E 18 CC 14 29 A2 CE", 0x9, 0xCA2, true),
             ("00 0E 18 CC 14 22 E6 B2", 0x2, 0xBE6, true),

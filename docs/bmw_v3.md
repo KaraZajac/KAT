@@ -21,7 +21,7 @@ comment says. A different signal from KAT's "BMW" (`bmw.rs`, 62 µs AM frame beh
 
 2-FSK Manchester (flags 433 | 315 | AM | FM; meaningful on FM captures), `te_short` 95 µs, `te_long` 190 µs, tolerance
 ±40 µs. A LOW of more than 350 µs is the gap before a frame. Measured on the 2004 E60 capture in IMPORTS
-(`BMW/more/BmwE60_2004_868_FM_cl.sub`, 868.35 MHz): half bit 96 µs, bit 190 µs (about 5.3 kbit/s). Each copy is a
+(`bmw/more/2004_bmwe60_868_fm_cl.sub`, 868.35 MHz): half bit 96 µs, bit 190 µs (about 5.3 kbit/s). Each copy is a
 LOW of about 500 µs, then `0xCC` at once (no preamble bits), 80 bits in all; the copies come 16.5 ms apart, 9 in the
 first burst.
 

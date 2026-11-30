@@ -349,17 +349,17 @@ mod tests {
     fn restored_import_files_are_not_offered_again() {
         let import_dir = Path::new("/home/u/.config/KAT/import");
         let mut restored = Capture::from_pairs(1, 433_920_000, vec![StoredLevelDuration { level: true, duration_us: 1 }]);
-        restored.source_file = Some("FORD/2008_Focus_Lock.sub".to_string());
+        restored.source_file = Some("ford/2008_focus_lock.sub".to_string());
         let live = Capture::from_pairs(2, 433_920_000, Vec::new());
         let mut pending = vec![
-            import_dir.join("FORD/2008_Focus_Lock.sub"),
-            import_dir.join("FORD/2008_Focus_Unlock.sub"),
+            import_dir.join("ford/2008_focus_lock.sub"),
+            import_dir.join("ford/2008_focus_unlock.sub"),
             PathBuf::from("/elsewhere/x.fob"),
         ];
         drop_restored_imports(&mut pending, &[restored, live], import_dir);
         assert_eq!(
             pending,
-            vec![import_dir.join("FORD/2008_Focus_Unlock.sub"), PathBuf::from("/elsewhere/x.fob")]
+            vec![import_dir.join("ford/2008_focus_unlock.sub"), PathBuf::from("/elsewhere/x.fob")]
         );
     }
 }

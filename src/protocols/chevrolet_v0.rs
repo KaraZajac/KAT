@@ -62,12 +62,12 @@
 //! alternating bits and one pair alike, and pulses of 191 to 310 µs are this decoder's long pulse,
 //! so a long run of such pulses with a few shorter ones among them is, to the C, a preamble and
 //! 96 bits. A PSA remote with a 218 µs half bit sends 170: two of ten presses of
-//! `IMPORTS/GROUPE PSA/Delphi_remote_unlock_x10.sub` were listed as Chevrolet V0 frames
+//! `IMPORTS/psa/delphi_remote_unlock_x10.sub` were listed as Chevrolet V0 frames
 //! (`555555556AAB5555`, `5555555AAAAAD555`), and the registry's restart cost PSA those presses.
 //! With the nibble A, which alternating bits give half the time, FoxFW's own gate passes them too.
 //! No frame of the seven captures comes near: the fewest pairs alike in any is 31.
 //!
-//! **Evidence**: `IMPORTS/chevy/22_chevy_trail_blazer_l2_u2_rs_p_t.sub` (433.92 MHz OOK270; 21
+//! **Evidence**: `IMPORTS/gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub` (433.92 MHz OOK270; 21
 //! frames with the constant serial 0xB809C5, nibble 0xA or 0xB; matched frame for frame with the
 //! host build of FoxFW's C). With the switch on, five more captures decode, each with one serial
 //! and a nibble whose last bit alone changes: a 2018 Malibu (36 frames, serial A8936E, nibble
@@ -523,11 +523,11 @@ mod tests {
     #[test]
     fn imports_gm_family() {
         for (path, serial, nibbles, frames) in [
-            ("IMPORTS/chevy/18_chevy_malibu_l2_u2_rs2_t2_p2.sub", 0xA8_936E, [0x8, 0x9], 36),
-            ("IMPORTS/buick/24_buick_encore_ul2_t2_l2_rs2_p2.sub", 0xAA_67D0, [0x4, 0x5], 34),
-            ("IMPORTS/buick/24_buick_envista_ul2_l2_t2_rs2_p2.sub", 0xB6_EC9C, [0xC, 0xD], 38),
+            ("IMPORTS/gm/2018_chevy_malibu_l2_u2_rs2_t2_p2.sub", 0xA8_936E, [0x8, 0x9], 36),
+            ("IMPORTS/gm/2024_buick_encore_ul2_t2_l2_rs2_p2.sub", 0xAA_67D0, [0x4, 0x5], 34),
+            ("IMPORTS/gm/2024_buick_envista_ul2_l2_t2_rs2_p2.sub", 0xB6_EC9C, [0xC, 0xD], 38),
             // the second reading: 25 frames where the C's reading gives 1
-            ("IMPORTS/gmc/20_gmc_acadia_l2_u2_rs2_t2_p2.sub", 0xBB_C6E9, [0xC, 0xD], 25),
+            ("IMPORTS/gm/2020_gmc_acadia_l2_u2_rs2_t2_p2.sub", 0xBB_C6E9, [0xC, 0xD], 25),
         ] {
             let path = std::path::Path::new(path);
             if !path.is_file() {
@@ -564,13 +564,13 @@ mod tests {
         let mut fewest = u32::MAX;
         let mut frames = 0;
         for path in [
-            "IMPORTS/chevy/22_chevy_trail_blazer_l2_u2_rs_p_t.sub",
-            "IMPORTS/chevy/18_chevy_malibu_l2_u2_rs2_t2_p2.sub",
-            "IMPORTS/buick/24_buick_encore_ul2_t2_l2_rs2_p2.sub",
-            "IMPORTS/buick/24_buick_envista_ul2_l2_t2_rs2_p2.sub",
-            "IMPORTS/buick/15_buick_lacross_t2_rs2_p2_l2_u2.sub",
-            "IMPORTS/gmc/20_gmc_acadia_l2_u2_rs2_t2_p2.sub",
-            "IMPORTS/HOLDEN/Holden Barina 2016 AU.sub",
+            "IMPORTS/gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub",
+            "IMPORTS/gm/2018_chevy_malibu_l2_u2_rs2_t2_p2.sub",
+            "IMPORTS/gm/2024_buick_encore_ul2_t2_l2_rs2_p2.sub",
+            "IMPORTS/gm/2024_buick_envista_ul2_l2_t2_rs2_p2.sub",
+            "IMPORTS/gm/2015_buick_lacross_t2_rs2_p2_l2_u2.sub",
+            "IMPORTS/gm/2020_gmc_acadia_l2_u2_rs2_t2_p2.sub",
+            "IMPORTS/gm/2016_holden_barina_au.sub",
         ] {
             let path = std::path::Path::new(path);
             if !path.is_file() {
@@ -587,7 +587,7 @@ mod tests {
         assert_eq!((frames, fewest), (519, 31));
         // the PSA recordings give no frame of this decoder
         for file in ["lock", "unlock", "button3"] {
-            let path = format!("IMPORTS/GROUPE PSA/Delphi_remote_{file}_x10.sub");
+            let path = format!("IMPORTS/psa/delphi_remote_{file}_x10.sub");
             let got = feed_resetting(&mut ChevroletV0Decoder::new(), &sub_pulses(std::path::Path::new(&path)).1);
             assert!(got.is_empty(), "{path}: {got:?}");
         }
@@ -597,7 +597,7 @@ mod tests {
     /// 0xB; the first frames' `Key`, `HopHi`, `HopLo` and `Seed`.
     #[test]
     fn imports_trail_blazer_matches_the_reference() {
-        let path = std::path::Path::new("IMPORTS/chevy/22_chevy_trail_blazer_l2_u2_rs_p_t.sub");
+        let path = std::path::Path::new("IMPORTS/gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

@@ -3,7 +3,7 @@
 //! clear — **decode and display only**.
 //!
 //! **KAT's own decoder**, worked out from three recordings sent in by the user on 2026-11-16
-//! (`IMPORTS/KIA/more/`: a Kia Niro, a Kia K7 and a 2019-2022 Kia Sportage QL, all 433.92 MHz, Flipper
+//! (`IMPORTS/kia-hyundai/more/`: a Kia Niro, a Kia K7 and a 2019-2022 Kia Sportage QL, all 433.92 MHz, Flipper
 //! preset FM476, ten presses each). No reference reads the signal; the name is KAT's. (FoxFW's
 //! Ford V3 takes one clipped burst of two of the files for a frame of its own: both frames are 104
 //! bits long.)
@@ -218,15 +218,15 @@ mod tests {
     /// button half way.
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/KIA/more");
+        let dir = std::path::Path::new("IMPORTS/kia-hyundai/more");
         if !dir.is_dir() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;
         }
         for (file, frames, counters, buttons) in [
-            ("KIA_Niro_late_model_433.92_FM.sub", 12, vec![2u16, 3, 4, 5, 6, 7, 8, 9, 10], vec![1u8]),
-            ("Kia_K7_433.92_FM.sub", 12, vec![2, 3, 4, 5, 7, 9, 10], vec![1, 2]),
-            ("2019-2022_Kia_Sportage_QL__433.92_FM.sub", 16, vec![5, 6, 7, 8, 9, 10, 12, 13, 14], vec![1, 2]),
+            ("kia_niro_late_model_433_92_fm.sub", 12, vec![2u16, 3, 4, 5, 6, 7, 8, 9, 10], vec![1u8]),
+            ("kia_k7_433_92_fm.sub", 12, vec![2, 3, 4, 5, 7, 9, 10], vec![1, 2]),
+            ("2019_2022_kia_sportage_ql_433_92_fm.sub", 16, vec![5, 6, 7, 8, 9, 10, 12, 13, 14], vec![1, 2]),
         ] {
             let (_, wire) = sub_pulses(&dir.join(file));
             let got = feed_resetting(&mut KiaMobisDecoder::new(), &wire);

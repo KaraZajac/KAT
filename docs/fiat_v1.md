@@ -263,19 +263,19 @@ order.
 
 ## Validation
 
-- `IMPORTS/FIAT/Fiat Panda.sub` decodes (variant A, UID `EFB82D66`, button `0x2` Trunk, control `0x08D`,
+- `IMPORTS/fiat/fiat_panda.sub` decodes (variant A, UID `EFB82D66`, button `0x2` Trunk, control `0x08D`,
   hop `299BD53E`, 7 repeats, all the same frame). Its hop is signed by none of ProtoPirate's keys
   (`KEY:??`) nor any ARF L2/L4 candidate, and it is not a Renault serial-derived-key frame either (the
   Renault V1 seed search reports not found). ProtoPirate cannot transmit it; KAT, like ARF, replays it.
-- `IMPORTS/OPEL/Opel Vectra 2008.sub` (type B, UID `468F5D25`, six presses, control `0x053` to `0x059`):
+- `IMPORTS/opel/2008_opel_vectra.sub` (type B, UID `468F5D25`, six presses, control `0x053` to `0x059`):
   all six are Fiat V1, as in doctor-firmware's merged decoder. Up to 1.12.0 the press with control
   `0x057` was listed as Renault V1: each of its copies has one pulse of 251–253 µs, which no cell
   takes, and only Renault V1's reader read it (ProtoPirate's C names that press Renault V1 alone).
 - On 262 real RAW files (IMPORTS as of 1.13.0, the Flipper unit-test folders, rtl_433's recordings) KAT and
   doctor-firmware's merged decoder name the same presses Fiat V1: the Panda's one and the Opel's six.
-- `IMPORTS/VAG/Test_55_unlock_and_55_lock_suran.sub` (a VW Suran) was decoded twice as Fiat V1 by the
+- `IMPORTS/vag/test_55_unlock_and_55_lock_suran.sub` (a VW Suran) was decoded twice as Fiat V1 by the
   old, checksum-less decoder; both were false matches and it no longer decodes as Fiat V1.
-- `IMPORTS/FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub` is not Fiat V1: its ~175-200 µs / ~350-390 µs
+- `IMPORTS/fiat/2010_fiat_bravo_s_croce_433_88_am650.sub` is not Fiat V1: its ~175-200 µs / ~350-390 µs
   Manchester with 6.1 ms gaps fits neither variant. It decodes as 11 [Fiat V0](fiat_v0.md) frames.
 - The decoder was compared pulse-for-pulse with ProtoPirate's `fiat_v1.c` compiled on the host (same
   decodes at the same pulse on every IMPORTS capture, both polarities).

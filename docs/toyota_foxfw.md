@@ -16,7 +16,7 @@ it with the 96-bit Toyota/Lexus protocol of [toyota.md](toyota.md), a different 
 it as "Toyota". KAT registers it as **Toyota (FoxFW)**, **decode and display only**: FoxFW's encoder is an SD-card
 plugin (`enc_toyota`) that KAT does not port, and the hop is not decrypted.
 
-It reads the two Prius 2006 captures in `IMPORTS/Toyota + Lexus/`, which no other KAT decoder reads.
+It reads the two Prius 2006 captures in `IMPORTS/toyota/`, which no other KAT decoder reads.
 
 ## Timing
 
@@ -79,7 +79,7 @@ it from the button (the two lists do not overlap), so a reloaded key keeps its v
 
 Last of the FoxFW gate-only block (after Nissan V0, before the rtl_433 ports): its frame check is a plausibility
 gate only, a 4-of-16 button list. Kia V3 has variant C's air format (HIGH 400 + LOW 1200 sync, 400/800 µs PWM) and
-its lock / unlock codes read 0xB / 0xD here, so FoxFW's decoder alone reads `IMPORTS/KIA/KIA V3 N1 RAW.sub` (FoxFW's
+its lock / unlock codes read 0xB / 0xD here, so FoxFW's decoder alone reads `IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub` (FoxFW's
 full registry reports those frames as KIA/HYU V3/V4, which completes first). In KAT those files are FSK and this
 decoder AM-only. On KAT's own AM receive path (live, IQ files) Kia V3/V4, FM-flagged, only runs in the ungated
 second pass; when Toyota (FoxFW) is all the gated first pass reads, that second pass runs anyway

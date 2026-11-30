@@ -27,7 +27,7 @@ keystores A and B, types 11/12, XORed with fixed masks).
 
 byte 0 Fx, 4–6 serial (24 bits), 7 button, 8–11 counter (32 bits), 12 = AES S-box[counter LSB],
 15 = CRC-8 (poly 0x07, init 0xFF) of bytes 0–14 (the C also accepts a CRC that differs in its lowest bit);
-bytes 1–3, 13 and 14 are 0 in the encoder's frames. A real fob can differ: in `IMPORTS/KIA/KIA V6 N2.sub`
+bytes 1–3, 13 and 14 are 0 in the encoder's frames. A real fob can differ: in `IMPORTS/kia-hyundai/kia_v6_n2.sub`
 byte 0 is Fx ^ 1. The C reports every 144-bit frame; `crc_valid` carries its CRC check.
 
 `data` = part 1 (the C's saved Key); `counter` = the counter's low 16 bits; `extra` = Fx (bits 0–7), the
@@ -78,8 +78,8 @@ frame, as ProtoPirate's encoder transmits from them.
 C oracle: 500 random frames (random Fx and 16/32-bit counters) — uploads identical pulse for pulse; the
 decoder reports the C's 500 frames (key, serial, button, 32-bit counter, Fx). The second (38-pair) message
 is below the decoder's 601-pair preamble gate in both. Recordings: the RAW captures
-`IMPORTS/KIA/more/kia_v6.sub`, `kia_v6_DXL_2_10.sub`, `kia_v6_KD_2_10.sub` and `IMPORTS/HYUNDAI/more/Tucson2.sub`
-decode as Kia V6; the key files `IMPORTS/HYUNDAI/HYU V6_test.sub` and `IMPORTS/KIA/KIA V6 N2.sub` decrypt with a
+`IMPORTS/kia-hyundai/more/kia_v6.sub`, `kia_v6_DXL_2_10.sub`, `kia_v6_KD_2_10.sub` and `IMPORTS/kia-hyundai/more/tucson2.sub`
+decode as Kia V6; the key files `IMPORTS/kia-hyundai/hyu_v6_test.sub` and `IMPORTS/kia-hyundai/kia_v6_n2.sub` decrypt with a
 valid CRC, and saved by KAT in ProtoPirate's layout they reload with the same parts 2 and 3.
 
 ## Keystore

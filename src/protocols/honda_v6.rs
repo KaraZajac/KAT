@@ -1,6 +1,6 @@
 //! Honda V6: Honda / Acura remotes that send one 64-bit encrypted block, Miller-coded, twice.
 //!
-//! **KAT's own decoder**, worked out from the captures in IMPORTS (`honda/more/` and `honda/Honda_V1_Ferrari_10_10.sub`: an OEM fob at
+//! **KAT's own decoder**, worked out from the captures in IMPORTS (`honda/more/` and `honda/honda_v1_ferrari_10_10.sub`: an OEM fob at
 //! 433.92 MHz, an OEM fob at 313.85 MHz, a KeyDIY clone and one more aftermarket remote). The name
 //! is FoxFW's: its `honda_v6.c` reads the same signal on its "313" path, but as "trits" (it packs
 //! the pulse widths 800 / 1200 / 1600 µs two bits each, see below) and so gets a different "serial"
@@ -467,7 +467,7 @@ mod tests {
         pulses.iter().map(|p| p.duration_us).collect()
     }
 
-    /// Blocks seen in `honda/more/HondaH1_OEM2_300lck.sub` (one ends in a 1, one in a 0).
+    /// Blocks seen in `honda/more/hondah1_oem2_300lck.sub` (one ends in a 1, one in a 0).
     const ENDS_IN_ONE: u64 = 0x49788F639E3A8795;
     const ENDS_IN_ZERO: u64 = 0xF2C044AB25033F92;
 

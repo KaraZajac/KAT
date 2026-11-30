@@ -317,7 +317,7 @@ fn unexplained(c: &Comparison) -> usize {
 /// fixed bits is the 4-bit checksum.
 #[test]
 fn kia_v1_presses_show_their_counter_and_button() {
-    let Some((mut protocols, captures)) = imported("KIA/KiaV1_5cl_5op.sub") else { return };
+    let Some((mut protocols, captures)) = imported("kia-hyundai/kiav1_5cl_5op.sub") else { return };
     assert_eq!(captures.len(), 10);
     let sides = sides_of(&mut protocols, &picks(&captures), Grouping::Button, &[]);
     assert_eq!(sides.iter().map(|s| (s.label, s.comparison.bits)).collect::<Vec<_>>(), [("decoded data", 57), ("bits as sent", 234)]);
@@ -335,7 +335,7 @@ fn kia_v1_presses_show_their_counter_and_button() {
 #[test]
 fn kia_v3_presses_show_their_button_beside_the_encrypted_part() {
     let _keystore = crate::protocols::keeloq_common::KEYSTORE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let Some((mut protocols, captures)) = imported("KIA/Kia3_5cl_5op_5tr.sub") else { return };
+    let Some((mut protocols, captures)) = imported("kia-hyundai/kia3_5cl_5op_5tr.sub") else { return };
     assert_eq!(captures.len(), 15);
     let sides = sides_of(&mut protocols, &picks(&captures), Grouping::Button, &[]);
     assert_eq!(sides.iter().map(|s| (s.label, s.comparison.bits)).collect::<Vec<_>>(), [("decoded data", 64), ("bits as sent", 68)]);
@@ -354,7 +354,7 @@ fn kia_v3_presses_show_their_button_beside_the_encrypted_part() {
 /// data does.
 #[test]
 fn suzuki_v0_rows_of_ragged_lengths_show_their_counter_and_button() {
-    let Some((mut protocols, captures)) = imported("SUZUKI/Suzuki_v0_kd.sub") else { return };
+    let Some((mut protocols, captures)) = imported("suzuki/suzuki_v0_kd.sub") else { return };
     assert_eq!(captures.len(), 15);
     let sides = sides_of(&mut protocols, &picks(&captures), Grouping::Button, &[]);
     assert_eq!(sides.iter().map(|s| s.label).collect::<Vec<_>>(), ["decoded data", "bits as sent"]);

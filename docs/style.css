@@ -396,6 +396,17 @@ kbd {
 .table-find input::placeholder { color: var(--ink-3); }
 .table-find input:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
 .table-find output { font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-find:has(.chips) { flex-wrap: wrap; row-gap: 0.5rem; }
+.table-find .chips { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.table-find .chips button {
+  font: inherit; font-size: 0.76rem; line-height: 1.4;
+  padding: 0.2rem 0.65rem; border-radius: 999px; cursor: pointer;
+  color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule);
+}
+.table-find .chips button:hover { color: var(--link); border-color: var(--link); }
+.table-find .chips button[aria-pressed="true"] { color: var(--paper); background: var(--ink-2); border-color: var(--ink-2); }
+.table-find .chips button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.prose table.data td.car { white-space: nowrap; }
 .prose details.more { margin: -0.7rem 0 1.5rem; font-family: var(--sans); }
 .prose details.more summary { cursor: pointer; color: var(--link); font-size: 0.84rem; padding: 0.3rem 0; }
 .prose details.more summary:hover { color: var(--link-hover); }

@@ -13,7 +13,7 @@ Kia smart keys of about 2017 to 2022 (a Niro, a K7 and a Sportage QL in the reco
 Manchester burst** with the press counter and the button in the clear and a 40-bit code that changes with every
 press. No checksum is known and the cipher is not known: **decode and display only**.
 
-The decoder was worked out from three recordings in `IMPORTS/KIA/more/` (2026-11, 433.92 MHz, Flipper preset
+The decoder was worked out from three recordings in `IMPORTS/kia-hyundai/more/` (2026-11, 433.92 MHz, Flipper preset
 FM476, ten presses each). Before it, FoxFW's Ford V3 took one clipped burst of two of the files for a frame of its
 own (both frames are 104 bits long).
 

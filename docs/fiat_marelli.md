@@ -24,7 +24,7 @@ captures"; Load, Save and Send stay so that saved MARELLI files still open and t
 
 KAT's captures show the same. Run on its own over all 256 test captures, Flipper-ARF's decoder reads 6 frames
 in 3 files, and every one is a frame that KAT, ProtoPirate, doctor-firmware and FoxFW read as Fiat V1
-(`IMPORTS/FIAT/Fiat Panda.sub`, `IMPORTS/OPEL/Opel Vectra 2008.sub`) or Ford V3 (the 2022 Ford Escape),
+(`IMPORTS/fiat/fiat_panda.sub`, `IMPORTS/opel/2008_opel_vectra.sub`) or Ford V3 (the 2022 Ford Escape),
 read two bits early. On the Opel Vectra its serial `0x1A3D7494` is Fiat V1's UID `0x468F5D25` shifted left
 by two, and its counter is not the remote's. So KAT registers MARELLI only so that its key files resolve:
 its decoder never reports a frame.

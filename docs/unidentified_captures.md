@@ -33,11 +33,11 @@ the remote's filing. Of the 553 recordings in the library, KAT reads
 
 ### Vauxhall Zafira 2008
 
-`OPEL/2008_vauxhall_zafira_sri_lock.sub` and `OPEL/2008_vauxhall_zafira_sri_unlock.sub`, 433.92 MHz, recorded
+`opel/2008_vauxhall_zafira_sri_lock.sub` and `opel/2008_vauxhall_zafira_sri_unlock.sub`, 433.92 MHz, recorded
 with AM650; 15 presses
 in each, sent in by a tester. KAT reads nothing from them, and neither does FoxFW's [Opel V0](opel_v0.md),
 whose description of its signal fits these recordings (below). The same remote recorded with FM476
-(`OPEL/2008_vauxhall_zafira_sri_lock_fm476.sub`, four presses, and `..._unlock_fm476.sub`, three) shows
+(`opel/2008_vauxhall_zafira_sri_lock_fm476.sub`, four presses, and `..._unlock_fm476.sub`, three) shows
 nothing more (below).
 
 - **What the recording holds.** Through a press the carrier stays on, and all there is in it are dips of
@@ -91,7 +91,7 @@ been tried now.
 
 ### BYD Atto 3 2022
 
-`BYD/BYD Atto 3 2022 unlock.sub` (0.92 s) and `boot.sub` (0.29 s), 433.92 MHz. The preset is "Custom", and the
+`byd/2022_byd_atto_3_unlock.sub` (0.92 s) and `boot.sub` (0.29 s), 433.92 MHz. The preset is "Custom", and the
 lines that would give its register values (modulation, deviation, bandwidth) are not in the files. The sender
 reports a Hitag2 fob, FSK, Manchester.
 
@@ -163,7 +163,7 @@ receiver's centre only for those few milliseconds: the key sends off frequency, 
 > the button is bits 49–52 (`0010` lock, `0100` unlock), the code that changes is 128 bits, and
 > bytes 29–31 are `1010`, a CRC-16 (polynomial `0x1021`) and `11`.
 
-`Toyota + Lexus/Lexus UX 250 2021 lock.sub` and `unlock.sub`, 433.66 MHz, recorded with 2FSK
+`toyota/2021_lexus_ux_250_lock.sub` and `unlock.sub`, 433.66 MHz, recorded with 2FSK
 Dev476: differential Manchester, 348.4 µs per half bit, four 256-bit frames back to back a press.
 As sent (without the XOR), the ID bytes read `CA C4 E8 F2` or their complement `35 3B 17 0D`,
 depending on the bits before them: what FoxFW's [Lexus V0](lexus_v0.md) calls its complement
@@ -174,8 +174,8 @@ signature.
 > KAT's own [Volvo S40](volvo_s40.md) decoder reads this recording, now that the rule of its frame is known
 > (below). No reference reads it.
 
-`VOLVO/Volvo S40 1999 unlock.sub`, 433.92 MHz, recorded with AM650: **two presses**, 2.26 s apart, of the button
-the file name calls unlock. The air format is Chrysler V0's, as in `chrysler/Chrysler PT Cruiser 2006 *.sub`:
+`volvo/1999_volvo_s40_unlock.sub`, 433.92 MHz, recorded with AM650: **two presses**, 2.26 s apart, of the button
+the file name calls unlock. The air format is Chrysler V0's, as in `stellantis-us/2006_chrysler_pt_cruiser_*.sub`:
 
 - 24 preamble pairs (HIGH 300 µs, LOW 3.7 ms), then a short HIGH and a 15.9 ms gap;
 - PWM bits of 4 ms each: HIGH 300 µs = 0, HIGH 600 µs = 1;
@@ -199,7 +199,7 @@ the [Volvo S40](volvo_s40.md) page has the frame, what is not known, and the rec
 > FoxFW's **VAG Polo** decoder reads these captures (see [vag_polo.md](vag_polo.md)); KAT ports it. The
 > analysis below is the owner's own, from before that port, and stays for the wire-level detail.
 
-`VAG/VW Polo 5 2017 *.sub` (lock 1–3, unlock 1–3, five presses of each), 434.42 MHz, recorded with
+`vag/2017_vw_polo_5_*.sub` (lock 1–3, unlock 1–3, five presses of each), 434.42 MHz, recorded with
 AM270. Before VAG Polo, PSA read one junk frame in `unlock2.sub` (`737AD61FFFFFFFFF…`, no valid fields), as it
 does in ProtoPirate and Flipper-ARF; the Polo frames now come first.
 
@@ -224,7 +224,7 @@ there:
 Apart from `0x9FC8`, nothing stays the same between presses, so any serial is inside the encrypted
 part.
 
-- `VAG/more/VAG_032.sub`, a VAG Type 4 key file saved with `Bit: 0`, is read as 80 bits since KAT checks that its
+- `vag/more/vag_032.sub`, a VAG Type 4 key file saved with `Bit: 0`, is read as 80 bits since KAT checks that its
   frame decrypts to the file's own serial, button and counter ([VAG](vag.md)). Every reference's loader refuses it.
 
 ## Recordings that hold no data
@@ -241,8 +241,8 @@ lengths and spacings were measured on the recordings. The presets are those of [
 
 ### BYD Sealion, Seal 2025 and one unnamed BYD
 
-`BYD/BYD Sealion lock x4.sub`, `BYD/BYD Sealion unlock x3.sub` (433.889 MHz, AM650); `BYD/BYD apertura.sub`
-(433.92 MHz, AM650); `BYD/BYD Seal 2025 lock x5.sub`, `BYD/BYD Seal 2025 unlock x5.sub` (433.075 MHz, AM650). The
+`byd/byd_sealion_lock_x4.sub`, `byd/byd_sealion_unlock_x3.sub` (433.889 MHz, AM650); `byd/byd_apertura.sub`
+(433.92 MHz, AM650); `byd/2025_byd_seal_lock_x5.sub`, `byd/2025_byd_seal_unlock_x5.sub` (433.075 MHz, AM650). The
 Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 - **Key.** No FCC ID: BYD sells no cars in the USA. Whether these are one kind of key is not known.
@@ -259,7 +259,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2021 Ford Escape
 
-`FORD/21_ford_escape.sub` (312.00 MHz; a custom 2-FSK preset with "Honda1"'s registers: ±15.87 kHz, 15.37 kBaud).
+`ford/2021_ford_escape.sub` (312.00 MHz; a custom 2-FSK preset with "Honda1"'s registers: ±15.87 kHz, 15.37 kBaud).
 
 - **Key.** M3N-A2C931423 (Continental; catalogue). One channel, 314.95 MHz. A button press is six ASK frames of
   51.0 ms, 100 ms apart, Manchester with pulses of 0.2425 and 0.4775 ms (test report p.6, p.11). Its replies to the
@@ -267,13 +267,13 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 - **Recording.** Receiver noise from start to end. 312.00 MHz is 2.95 MHz from the key, and an FSK preset does not
   demodulate on-off keying.
 - **Record with.** `AM650` at 315.00 MHz. The 2022 Escape recording made that way
-  (`FORD/22_ford_escape_u2_l2_t2_p2.sub`, 314.98 MHz) reads.
+  (`ford/2022_ford_escape_u2_l2_t2_p2.sub`, 314.98 MHz) reads.
 - **Decoder.** [Ford V3](ford_v3.md), US path. It reads the 2022 Escape, whose key is the same FCC ID in the
   catalogue, and its 240/480 µs timing is the filed one. Near certain.
 
 ### 2025 Ford Bronco
 
-`FORD/25_ford_bronco_u2_l2_rs2_p2.sub` (433.42 MHz, AM650).
+`ford/2025_ford_bronco_u2_l2_rs2_p2.sub` (433.42 MHz, AM650).
 
 - **Key.** M3N-A3C108397 (Continental; frequency and timing). The filing calls it the "MY21 Ford PK CGEA 1.3 ...
   434MHz PASE fob" (operational description p.1). The catalogue lists only the 314.95 MHz M3N-A2C931423 for the
@@ -292,7 +292,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2019 Genesis G90
 
-`genesis/19_genesis_g90_l2_u2_t2_p2.sub` (433.92 MHz, AM270).
+`kia-hyundai/2019_genesis_g90_l2_u2_t2_p2.sub` (433.92 MHz, AM270).
 
 - **Key.** SY5HIFGE04 (Continental Korea; a seller listing, and timing). Other sellers list TQ8-FOB-4F16 for
   "G70 / G90", but its label reads "IK" (the G70) and its three 43.5 ms bursts do not fit.
@@ -306,7 +306,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2024 Genesis GV80
 
-`genesis/24_genesis_gv80_hatch.sub`, `_lock.sub`, `_remote_start.sub`, `_unlock.sub` (433.92 MHz, AM650).
+`kia-hyundai/2024_genesis_gv80_hatch.sub`, `_lock.sub`, `_remote_start.sub`, `_unlock.sub` (433.92 MHz, AM650).
 
 - **Key.** TQ8-FOB-4F35 (Hyundai Mobis; seller listings for the 2021–24 GV80, and timing). Sellers also list the
   facelift keys TQ8-FOB-4F75M44 and 4F75U44 for 2024–25; their bursts (23 ms, 140 ms apart) do not fit.
@@ -322,9 +322,9 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2017 Honda Pilot, 2018 Honda Civic, 2022–24 Honda CR-V, 2024 Honda HR-V and 2022 Acura RDX
 
-`honda/17_honda_pilot_lllluuuuaaattt.sub` (434.177 MHz, AM650); `honda/18_honda_civic_ll_uu_rs_t_rs_t_pp.sub`
-(433.657 MHz, AM270); `honda/24_honda_crv.sub` (434.177 MHz, AM650); `honda/more/2022-2024_Honda_CR-V_433.66_FM476.sub`
-(433.657 MHz, FM476); `honda/24_honda_hrv_l2_rs_t_p_ul2.sub` (434.177 MHz, AM650); `acura/22_acura_rdx_l_ul_t_p_l_ul.sub`
+`honda/2017_honda_pilot_lllluuuuaaattt.sub` (434.177 MHz, AM650); `honda/2018_honda_civic_ll_uu_rs_t_rs_t_pp.sub`
+(433.657 MHz, AM270); `honda/2024_honda_crv.sub` (434.177 MHz, AM650); `honda/more/2022_2024_honda_cr_v_433_66_fm476.sub`
+(433.657 MHz, FM476); `honda/2024_honda_hrv_l2_rs_t_p_ul2.sub` (434.177 MHz, AM650); `honda/2022_acura_rdx_l_ul_t_p_l_ul.sub`
 (433.657 MHz, AM650). The two empty CR-V files are under [Files with nothing in them](#files-with-nothing-in-them).
 
 - **Key.** Continental two-channel keys.
@@ -344,7 +344,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 - **Record with.** "Honda1", which is proven on these keys. Record at 433.66 MHz, then again at 434.18 MHz: Read RAW
   does not hop, so each recording holds half the bursts. Or an SDR centred on 433.92 MHz, which holds both channels.
 - **Decoder.** [Honda V5](honda_v5.md).
-  - It reads two "Honda1" recordings of a Honda Continental key (`honda/Lock_honda.sub`, `honda/Unlock_honda.sub`)
+  - It reads two "Honda1" recordings of a Honda Continental key (`honda/lock_honda.sub`, `honda/unlock_honda.sub`)
     and a 2019 Civic EX's IQ recording (`honda/2019_honda_civic_ex_lock_x3_unlock_x2.sub`), whose key the catalogue
     also gives as KR5V2X. Near certain for the Pilot and Civic.
   - [Continental-KR5V2X](continental_kr5v2x.md) reads other recordings of KR5V2X keys.
@@ -353,7 +353,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2018 Honda Accord
 
-`honda/18_Honda_accord_l2_u2_rs2_t2_p2.sub` (433.92 MHz, AM650).
+`honda/2018_honda_accord_l2_u2_rs2_t2_p2.sub` (433.92 MHz, AM650).
 
 - **Key.** CWTWB1G0090 (Alps; seller listings, and the frequency and burst shape fit). The catalogue's KR5V1X works
   at 313.55 and 314.15 MHz.
@@ -368,7 +368,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2018 Hyundai Santa Fe
 
-`HYUNDAI/18_hyun_santafe_ll_uu_t_p.sub`, `HYUNDAI/18_hyunai_santa_fe_l2_u2_t2_p2.sub` (433.889 MHz, AM650).
+`kia-hyundai/2018_hyun_santafe_ll_uu_t_p.sub`, `kia-hyundai/2018_hyunai_santa_fe_l2_u2_t2_p2.sub` (433.889 MHz, AM650).
 
 - **Key.** SY5DMFNA433 (Continental Korea; catalogue and timing). The catalogue's other ID, SY5DMFNA04, is the
   315 MHz version of the same key. The manuals call it the "KH_DM_Fob" (DM is the Santa Fe's platform code).
@@ -383,7 +383,7 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2017 Hyundai Elantra
 
-`HYUNDAI/2017_Hyundai_Elantra_panic.sub` (433.92 MHz, AM650).
+`kia-hyundai/2017_hyundai_elantra_panic.sub` (433.92 MHz, AM650).
 
 - **Key.** CQOFD00120 (Denso Korea; catalogue and timing). The catalogue also lists SY5MDFNA433, but it sends one
   0.460 s block, which does not fit.
@@ -397,8 +397,8 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2024 Kia Sorento, 2025 Kia Carnival and 2025 Hyundai Sonata
 
-`KIA/24_kia_sorento_l2_u2_rs2_p2.sub` (433.889 MHz, AM270); `KIA/25_kia_carnval_l2_u2_t2_p2_rs2_lr2_rr2.sub`
-(433.889 MHz, AM650); `HYUNDAI/25_hyundai_sonata_l2_u2_rs2_p2.sub` (433.92 MHz, AM270).
+`kia-hyundai/2024_kia_sorento_l2_u2_rs2_p2.sub` (433.889 MHz, AM270); `kia-hyundai/2025_kia_carnval_l2_u2_t2_p2_rs2_lr2_rr2.sub`
+(433.889 MHz, AM650); `kia-hyundai/2025_hyundai_sonata_l2_u2_rs2_p2.sub` (433.92 MHz, AM270).
 
 - **Key.** Hyundai Mobis keys of 2022–23: TQ8-FOB-4F81M44 for the Sorento and Carnival, TQ8-FOB-4F89U44 or 4F61M43
   for the Sonata (seller listings, and timing). The catalogue's tie of the 2024 Sorento to SY5MQ4FGE05 is wrong.
@@ -419,9 +419,9 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
 
 ### 2019–2023 Kia Sorento, Sportage, Soul and Carnival
 
-`KIA/23_kia_sorento_l2_ul2_t2_p2.sub` (433.92 MHz, AM650); `KIA/23_kia_sportage_l2_u2_t2_p2.sub` (433.889 MHz,
-AM270); `KIA/more/2019-2022_KIA_Soul_433.92_FM.sub`, `KIA/more/2020-2022_Kia_Sorento_433.92_FM.sub`,
-`KIA/more/2023__Kia_Soul_433.92_FM.sub`, `KIA/more/Kia_Carnival_433.92_FM.sub` (433.92 MHz, FM476).
+`kia-hyundai/2023_kia_sorento_l2_ul2_t2_p2.sub` (433.92 MHz, AM650); `kia-hyundai/2023_kia_sportage_l2_u2_t2_p2.sub` (433.889 MHz,
+AM270); `kia-hyundai/more/2019_2022_kia_soul_433_92_fm.sub`, `kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub`,
+`kia-hyundai/more/2023_kia_soul_433_92_fm.sub`, `kia-hyundai/more/kia_carnival_433_92_fm.sub` (433.92 MHz, FM476).
 
 - **Key.** Continental Korea smart keys and flip keys, FCC IDs beginning SY5: SY5MQ4AFGE04, SY5MQ4FGE05,
   SY5MQ4FGE07, SY5SKFGE04, SY5SKRGE03, SY5SKRGE04, SY5KA4FGE06 (catalogue and timing). Which one each car has is
@@ -443,7 +443,7 @@ AM270); `KIA/more/2019-2022_KIA_Soul_433.92_FM.sub`, `KIA/more/2020-2022_Kia_Sor
 
 ### Lamborghini (model and year not known)
 
-`Lamborghini/Lambo_Lock.sub`, `Lamborghini/Lambo_Trunk.sub`, `Lamborghini/Lambo_Unlock.sub` (315.00 MHz, AM650).
+`vag/lambo_lock.sub`, `vag/lambo_trunk.sub`, `vag/lambo_unlock.sub` (315.00 MHz, AM650).
 
 - **Key.** Not known. Sellers give one FCC ID for a Lamborghini, MYT8Z0837231, listed for the Gallardo; the filing
   itself names Audi. It is an ASK key: 1.8 kBaud Manchester, one 250.76 ms word per press (test report p.4–5).
@@ -455,7 +455,7 @@ AM270); `KIA/more/2019-2022_KIA_Soul_433.92_FM.sub`, `KIA/more/2020-2022_Kia_Sor
 
 ### 2012–2021 Maserati Levante
 
-`MASERATI/more/2012-2021_maserati_levante_lock_possibly_damaged.sub`, `..._unlock_possibly_damaged.sub`,
+`fiat/more/2012_2021_maserati_levante_lock_possibly_damaged.sub`, `..._unlock_possibly_damaged.sub`,
 `..._trunk_possibly_damaged.sub` (433.92 MHz, AM650), sent in by a key specialist, who notes that the key may be
 damaged.
 
@@ -463,14 +463,14 @@ damaged.
 - **Recording.** 1.5 to 1.6 s each, 44 to 58 pulses: single pulses of about 0.5 ms, up to 138 ms apart, and no
   carrier. Nothing from the key reached the receiver: it did not send, or it sent on another frequency.
 - **Record with.** Done: the specialist recorded a 2016–2021 Levante key again with `AM650` at 433.92 MHz
-  (`MASERATI/more/2016-2021_maserati_levante_{lock,unlock,trunk}.sub`, 32 presses), and KAT reads every press.
+  (`fiat/more/2016_2021_maserati_levante_{lock,unlock,trunk}.sub`, 32 presses), and KAT reads every press.
   Whether it is the key of these three files is not known.
 - **Decoder.** [Fiat V2](fiat_v2.md), as the specialist said: the new recordings carry the HiTag2 remotes' frame
   with its XOR check, as the Ghibli's do.
 
 ### 2025 Mazda CX-50
 
-`Mazda/25mazda_cx50_ll_uu_tt_pp_x2.sub` (314.98 MHz, AM270).
+`mazda/25mazda_cx50_ll_uu_tt_pp_x2.sub` (314.98 MHz, AM270).
 
 - **Key.** WAZSKE11D01 (Mitsubishi Electric; catalogue, which lists the CX-30, CX-50, CX-90 and MX-5 of 2019–26).
   - 314.93 MHz, a wide FSK: 20 dB bandwidth 192 kHz, tones roughly 115–145 kHz apart (read from the plot).
@@ -483,20 +483,20 @@ damaged.
 
 ### 2007 Mazda RX-8 (433 MHz key)
 
-`Mazda/Rx8_2007_10x_alarm.sub`, `_lock.sub`, `_trunk.sub`, `_unlock.sub` (433.889 MHz, AM650).
+`mazda/2007_rx8_10x_alarm.sub`, `_lock.sub`, `_trunk.sub`, `_unlock.sub` (433.889 MHz, AM650).
 
 - **Key.** No FCC ID: a 433.9 MHz key, from a European or Australian car. The US RX-8's key is another radio:
   KPU41788 (Visteon), 313.85 MHz, 314 ms a press, modulation not stated (report p.9).
 - **Recording.** One unbroken carrier of about 344 ms per press (329–395 ms). Carrier only, so the key is most probably
   FSK (not documented).
-- **Record with.** `FM476` at 433.92 MHz, which reads a Visteon Mazda fob (`Mazda/more/Mazda_Visteon_TS.sub`).
+- **Record with.** `FM476` at 433.92 MHz, which reads a Visteon Mazda fob (`mazda/more/mazda_visteon_ts.sub`).
   Untested on this key.
 - **Decoder.** [Mazda V0](mazda_v0.md) or [Mazda Siemens](mazda_siemens.md), perhaps: they read that Visteon fob.
   Not known.
 
 ### 2024 Mercedes-Benz GLE 350
 
-`mercedes/24_merc_gle350_luluttlulu.sub` (314.35 MHz, AM650); `mercedes/24_Merc_gle350_lulu.sub` (434.075 MHz, AM650).
+`mercedes/2024_merc_gle350_luluttlulu.sub` (314.35 MHz, AM650); `mercedes/2024_merc_gle350_lulu.sub` (434.075 MHz, AM650).
 
 - **Key.** NBGDM3 (Hella) or IYZ-MS2 (Marquardt); seller listings, low certainty.
   - Both: three channels at 314.00, 314.45 and 314.90 MHz, FSK.
@@ -514,7 +514,7 @@ damaged.
 
 ### 1999 Mercedes-Benz S 430 (W220)
 
-`mercedes/Mercedes W220 S430 1999 315.sub` (315.00 MHz, AM650).
+`mercedes/1999_mercedes_w220_s430_315.sub` (315.00 MHz, AM650).
 
 - **Key.** IYZ3312 (Marquardt). A guess from seller listings for Mercedes keys of 1997–2014; the filing itself names
   the W 203.
@@ -529,8 +529,8 @@ damaged.
 
 ### 2018 Nissan Rogue and 2021 Nissan Versa
 
-`nissan/18_nissan_rogue_rs2_l2_u2_t2_p2.sub`, `nissan/18_nisssan_rogue_rs3_l3_u3_t3_p3.sub` (433.92 MHz, AM650);
-`nissan/21_nissan_versa_l2_u2_t2_p2.sub` (433.657 MHz, AM650).
+`nissan/2018_nissan_rogue_rs2_l2_u2_t2_p2.sub`, `nissan/2018_nisssan_rogue_rs3_l3_u3_t3_p3.sub` (433.92 MHz, AM650);
+`nissan/2021_nissan_versa_l2_u2_t2_p2.sub` (433.657 MHz, AM650).
 
 - **Key.** KR5S180144106 for the Rogue and KR5TXN1 for the Versa (Continental; catalogue and timing, within 1 ms).
   - 433.92 MHz. A 40.1 ms burst, then 113 ms after it a 43.5 ms burst in three parts, then 8.4–9 ms bursts every
@@ -542,8 +542,8 @@ damaged.
 
 ### 2021–2022 Nissan Frontier
 
-`nissan/22_nissan_frontier_lock.sub`, `nissan/22_nissan_frotier_unlock.sub` (433.92 MHz, AM650);
-`nissan/Nissan_frontier_lock_2time.sub`, `nissan/Nissan_frotier_unlock_4.sub` (434.177 MHz, AM650; no year).
+`nissan/2022_nissan_frontier_lock.sub`, `nissan/2022_nissan_frotier_unlock.sub` (433.92 MHz, AM650);
+`nissan/nissan_frontier_lock_2time.sub`, `nissan/nissan_frotier_unlock_4.sub` (434.177 MHz, AM650; no year).
 
 - **Key.** KR5TXN7 (Continental; catalogue and timing).
   - 433.92 MHz. Four bursts of 32.9 ms and one of 18.4 ms, 103.2 ms apart, 431.2 ms in all. "Additional telegrams"
@@ -556,7 +556,7 @@ damaged.
 
 ### Nissan Skyline (model and year not known)
 
-`Skyline/Skyline_close_US.sub`, `Skyline/Skyline_open_US.sub` (314.98 MHz, AM650); the same files are in `nissan/`.
+`nissan/skyline_close_us.sub`, `nissan/skyline_open_us.sub` (314.98 MHz, AM650); the same files are in `nissan/`.
 
 - **Key.** Not known (guess). KR55WK48903 (Siemens VDO) covers the "Nissan D-Plateform i-key": a US version at
   315 MHz and a Japanese one at 314.85 MHz. Its manual gives FSK, ±25 kHz, 2 kBd, Manchester (p.4); no burst timing.
@@ -567,7 +567,7 @@ damaged.
 
 ### 2005 Renault Megane Scenic
 
-`RENAULT/Renault Megane Scenic 2005 lock.sub`, `... trunk.sub`, `... unlock.sub` (433.075 MHz, AM650).
+`renault/2005_renault_megane_scenic_lock.sub`, `... trunk.sub`, `... unlock.sub` (433.075 MHz, AM650).
 
 - **Key.** No FCC ID: Renault sells no cars in the USA. No document for this key's frequency or modulation; European
   keys of the period use 433.92 MHz.
@@ -581,7 +581,7 @@ damaged.
 
 ### 2020 Subaru Outback
 
-`SUBARU/20_subaru_outback_ll_tt_ulul_pp.sub` (433.657 MHz, AM650).
+`subaru/2020_subaru_outback_ll_tt_ulul_pp.sub` (433.657 MHz, AM650).
 
 - **Key.** HYQ14AHK (Denso smart key; catalogue and timing). The catalogue's other ID, the CWTB1G077 remote-head key,
   sends 0.195 s, which does not fit.
@@ -595,7 +595,7 @@ damaged.
 
 ### 2016–2023 Toyota and Lexus
 
-`Toyota + Lexus/18_toyota_tacoma_l2_ul2_p2.sub`, `19_lexus_is_sk_l_u_t_p.sub`, `19_toyota_camry_hv_ul2_l2_t2_p2.sub`
+`toyota/2018_toyota_tacoma_l2_ul2_p2.sub`, `19_lexus_is_sk_l_u_t_p.sub`, `19_toyota_camry_hv_ul2_l2_t2_p2.sub`
 (312.10 MHz); `2017 Lexus NX200t_312.sub`, `23_toyota_tacoma_l2_u2_p2.sub` (312.00 MHz); `2017 Lexus NX200t_314.sub`,
 `21_lexus_is300_lluulluut.sub`, `23_toyota_rav4_l2_ul2_t2_p2.sub` (314.35 MHz); `21_toyota_tacoma_l_u.sub`
 (315.00 MHz); all AM650; `19_toyota_camry_l2_u2_t2_p2.sub` (312.00 MHz, AM270). `Toyota_Lexus NX200t_2017_312.sub`
@@ -633,7 +633,7 @@ and `_314.sub` repeat the two NX200t recordings.
 
 ### 2024 Volkswagen Atlas
 
-`VAG/24_vw_atlas_l2_t2_ul2.sub` (433.42 MHz, AM650).
+`vag/2024_vw_atlas_l2_t2_ul2.sub` (433.42 MHz, AM650).
 
 - **Key.** NBGFS1901S (Hella; seller listings for the 2022–26 Atlas, and frequency). The catalogue's KR5FS14 is a
   434.42 MHz ASK key (test report p.6). The 2020 Atlas that KAT reads was recorded at 314.98 MHz, so it has yet
@@ -650,9 +650,9 @@ and `_314.sub` repeat the two NX200t recordings.
 
 ### Files with nothing in them
 
-- `FIAT/Fiat type 0 N2.sub`: 176 bytes, all zero. The recording was lost (a failed copy or card write).
-- `KIA/Kia0_orig.sub`: three header lines and no samples; no frequency or preset.
-- `honda/24_hoda_crv_l2_u2_rs_t_p.sub` and `honda/24_honda_crv_l2_u2_rs_t_p.sub` (the same file twice): a header
+- `fiat/fiat_type_0_n2.sub`: 176 bytes, all zero. The recording was lost (a failed copy or card write).
+- `kia-hyundai/kia0_orig.sub`: three header lines and no samples; no frequency or preset.
+- `honda/2024_honda_crv_l2_u2_rs_t_p.sub` and `honda/2024_honda_crv_l2_u2_rs_t_p.sub` (the same file twice): a header
   (433.22 MHz, AM650) and no samples. 433.22 MHz is also 440 kHz below the key's nearer channel. Record as in the
   Honda section.
 
@@ -691,9 +691,9 @@ Neither the Fiat file nor the Kia file says which car it is from.
 
 ## Key files
 
-- `VAG/more/32 Audi V1.sub` (88 bits) and `MISC/more/36 Audiovox PRO.sub` (25 bits): their `Key` (and `Hop`) are all
+- `vag/more/32_audi_v1.sub` (88 bits) and `misc/more/36_audiovox_pro.sub` (25 bits): their `Key` (and `Hop`) are all
   zeros, the empty form a firmware writes when a key is made by hand. There is nothing to read.
-- `VAG/more/audi_v1.sub` (64 bits): the key `12 34 56 78 9A BC DE F0`, serial 74565 (0x12345), button 1, counter 7:
+- `vag/more/audi_v1.sub` (64 bits): the key `12 34 56 78 9A BC DE F0`, serial 74565 (0x12345), button 1, counter 7:
   a test pattern, not a recording. FoxFW's Audi V1 frames are Fiat V1's ([Audi V1](audi_v1.md)).
 
 ## Not added

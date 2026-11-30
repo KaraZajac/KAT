@@ -18,7 +18,7 @@
 //!
 //! **FoxFW's "sync word" is a fob's id.** The C takes the first 32 bits for a constant,
 //! `0x1E4C11A7`, searches the collected bits for it and says the frame has no per-fob serial.
-//! IMPORTS has two fobs (`MITSUBISHI/`): `KeyFob1_*` (six captures, 109 presses read) sends that
+//! IMPORTS has two fobs (`mitsubishi/`): `keyfob1_*` (six captures, 109 presses read) sends that
 //! word, and is by its counts the fob FoxFW's decoder was written from ("6 captures / 111
 //! presses" in the C's header); `Mitsh_*` (four captures, 60 presses) sends `0x1260F206` there,
 //! with the same fix byte, the same three button codes and a counter that goes up by one from the
@@ -96,7 +96,7 @@ const FIX_INVARIANT: u8 = 0xE0;
 const MIN_PREAMBLE_BITS: usize = 7;
 
 /// The 32-bit word FoxFW takes for a sync: the id of the fob its decoder was written from
-/// (`IMPORTS/MITSUBISHI/more/KeyFob1_*`).
+/// (`IMPORTS/mitsubishi/more/keyfob1_*`).
 #[cfg(test)]
 const SYNC: u32 = 0x1E4C_11A7;
 
@@ -352,7 +352,7 @@ mod tests {
         pulses.iter().filter_map(|p| d.feed(p.level, p.duration_us)).collect()
     }
 
-    /// Frames of the fob in IMPORTS (`MITSUBISHI/`), first press of the lock, unlock and trunk
+    /// Frames of the fob in IMPORTS (`mitsubishi/`), first press of the lock, unlock and trunk
     /// captures: (first 64 bits, hop, button, counter).
     const FOB_ID: u32 = 0x1260_F206;
     const FOB: &[(u64, u64, u8, u16)] = &[

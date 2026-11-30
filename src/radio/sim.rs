@@ -261,7 +261,7 @@ fn case(path: &str, proto: &'static str) -> Case {
 }
 
 fn kia_v5() -> Case {
-    case("IMPORTS/KIA/KIA V5 N1 RAW.sub", "Kia V5")
+    case("IMPORTS/kia-hyundai/kia_v5_x20.sub", "Kia V5")
 }
 /// Honda Static: no IMPORTS capture holds a frame of it, so the fields come from the one decode
 /// `Lock_honda.sub` gave until Honda Static's bit-reversed pass checked the checksum (a Honda V5
@@ -282,13 +282,13 @@ fn honda_static() -> Case {
     Case { proto: "Honda Static", freq: 433_657_070, truth, serial: 0xB7823A8 }
 }
 fn kia_v3() -> Case {
-    case("IMPORTS/KIA/KIA V3 N1 RAW.sub", "Kia V3")
+    case("IMPORTS/kia-hyundai/kia3_5cl_5op_5tr.sub", "Kia V3")
 }
 fn ford_v0() -> Case {
-    case("IMPORTS/FORD/2008_Focus_Lock.sub", "Ford V0")
+    case("IMPORTS/ford/2008_focus_lock.sub", "Ford V0")
 }
 fn kia_v1() -> Case {
-    case("IMPORTS/KIA/KIA V1 N1 RAW.sub", "Kia V1")
+    case("IMPORTS/kia-hyundai/kiav1_5cl_5op.sub", "Kia V1")
 }
 
 fn decodes_as(pairs: &[LevelDuration], c: &Case) -> bool {
@@ -481,7 +481,7 @@ fn burst_names(bursts: &[Burst], freq: u32) -> Vec<(String, DecodedSignal)> {
 #[test]
 fn short_pulses_between_long_lows_survive() {
     crate::protocols::keys::load_keystore_from_embedded();
-    let (freq, raw) = import_sub_raw(Path::new("IMPORTS/chrysler/Chrysler PT Cruiser 2006 close.sub")).unwrap();
+    let (freq, raw) = import_sub_raw(Path::new("IMPORTS/stellantis-us/2006_chrysler_pt_cruiser_close.sub")).unwrap();
     // The file's frames, split at its silences (≥ 50 ms).
     let mut frames: Vec<Vec<LevelDuration>> = vec![Vec::new()];
     for p in &raw {
@@ -511,7 +511,7 @@ fn short_pulses_between_long_lows_survive() {
 #[test]
 fn held_fob_frames_across_the_cut_decode() {
     crate::protocols::keys::load_keystore_from_embedded();
-    let (freq, raw) = import_sub_raw(Path::new("IMPORTS/KIA/KIA V1 N1 RAW.sub")).unwrap();
+    let (freq, raw) = import_sub_raw(Path::new("IMPORTS/kia-hyundai/kiav1_5cl_5op.sub")).unwrap();
     let truth: Vec<LevelDuration> = raw.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
     let spec = Spec { fs: 250_000.0, tune: 0.0, ..Spec::live(Modu::Ook, 10e3, 25.0) };
     let iq = synth(&truth, &spec, &mut seed(5));
@@ -991,16 +991,16 @@ fn imports_real_timings_decode() {
         return;
     }
     for (rel, n) in [
-        ("KIA/KIA V1 N1 RAW.sub", 1),
-        ("FORD/2008_Focus_Lock.sub", 1),
-        ("GROUPE PSA/PSA_523_536.sub", 1),
-        ("VAG/VAG_2.sub", 1),
-        ("KIA/KIA V5 N1 RAW.sub", 1),
-        ("KIA/KIA V3 N1 RAW.sub", 1),
-        ("honda/Lock_honda.sub", 1),
-        ("SUZUKI/Suzuki_v0_kd.sub", 1),
+        ("kia-hyundai/kiav1_5cl_5op.sub", 1),
+        ("ford/2008_focus_lock.sub", 1),
+        ("psa/psa_523_536.sub", 1),
+        ("vag/vag_2.sub", 1),
+        ("kia-hyundai/kia_v5_x20.sub", 1),
+        ("kia-hyundai/kia3_5cl_5op_5tr.sub", 1),
+        ("honda/lock_honda.sub", 1),
+        ("suzuki/suzuki_v0_kd.sub", 1),
         // 2-FSK with the recording's skew (one tone's pulses 120 µs short, the other's long)
-        ("Toyota + Lexus/Lexus UX 250 2021 lock.sub", 2),
+        ("toyota/2021_lexus_ux_250_lock.sub", 2),
     ] {
         let (expected, got) = real_timings(rel, 10.0, 1_000_000.0, n, true);
         assert!(same_decodes(&expected, &got), "{rel}:\nexpected {expected:#?}\ngot {got:#?}");
@@ -1659,12 +1659,12 @@ fn sweep_stage_costs() {
     println!("pipeline (noise) {:.1} ns/sample, {nb} bursts", per(t));
 }
 
-/// Debug helper for real-timing misses: `KAT_FILE="KIA/KIA V1 N1 RAW.sub" cargo test --release
+/// Debug helper for real-timing misses: `KAT_FILE="kia-hyundai/kiav1_5cl_5op.sub" cargo test --release
 /// sweep_debug_imports -- --ignored --nocapture` shows, per golden decode, what the pipeline made of it.
 #[test]
 #[ignore]
 fn sweep_debug_imports() {
-    let rel = std::env::var("KAT_FILE").unwrap_or_else(|_| "KIA/KIA V1 N1 RAW.sub".to_string());
+    let rel = std::env::var("KAT_FILE").unwrap_or_else(|_| "kia-hyundai/kiav1_5cl_5op.sub".to_string());
     let snr: f64 = std::env::var("KAT_SNR").ok().and_then(|s| s.parse().ok()).unwrap_or(10.0);
     crate::protocols::keys::load_keystore_from_embedded();
     let path = Path::new("IMPORTS").join(&rel);

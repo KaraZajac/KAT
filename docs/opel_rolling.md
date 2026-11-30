@@ -12,7 +12,7 @@ layout: default
 An old two-button Opel remote key: lock and unlock on one rubber pad, a red LED beside it. The board is printed
 `19.10.00 433MHz` and `E 02648808` on the button side and `28 5442 01` on the battery side (a CR2032).
 433.89 MHz, on-off keying. Worked out from four recordings of one remote that a tester sent in
-(`IMPORTS/OPEL/opel_two_button_remote_*.sub` and two files in `IMPORTS/OPEL/more/`): about 620 presses, 399 of
+(`IMPORTS/opel/opel_two_button_remote_*.sub` and two files in `IMPORTS/opel/more/`): about 620 presses, 399 of
 them read.
 
 Which car the remote belongs to is not known, and the board's numbers match no part found so far. The

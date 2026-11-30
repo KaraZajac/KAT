@@ -446,7 +446,7 @@ mod tests {
 
     #[test]
     fn unlock_honda_sub_is_honda_v5() {
-        let Some(frames) = decode_file("IMPORTS/honda/Unlock_honda.sub") else { return };
+        let Some(frames) = decode_file("IMPORTS/honda/unlock_honda.sub") else { return };
         assert_eq!(frames.len(), 17);
         assert!(frames.iter().all(|f| f.crc_valid && f.data_count_bit == STD_BITS));
         assert!(frames.iter().all(|f| f.serial == Some(0xB53E_FF72) && f.button == Some(0x22)));
@@ -459,7 +459,7 @@ mod tests {
 
     #[test]
     fn lock_honda_sub_is_honda_v5() {
-        let Some(frames) = decode_file("IMPORTS/honda/Lock_honda.sub") else { return };
+        let Some(frames) = decode_file("IMPORTS/honda/lock_honda.sub") else { return };
         assert_eq!(frames.len(), 23);
         assert!(frames.iter().all(|f| f.crc_valid && f.data_count_bit == STD_BITS));
         assert!(frames.iter().all(|f| f.serial == Some(0xB53E_FF72) && f.button == Some(0x21)));

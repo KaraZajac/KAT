@@ -106,13 +106,13 @@ saved as a key file.
 
 ## Validation
 
-- `IMPORTS/FORD/{0000_Ford_ts_x4, 16_ford_escape_rs2_l2_u2_t2_p2, 2008_Focus_Lock, 2008_Focus_Trunk,
-  2008_Focus_Unlock, 3_unlock_ford, Ford Mondeo}.sub` all decode with `crc_valid=true`, one serial per fob
+- `IMPORTS/ford/{0000_ford_ts_x4, 2016_ford_escape_rs2_l2_u2_t2_p2, 2008_focus_lock, 2008_focus_trunk,
+  2008_focus_unlock, 3_unlock_ford, ford_mondeo}.sub` all decode with `crc_valid=true`, one serial per fob
   (0x43C024F8, 0xFCA7C7BF, 0x4306BE50 for the three Focus files, 0x48189F19, 0x54BF55F4), the buttons named
   in the file names and a counter that increments per press (`decodes_real_captures`). KAT reproduces every
   frame the compiled ProtoPirate, Flipper-ARF and doctor-firmware decoders report on these files; the extra
   KAT frames all pass the CRC (the wider te_delta, see Timing).
-- KAT also reads one all-zero frame (see CRC / gating) in `IMPORTS/FIAT/more/Unstable_Fiat_v1_3.sub`, a
+- KAT also reads one all-zero frame (see CRC / gating) in `IMPORTS/fiat/more/unstable_fiat_v1_3.sub`, a
   Fiat V1 recording in which none of the ProtoPirate, doctor-firmware, Flipper-ARF and FoxFW decoders
   reports a Ford V0 frame.
 - Encoding a genuine press reproduces the fob's genuine NEXT press (counter + 1, same file) exactly: key1,

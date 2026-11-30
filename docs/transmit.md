@@ -116,35 +116,35 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Protocol | RF | Presets | FSK deviation | Sources | Notes |
 |----------|----|---------|---------------|---------|-------|
 | Kia V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "V0 [FM476 315/433]", PP flag FM, catalog FM default; ARF flags AM + FM | IMPORTS `KIA/HYU V0` key files were received with FM476 |
-| Suzuki V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | Kia V0 frame type (PP `kia_v0.c`) | IMPORTS `SUZUKI/Suzuki_v0_kd.sub` was recorded with FM476 |
+| Suzuki V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | Kia V0 frame type (PP `kia_v0.c`) | IMPORTS `suzuki/suzuki_v0_kd.sub` was recorded with FM476 |
 | Honda V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | Kia V0 frame type (PP `kia_v0.c`) | |
 | Kia V2 | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "V2 [FM476 315/433]" and README (FM table); PP flag AM and catalog AM default; ARF flag AM; doctor "AM" | The references disagree; both IMPORTS Kia V2 key files (`HYU V2 N1.sub`, `HYU V2_random_habar.sub`) were received with FM476. KAT ≤ 1.4 said AM. |
 | Kia V3/V4 | FM | FM476 | ±47.61 kHz | PP help "V3/V4 [FM476]", PP flag FM; ARF flag FM | IMPORTS `Kia3_…`, `Kia4_…`, `KIA V3/V4 N1 RAW` recorded with FM476 |
 | Kia V5 | FM | FM476 | ±47.61 kHz | PP help "V5 [FM476]", PP flag FM; ARF flag FM | IMPORTS `KIA V5 N1/N2 RAW`, `KIA_V5_x20` recorded with FM476 |
 | Kia V6 | FM | FM476 | ±47.61 kHz | PP help "V6 [FM476]", PP flag FM; ARF flag FM | IMPORTS Kia V6 key files received with FM476 |
 | Kia V7 | FM | FM476 | ±47.61 kHz | PP help "V7 [FM476]", PP flag FM; ARF flag FM | |
-| Kia Mobis | FM | FM476 | ±47.61 kHz | KAT's own decoder; the three recordings in IMPORTS (`KIA/more/`: Niro, K7, Sportage QL) were received with FM476. The FCC filing of the K7's remote, `TQ8-FOB-4F34`, has the lower tone 40.5 kHz under 433.92 MHz; those of `TQ8-FOB-4F17` to `-4F26` show the two tones 80 kHz apart (±40 kHz) | decode only |
-| Kia Denso | FM | FM476 | ±47.61 kHz | KAT's own decoder; both recordings in IMPORTS (`KIA/more/`: EV6, a late-model Kia) were received with FM476. The FCC filings of `CQOFD00790`, `CQOFD01340`, `CQOFN01050` show the two tones 60 kHz apart (±30 kHz) | decode only |
-| Kia Forte | FM | FM476 | ±47.61 kHz | KAT's own decoder; the one recording in IMPORTS (`KIA/more/Forte_315mhz_FM.sub`) was received with FM476 | decode only; the remote's deviation is not known |
-| Lexus UX | FM | FM476 | ±47.61 kHz | KAT's own decoder; both recordings in IMPORTS (`Toyota + Lexus/Lexus UX 250 2021 lock.sub`, `unlock.sub`) were received with FM476. The FCC filing of the US key the catalogues give for the car, `HYQ14FBZ`, says FSK (F1D) with a −20 dB bandwidth of 37 kHz | decode only; the key's deviation is not known |
+| Kia Mobis | FM | FM476 | ±47.61 kHz | KAT's own decoder; the three recordings in IMPORTS (`kia-hyundai/more/`: Niro, K7, Sportage QL) were received with FM476. The FCC filing of the K7's remote, `TQ8-FOB-4F34`, has the lower tone 40.5 kHz under 433.92 MHz; those of `TQ8-FOB-4F17` to `-4F26` show the two tones 80 kHz apart (±40 kHz) | decode only |
+| Kia Denso | FM | FM476 | ±47.61 kHz | KAT's own decoder; both recordings in IMPORTS (`kia-hyundai/more/`: EV6, a late-model Kia) were received with FM476. The FCC filings of `CQOFD00790`, `CQOFD01340`, `CQOFN01050` show the two tones 60 kHz apart (±30 kHz) | decode only |
+| Kia Forte | FM | FM476 | ±47.61 kHz | KAT's own decoder; the one recording in IMPORTS (`kia-hyundai/more/forte_315mhz_fm.sub`) was received with FM476 | decode only; the remote's deviation is not known |
+| Lexus UX | FM | FM476 | ±47.61 kHz | KAT's own decoder; both recordings in IMPORTS (`toyota/2021_lexus_ux_250_lock.sub`, `unlock.sub`) were received with FM476. The FCC filing of the US key the catalogues give for the car, `HYQ14FBZ`, says FSK (F1D) with a −20 dB bandwidth of 37 kHz | decode only; the key's deviation is not known |
 | Mitsubishi V0 | FM | FM476 | ±47.61 kHz | PP help "Mitsubishi V0 [FM476]"; ARF `mitsubishi_v0.c` flag FM | both the 61-bit (Kia V0 type) and 96-bit formats |
 | Ford V1 | FM | F4 | ±14.28 kHz | PP help "V1 [F4 315/433]", catalog FM F4; ARF flag FM | |
 | Ford V2 | FM | F4 | ±14.28 kHz | PP help "V2 [F4 434]", catalog FM F4; ARF flag FM | |
 | Ford V3 | AM/FM | AM650 + F4 | ±14.28 kHz | PP help "V3 [AM650+F4 434]", PP flags AM + FM, catalog FM F4; ARF flags AM + FM | |
-| Honda V5 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW flag AM (decode only: no TX); `honda/Lock_honda.sub` / `Unlock_honda.sub` were received with Honda1 | KAT declares AM/FM for the real FSK captures |
-| Mitsubishi V1 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `mitsubishi_v1.c` flags AM + FM; both fobs in IMPORTS (`MITSUBISHI/`) are 2-FSK, received with FM476 and with a custom 2-FSK preset | KAT's own encoder (FoxFW has none): the captured frame again, in the fob's press |
+| Honda V5 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW flag AM (decode only: no TX); `honda/lock_honda.sub` / `Unlock_honda.sub` were received with Honda1 | KAT declares AM/FM for the real FSK captures |
+| Mitsubishi V1 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `mitsubishi_v1.c` flags AM + FM; both fobs in IMPORTS (`mitsubishi/`) are 2-FSK, received with FM476 and with a custom 2-FSK preset | KAT's own encoder (FoxFW has none): the captured frame again, in the fob's press |
 | Honda Static | FM | Honda1 | ±15.87 kHz | PP help "Static [Honda1 315/433]", catalog FM Honda1; ARF flag FM | IMPORTS `honda/*_honda.sub` were recorded with exactly Honda1's registers |
 | Honda V2 | FM | F4 | ±14.28 kHz | PP help "V2 [F4 315/433]", catalog FM F4; ARF flag FM | formerly "Land Rover V0" |
 | HondaV2&V3 | FM | FM476 | ±47.61 kHz | FoxFW `honda_v2_v3.c` header ("Modulation: 2-FSK (FuriHalSubGhzPreset2FSKDev476Async)", flag FM) | decode only (the C's encoder is an SD plugin, not ported): Replay only |
-| Honda V6 | FM | FM476 | ±47.61 kHz | KAT's own decoder (the name is FoxFW's); every recording in IMPORTS (`honda/more/HondaH1_*`, `Honda_313_*`, `Honda_V1_kd_*`) was received with FM476 | KAT's own encoder: the captured block again, in the fob's frame |
+| Honda V6 | FM | FM476 | ±47.61 kHz | KAT's own decoder (the name is FoxFW's); every recording in IMPORTS (`honda/more/hondah1_*`, `honda_313_*`, `honda_v1_kd_*`) was received with FM476 | KAT's own encoder: the captured block again, in the fob's frame |
 | Honda V9 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW `honda_v9.c` flags AM + FM; Manchester te 63/126 µs, as the IMPORTS `honda/*_honda.sub` recorded with Honda1 | decode only; no recording of V9 itself, Honda1 by its timing |
 | Honda V10 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `honda_v10.c` flags AM + FM ("native 2-FSK") | decode only; no recording, deviation unknown → FM476 |
 | Scher-Khan | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "Scher-Khan [FM 315/433]", PP flag FM, catalog FM default; ARF flags FM + AM | no named FM preset → FM476 |
 | PSA | AM/FM | AM650 + F3 | ±31.74 kHz | PP help "[AM650+F3]", PP flags AM + FM, catalog by modulation; ARF flags AM + FM | IMPORTS `GROUPE PSA` captures are OOK |
 | Mazda V0 | AM/FM | AM650 + F2 | ±19.04 kHz | PP help "Mazda V0 [AM650+F2 315/433]", PP flags AM + FM; ARF flag FM | F2 from doctor-firmware's `setting_user.example` (PP's README: "FM (F2?)") |
 | Mazda Siemens | FM | FM476 | ±47.61 kHz | ARF `mazda_siemens.c` flag FM | no named preset → FM476 |
-| Mazda V1 | AM/FM | AM650 + FM476 | ±47.61 kHz | FoxFW `mazda_v1.c` flag AM (decode only: no TX); the IMPORTS `Mazda/` recordings of real fobs were received with FM476 | KAT declares AM/FM for the real FSK captures; KAT's own encoder: the captured frame again, in Mazda V2's upload |
-| Mazda V2 | AM/FM | AM650 + FM476 | ±47.61 kHz | ARF `mazda_v2.c` flags AM + FM; doctor "AM/FM" | no named FM preset → FM476; the IMPORTS `Mazda/` recordings were received with FM476 |
+| Mazda V1 | AM/FM | AM650 + FM476 | ±47.61 kHz | FoxFW `mazda_v1.c` flag AM (decode only: no TX); the IMPORTS `mazda/` recordings of real fobs were received with FM476 | KAT declares AM/FM for the real FSK captures; KAT's own encoder: the captured frame again, in Mazda V2's upload |
+| Mazda V2 | AM/FM | AM650 + FM476 | ±47.61 kHz | ARF `mazda_v2.c` flags AM + FM; doctor "AM/FM" | no named FM preset → FM476; the IMPORTS `mazda/` recordings were received with FM476 |
 | Mercedes V0 | FM | FM20K | ±12.70 kHz | ARF / doctor `mercedes_v0.c` flag FM (433 MHz); doctor's built-in "mercedes" preset (`subghz_device_cc1101_preset_mercedes_async_regs`, registered as FM20K) | |
 | Mercedes V1 | FM | FM20K | ±12.70 kHz | ARF / doctor `mercedes_v1.c` flag FM (433 MHz); doctor's "mercedes" preset | FM20K's 20 kBaud matches V1's 50 µs chips |
 | Fiat V1 | AM/FM | AM650 + FM476 | ±47.61 kHz | PP flags AM; ARF `fiat_v1.c` and doctor `hitag2.c` flag AM + FM | no named FM preset → FM476; every capture so far is AM |

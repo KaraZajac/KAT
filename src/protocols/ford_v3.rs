@@ -37,7 +37,7 @@
 //!
 //! **KAT deviation (US gate), from real-capture evidence.** The C additionally requires raw[5]
 //! bit 7 and accepts only buttons 1/2. The genuine 2022 Ford Escape capture
-//! `IMPORTS/FORD/22_ford_escape_u2_l2_t2_p2.sub` (315 MHz) carries raw[5] = 0x08 in every frame and
+//! `IMPORTS/ford/2022_ford_escape_u2_l2_t2_p2.sub` (315 MHz) carries raw[5] = 0x08 in every frame and
 //! uses 0x07/0x06 for Trunk/Panic, so the C rejects all of it. With the flag check dropped and the
 //! two buttons added it decodes as one fob: serial 0x4E2464E4 in every frame, the counter rising by
 //! one per press (0xEB0D → 0xEB16), and buttons 2,1,7,6 in exactly the order the file name records
@@ -51,7 +51,7 @@
 //! markers), and whenever the Fiat type byte is 0xFE its inverse 0x01 is a valid US button. Fiat
 //! V2 and this path finish on the same gap after the frame, Ford V3 comes first in the registry,
 //! and 28 of the 30 unlock frames came out as Ford V3 (3 of its 5 codes lost). Genuine US bursts
-//! (`IMPORTS/FORD/22_ford_escape*`) are exactly one frame: 208 or 209 cells, at most one unpaired
+//! (`IMPORTS/ford/2022_ford_escape*`) are exactly one frame: 208 or 209 cells, at most one unpaired
 //! cell after bit 104. KAT therefore rejects a US frame when a whole bit follows it in the burst;
 //! the Giulia bursts carry 16 more cells (Fiat V2's last byte) and decode as Fiat V2.
 //!
@@ -573,7 +573,7 @@ mod tests {
         out
     }
 
-    /// US air format (matches IMPORTS/FORD/22_ford_escape*): each bit b as half-bits (b, !b),
+    /// US air format (matches IMPORTS/ford/2022_ford_escape*): each bit b as half-bits (b, !b),
     /// framed by gaps.
     fn us_pulses(raw: &[u8; DATA_BYTES]) -> Vec<LevelDuration> {
         let mut cells = Vec::new();
@@ -768,7 +768,7 @@ mod tests {
         // (serial 43A88F90 in both captures, button byte 0x68 lock / 0x70 unlock). The decoder on
         // its own, reset after each frame as the registry resets it: in the registry these frames
         // list as LDV V0, which reads the whole frame (Ford V3's frames are held back there).
-        for (rel, count, b6) in [("LDV/LDV-T80_lock.sub", 4, 0x68u64), ("LDV/LDV-T80_unlock.sub", 3, 0x70)] {
+        for (rel, count, b6) in [("ldv/ldv_t80_lock.sub", 4, 0x68u64), ("ldv/ldv_t80_unlock.sub", 3, 0x70)] {
             let path = Path::new("IMPORTS").join(rel);
             if !path.exists() {
                 eprintln!("Skip: {:?} not found (run from crate root)", path);
@@ -799,7 +799,7 @@ mod tests {
     fn us_decodes_real_2022_escape_capture() {
         use crate::export::flipper::import_sub_raw;
         use crate::protocols::ProtocolRegistry;
-        let path = std::path::Path::new("IMPORTS/FORD/22_ford_escape_u2_l2_t2_p2.sub");
+        let path = std::path::Path::new("IMPORTS/ford/2022_ford_escape_u2_l2_t2_p2.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;
@@ -879,7 +879,7 @@ mod tests {
     #[ignore]
     fn oracle_vectors() {
         let dec = FordV3Decoder::new();
-        for (n, rel) in ["LDV/LDV-T80_lock.sub", "FORD/22_ford_escape_u2_l2_t2_p2.sub"].iter().enumerate() {
+        for (n, rel) in ["ldv/ldv_t80_lock.sub", "ford/2022_ford_escape_u2_l2_t2_p2.sub"].iter().enumerate() {
             let path = Path::new("IMPORTS").join(rel);
             let Ok((freq, raw_pairs)) = import_sub_raw(&path) else { continue };
             let pairs: Vec<LevelDuration> =

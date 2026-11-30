@@ -2,8 +2,8 @@
 //! filings; Cadillac, GMC and their sister makes, about 2004 to 2017): an 84-bit Manchester frame
 //! behind a long run of zeros — **decode and display only**.
 //!
-//! **KAT's own decoder**, worked out from two recordings (`IMPORTS/cadillac/more/`, a 2008-2012
-//! Cadillac CTS sent in by the user on 2026-11-16, and `IMPORTS/gmc/15_gmc_acadia_rs2_l2_u2_t2_p2.sub`).
+//! **KAT's own decoder**, worked out from two recordings (`IMPORTS/gm/more/`, a 2008-2012
+//! Cadillac CTS sent in by the user on 2026-11-16, and `IMPORTS/gm/2015_gmc_acadia_rs2_l2_u2_t2_p2.sub`).
 //! No reference reads the signal; it is neither Chevrolet V0 nor Opel V1, whose remotes run at the
 //! same speed. The name is KAT's.
 //!
@@ -206,8 +206,8 @@ mod tests {
     #[test]
     fn imports_recordings() {
         for (path, serial, frames, distinct) in [
-            ("IMPORTS/cadillac/more/2008-2012_Cadilla_CTS_315mhz_AM650.sub", 0xFA04, 25, 15),
-            ("IMPORTS/gmc/15_gmc_acadia_rs2_l2_u2_t2_p2.sub", 0x0178, 38, 29),
+            ("IMPORTS/gm/more/2008_2012_cadilla_cts_315mhz_am650.sub", 0xFA04, 25, 15),
+            ("IMPORTS/gm/2015_gmc_acadia_rs2_l2_u2_t2_p2.sub", 0x0178, 38, 29),
         ] {
             let path = std::path::Path::new(path);
             if !path.is_file() {

@@ -170,7 +170,7 @@ second-lowest place (`((key >> 32) & 0xF0) != 0x30`, no reason given); KAT keeps
 
 ## Validation
 
-- 22 recordings in `IMPORTS/` read as Renault V1 (1565 frames, 7 UIDs): 15 in `RENAULT/more/` (by their names a
+- 22 recordings in `IMPORTS/` read as Renault V1 (1565 frames, 7 UIDs): 15 in `renault/more/` (by their names a
   2010 Duster, a Kangoo, three remotes in `Renault_v1_PSA_A5_*`, one in `lock_*`, `unlock_*` and `trunk_*`) and 7
   in `nissan/more/`, named after a 2014 Nissan Almera's xHorse key. The three `PSA_A5` remotes are serial-derived-key
   remotes: the seed search recovers their seed (their counters read 16 bits wide), so KAT sends fresh frames for
@@ -190,7 +190,7 @@ second-lowest place (`((key >> 32) & 0xF0) != 0x30`, no reason given); KAT keeps
   type-B bursts, and the frames are identical. Behind Fiat V1's header (above) this decoder reports
   nothing, also when run on its own. Up to 1.12.0 it reported every such frame and relied on Fiat V1's
   cells, earlier in the registry, to name it first, so a frame the cells missed was listed as Renault V1
-  (`IMPORTS/OPEL/Opel Vectra 2008.sub`: one press of six; all six are Fiat V1 now, as in
+  (`IMPORTS/opel/2008_opel_vectra.sub`: one press of six; all six are Fiat V1 now, as in
   doctor-firmware's merged decoder). On 262 real RAW files (IMPORTS as of 1.13.0, before the recordings
   above, the Flipper unit-test folders, rtl_433's recordings) no frame was Renault V1, in KAT as in
   doctor-firmware's C; ProtoPirate's C lists all six Opel presses as Renault V1 as well.

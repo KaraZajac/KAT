@@ -80,8 +80,8 @@ the full search on two presses made with a known key and gets a key that reprodu
 ## Validation
 
 - Three frames in two recordings decode as Hitag2, the same three in FoxFW's C, and none is a Hitag2 RKE remote's:
-  two in `OPEL/more/opel_two_button_remote_unlock_x300.sub`, with two different UIDs, in stretches where no press of
-  that [Opel Rolling](opel_rolling.md) remote is read, and one in `RENAULT/more/Renault_Duster_2010_KD_300ulk.sub`,
+  two in `opel/more/opel_two_button_remote_unlock_x300.sub`, with two different UIDs, in stretches where no press of
+  that [Opel Rolling](opel_rolling.md) remote is read, and one in `renault/more/2010_renault_duster_kd_300ulk.sub`,
   a [Renault V1](renault_v1.md) remote's recording, with UID `FFFFFFFE` and keystream `FFFFFFFE`. The one older
   corpus file in the same family (an Opel Vectra) is read by KAT's Fiat V1 and by the older "Hitag-2" decoder of
   FoxFW, never by this one.

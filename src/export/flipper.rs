@@ -445,13 +445,13 @@ mod tests {
                     continue;
                 }
                 let Ok(sub) = import_sub(&path) else { continue }; // key files have no RAW_Data
-                // `SUBARU/Subaru Forester 2012 AU.sub` lost its header (it starts mid-RAW_Data); it
+                // `subaru/2012_subaru_forester_au.sub` lost its header (it starts mid-RAW_Data); it
                 // still decodes, at the default 433.92 MHz, without a preset.
                 if sub.preset.is_none() && !std::fs::read_to_string(&path).unwrap().contains("Filetype:") {
                     continue;
                 }
                 let p = sub.preset.unwrap_or_else(|| panic!("{path:?}: no preset"));
-                // `BYD/*.sub` say "Custom" without the register lines: modulation unknown (the
+                // `byd/*.sub` say "Custom" without the register lines: modulation unknown (the
                 // decoders are then not gated by AM/FM).
                 if p.is_custom() && p.data.is_none() {
                     continue;
@@ -460,13 +460,14 @@ mod tests {
                 fsk += usize::from(m.is_fsk());
             }
         }
-        // 10 FM476 RAW captures (Kia V3/V4/V5, Suzuki V0, the undecoded Lexus UX 250 pair) + 3
+        // 7 FM476 RAW captures (Kia V3/V4/V5, Suzuki V0, the undecoded Lexus UX 250 pair; the
+        // library kept three Kia files twice, under two names, until 2026-11-30) + 3
         // with the Honda1 custom preset (two Honda Static, one Ford Escape) + the 7 FM476 captures
         // added 2026-11 (Mitsubishi 2, Mazda 2, Honda 3) + the 2019 Honda Civic EX (Honda1, made
         // from a PortaPack capture) + the 2008 Vauxhall Zafira's two FM476 recordings + the 6
         // Jaguar XJ captures (JLR keyless, a custom 2-FSK CC1101 preset); the 9 FM476 key files
         // have no RAW_Data. The captures in `<make>/more/` are not walked.
-        assert_eq!(fsk, 10 + 3 + 7 + 1 + 2 + 6);
+        assert_eq!(fsk, 7 + 3 + 7 + 1 + 2 + 6);
     }
 
     /// `.sub` export writes the capture's own preset back verbatim (stock name, or custom module +
@@ -606,7 +607,7 @@ mod tests {
     #[test]
     fn raw_capture_exports_as_key_file() {
         crate::protocols::keys::load_keystore_from_embedded();
-        let path = Path::new("IMPORTS/SUZUKI/Suzuki_v0_kd.sub");
+        let path = Path::new("IMPORTS/suzuki/suzuki_v0_kd.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;

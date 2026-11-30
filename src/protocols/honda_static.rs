@@ -15,7 +15,7 @@
 //!   such frames too, doctor-firmware's none. Every frame this decoder reports now has a valid
 //!   checksum.
 //! - Honda V5 frames (FoxFW `honda_v5.c`, same 63µs Manchester, 135 bits, CRC-8) passed the C's
-//!   unchecked fallback: `IMPORTS/honda/Lock_honda.sub` and `Unlock_honda.sub` (40 frames, 41
+//!   unchecked fallback: `IMPORTS/honda/lock_honda.sub` and `Unlock_honda.sub` (40 frames, 41
 //!   decodes) read as button 1 in both files, a counter of 0x56BE7F in 40 of 41 and a serial taking
 //!   three values within one file. Honda V5 reads them with a valid CRC-8, one serial, buttons
 //!   0x21 / 0x22 and a rising counter, so the registry puts Honda V5 first (see `honda_v5.rs`).

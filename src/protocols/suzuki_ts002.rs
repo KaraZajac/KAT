@@ -2,7 +2,7 @@
 //! "Calsonic Kansei Corp. TS002"; an NXP chip inside) — **decode and transmit**.
 //!
 //! **KAT's own decoder**, worked out from four recordings of one remote
-//! (`IMPORTS/SUZUKI/suzuki_ts002_*.sub` and `IMPORTS/SUZUKI/more/suzuki_ts002_*.sub`, 433.91 MHz,
+//! (`IMPORTS/suzuki/suzuki_ts002_*.sub` and `IMPORTS/suzuki/more/suzuki_ts002_*.sub`, 433.91 MHz,
 //! on-off keying, 230 presses). No reference reads the signal; the name is the marking on the case.
 //!
 //! **Air format**: pulse width in a cell of three units of 256.8 µs (440 units of a frame take
@@ -454,7 +454,7 @@ mod tests {
     /// The recordings: every press is read, four frames each, and the counter goes up by one.
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/SUZUKI");
+        let dir = std::path::Path::new("IMPORTS/suzuki");
         let file = dir.join("suzuki_ts002_unlock_lock_x10.sub");
         if !file.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");

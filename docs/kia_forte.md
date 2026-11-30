@@ -11,7 +11,7 @@ layout: default
 
 A 315 MHz Kia remote that sends an **88-bit Manchester frame four times a press**. The button is in the clear;
 five bytes change with every press. Worked out from one recording of one fob
-(`IMPORTS/KIA/more/Forte_315mhz_FM.sub`, 2026-11, Flipper preset FM476, ten presses, two buttons): **decode and
+(`IMPORTS/kia-hyundai/more/forte_315mhz_fm.sub`, 2026-11, Flipper preset FM476, ten presses, two buttons): **decode and
 display only**.
 
 ## Timing / modulation

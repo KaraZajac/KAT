@@ -20,7 +20,7 @@
 //! the header followed by seven zero bytes (serial 0, button 0, counter 0) checks: CRC 0. A square
 //! wave of short pulses is this decoder's preamble, and where one ends in a way that passes the
 //! sync, the constant bits behind it are that frame. The 99 ms wake-up of a Mitsubishi V1 fob
-//! (200 µs pulses) did it once in 80 presses (`IMPORTS/MITSUBISHI/more/Mitsh_btn3_x20_f3.sub`), and
+//! (200 µs pulses) did it once in 80 presses (`IMPORTS/mitsubishi/more/mitsh_btn3_x20_f3.sub`), and
 //! ProtoPirate, doctor-firmware, Flipper-ARF and FoxFW all list a "Kia V7" with key
 //! 4C00000000000000 there. KAT's decoder drops that key when it receives it (a key file with it
 //! still loads, as in the C).

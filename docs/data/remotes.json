@@ -61,8 +61,8 @@
    ],
    "cars": "Not known. The board's numbers match no part found so far. The two-button remote head of the Astra G and Zafira A of 1998 to 2005 is Bosch's RK 203 (Opel 93176615); a published write-up of a 2001 Astra's RK 203 describes another frame, so this remote is another unit or an earlier kind of that one. The transponder in the key head is the kind Opel keys of about 1998 to 2005 carry.",
    "recordings": [
-    "OPEL/opel_two_button_remote",
-    "OPEL/more/opel_two_button_remote"
+    "opel/opel_two_button_remote",
+    "opel/more/opel_two_button_remote"
    ],
    "photos": [
     {
@@ -155,8 +155,8 @@
    ],
    "cars": "Not known. Parts sellers list TS002 remotes for the Suzuki Swift, SX4, Grand Vitara and Splash of about 2005 to 2014.",
    "recordings": [
-    "SUZUKI/suzuki_ts002",
-    "SUZUKI/more/suzuki_ts002"
+    "suzuki/suzuki_ts002",
+    "suzuki/more/suzuki_ts002"
    ],
    "photos": [
     {
@@ -245,7 +245,7 @@
    ],
    "cars": "Not known. One seller's listing of a one-button Renault remote quotes this chip marking together with the reference `S108627BN0`; another gives `S108627BN0` as the number on the board of Renault's one-button 433 MHz transmitter `7700438342` and lists it for the Mégane 1, Espace 3, Safrane and Laguna 1 (its title also names the Clio, Kangoo, Trafic and Master). Sellers' lists, not Renault's.",
    "recordings": [
-    "RENAULT/renault_one_button_remote"
+    "renault/renault_one_button_remote"
    ],
    "photos": [
     {
@@ -326,7 +326,7 @@
    ],
    "cars": "Not known.",
    "recordings": [
-    "GROUPE PSA/Delphi_remote_"
+    "psa/delphi_remote_"
    ],
    "photos": [
     {
@@ -419,7 +419,7 @@
    ],
    "cars": "Not known beyond the make: the recorded key is a Citroën's. The NXP logo on its chip puts it at 2006 or later.",
    "recordings": [
-    "GROUPE PSA/citroen_two_button_valeo_key_"
+    "psa/citroen_two_button_valeo_key_"
    ],
    "photos": [
     {
@@ -516,8 +516,8 @@
   ],
   "cars": "A Volkswagen of roughly 1998–2005: the transmitter's `1J0` part number is of the Golf Mk4 / Bora / Jetta generation. The exact model year was not given with the recordings.",
   "recordings": [
-   "VAG/old_vw_remote_",
-   "VAG/more/old_vw_remote_"
+   "vag/old_vw_remote_",
+   "vag/more/old_vw_remote_"
   ],
   "photos": [
    {

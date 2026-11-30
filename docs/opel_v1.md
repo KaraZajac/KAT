@@ -84,7 +84,7 @@ version loads.
 ## Validation
 
 Verified with synthetic frames built from a test-only XTEA encipher. The one decode in IMPORTS is a chance hit: a
-frame of `IMPORTS/HOLDEN/Holden Barina 2016 AU.sub`, a GM-family recording that [Chevrolet V0](chevrolet_v0.md)
+frame of `IMPORTS/gm/2016_holden_barina_au.sub`, a GM-family recording that [Chevrolet V0](chevrolet_v0.md)
 reads, passes the 8-bit tail check, as one frame in 256 does (button 0x73, serial 4F2679; its button, burst and
 count are no fob's values). Flipper-ARF and doctor-firmware list it as well. Unit tests cover:
 

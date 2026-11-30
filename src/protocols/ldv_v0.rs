@@ -55,7 +55,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     presets: &[&AM650],
 };
 
-/// The buttons as the two LDV T80 recordings name them: `IMPORTS/LDV/LDV-T80_lock.sub` sends 2 in
+/// The buttons as the two LDV T80 recordings name them: `IMPORTS/ldv/ldv_t80_lock.sub` sends 2 in
 /// every press, `LDV-T80_unlock.sub` 1. FoxFW names none, and KAT's generic names (1 Lock, 2 Unlock)
 /// are the other way round.
 fn buttons(_name: &str, code: u8) -> Option<&'static str> {

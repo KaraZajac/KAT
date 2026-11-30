@@ -12,8 +12,8 @@ layout: default
 The two-button remote key Calsonic Kansei made for Suzuki: the back of the case says "Calsonic Kansei Corp.
 TS002"; the board is marked `C30451A5801002` and carries a 20-pin NXP chip (marked `1A58000`) and a 433.92 MHz
 SAW resonator. 433.91 MHz, on-off keying. Worked out from four recordings of one
-remote that a tester sent in, 230 presses in all (`IMPORTS/SUZUKI/suzuki_ts002_unlock_lock_x10.sub` and three
-files in `IMPORTS/SUZUKI/more/`). Which car the remote belongs to is not known; parts sellers list TS002 remotes
+remote that a tester sent in, 230 presses in all (`IMPORTS/suzuki/suzuki_ts002_unlock_lock_x10.sub` and three
+files in `IMPORTS/suzuki/more/`). Which car the remote belongs to is not known; parts sellers list TS002 remotes
 for the Suzuki Swift, SX4, Grand Vitara and Splash of about 2005 to 2014.
 
 **The code is not encrypted.** It is the remote's ID, rotated by a press counter and XORed with a few counter

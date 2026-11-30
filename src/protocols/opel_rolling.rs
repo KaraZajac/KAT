@@ -2,7 +2,7 @@
 //! beside it; the board is marked `28 5442 01`) — **decode and transmit**.
 //!
 //! **KAT's own decoder**, worked out from four recordings of one remote
-//! (`IMPORTS/OPEL/opel_two_button_remote_*.sub` and `IMPORTS/OPEL/more/opel_two_button_remote_*.sub`,
+//! (`IMPORTS/opel/opel_two_button_remote_*.sub` and `IMPORTS/opel/more/opel_two_button_remote_*.sub`,
 //! 433.89 MHz, on-off keying, 399 presses read). No reference reads the signal; the name is KAT's.
 //! Not [Opel V0](super::opel_v0) and not [Opel V1](super::opel_v1).
 //!
@@ -439,7 +439,7 @@ mod tests {
     /// of them read), then five presses of Unlock (four read).
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/OPEL");
+        let dir = std::path::Path::new("IMPORTS/opel");
         let file = dir.join("opel_two_button_remote_lock_held_x5_unlock_x5.sub");
         if !file.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");

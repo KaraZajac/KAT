@@ -31,7 +31,7 @@
 //! "Honda V10", Bit 96, Key, Serial, Btn, Cnt (24 bits), Flags, Status, Tail.
 //!
 //! **This is the Continental KR5V2X frame, read another way** (KAT deviation). On the capture in
-//! IMPORTS that passes this gate (`honda/more/HondaV2_3lck.sub`) the bytes read here are that frame's
+//! IMPORTS that passes this gate (`honda/more/hondav2_3lck.sub`) the bytes read here are that frame's
 //! bits inverted and taken one bit further on: its `08 83 60 10 00 22 BC` is this decoder's
 //! `7B BE 4F F7 FF EE A1` (`!(x >> 1)`). The Continental frame has a checksum over its 14 bytes and
 //! a plain sequence number, this reading has neither; and it reports on the pulse that ends the

@@ -309,8 +309,8 @@ mod tests {
         // The captures and key files of the firmwares' unit tests, and the IMPORTS captures with Fiat
         // V1 / V2 frames, where present.
         let roots = [
-            "IMPORTS/FIAT",
-            "IMPORTS/chrysler",
+            "IMPORTS/fiat",
+            "IMPORTS/stellantis-us",
             "REFERENCES/Flipper-ARF/applications/debug/unit_tests/resources/unit_tests/subghz",
             "REFERENCES/Momentum-Firmware/applications/debug/unit_tests/resources/unit_tests/subghz",
             "REFERENCES/RogueMaster/applications/debug/unit_tests/resources/unit_tests/subghz",

@@ -517,7 +517,7 @@ pub struct ProtocolRegistry {
 /// only these and the ports, not a decoder in the middle of another remote's frame. Ford V3's EU
 /// path takes any 104 Manchester bits at
 /// 240/480 µs behind 30 short pulses (the C checks nothing else), and an Xhorse Honda V0 remote
-/// sends exactly that kind of signal: on its recordings (`IMPORTS/honda/more/HondaV0_xHorse_*`)
+/// sends exactly that kind of signal: on its recordings (`IMPORTS/honda/more/hondav0_xhorse_*`)
 /// Ford V3 read noise frames inside the presses and its hits reset Honda V0 mid-frame.
 pub(crate) const HELD_LIKE_PORTS: &[&str] = &["Ford V3"];
 
@@ -1835,7 +1835,7 @@ mod tests {
 
     #[test]
     fn ford_v0_decodes_imports_ford_unlock_sub() {
-        let path = Path::new("IMPORTS/FORD/3_unlock_ford.sub");
+        let path = Path::new("IMPORTS/ford/3_unlock_ford.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -1862,7 +1862,7 @@ mod tests {
         // nothing in. Ford V3's frames are held back ([HELD_LIKE_PORTS]), so LDV V0, which reads
         // the whole frame and gates on its fixed fields, lists every press: in a stream, and from a
         // frame's stored pulses (a capture, a `.fob`) alike.
-        for file in ["IMPORTS/LDV/LDV-T80_lock.sub", "IMPORTS/LDV/LDV-T80_unlock.sub"] {
+        for file in ["IMPORTS/ldv/ldv_t80_lock.sub", "IMPORTS/ldv/ldv_t80_unlock.sub"] {
             let path = Path::new(file);
             if !path.exists() {
                 eprintln!("Skip: {:?} not found (run from crate root)", path);
@@ -1896,7 +1896,7 @@ mod tests {
         // V3's frames are held back now ([HELD_LIKE_PORTS]) and dropped where Honda V0 reads the
         // signal: Honda V0 lists 4 of those presses, and Nidec RKE the fifth (20trk's 0x6B, which
         // Honda V0 does not read; it shows the remote's serial, button and that counter).
-        for (file, honda) in [("HondaV0_xHorse_20lck.sub", 18), ("HondaV0_xHorse_20trk.sub", 17), ("HondaV0_xHorse_LUTP.sub", 3)] {
+        for (file, honda) in [("hondav0_xhorse_20lck.sub", 18), ("hondav0_xhorse_20trk.sub", 17), ("hondav0_xhorse_lutp.sub", 3)] {
             let path = Path::new("IMPORTS/honda/more").join(file);
             if !path.exists() {
                 eprintln!("Skip: {:?} not found (run from crate root)", path);
@@ -1924,7 +1924,7 @@ mod tests {
         // Genuine Honda keyfob capture (CC1101 custom preset). ProtoPirate's Honda Static misreads
         // it through its unchecked reverse path (KAT's misread it too until that path checked the
         // checksum); Honda V5 (CRC-8-checked) reads it (honda_v5.rs).
-        let path = Path::new("IMPORTS/honda/Unlock_honda.sub");
+        let path = Path::new("IMPORTS/honda/unlock_honda.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -1951,7 +1951,7 @@ mod tests {
         // KeeLoq decoder (toyota-old.c.bak, with its Tundra button whitelist) rejects. ARF then
         // replaced that decoder with the current toyota.c, which (like KAT's port) finds nothing
         // here; no IMPORTS capture contains the current Toyota format.
-        let path = Path::new("IMPORTS/Toyota + Lexus/19_toyota_camry_l2_u2_t2_p2.sub");
+        let path = Path::new("IMPORTS/toyota/2019_toyota_camry_l2_u2_t2_p2.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -1981,10 +1981,10 @@ mod tests {
         // reports the 8 frames of each file as FoxFW's C does (68 bits, tail 0xF, serial 0x7231804).
         crate::protocols::keys::load_keystore_from_embedded();
         for (file, key) in [
-            ("Toyota_Prius2006_lock.sub", 0x3F2E_5098_7231_804B_u64),
-            ("Toyota_Prius2006_unlock.sub", 0x29CD_45FF_7231_804E),
+            ("2006_toyota_prius_lock.sub", 0x3F2E_5098_7231_804B_u64),
+            ("2006_toyota_prius_unlock.sub", 0x29CD_45FF_7231_804E),
         ] {
-            let path = Path::new("IMPORTS/Toyota + Lexus").join(file);
+            let path = Path::new("IMPORTS/toyota").join(file);
             if !path.exists() {
                 eprintln!("Skip: {:?} not found (run from crate root)", path);
                 return;
@@ -2012,7 +2012,7 @@ mod tests {
         // XOR fob's frame (serial 0x99EB25, counter 0x039B) and, like the references, reports the
         // TEA fob's frame undecrypted — the "Recover key" action brute-forces it (serial 0x014590;
         // covered by psa.rs `brute_force_finds_the_tea_fob_like_protopirate`).
-        let path = Path::new("IMPORTS/GROUPE PSA/PSA_523_536.sub");
+        let path = Path::new("IMPORTS/psa/psa_523_536.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -2034,7 +2034,7 @@ mod tests {
         // The signal menu's "Recover key" path (minus the thread): decode the genuine capture, take
         // the undecrypted TEA frame, brute-force it with the public API, and transmit from the
         // recovered fields.
-        let path = Path::new("IMPORTS/GROUPE PSA/PSA_523_536.sub");
+        let path = Path::new("IMPORTS/psa/psa_523_536.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -2076,7 +2076,7 @@ mod tests {
         // PSA (and the retired PSA2) ride the same 250/500µs Manchester rate as several other
         // protocols; Flipper-ARF's psa.c even accepts 7 frames of these VAG captures on its loose
         // XOR-checksum path. PSA keeps ProtoPirate's 0xA sync gate, so it must NOT match them.
-        for rel in ["VAG/Test_55_unlock_and_55_lock_suran.sub", "VAG/Vw pasat B7.sub"] {
+        for rel in ["vag/test_55_unlock_and_55_lock_suran.sub", "vag/vw_pasat_b7.sub"] {
             let path = Path::new("IMPORTS").join(rel);
             if !path.exists() {
                 eprintln!("Skip: {:?} not found (run from crate root)", path);
@@ -2160,7 +2160,7 @@ mod tests {
 
     /// Diagnostic companion to `sweep_imports_decodes`: print every decode's fields for selected
     /// captures. `#[ignore]`d; run with e.g.
-    /// `KAT_DETAIL_FILES="FORD/3_unlock_ford.sub;LDV/LDV-T80_lock.sub" cargo test detail_decodes -- --ignored --nocapture`
+    /// `KAT_DETAIL_FILES="ford/3_unlock_ford.sub;ldv/ldv_t80_lock.sub" cargo test detail_decodes -- --ignored --nocapture`
     /// (paths relative to `IMPORTS/`, separated by `;`).
     #[test]
     #[ignore]
@@ -2313,7 +2313,7 @@ mod tests {
             let pairs = sub.pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
             streams.push((imports_rel(path), sub.frequency, sub.preset.as_ref().and_then(|p| p.rf()), pairs));
         }
-        let polo = streams.iter().find(|s| s.0 == "VAG/VW Polo 5 2017 unlock2.sub").cloned().expect("VW Polo capture");
+        let polo = streams.iter().find(|s| s.0 == "vag/2017_vw_polo_5_unlock2.sub").cloned().expect("VW Polo capture");
         let mut damaged: Vec<LevelDuration> = Vec::new();
         for (i, p) in polo.3.iter().enumerate().filter(|&(i, _)| i != 559) {
             assert!(i != 558 || (p.level, polo.3[560].level) == (true, true), "pulse 559 is a LOW between HIGHs");
@@ -2597,28 +2597,28 @@ mod tests {
         };
         // (file, display name, fields as in the golden file)
         let expected: &[(&str, &str, &str)] = &[
-            // = the RAW capture VAG/Vw_passat_b5_3bg.sub
-            ("VAG/Passat_b5_3bg.sub", "VAG", "data=C09EBD0792CA7FC3/80 extra=800000010204A72B sn=C21578B btn=2 cnt=2B06 crc=1 tx=1"),
+            // = the RAW capture vag/vw_passat_b5_3bg.sub
+            ("vag/passat_b5_3bg.sub", "VAG", "data=C09EBD0792CA7FC3/80 extra=800000010204A72B sn=C21578B btn=2 cnt=2B06 crc=1 tx=1"),
             // Same writer (`Key_2`, `Type: 7428` = 0x1D04 → Type 4): its sender's screenshot of a
             // later press shows "Ser:3BF8E083 Btn:10:OP Cnt:019C63". ProtoPirate and doctor only
             // read `Key2`, so they cannot decrypt this file.
-            ("VAG/Audi A3 2012 key.sub", "VAG", "data=C129194B7ABCFEC2/80 extra=8000000101032F1D sn=3BF8E083 btn=1 cnt=9C61 crc=1 tx=1"),
-            // = frame A03BF868… of the RAW capture FIAT/Fiat Bravo 2010 S.Croce 433.88 am650.sub
-            ("FIAT/Fiat type 0 N1.sub", "Fiat V0", "data=A03BF86854536200/71 sn=54536200 btn=3B cnt=F868 crc=0 tx=1"),
-            ("HYUNDAI/HYU V0 N1.sub", "Kia V0", "data=F739167BD75B2BD/61 sn=67BD75B btn=2 cnt=7391 crc=1 tx=1"),
-            ("HYUNDAI/HYU V0_great_konserva.sub", "Kia V0", "data=F6F4667BD75B2BF/61 sn=67BD75B btn=2 cnt=6F46 crc=1 tx=1"),
+            ("vag/2012_audi_a3_key.sub", "VAG", "data=C129194B7ABCFEC2/80 extra=8000000101032F1D sn=3BF8E083 btn=1 cnt=9C61 crc=1 tx=1"),
+            // = frame A03BF868… of the RAW capture fiat/2010_fiat_bravo_s_croce_433_88_am650.sub
+            ("fiat/fiat_type_0_n1.sub", "Fiat V0", "data=A03BF86854536200/71 sn=54536200 btn=3B cnt=F868 crc=0 tx=1"),
+            ("kia-hyundai/hyu_v0_n1.sub", "Kia V0", "data=F739167BD75B2BD/61 sn=67BD75B btn=2 cnt=7391 crc=1 tx=1"),
+            ("kia-hyundai/hyu_v0_great_konserva.sub", "Kia V0", "data=F6F4667BD75B2BF/61 sn=67BD75B btn=2 cnt=6F46 crc=1 tx=1"),
             // Flipper-ARF "KIA/HYU Vn" keys. KAT's transmission of each decodes in doctor-firmware's
             // decoders (C oracle) with the same serial and button and the counter + 1.
-            ("HYUNDAI/HYU V2 N1.sub", "Kia V2", "data=E18CC1429A2CE/53 sn=E18CC142 btn=9 cnt=CA2 crc=1 tx=1"),
-            ("HYUNDAI/HYU V2_random_habar.sub", "Kia V2", "data=E18CC1422E6B2/53 sn=E18CC142 btn=2 cnt=BE6 crc=1 tx=1"),
-            ("HYUNDAI/HYU V4 N1.sub", "Kia V4", "data=C3B1790C8FC0C864/68 extra=0 sn=61303F1 btn=2 cnt=BDE9 crc=1 tx=1"),
+            ("kia-hyundai/hyu_v2_n1.sub", "Kia V2", "data=E18CC1429A2CE/53 sn=E18CC142 btn=9 cnt=CA2 crc=1 tx=1"),
+            ("kia-hyundai/hyu_v2_random_habar.sub", "Kia V2", "data=E18CC1422E6B2/53 sn=E18CC142 btn=2 cnt=BE6 crc=1 tx=1"),
+            ("kia-hyundai/hyu_v4_n1.sub", "Kia V4", "data=C3B1790C8FC0C864/68 extra=0 sn=61303F1 btn=2 cnt=BDE9 crc=1 tx=1"),
             // Kia V5: the files' `CRC: 3` matches neither CRC of the key (ARF shows it as failed too).
-            ("HYUNDAI/test_new_kia_hyu.sub", "Kia V5", "data=7AA31142AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3B54 crc=0 tx=1"),
-            ("KIA/KIA V5 N3.sub", "Kia V5", "data=4CD2BB72AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3C12 crc=0 tx=1"),
+            ("kia-hyundai/test_new_kia_hyu.sub", "Kia V5", "data=7AA31142AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3B54 crc=0 tx=1"),
+            ("kia-hyundai/kia_v5_n3.sub", "Kia V5", "data=4CD2BB72AF951B84/67 extra=3 sn=1D8A9F5 btn=2 cnt=3C12 crc=0 tx=1"),
             // Kia V6: 144-bit frames (Key, Key_2, Key_3); KAT keeps the 16 low counter bits
             // (C106C04B in the second file).
-            ("HYUNDAI/HYU V6_test.sub", "Kia V6", "data=ED028AE751F0ECAE/144 extra=D2 sn=1AD9C3 btn=1 cnt=2012 crc=1 tx=1"),
-            ("KIA/KIA V6 N2.sub", "Kia V6", "data=DA07827EFCA4EA82/144 extra=1C106A7 sn=109DA7 btn=B cnt=C04B crc=1 tx=1"),
+            ("kia-hyundai/hyu_v6_test.sub", "Kia V6", "data=ED028AE751F0ECAE/144 extra=D2 sn=1AD9C3 btn=1 cnt=2012 crc=1 tx=1"),
+            ("kia-hyundai/kia_v6_n2.sub", "Kia V6", "data=DA07827EFCA4EA82/144 extra=1C106A7 sn=109DA7 btn=B cnt=C04B crc=1 tx=1"),
         ];
         let reg = ProtocolRegistry::new();
         let mut found = Vec::new();

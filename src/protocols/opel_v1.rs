@@ -632,7 +632,7 @@ mod tests {
                      XteaKey: 52 6F 62 65 72 74 42 4F 53 43 48 34 38 33 33 31\nDisp: Opel V1 - Unknown\nBurst: 130\n";
         let d = dec.from_flipper_key(&FlipperKey::parse(foxfw).unwrap()).unwrap();
         assert_eq!((d.data, d.data_count_bit, d.serial, d.button, d.counter), (0x1279_33CB_4527_6D80, 93, Some(0x4F_2679), Some(0x73), Some(0x6B5E)));
-        let path = std::path::Path::new("IMPORTS/HOLDEN/Holden Barina 2016 AU.sub");
+        let path = std::path::Path::new("IMPORTS/gm/2016_holden_barina_au.sub");
         if path.exists() {
             let (freq, raw) = import_sub_raw(path).unwrap();
             let pairs: Vec<LevelDuration> = raw.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();

@@ -14,7 +14,7 @@
 //! pulse is one bit, two short pulses are one bit, a long pulse with a short pending completes a
 //! bit and leaves the third half pending; the bit's value is `level ? 0 : 1` of the completing
 //! pulse. The first pulse after the gap only primes the accumulator. Measured on the 2004 E60
-//! capture in IMPORTS (`BMW/more/BmwE60_2004_868_FM_cl.sub`): half bit 96 µs, bit 190 µs (≈5.3
+//! capture in IMPORTS (`bmw/more/2004_bmwe60_868_fm_cl.sub`): half bit 96 µs, bit 190 µs (≈5.3
 //! kbit/s); each copy is a ~500 µs LOW then 0xCC at once (no preamble bits), 80 bits in all, the
 //! copies 16.5 ms apart (9 in a burst).
 //!

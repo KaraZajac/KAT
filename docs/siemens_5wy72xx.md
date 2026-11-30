@@ -71,7 +71,7 @@ Receive only, as rtl_433 (the encrypted part cannot be regenerated).
 - rtl_433's own pulse packages through KAT's decoder: the expected `.json` files exactly; KAT's pulses through the C
   reference and through KAT: the same events.
 - Fuzz against the C reference: 2 × 20 000 trains, identical output, 24 697 events.
-- A tester's six recordings of one remote (`IMPORTS/chrysler/more/fca_siemens_5wy72xx_*.sub`, 314.925 MHz),
+- A tester's six recordings of one remote (`IMPORTS/stellantis-us/more/fca_siemens_5wy72xx_*.sub`, 314.925 MHz),
   about 50 presses of each button: 301 presses, every one read, ID 61060F78, the check right in each. The
   sequence goes up by one per press whatever the button: Panic (button 0x08) 0x2164 to 0x2195, Trunk (0x04) to
   0x21C7, Lock (0x01) to 0x21F8, Unlock (0x02) to 0x222B, and two more codes, 0x10 (0x223D to 0x226E) and

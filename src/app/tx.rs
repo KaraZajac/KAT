@@ -536,7 +536,7 @@ mod tests {
         use crate::capture::ButtonCommand;
         crate::protocols::keys::load_keystore_from_embedded();
         let mut reg = ProtocolRegistry::new();
-        for file in ["HYUNDAI/HYU V0 N1.sub", "HYUNDAI/HYU V2 N1.sub", "HYUNDAI/HYU V6_test.sub", "KIA/KIA V5 N3.sub", "VAG/Passat_b5_3bg.sub"] {
+        for file in ["kia-hyundai/hyu_v0_n1.sub", "kia-hyundai/hyu_v2_n1.sub", "kia-hyundai/hyu_v6_test.sub", "kia-hyundai/kia_v5_n3.sub", "vag/passat_b5_3bg.sub"] {
             let path = std::path::Path::new("IMPORTS").join(file);
             let Ok(crate::export::flipper::SubContent::Key(key)) = crate::export::flipper::read_sub(&path) else {
                 eprintln!("Skip: {path:?} not found (run from crate root)");
@@ -560,7 +560,7 @@ mod tests {
         use crate::capture::ButtonCommand;
         crate::protocols::keys::load_keystore_from_embedded();
         let mut reg = ProtocolRegistry::new();
-        let path = std::path::Path::new("IMPORTS/KIA/KIA V5 N3.sub");
+        let path = std::path::Path::new("IMPORTS/kia-hyundai/kia_v5_n3.sub");
         let Ok(crate::export::flipper::SubContent::Key(key)) = crate::export::flipper::read_sub(path) else {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;

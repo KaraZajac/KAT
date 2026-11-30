@@ -2,7 +2,7 @@
 //! long as the button is held — **decode and display only**.
 //!
 //! **KAT's own decoder**, worked out from two recordings of one remote
-//! (`IMPORTS/Isuzu/Isuzu_fts_lock.sub` and `Isuzu_fts_unlock.sub`, 433.92 MHz, Flipper preset
+//! (`IMPORTS/isuzu/isuzu_fts_lock.sub` and `Isuzu_fts_unlock.sub`, 433.92 MHz, Flipper preset
 //! AM650, two presses each). No reference reads the signal and no FCC filing has been matched to
 //! it; the name is KAT's.
 //!
@@ -232,10 +232,10 @@ mod tests {
     #[test]
     fn imports_recordings() {
         for (file, frames, codes) in [
-            ("Isuzu_fts_lock.sub", 8, [0x0110_0183_250E_81FF_u64, 0x0110_0183_270E_81FF]),
-            ("Isuzu_fts_unlock.sub", 18, [0x0110_0183_410E_81FF, 0x0110_0183_430E_81FF]),
+            ("isuzu_fts_lock.sub", 8, [0x0110_0183_250E_81FF_u64, 0x0110_0183_270E_81FF]),
+            ("isuzu_fts_unlock.sub", 18, [0x0110_0183_410E_81FF, 0x0110_0183_430E_81FF]),
         ] {
-            let path = std::path::Path::new("IMPORTS/Isuzu").join(file);
+            let path = std::path::Path::new("IMPORTS/isuzu").join(file);
             if !path.is_file() {
                 eprintln!("Skip: IMPORTS not found (run from crate root)");
                 return;

@@ -621,7 +621,7 @@ mod tests {
     use super::super::f_common::test_support::*;
     use super::*;
 
-    /// The first two presses of `IMPORTS/chrysler/Chrysler PT Cruiser 2006 close.sub` (`data`,
+    /// The first two presses of `IMPORTS/stellantis-us/2006_chrysler_pt_cruiser_close.sub` (`data`,
     /// `extra`): counters 3B85 and 3B84, sums E0 (even: sent forwards, the C's payload A) and DF
     /// (odd: backwards, payload B).
     const CLOSE_1: (u64, u16) = (0x07A1_1E7D_2462_A57D, 0x2462);
@@ -737,19 +737,19 @@ mod tests {
 
     /// The recordings of the PT Cruiser fob, the presses each holds and the button its name gives.
     const RECORDINGS: [(&str, u8, usize); 6] = [
-        ("Chrysler PT Cruiser 2006 open.sub", UNLOCK, 10),
-        ("Chrysler PT Cruiser 2006 close.sub", LOCK, 10),
-        ("more/PT_300xLCK.sub", LOCK, 308),
-        ("more/PT_300xUNL.sub", UNLOCK, 28),
-        ("more/PT_LCK100.sub", LOCK, 105),
-        ("more/PT_LCK250.sub", LOCK, 271),
+        ("2006_chrysler_pt_cruiser_open.sub", UNLOCK, 10),
+        ("2006_chrysler_pt_cruiser_close.sub", LOCK, 10),
+        ("more/pt_300xlck.sub", LOCK, 308),
+        ("more/pt_300xunl.sub", UNLOCK, 28),
+        ("more/pt_lck100.sub", LOCK, 105),
+        ("more/pt_lck250.sub", LOCK, 271),
     ];
 
     /// Each recording's presses, in order; None without IMPORTS.
     fn recorded() -> Option<Vec<(&'static str, u8, Vec<DecodedSignal>)>> {
         let mut out = Vec::new();
         for (rel, button, count) in RECORDINGS {
-            let path = std::path::Path::new("IMPORTS/chrysler").join(rel);
+            let path = std::path::Path::new("IMPORTS/stellantis-us").join(rel);
             if !path.is_file() {
                 eprintln!("Skip: IMPORTS not found (run from crate root)");
                 return None;
@@ -827,7 +827,7 @@ mod tests {
     /// two copies of the frame), ending at the frame gap.
     #[test]
     fn the_upload_is_the_fobs_press() {
-        let path = std::path::Path::new("IMPORTS/chrysler/Chrysler PT Cruiser 2006 close.sub");
+        let path = std::path::Path::new("IMPORTS/stellantis-us/2006_chrysler_pt_cruiser_close.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

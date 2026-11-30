@@ -380,9 +380,9 @@ mod tests {
 
         crate::protocols::keys::load_keystore_from_embedded();
         let cases = [
-            ("KIA/KIA V5 N1 RAW.sub", "Kia V5", &FM476),
-            ("KIA/Kia4_5cl_5op_5tr.sub", "Kia V4", &FM476),
-            ("SUZUKI/Suzuki_v0_kd.sub", "Suzuki V0", &FM476),
+            ("kia-hyundai/kia_v5_x20.sub", "Kia V5", &FM476),
+            ("kia-hyundai/kia4_5cl_5op_5tr.sub", "Kia V4", &FM476),
+            ("suzuki/suzuki_v0_kd.sub", "Suzuki V0", &FM476),
             // No IMPORTS capture is a Honda Static frame any more (the Honda captures are Honda
             // V5, decode only): this one comes from a key file, at Honda1.
             ("", "Honda Static", &HONDA1),

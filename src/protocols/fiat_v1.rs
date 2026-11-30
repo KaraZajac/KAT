@@ -46,7 +46,7 @@
 //! frame is reported at the middle of its last bit, as in the C, which leaves the gap after it to
 //! be the next copy's header. Cells that took every pulse of the frame so far are left one more
 //! pulse to report it themselves, so a frame the cells read is reported as before. Before this
-//! path, a press the cells missed was listed as Renault V1 (`IMPORTS/OPEL/Opel Vectra 2008.sub`:
+//! path, a press the cells missed was listed as Renault V1 (`IMPORTS/opel/2008_opel_vectra.sub`:
 //! one press of six, each of its copies has one pulse of 251-253 µs).
 //!
 //! Three things of the merged decoder are not taken. Its cells start only behind a lead of 2033 or
@@ -216,7 +216,7 @@ const EXTRA_TAIL_MASK: u64 = (1 << EXTRA_VARIANT_SHIFT) - 1;
 /// FoxFW v2.1.1's one built-in key that KAT's tables lack (`FIAT_V1_KNOWN_KEY_COUNT` 95 → 96,
 /// 2026-11-22). FoxFW's table is ARF's dictionary below (less its duplicate entry), one of
 /// [`KNOWN_KEYS`], and this key, which verifies the remote of five IMPORTS Panda recordings
-/// (`FIAT/more`) at epoch 0. Tried after ARF's dictionary, as one more dictionary key.
+/// (`fiat/more`) at epoch 0. Tried after ARF's dictionary, as one more dictionary key.
 const FOXFW_DICT_KEYS: [[u8; 6]; 1] = [[0x19, 0x49, 0xB4, 0x61, 0x98, 0xD3]];
 
 /// ARF's embedded key list is the first 8 of [`KNOWN_KEYS`] (the base of its L4 mutations).
@@ -1683,13 +1683,13 @@ mod tests {
     }
 
     /// FoxFW v2.1.1's dictionary key ([`FOXFW_DICT_KEYS`]) verifies the remote of the IMPORTS
-    /// `FIAT/more` Panda recordings at epoch 0, so KAT signs that remote's next press (counter + 1)
+    /// `fiat/more` Panda recordings at epoch 0, so KAT signs that remote's next press (counter + 1)
     /// instead of replaying the captured frame.
     #[test]
     fn foxfw_dictionary_key_signs_the_panda_remote() {
         use crate::export::flipper::import_sub_raw;
         use crate::protocols::ProtocolRegistry;
-        let path = std::path::Path::new("IMPORTS/FIAT/more/RAW_fiat_open_4taps.sub");
+        let path = std::path::Path::new("IMPORTS/fiat/more/raw_fiat_open_4taps.sub");
         if !path.exists() {
             eprintln!("Skip: {path:?} not found (run from crate root)");
             return;
@@ -1716,7 +1716,7 @@ mod tests {
         }
     }
 
-    /// Real capture: IMPORTS/FIAT/Fiat Panda.sub decodes as Fiat V1 (variant A, UID EFB82D66,
+    /// Real capture: IMPORTS/fiat/fiat_panda.sub decodes as Fiat V1 (variant A, UID EFB82D66,
     /// button 0x2, control 0x08D). Its hop verifies against none of ProtoPirate's 9 keys (the C
     /// prints KEY:??) nor ARF's L2 dictionary / L4 heuristics, so ProtoPirate cannot transmit it;
     /// KAT (like Flipper-ARF) replays the captured frame.
@@ -1724,7 +1724,7 @@ mod tests {
     fn fiat_panda_capture_decodes() {
         use crate::export::flipper::import_sub_raw;
         use crate::protocols::ProtocolRegistry;
-        let path = std::path::Path::new("IMPORTS/FIAT/Fiat Panda.sub");
+        let path = std::path::Path::new("IMPORTS/fiat/fiat_panda.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -1831,14 +1831,14 @@ mod tests {
         assert!(dec.flush().is_none());
     }
 
-    /// `IMPORTS/OPEL/Opel Vectra 2008.sub`: six presses of one remote, type-B timing. Every copy
+    /// `IMPORTS/opel/2008_opel_vectra.sub`: six presses of one remote, type-B timing. Every copy
     /// of the fourth press (control 0x057) has a pulse of 251 to 253 µs, so the cells miss it and
     /// the adaptive path reads it. Before that path the press was reported as Renault V1.
     #[test]
     fn opel_vectra_capture_is_fiat_v1_throughout() {
         use crate::export::flipper::import_sub_raw;
         use crate::protocols::ProtocolRegistry;
-        let path = std::path::Path::new("IMPORTS/OPEL/Opel Vectra 2008.sub");
+        let path = std::path::Path::new("IMPORTS/opel/2008_opel_vectra.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;
@@ -1868,7 +1868,7 @@ mod tests {
     fn vag_suran_capture_is_not_fiat_v1() {
         use crate::export::flipper::import_sub_raw;
         use crate::protocols::ProtocolRegistry;
-        let path = std::path::Path::new("IMPORTS/VAG/Test_55_unlock_and_55_lock_suran.sub");
+        let path = std::path::Path::new("IMPORTS/vag/test_55_unlock_and_55_lock_suran.sub");
         if !path.exists() {
             eprintln!("Skip: {:?} not found (run from crate root)", path);
             return;

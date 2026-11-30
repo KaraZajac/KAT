@@ -50,7 +50,7 @@ FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT wr
 This decoder's frame is another reading of the [Continental KR5V2X](continental_kr5v2x.md) frame: the same
 Manchester bits inverted and one bit further on (FoxFW's bytes are `!(x >> 1)` of that frame's), with no check where
 that frame has an XOR checksum. The frames of one remote in IMPORTS pass this decoder's gate (flags 7, button
-`0xE` / `0xF`): `honda/more/HondaV2_3lck.sub`, six frames. FoxFW's receiver lists them as Continental RKE, its
+`0xE` / `0xF`): `honda/more/hondav2_3lck.sub`, six frames. FoxFW's receiver lists them as Continental RKE, its
 decoder for that frame reporting first. In KAT, where the Continental decoder is an rtl_433 port whose frames are
 held back for the Flipper decoders, Honda V10 took them: six "Honda V10" frames with a serial of their own. Before
 a report, KAT now looks for a Continental frame in the burst's half-bits (`continental_kr5v2x::frame_in_half_bits`:

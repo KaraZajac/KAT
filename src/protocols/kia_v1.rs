@@ -353,7 +353,7 @@ pub(super) mod tests {
         wire.iter().filter_map(|p| dec.feed(p.level, p.duration_us)).collect()
     }
 
-    /// The real `IMPORTS/KIA/KIA V1 N1 RAW.sub` frames as the C (`kia_v1.c` on the host) decodes
+    /// The real `IMPORTS/kia-hyundai/kiav1_5cl_5op.sub` frames as the C (`kia_v1.c` on the host) decodes
     /// them: key, serial, button, counter (CRC OK).
     const C_CAPTURE: &[(u64, u32, u8, u16)] = &[
         (0x00B4_4470_6E01_910A, 0xB444_706E, 0x01, 0x091),

@@ -5,7 +5,7 @@
 //! replays the captured frame.
 //!
 //! **KAT's own decoder**, worked out from two recordings of one Citroën key that a tester sent in
-//! (`IMPORTS/GROUPE PSA/citroen_two_button_valeo_key_unlock_x50.sub` and `..._lock_x50.sub`,
+//! (`IMPORTS/psa/citroen_two_button_valeo_key_unlock_x50.sub` and `..._lock_x50.sub`,
 //! 433.9 MHz, on-off keying, 50 presses each). No reference reads the signal; the name is KAT's.
 //! Not the 80-bit frame of [PSA](super::psa). See the report under `reports/2026-psa-2button-valeo`.
 //!
@@ -432,7 +432,7 @@ mod tests {
     /// and a code of its own.
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/GROUPE PSA");
+        let dir = std::path::Path::new("IMPORTS/psa");
         let files = [("citroen_two_button_valeo_key_unlock_x50.sub", 0xC, 40), ("citroen_two_button_valeo_key_lock_x50.sub", 0x3, 49)];
         if !dir.join(files[0].0).is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");

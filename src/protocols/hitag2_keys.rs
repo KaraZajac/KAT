@@ -16,7 +16,7 @@
 //! [`super::hitag2::renault_authenticator`]. A protocol uses a record only once it reproduces the
 //! captured hop, as in the C (a record that does not verify is ignored); KAT also tries the bytes
 //! in the other order ([`keys_for`]), so a key saved from Fiat V1 captures serves the same remote
-//! decoded as Renault V1 (`IMPORTS/OPEL/Opel Vectra 2008.sub` decodes under both names).
+//! decoded as Renault V1 (`IMPORTS/opel/2008_opel_vectra.sub` decodes under both names).
 //!
 //! **Not the order of a key file's `Hitag2 Key` line.** doctor-firmware writes that line, and
 //! takes a typed-in key, in the standard order for both protocols

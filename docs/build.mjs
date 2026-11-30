@@ -184,6 +184,8 @@ for (const c of CAPS.captures) {
   c.id = `rec-${anchor(c.path)}`;
   c.name = c.path.split('/').pop();
   c.repo = `${CAPS.folder}/${c.path}`;
+  // The car the file name gives (scripts/site_data.py): "2019 Chrysler Pacifica", or as much as it says.
+  c.car = [c.year, c.make, c.model].filter(Boolean).join(' ');
   c.pages = new Set();
   for (const r of c.reads) {
     r.entry = resolve(r.protocol);
@@ -287,18 +289,30 @@ function readsCell(c, own) {
   }).join('<br>');
 }
 
+/** Recordings in the order of the cars their names give: make, model, year; the unnamed last. */
+const byCar = (a, b) => (!a.make - !b.make) || (a.make ?? '').localeCompare(b.make ?? '')
+  || (!a.model - !b.model) || (a.model ?? '').localeCompare(b.model ?? '', 'en', { numeric: true })
+  || (!a.year - !b.year) || (a.year ?? '').localeCompare(b.year ?? '') || a.path.localeCompare(b.path);
+const carSortKey = (c) => `${c.make ? 0 : 1} ${c.make ?? ''} ${c.model ? 0 : 1} ${c.model ?? ''} ${c.year ? 0 : 1} ${c.year ?? ''} ${c.name}`.toLowerCase();
+// A file name that may break after an underscore rather than inside a word.
+const fileName = (name) => esc(name).replace(/_/g, '_<wbr>');
+const msps = (sps) => (sps >= 1e6 ? `${+(sps / 1e6).toFixed(3)} MS/s` : `${+(sps / 1e3).toFixed(1)} kS/s`);
+// What a row of recordings is, as the filter's buttons ask for it (site.js).
+const recordingWords = (c) => `${c.path} ${c.car} ${c.reads.map((r) => r.protocol).join(' ')} ${c.reads.length ? 'is_read' : 'unread is_unread'} ${c.type} is_${c.type}`.toLowerCase();
+
 /** A table of recordings. `own`: only the decodes of these pages are named. */
 function captureTable(list, { own = null, folder = false, ids = false } = {}) {
-  const rows = list.map((c) => `<tr${ids ? ` id="${c.id}"` : ''} data-q="${esc(`${c.path} ${c.reads.map((r) => r.protocol).join(' ')} ${c.reads.length ? 'read' : 'unread'} ${c.type}`.toLowerCase())}">
-<td class="file"><a href="${blob(c.repo)}" title="${esc(c.repo)}">${esc(c.name)}</a><a class="dl" href="${raw(c.repo)}" title="Download ${esc(c.name)}" aria-label="Download ${esc(c.name)}">↓</a></td>
+  const rows = list.map((c) => `<tr${ids ? ` id="${c.id}"` : ''} data-q="${esc(recordingWords(c))}">
+<td class="file"><a href="${blob(c.repo)}" title="${esc(c.repo)}">${fileName(c.name)}</a><a class="dl" href="${raw(c.repo)}" title="Download ${esc(c.name)}" aria-label="Download ${esc(c.name)}">↓</a></td>
+<td class="car" data-s="${esc(carSortKey(c))}">${c.car ? esc(c.car) : '<span class="dim">–</span>'}</td>
 ${folder ? `<td>${esc(c.path.split('/').slice(0, -1).join('/'))}</td>` : ''}<td class="num" data-v="${c.frequency ?? 0}">${c.frequency ? mhz(c.frequency) : '–'}</td>
-<td>${presetCell(c)}</td>
-<td>${c.type === 'raw' ? 'RAW' : c.type === 'key' ? `key file${c.key_protocol ? ` <span class="dim">${esc(c.key_protocol)}</span>` : ''}` : esc(c.type)}</td>
+<td>${c.type === 'iq' ? `<code>${esc(c.format)}</code>${c.sample_rate ? ` <span class="dim">${msps(c.sample_rate)}</span>` : ''}` : presetCell(c)}</td>
+<td>${c.type === 'raw' ? 'RAW' : c.type === 'iq' ? '<span title="The samples of the radio, zipped">IQ</span>' : c.type === 'key' ? `key file${c.key_protocol ? ` <span class="dim">${esc(c.key_protocol)}</span>` : ''}` : esc(c.type)}</td>
 <td class="num" data-v="${c.seconds ?? 0}">${c.seconds ? `${c.seconds.toFixed(1)} s` : '–'}</td>
-<td class="num" data-v="${c.bytes}">${size(c.bytes)}</td>
+<td class="num" data-v="${c.bytes}"${c.raw_bytes ? ` title="${size(c.raw_bytes)} unzipped"` : ''}>${size(c.bytes)}</td>
 <td>${readsCell(c, own)}</td></tr>`).join('\n');
   return `<div class="table-wrap"><table class="data sortable">
-<thead><tr><th>File</th>${folder ? '<th>Folder</th>' : ''}<th class="num">MHz</th><th>Preset</th><th>Type</th><th class="num">Length</th><th class="num">Size</th><th>KAT reads</th></tr></thead>
+<thead><tr><th>File</th><th>Car</th>${folder ? '<th>Folder</th>' : ''}<th class="num">MHz</th><th>Preset</th><th>Type</th><th class="num">Length</th><th class="num">Size</th><th>KAT reads</th></tr></thead>
 <tbody>
 ${rows}
 </tbody></table></div>`;
@@ -359,8 +373,10 @@ ${rows}
 
 const titleCase = (s) => s.replace(/\b([A-Z])([A-Z]+)\b/g, (m, a, b) => (m.length <= 3 || /^(USA|LLC|GMBH)$/.test(m) ? m : a + b.toLowerCase()));
 
-const filterBox = (label, target) => `<div class="table-find" data-filter="${target}">
-<input type="search" placeholder="${esc(label)}" aria-label="${esc(label)}"><output aria-live="polite"></output>
+/** A filter box for the tables below it; `chips`: [label, word] buttons that each show only the rows with that word. */
+const filterBox = (label, target, chips = []) => `<div class="table-find" data-filter="${target}">
+<input type="search" placeholder="${esc(label)}" aria-label="${esc(label)}"><output aria-live="polite"></output>${chips.length ? `
+<div class="chips" role="group" aria-label="Show only">${chips.map(([text, word]) => `<button type="button" data-word="${esc(word)}" aria-pressed="${word === ''}">${esc(text)}</button>`).join('')}</div>` : ''}
 </div>`;
 
 // ---------------------------------------------------------------------------
@@ -1151,7 +1167,7 @@ ${protocolTable(list)}
 ${cards}
 </div>
 <h2 id="gate">Gate, garage and home remotes<a class="h-anchor" href="#gate" aria-label="Link to this section">#</a></h2>
-<p>${plural(gate.length, 'protocol')} of ${brands.size} brands: gate and garage door openers, barriers, shutters and awnings, doorbells, alarm sensors and key finders. The recordings are in the <a href="captures.html#gates">GATES folder</a> of the library.</p>
+<p>${plural(gate.length, 'protocol')} of ${brands.size} brands: gate and garage door openers, barriers, shutters and awnings, doorbells, alarm sensors and key finders. The recordings are in the <a href="captures.html#gates"><code>gates</code> folder</a> of the library.</p>
 ${filterBox('Filter brands and protocols', 'gate')}
 <div class="table-wrap"><table class="data sortable"><thead><tr><th>Brand</th><th>Protocols</th><th>Code</th></tr></thead><tbody>
 ${gateRows}
@@ -1181,7 +1197,7 @@ ${g.entries.length ? `${h2('protocols', 'Protocols')}
 ${protocolTable(g.entries, { make: false })}` : ''}
 ${g.captures.length ? `${h2('recordings', 'Recordings')}
 <p>${plural(g.captures.length, 'file')} in the library, ${read} of which KAT reads. A file name opens the recording in the repository; the arrow downloads it.</p>
-${captureTable(g.captures.slice().sort((a, b) => a.path.localeCompare(b.path)), { folder: g.folders.length > 1 || g.captures.some((c) => c.more) })}` : ''}
+${captureTable(g.captures.slice().sort(byCar), { folder: g.folders.length > 1 || g.captures.some((c) => c.path.split('/').length > 2) })}` : ''}
 ${remotes.some((r) => r.groups.includes(g) && r.photos.length) ? `${h2('remotes', 'Remotes')}
 <p>Remotes of this make the site has pictures of: the remote, its circuit board, what is known of its chips. <a href="remotes.html">All remotes</a>.</p>
 ${remoteGrid(remotes.filter((r) => !r.unit && r.groups.includes(g) && r.photos.length).sort(byInterest).slice(0, 18))}` : ''}
@@ -1213,25 +1229,46 @@ ${cov ? `${h2('coverage', 'Coverage')}
   const left = CAPS.captures.filter((c) => !filed.has(c));
   if (left.length) throw new Error(`recordings in no group: ${[...new Set(left.map((c) => c.folder))].join(', ')} (add the folder to data/taxonomy.json)`);
   const all = CAPS.captures;
-  const read = all.filter((c) => c.reads.length).length;
+  const isRead = (c) => c.reads.length > 0;
+  const read = all.filter(isRead).length;
+  const iq = all.filter((c) => c.type === 'iq');
   const bytes = all.reduce((n, c) => n + c.bytes, 0);
-  const toc = [];
-  const body = `<p class="lead">${plural(all.length, 'recording')} of real remotes, ${size(bytes)} in all, kept in the <a href="${REPO}/tree/${CAPS.branch}/${CAPS.folder}"><code>IMPORTS</code> folder</a> of the repository. KAT reads ${read} of them; what it reads from each is listed, and pinned by tests, so a change to a decoder that loses a frame is noticed.</p>
-<p>The files are Flipper Zero <code>.sub</code> files: <strong>RAW</strong> files hold the pulse widths the radio saw, <strong>key files</strong> one decoded frame. A file name opens the recording in the repository and the arrow downloads it. <code>kat --decode file.sub</code> prints what KAT reads from one; <a href="recording.html">Recording a remote</a> says how such files are made and why some hold no data.</p>
-${filterBox('Filter: a file name, a protocol, “unread”, “key”, “raw” …', 'recording')}
+  const models = (list) => new Set(list.filter((c) => c.model).map((c) => `${c.make} ${c.model}`)).size;
+  const toc = [{ depth: 2, id: 'by-make', text: 'By make' }];
+  // The protocols a part of the library is read as, the most files first.
+  const topProtocols = (list, n = 3) => {
+    const files = new Map();
+    for (const c of list) for (const r of new Set(c.reads.map((x) => x.protocol))) files.set(r, (files.get(r) ?? 0) + 1);
+    const best = [...files].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);
+    return best.map(([p]) => { const e = resolve(p); return e ? `<a href="${e.page}.html">${esc(p)}</a>` : esc(p); }).join(', ') + (files.size > n ? ` <span class="dim">+${files.size - n}</span>` : '');
+  };
+  const overview = `<div class="table-wrap"><table class="data sortable">
+<thead><tr><th>Make</th><th class="num">Recordings</th><th class="num">Read by KAT</th><th class="num">Not read</th><th class="num">IQ</th><th class="num" title="Different models the file names give">Models</th><th>Read most as</th></tr></thead>
+<tbody>
+${sections.map((s) => {
+    const r = s.list.filter(isRead).length, q = s.list.filter((c) => c.type === 'iq').length, m = models(s.list);
+    return `<tr><td><a href="#${s.slug}">${esc(s.title)}</a></td><td class="num">${s.list.length}</td><td class="num">${r || '–'}</td><td class="num">${s.list.length - r || '–'}</td><td class="num">${q || '–'}</td><td class="num">${m || '–'}</td><td>${topProtocols(s.list) || '<span class="dim">–</span>'}</td></tr>`;
+  }).join('\n')}
+</tbody></table></div>`;
+  const body = `<p class="lead">${plural(all.length, 'recording')} of real remotes, ${size(bytes)} in all, kept in the <a href="${REPO}/tree/${CAPS.branch}/${CAPS.folder}"><code>IMPORTS</code> folder</a> of the repository: a folder for each make, the files named by year, make and model and what was pressed. KAT reads ${read} of them; what it reads from each is listed, and pinned by tests, so a change to a decoder that loses a frame is noticed.</p>
+<p>Most files are Flipper Zero <code>.sub</code> files: <strong>RAW</strong> files hold the pulse widths the radio saw, <strong>key files</strong> one decoded frame. ${plural(iq.length, 'recording is an IQ capture', 'recordings are IQ captures')}: the radio's own samples, from a PortaPack or an RTL-SDR, zipped, with the centre frequency and sample rate in the file's name or in the PortaPack <code>.TXT</code> beside it. A file name opens the recording in the repository and the arrow downloads it. <code>kat --decode file.sub</code> prints what KAT reads from one, and the same for an unzipped IQ file; <a href="recording.html">Recording a remote</a> says how such files are made and why some hold no data.</p>
+<h2 id="by-make">By make<a class="h-anchor" href="#by-make" aria-label="Link to this section">#</a></h2>
+${overview}
+<p class="note">“Models” counts the different models the file names give; a name that gives none (a remote named by its protocol, or by the person who recorded it) counts under its make. A recording can be read as more than one protocol.</p>
+${filterBox('Filter: a file name, a car, a protocol …', 'recording', [['All', ''], ['Read by KAT', 'is_read'], ['Not read', 'is_unread'], ['IQ captures', 'is_iq'], ['Key files', 'is_key']])}
 ${sections.map((s) => {
     toc.push({ depth: 2, id: s.slug, text: `${s.title} (${s.list.length})` });
     return `<h2 id="${s.slug}">${s.href ? `<a class="plain" href="${s.href}">${esc(s.title)}</a>` : esc(s.title)} <span class="count">${s.list.length}</span><a class="h-anchor" href="#${s.slug}" aria-label="Link to this section">#</a></h2>
-${captureTable(s.list.slice().sort((a, b) => a.path.localeCompare(b.path)), { folder: true, ids: true })}`;
+${captureTable(s.list.slice().sort(byCar), { folder: true, ids: true })}`;
   }).join('\n')}
 <p class="note">Recordings KAT does not read are kept on purpose: they are what the next decoder is worked out from. Some hold no data at all, because the preset they were made with could not hold the remote's signal; <a href="unidentified_captures.html">Unread recordings</a> goes through each, and <a href="recording.html">Recording a remote</a> says which preset holds which remote.</p>
 `;
   html.set('captures.html', wikiPage({
     file: 'captures.html', title: 'Recordings', wide: true,
-    description: `${all.length} Flipper .sub recordings of real car key fobs and gate remotes, with what KAT reads from each and a link to every file.`,
+    description: `${all.length} recordings of real car key fobs and gate remotes (Flipper .sub files and IQ captures), by make and model, with what KAT reads from each and a link to every file.`,
     trail: [['./', 'KAT']], side: tocList(toc) + indexSide('captures.html'), body,
   }, parts));
-  for (const c of all) search.push({ t: c.name, u: `captures.html#${c.id}`, k: 'Recording', d: c.reads.length ? c.reads.map((r) => r.protocol).join(', ') : 'nothing read', x: c.folder });
+  for (const c of all) search.push({ t: c.name, u: `captures.html#${c.id}`, k: c.type === 'iq' ? 'IQ capture' : 'Recording', d: [c.car, c.reads.length ? c.reads.map((r) => r.protocol).join(', ') : 'nothing read'].filter(Boolean).join(' · '), x: `${c.folder} ${c.car}` });
 }
 
 // --- firmware.html: sanitized firmware and memory images of fobs and modules (data/firmware.json)

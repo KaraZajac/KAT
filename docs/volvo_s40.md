@@ -11,7 +11,7 @@ layout: default
 ## Overview
 
 The remote of a 1999 Volvo S40: 433.92 MHz, on-off keying. Worked out from one recording in the owner's
-key-captures collection, `IMPORTS/VOLVO/Volvo S40 1999 unlock.sub` (Flipper preset AM650): two presses, 2.26 s
+key-captures collection, `IMPORTS/volvo/1999_volvo_s40_unlock.sub` (Flipper preset AM650): two presses, 2.26 s
 apart, of the button the file name calls unlock.
 
 The signal is Chrysler V0's, with 64-bit frames instead of 80, and the frame is built by the rule that the frames

@@ -71,7 +71,7 @@ jobs:
         run: |
           ./target/release/kat --version
           ./target/release/kat --help >/dev/null
-          ./target/release/kat --decode "IMPORTS/chrysler/Chrysler PT Cruiser 2006 close.sub"
+          ./target/release/kat --decode "IMPORTS/stellantis-us/2006_chrysler_pt_cruiser_close.sub"
 
       - name: Package artifact (Unix)
         if: runner.os != 'Windows'
@@ -101,7 +101,7 @@ jobs:
           $exe = (Get-ChildItem dist/*/kat.exe | Select-Object -First 1).FullName
           & $exe --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          & $exe --decode "IMPORTS/chrysler/Chrysler PT Cruiser 2006 close.sub"
+          & $exe --decode "IMPORTS/stellantis-us/2006_chrysler_pt_cruiser_close.sub"
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v7

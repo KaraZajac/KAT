@@ -712,7 +712,7 @@ mod tests {
     #[test]
     fn no_decode_on_hyundai_genesis_kia_imports() {
         let mut checked = 0;
-        for dir in ["IMPORTS/HYUNDAI", "IMPORTS/genesis", "IMPORTS/KIA"] {
+        for dir in ["IMPORTS/kia-hyundai"] {
             let Ok(rd) = std::fs::read_dir(dir) else {
                 eprintln!("Skip: {dir} not found (run from crate root)");
                 continue;

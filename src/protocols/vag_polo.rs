@@ -35,7 +35,7 @@
 //!
 //! **Deviations**: one, an addition. KAT also locks on the sync `0x3FCD`, which a 2020 VW Atlas
 //! (North America, 315 MHz) sends in front of the same 80-bit payload, and for that sync takes the
-//! button nibbles `0xD` and `0xF` as well: its one recording (`IMPORTS/VAG/20_vw_atlas_l2_u2_t2_rs2.sub`,
+//! button nibbles `0xD` and `0xF` as well: its one recording (`IMPORTS/vag/2020_vw_atlas_l2_u2_t2_rs2.sub`,
 //! named lock, unlock, trunk, remote start, two presses each) sends 0xBD/0xBF, 0x7D/0x7F, 0xDD/0xDF
 //! and 0xF5/0xF7 in that order, three frames a press, preamble and timing as the Polo's. `Trunk` (3)
 //! and `Remote start` (4) are read off that order, not confirmed otherwise. The C reads none of
@@ -390,7 +390,7 @@ mod tests {
     /// The one Atlas recording: lock, unlock, trunk, remote start, two presses each.
     #[test]
     fn imports_atlas_capture() {
-        let path = std::path::Path::new("IMPORTS/VAG/20_vw_atlas_l2_u2_t2_rs2.sub");
+        let path = std::path::Path::new("IMPORTS/vag/2020_vw_atlas_l2_u2_t2_rs2.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;
@@ -432,21 +432,21 @@ mod tests {
     /// `lock1`, and the button byte's two values per action.
     #[test]
     fn imports_polo_captures_match_the_reference() {
-        let dir = std::path::Path::new("IMPORTS/VAG");
+        let dir = std::path::Path::new("IMPORTS/vag");
         if !dir.is_dir() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;
         }
         let mut total = 0;
         for (file, frames, btn, raw) in [
-            ("VW Polo 5 2017 lock1.sub", 3, 2, [0xBD, 0xBD]),
-            ("VW Polo 5 2017 lock2.sub", 3, 2, [0xBF, 0xBF]),
-            ("VW Polo 5 2017 lock3.sub", 3, 2, [0xBD, 0xBD]),
-            ("VW Polo 5 2017 lock x5.sub", 15, 2, [0xBD, 0xBF]),
-            ("VW Polo 5 2017 unlock1.sub", 3, 1, [0x7F, 0x7F]),
-            ("VW Polo 5 2017 unlock2.sub", 3, 1, [0x7D, 0x7D]),
-            ("VW Polo 5 2017 unlock3.sub", 3, 1, [0x7F, 0x7F]),
-            ("VW Polo 5 2017 unlock x5.sub", 15, 1, [0x7D, 0x7F]),
+            ("2017_vw_polo_5_lock1.sub", 3, 2, [0xBD, 0xBD]),
+            ("2017_vw_polo_5_lock2.sub", 3, 2, [0xBF, 0xBF]),
+            ("2017_vw_polo_5_lock3.sub", 3, 2, [0xBD, 0xBD]),
+            ("2017_vw_polo_5_lock_x5.sub", 15, 2, [0xBD, 0xBF]),
+            ("2017_vw_polo_5_unlock1.sub", 3, 1, [0x7F, 0x7F]),
+            ("2017_vw_polo_5_unlock2.sub", 3, 1, [0x7D, 0x7D]),
+            ("2017_vw_polo_5_unlock3.sub", 3, 1, [0x7F, 0x7F]),
+            ("2017_vw_polo_5_unlock_x5.sub", 15, 1, [0x7D, 0x7F]),
         ] {
             let (_, pairs) = crate::export::flipper::import_sub_raw(&dir.join(file)).unwrap();
             let wire: Vec<LevelDuration> =
@@ -457,7 +457,7 @@ mod tests {
                 let b = d.extra.map(|e| (e >> 8) as u8).unwrap();
                 assert!(d.button == Some(btn) && raw.contains(&b), "{file}: {d:?}");
             }
-            if file == "VW Polo 5 2017 lock1.sub" {
+            if file == "2017_vw_polo_5_lock1.sub" {
                 assert_eq!(got[0].serial, Some(1_216_993_162));
                 assert_eq!(got[0].data, 0x89D7_8AC0_0EB2_C231);
                 assert_eq!(got[0].extra, Some(48_456));

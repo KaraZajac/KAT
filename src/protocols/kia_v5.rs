@@ -32,7 +32,7 @@
 //! key 0x5555555555555555 (serial 0xAAAAAAA, button 0xA), whose CRC field comes out right. Honda
 //! V6's preamble is such a wave (about 200 cells of 800 µs), and ProtoPirate, doctor-firmware,
 //! Flipper-ARF and FoxFW all list "Kia V5" frames with that key in the Honda captures of IMPORTS
-//! (`honda/more/HondaH1_OEM2_300*.sub`: nine in the three recordings, six of them in one). KAT
+//! (`honda/more/hondah1_oem2_300*.sub`: nine in the three recordings, six of them in one). KAT
 //! drops a key of alternating bits (either phase): no fob has that key, and its decode would
 //! reset the registry in the middle of a Honda V6 frame.
 //!
@@ -47,8 +47,8 @@
 //! Key files: ProtoPirate's `kia_protocol_decoder_v5_serialize` — "Kia V5", Bit 64..67, Key, Serial,
 //! Btn, Cnt, CRC (the received CRC-field bits = `extra`), DataHi, DataLo, YekHi, YekLo. Loading
 //! takes Bit 64..=67 + Key + CRC (ProtoPirate's decoder deserialize, which wants exactly 64, cannot
-//! read its own 67-bit files); Flipper-ARF's "KIA/HYU V5" files (`IMPORTS/KIA/KIA V5 N3.sub`,
-//! `HYUNDAI/test_new_kia_hyu.sub`: Bit 67, Key, CRC 3) load the same way, with `crc_valid` false as
+//! read its own 67-bit files); Flipper-ARF's "KIA/HYU V5" files (`IMPORTS/kia-hyundai/kia_v5_n3.sub`,
+//! `kia-hyundai/test_new_kia_hyu.sub`: Bit 67, Key, CRC 3) load the same way, with `crc_valid` false as
 //! the CRC field matches neither key (ARF's own display says the same). Edited Serial/Btn/Cnt
 //! rebuild the frame as ProtoPirate's encoder sends it.
 
@@ -506,7 +506,7 @@ mod tests {
             .collect()
     }
 
-    /// Real `IMPORTS/KIA/KIA V5 N1 RAW.sub` / `KIA V5 N2 RAW.sub` frames as the C (`kia_v5.c` on the
+    /// Real `IMPORTS/kia-hyundai/kia_v5_x20.sub` / `KIA V5 N2 RAW.sub` frames as the C (`kia_v5.c` on the
     /// host, KIA V5 key) decodes them: key, serial, button, counter, CRC field.
     const C_CAPTURE: &[(u64, u32, u8, u16, u64)] = &[
         (0x9CAF_491D_6803_0228, 0x0440_C016, 0x1, 0x5360, 1),
@@ -555,7 +555,7 @@ mod tests {
         }
     }
 
-    /// Real fob data: the IMPORTS key files `KIA/KIA V5 N3.sub` and `HYUNDAI/test_new_kia_hyu.sub`
+    /// Real fob data: the IMPORTS key files `kia-hyundai/kia_v5_n3.sub` and `kia-hyundai/test_new_kia_hyu.sub`
     /// (Flipper-ARF "KIA/HYU V5"): the encoder rebuilds each key exactly from its fields. (Their
     /// saved "CRC: 3" matches neither key's CRC; the RAW captures' CRC fields all match.)
     #[test]
@@ -593,7 +593,7 @@ mod tests {
         // A frame cut after the 64 key bits (no CRC field): Bit 64, CRC 0, no `extra`.
         let short = frame_signal(C_CAPTURE[1].0, 64, 0);
         assert!(assert_round_trip(&dec, &short).contains("\nBit: 64\n"));
-        // IMPORTS/KIA/KIA V5 N3.sub and HYUNDAI/test_new_kia_hyu.sub.
+        // IMPORTS/kia-hyundai/kia_v5_n3.sub and kia-hyundai/test_new_kia_hyu.sub.
         for k in ["4C D2 BB 72 AF 95 1B 84", "7A A3 11 42 AF 95 1B 84"] {
             let file = format!(
                 "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\n\

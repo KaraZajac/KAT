@@ -156,7 +156,7 @@ the sync bit the decoder leaves in bit 60 of a Kia frame: same fields, same fram
 
 - **Kia:** the official Flipper Zero firmware's "KIA" decoder, decode only, by Skorpionm: commit `4418e73b26`
   (2021-10-10, PR #746), named "KIA Seed" since `3164184bbc` (2022-03-03), still in the firmware. Its test
-  recording (`8cc3fd579c`, 2022-04-14) is byte for byte `IMPORTS/KIA/more/kia_seed_raw.sub`, and its comment's
+  recording (`8cc3fd579c`, 2022-04-14) is byte for byte `IMPORTS/kia-hyundai/more/kia_seed_raw.sub`, and its comment's
   example frames are the same remote's. The comment says `start_crc 0x08`; the frames check with init 0.
   ProtoPirate's first `kia_v0.c` (`ccaeeee`, 2025-12-06) is that file renamed.
 - **Honda:** rtl_433's `hondaremote.c` (2016) and `nidec_car_remote.c` (2023–2026, OUCG8D-344H-A): the
@@ -185,10 +185,10 @@ the sync bit the decoder leaves in bit 60 of a Kia frame: same fields, same fram
 
 ## Recordings
 
-- **Kia:** `KIA/more/Kia_0_orig.sub` (15 presses, buttons 1, 2, 3 five each, counters 510A–5118) and
+- **Kia:** `kia-hyundai/more/kia_0_orig.sub` (15 presses, buttons 1, 2, 3 five each, counters 510A–5118) and
   `kia_seed_raw.sub` (4 presses, three copies each): every frame passes the CRC, the counter one higher each press.
-- **Suzuki:** `SUZUKI/Suzuki_v0_kd.sub` (15 presses, buttons 3, 4, 2): the same.
-- **Mitsubishi:** `MITSUBISHI/Mitsubishi pajero 2011.sub` (4 presses, buttons 4, 3, 6, 6, counters 7–A).
+- **Suzuki:** `suzuki/suzuki_v0_kd.sub` (15 presses, buttons 3, 4, 2): the same.
+- **Mitsubishi:** `mitsubishi/2011_mitsubishi_pajero.sub` (4 presses, buttons 4, 3, 6, 6, counters 7–A).
 - **Honda:** `honda/more/`: an OEM 2005 Civic remote (id `816BB0`, 81 frames), the 300-press sets of seven remotes,
   a KEYDIY-made and an Xhorse-made remote: 1,360 frames from 9 remotes, every one with the right CRC. Three files
   of aftermarket "TS" clones: 30 of 92 frames pass (the clones are wrong; at the counter the OEM Civic sends `0B`,
@@ -209,7 +209,7 @@ the sync bit the decoder leaves in bit 60 of a Kia frame: same fields, same fram
   are read, and the same bits closed by a Kia gap stay Kia V0 (`honda_frames_that_pass_the_kia_crc`).
 - The C (`kia_v0.c` on the host): its encoder's golden vectors decode in KAT to the C's keys (`c_vectors_encode_and_decode`);
   on the recordings KAT reads the C's frames and the five Honda frames more. At the port (v1.4) 3000 random
-  frames gave the same uploads and decodes in both; KAT's uploads now differ from the C's where listed above. In `IMPORTS/MITSUBISHI/Mitsubishi pajero 2011.sub` every
+  frames gave the same uploads and decodes in both; KAT's uploads now differ from the C's where listed above. In `IMPORTS/mitsubishi/2011_mitsubishi_pajero.sub` every
   press reads as Kia V0, then Mitsubishi V0. Flipper-ARF's and doctor-firmware's decoders give the same frames
   (ARF names Mitsubishi frames Kia V0). Flipper-ARF's standalone `suzuki.c` reads only HIGH widths and sends an
   asymmetric waveform (LOW always 250 µs) that does not match the recorded remote.

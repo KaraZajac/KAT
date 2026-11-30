@@ -17,7 +17,7 @@ front. The case is moulded for both makes (`73841867 LION` and `CHEVRONS 7384208
 433.92 MHz) and two switches. 433.9 MHz, on-off keying.
 
 Worked out from two recordings of one Citroën key that a tester sent in, 50 presses of unlock and then 50 of
-lock (`IMPORTS/GROUPE PSA/citroen_two_button_valeo_key_unlock_x50.sub` and `..._lock_x50.sub`). Which
+lock (`IMPORTS/psa/citroen_two_button_valeo_key_unlock_x50.sub` and `..._lock_x50.sub`). Which
 Citroën, and of which year, is not known; the NXP logo on the chip puts the key at 2006 or later.
 
 The frame is 76 bits: a byte that never changes, a button nibble, and a 64-bit code that changes with every

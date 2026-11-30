@@ -3,7 +3,7 @@
 //! display only**.
 //!
 //! **KAT's own decoder**, worked out from two recordings sent in by the user on 2026-11-16
-//! (`IMPORTS/KIA/more/22-26_Kia_EV6_433.92mhz_FM476.sub` and
+//! (`IMPORTS/kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub` and
 //! `Random_late_model_KIA_remote_433.92mhz_FM476.sub`, ten presses each). No reference reads the
 //! signal; the name is KAT's.
 //!
@@ -193,13 +193,13 @@ mod tests {
 
     #[test]
     fn imports_recordings() {
-        let dir = std::path::Path::new("IMPORTS/KIA/more");
+        let dir = std::path::Path::new("IMPORTS/kia-hyundai/more");
         if !dir.is_dir() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;
         }
         for (file, serial, frames) in
-            [("22-26_Kia_EV6_433.92mhz_FM476.sub", 0x9AC_9D77, 10), ("Random_late_model_KIA_remote_433.92mhz_FM476.sub", 0x7B7_4E67, 10)]
+            [("2022_2026_kia_ev6_433_92mhz_fm476.sub", 0x9AC_9D77, 10), ("random_late_model_kia_remote_433_92mhz_fm476.sub", 0x7B7_4E67, 10)]
         {
             let (_, wire) = sub_pulses(&dir.join(file));
             let got = feed_resetting(&mut KiaDensoDecoder::new(), &wire);

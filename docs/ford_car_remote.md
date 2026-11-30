@@ -29,6 +29,6 @@ fires on five FORD captures, which Ford V0 decodes too.
 **Button names.** KAT shows its generic codes (1 Lock, 2 Unlock, 4 Trunk), mapped from Ford V0's on-air field as
 ProtoPirate names it (`ford_v0.c`: 0x02 Lock, 0x04 Unlock, 0x08 Boot, 0x01 Panic). These recordings' file names
 disagree with that naming (the "unlock" files carry ProtoPirate's Lock field, "lock" its Boot field, "boot" its
-Unlock field), but the owner's own captures agree with it: IMPORTS `FORD/2008_Focus_Lock`, `_Unlock` and `_Trunk`
+Unlock field), but the owner's own captures agree with it: IMPORTS `ford/2008_focus_lock`, `_unlock` and `_trunk`
 and `3_unlock_ford` decode as Lock, Unlock and Trunk. KAT keeps the reference's names; the rtl_433_tests remote may
 assign its buttons differently, or its files may be misnamed (rtl_433 decodes no button for it).

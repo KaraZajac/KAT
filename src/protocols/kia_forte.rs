@@ -2,7 +2,7 @@
 //! **decode and display only**.
 //!
 //! **KAT's own decoder**, worked out from one recording sent in by the user on 2026-11-16
-//! (`IMPORTS/KIA/more/Forte_315mhz_FM.sub`, one fob, ten presses, two buttons). No reference reads
+//! (`IMPORTS/kia-hyundai/more/forte_315mhz_fm.sub`, one fob, ten presses, two buttons). No reference reads
 //! the signal and no FCC filing has been matched to it; the name is the recording's.
 //!
 //! **Air format**: 2-FSK, Manchester, 489.8 µs per half bit (1021 bit/s). A press is four bursts:
@@ -233,7 +233,7 @@ mod tests {
     /// after every frame (as the registry does) copies two and four of a press are listed.
     #[test]
     fn imports_recording() {
-        let path = std::path::Path::new("IMPORTS/KIA/more/Forte_315mhz_FM.sub");
+        let path = std::path::Path::new("IMPORTS/kia-hyundai/more/forte_315mhz_fm.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

@@ -34,9 +34,9 @@
 //!
 //! **Deviation: the FCA fobs' own layout.** Five real fobs, all recorded press by press and named
 //! after the buttons pressed, fit neither of the C's layouts: a 2019 Chrysler Pacifica
-//! (`chrysler/19_chrysler_pacifica*`) and a 2022 Jeep Renegade (`jeep/22_jeep_renegade*`), and a
-//! key specialist's 2016–2025 Alfa Romeo Giulia and Stelvio (`ALFA ROMEO/more/2016-2025_*`) and
-//! 2019–2025 Jeep Wrangler (`jeep/more/2019-2025_*`), 20 presses of each button. Read with the C's
+//! (`stellantis-us/2019_chrysler_pacifica*`) and a 2022 Jeep Renegade (`stellantis-us/2022_jeep_renegade*`), and a
+//! key specialist's 2016–2025 Alfa Romeo Giulia and Stelvio (`fiat/more/2016_2025_*`) and
+//! 2019–2025 Jeep Wrangler (`stellantis-us/more/2019_2025_*`), 20 presses of each button. Read with the C's
 //! non-FCA layout, as all three references do, their counter is one value for the whole recording
 //! (0x09B on the Pacifica, 0x080 on the Renegade) and their Panic and Remote start presses carry
 //! Unlock's selector. Their bytes 6..9 are, bit-inverted, a flag word and a 16-bit word:
@@ -64,7 +64,7 @@
 //! never forward-encoded with the other layouts' fields.
 //!
 //! **Deviation: the Maserati keys' HiTag2 frame.** A key specialist's 2016–2021 Maserati Ghibli
-//! and Levante keys (`MASERATI/more/2016-2021_maserati_{ghibli,levante}_*`, two keys, 122 presses
+//! and Levante keys (`fiat/more/2016_2021_maserati_{ghibli,levante}_*`, two keys, 122 presses
 //! recorded press by press and named after the buttons pressed) send the frame of the HiTag2
 //! remotes in Garcia et al., "Lock It and Still Lose It" (USENIX Security 2016, Fig. 11: `0x0001 |
 //! UID 32 | btn 4 | lctr 10 | ks 32 | 0 | chk 8`, the check "computed by simply XORing each byte";
@@ -107,11 +107,11 @@
 //! 0 / 0xFFFFFFFF) plus one KAT-specific structural gate: the valid window must end at the end of
 //! the burst (at most one trailing cell, i.e. doctor-firmware's stop pulse, before the terminating
 //! pulse). Reason: the sliding window treats any ≥15-bit Manchester run + a one as the markers, so
-//! the C would also match the middle of other protocols' frames — on `IMPORTS/LDV/LDV-T80_unlock`
+//! the C would also match the middle of other protocols' frames — on `IMPORTS/ldv/ldv_t80_unlock`
 //! it matches 15 preamble bits + the first 97 bits of a 104-bit Ford V3 frame and, being complete
 //! first, would steal that frame from Ford V3 in KAT's first-match registry. Real Fiat V2 bursts
-//! carry exactly one frame between long gaps (`IMPORTS/chrysler/19_chrysler_pacifica*`,
-//! `IMPORTS/jeep/22_jeep_renegade*`: 47 and 29 frames, all still decode), so the gate costs
+//! carry exactly one frame between long gaps (`IMPORTS/stellantis-us/2019_chrysler_pacifica*`,
+//! `IMPORTS/stellantis-us/2022_jeep_renegade*`: 47 and 29 frames, all still decode), so the gate costs
 //! nothing on genuine captures. doctor-firmware's extra type-nibble exclusions (0x1/0x7/0xA) were
 //! NOT adopted: the genuine Jeep Renegade frames have type 0x7. Nor its FCA-layout gate
 //! `(raw[7] & 0x3F) == 0` (the counter has left raw[7] there), for which no capture exists.
@@ -1042,10 +1042,10 @@ mod tests {
         // the recorded button sequence (Unlock=3, Lock=2, Trunk=1).
         for (rel, uid) in [
             (
-                "chrysler/19_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
+                "stellantis-us/2019_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
                 0xD737_A2C3u32,
             ),
-            ("jeep/22_jeep_renegade_ul2_l2_rs2_p2.sub", 0xD08B_E613),
+            ("stellantis-us/2022_jeep_renegade_ul2_l2_rs2_p2.sub", 0xD08B_E613),
         ] {
             let Some(results) = registry_decodes(rel) else {
                 continue;
@@ -1082,7 +1082,7 @@ mod tests {
             (
                 // ul2 l2 t2 rs2 sd2 sd2 p2 t2: one Panic press was sent, the counter goes straight
                 // on to the Trunk press after it
-                "chrysler/19_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
+                "stellantis-us/2019_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub",
                 &[
                     (UNLOCK, 0x37F7), (UNLOCK, 0x37F8), (LOCK, 0x37F9), (LOCK, 0x37FA), (TRUNK, 0x37FB),
                     (TRUNK, 0x37FC), (START, 0x37FD), (START, 0x37FE), (DOOR_1, 0x37FF), (DOOR_1, 0x3800),
@@ -1091,7 +1091,7 @@ mod tests {
             ),
             (
                 // ul2 l2 rs2 p2
-                "jeep/22_jeep_renegade_ul2_l2_rs2_p2.sub",
+                "stellantis-us/2022_jeep_renegade_ul2_l2_rs2_p2.sub",
                 &[
                     (UNLOCK, 0x1F5), (UNLOCK, 0x1F6), (LOCK, 0x1F7), (LOCK, 0x1F8), (START, 0x1F9),
                     (START, 0x1FA), (PANIC, 0x1FB), (PANIC, 0x1FC),
@@ -1156,18 +1156,18 @@ mod tests {
     fn alfa_romeo_and_jeep_wrangler_presses_follow_their_recordings_names() {
         let fobs: [&[(&str, u8)]; 3] = [
             &[
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_lock.sub", LOCK),
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_unlock.sub", UNLOCK),
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_giulia_trunk.sub", TRUNK),
+                ("fiat/more/2016_2025_alfa_romeo_giulia_lock.sub", LOCK),
+                ("fiat/more/2016_2025_alfa_romeo_giulia_unlock.sub", UNLOCK),
+                ("fiat/more/2016_2025_alfa_romeo_giulia_trunk.sub", TRUNK),
             ],
             &[
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_stelvio_lock.sub", LOCK),
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_stelvio_unlock.sub", UNLOCK),
-                ("ALFA ROMEO/more/2016-2025_alfa_romeo_stelvio_trunk.sub", TRUNK),
+                ("fiat/more/2016_2025_alfa_romeo_stelvio_lock.sub", LOCK),
+                ("fiat/more/2016_2025_alfa_romeo_stelvio_unlock.sub", UNLOCK),
+                ("fiat/more/2016_2025_alfa_romeo_stelvio_trunk.sub", TRUNK),
             ],
             &[
-                ("jeep/more/2019-2025_jeep_wrangler_unlock.sub", UNLOCK),
-                ("jeep/more/2019-2025_jeep_wrangler_lock.sub", LOCK),
+                ("stellantis-us/more/2019_2025_jeep_wrangler_unlock.sub", UNLOCK),
+                ("stellantis-us/more/2019_2025_jeep_wrangler_lock.sub", LOCK),
             ],
         ];
         let mut serials = Vec::new();
@@ -1205,19 +1205,19 @@ mod tests {
     fn maserati_keys_send_the_hitag2_frame() {
         let sessions: [&[(&str, u8, usize)]; 3] = [
             &[
-                ("MASERATI/more/2016-2021_maserati_ghibli_lock.sub", LOCK, 20),
-                ("MASERATI/more/2016-2021_maserati_ghibli_unlock.sub", UNLOCK, 20),
-                ("MASERATI/more/2016-2021_maserati_ghibli_trunk.sub", TRUNK, 20),
+                ("fiat/more/2016_2021_maserati_ghibli_lock.sub", LOCK, 20),
+                ("fiat/more/2016_2021_maserati_ghibli_unlock.sub", UNLOCK, 20),
+                ("fiat/more/2016_2021_maserati_ghibli_trunk.sub", TRUNK, 20),
             ],
             &[
-                ("MASERATI/more/2016-2021_maserati_ghibli_lock_2.sub", LOCK, 10),
-                ("MASERATI/more/2016-2021_maserati_ghibli_unlock_2.sub", UNLOCK, 10),
-                ("MASERATI/more/2016-2021_maserati_ghibli_trunk_2.sub", TRUNK, 10),
+                ("fiat/more/2016_2021_maserati_ghibli_lock_2.sub", LOCK, 10),
+                ("fiat/more/2016_2021_maserati_ghibli_unlock_2.sub", UNLOCK, 10),
+                ("fiat/more/2016_2021_maserati_ghibli_trunk_2.sub", TRUNK, 10),
             ],
             &[
-                ("MASERATI/more/2016-2021_maserati_levante_lock.sub", LOCK, 10),
-                ("MASERATI/more/2016-2021_maserati_levante_unlock.sub", UNLOCK, 12),
-                ("MASERATI/more/2016-2021_maserati_levante_trunk.sub", TRUNK, 10),
+                ("fiat/more/2016_2021_maserati_levante_lock.sub", LOCK, 10),
+                ("fiat/more/2016_2021_maserati_levante_unlock.sub", UNLOCK, 12),
+                ("fiat/more/2016_2021_maserati_levante_trunk.sub", TRUNK, 10),
             ],
         ];
         // (serial, lctr of its last press) of each key seen so far
@@ -1321,7 +1321,7 @@ mod tests {
     #[test]
     fn does_not_steal_the_ldv_frames() {
         // The LDV T80's frames, which Ford V3's EU path reads too (they list as LDV V0).
-        for rel in ["LDV/LDV-T80_lock.sub", "LDV/LDV-T80_unlock.sub"] {
+        for rel in ["ldv/ldv_t80_lock.sub", "ldv/ldv_t80_unlock.sub"] {
             let Some(results) = registry_decodes(rel) else {
                 continue;
             };
@@ -1377,20 +1377,20 @@ mod tests {
             (
                 "ghibli",
                 &[
-                    "MASERATI/more/2016-2021_maserati_ghibli_lock.sub",
-                    "MASERATI/more/2016-2021_maserati_ghibli_unlock.sub",
-                    "MASERATI/more/2016-2021_maserati_ghibli_trunk.sub",
-                    "MASERATI/more/2016-2021_maserati_ghibli_lock_2.sub",
-                    "MASERATI/more/2016-2021_maserati_ghibli_unlock_2.sub",
-                    "MASERATI/more/2016-2021_maserati_ghibli_trunk_2.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_lock.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_unlock.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_trunk.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_lock_2.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_unlock_2.sub",
+                    "fiat/more/2016_2021_maserati_ghibli_trunk_2.sub",
                 ],
             ),
             (
                 "levante",
                 &[
-                    "MASERATI/more/2016-2021_maserati_levante_lock.sub",
-                    "MASERATI/more/2016-2021_maserati_levante_unlock.sub",
-                    "MASERATI/more/2016-2021_maserati_levante_trunk.sub",
+                    "fiat/more/2016_2021_maserati_levante_lock.sub",
+                    "fiat/more/2016_2021_maserati_levante_unlock.sub",
+                    "fiat/more/2016_2021_maserati_levante_trunk.sub",
                 ],
             ),
         ];

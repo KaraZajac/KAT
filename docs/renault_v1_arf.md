@@ -18,7 +18,7 @@ These types used to live in ProtoPirate's Renault V0. ProtoPirate commit 1287d10
 variants into Renault V1") dropped them in favour of its HITAG2 decoder. Flipper-ARF instead moved them
 into this decoder, and its Renault V0, like KAT's, now only accepts type 0x13. ARF's firmware still
 decodes and replays these frames, so KAT does too (union of the references' capabilities). One recording
-in `IMPORTS/` holds such frames: `RENAULT/more/Renault_v1_000R3X.sub` (434.18 MHz), three Lock presses
+in `IMPORTS/` holds such frames: `renault/more/renault_v1_000r3x.sub` (434.18 MHz), three Lock presses
 (button `0x05`, counters `0x29`-`0x2B`) that KAT lists as Dynamic `0x10`; ARF's C reads the same three
 frames. The file's presses with buttons `0x06` and `0x0A` carry the same serial and type 0x13, and decode
 as [Renault V0](renault_v0.md).
@@ -154,7 +154,7 @@ false; it gets no display name, so the capture is named after the decoder that l
     uploads, other preamble lengths, gate failures, single/double/interleaved Dynamic bursts, explicit
     resets and 300 random pulse trains. 1151 decoded frames, 0 differences.
   - **IMPORTS:** all 108 captures with RAW data at the time, both polarities: nothing decoded in either.
-    Of the recordings added since, `RENAULT/more/Renault_v1_000R3X.sub` holds three Dynamic frames, the
+    Of the recordings added since, `renault/more/renault_v1_000r3x.sub` holds three Dynamic frames, the
     same in KAT and in ARF's C (see Overview).
 - **Registry:**
   - All 439 replays decode only as Renault V1 (ARF) at 315/433/868 MHz, the same 395 frames as the C on

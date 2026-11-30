@@ -2,7 +2,7 @@
 //! only**.
 //!
 //! **KAT's own decoder**, worked out from one recording of one remote
-//! (`IMPORTS/VOLVO/Volvo S40 1999 unlock.sub`, AM650, two presses of one button). No reference reads
+//! (`IMPORTS/volvo/1999_volvo_s40_unlock.sub`, AM650, two presses of one button). No reference reads
 //! the signal; the name is the recording's. The air format is [Chrysler V0](super::chrysler_v0)'s,
 //! with 64-bit frames instead of 80, and the frame follows the rule KAT's Chrysler V0 reads every
 //! frame of the Chrysler PT Cruiser 2006 fob in `IMPORTS/chrysler` by ([`super::chrysler_v0::unmask`];
@@ -358,8 +358,8 @@ mod tests {
         sig.extra = Some(0x7432);
         let upload = dec.encode(&sig, 1).unwrap();
         assert!(feed_all(&mut VolvoS40Decoder::new(), &upload).is_empty());
-        for rel in ["Chrysler PT Cruiser 2006 open.sub", "Chrysler PT Cruiser 2006 close.sub"] {
-            let path = std::path::Path::new("IMPORTS/chrysler").join(rel);
+        for rel in ["2006_chrysler_pt_cruiser_open.sub", "2006_chrysler_pt_cruiser_close.sub"] {
+            let path = std::path::Path::new("IMPORTS/stellantis-us").join(rel);
             if !path.is_file() {
                 eprintln!("Skip: IMPORTS not found (run from crate root)");
                 return;
@@ -372,7 +372,7 @@ mod tests {
     /// The recording: two presses, the counter one lower in the second, the same six bytes.
     #[test]
     fn imports_recording() {
-        let path = std::path::Path::new("IMPORTS/VOLVO/Volvo S40 1999 unlock.sub");
+        let path = std::path::Path::new("IMPORTS/volvo/1999_volvo_s40_unlock.sub");
         if !path.is_file() {
             eprintln!("Skip: IMPORTS not found (run from crate root)");
             return;

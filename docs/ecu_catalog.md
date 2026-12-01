@@ -14,7 +14,7 @@ where KAT has documented it.
 
 The microcontroller, memory and PIN-storage facts are the established characteristics of each family.
 The **makes** and counts are what a field reference corpus of about 434 ECU reads (diesel and petrol
-tuning dumps, kept locally — no dump, VIN or PIN is published) actually showed, so the list reflects
+tuning dumps, now on [ECU tuning files](ecu_files.html) with VINs blanked) actually showed, so the list reflects
 real cars rather than a datasheet. KAT reads the ECU to document structure, not to defeat a vehicle's
 security: the PIN pages give the storage location and encoding, never a real key.
 

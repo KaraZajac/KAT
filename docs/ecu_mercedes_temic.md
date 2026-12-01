@@ -46,5 +46,5 @@ both must line up for the car to start.
    blank. Compare against a known‑good same‑variant dump to see which bytes carry the lock.
 3. For the C/E system, read **both** the HC11E9 ECU and the HC05 immo box; the repair spans the pair.
 
-> Part/calibration strings are shown above as they identify the ECU; the vehicle‑specific secret and
-> any VIN are kept in the local reference set, not published here.
+> Part/calibration strings are shown above as they identify the ECU. The dumps themselves are on
+> [Firmware](firmware.html#fw-ecu-and-immobiliser-dumps), anonymous: any VIN blanked, the immobiliser data kept.

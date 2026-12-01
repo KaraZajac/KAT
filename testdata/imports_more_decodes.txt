@@ -1,4 +1,17 @@
 bmw/more/2004_bmwe60_868_fm_cl.sub | 868350000 | BMW/Mini V3 | x61 | 7 distinct | fnv=36D137C17D0014F9
+bmw/more/bmw_fzv_40_close_clean.sub | 433920000 | BMW FZV | x44 | 22 distinct | fnv=48ECAE91F35E9229
+bmw/more/bmw_fzv_40_open_clean.sub | 433920000 | BMW FZV | x40 | 20 distinct | fnv=0DEC43490BB6B429
+bmw/more/bmw_fzv_40_trunk_clean.sub | 433920000 | BMW FZV | x46 | 23 distinct | fnv=7F78EAACBC57D1E5
+bmw/more/bmw_working.sub | 433139465 | BMW | x173 | 44 distinct | fnv=B33AC07B54BC418C
+bmw/more/bmw_x20_lock.sub | 433920000 | BMW FZV | x12 | 6 distinct | fnv=3D3237F17298C171
+bmw/more/bmw_x20_trunk.sub | 433920000 | BMW FZV | x26 | 14 distinct | fnv=04231D2FFF60DB6D
+bmw/more/mini.sub | 434190000 | BMW/Mini V3 | x124 | 32 distinct | fnv=514EB88F41E72E24
+bmw/more/mini_k1_20lock.sub | 434190000 | BMW/Mini V3 | x234 | 42 distinct | fnv=3118921C7CF3C39B
+bmw/more/mini_k1_20trunk.sub | 434190000 | BMW/Mini V3 | x182 | 47 distinct | fnv=4BEDF37C86525E4D
+bmw/more/mini_k1_20unlock.sub | 434190000 | BMW/Mini V3 | x174 | 36 distinct | fnv=BBA3736574C30C78
+bmw/more/mini_k2_20trunk.sub | 434190000 | BMW/Mini V3 | x166 | 44 distinct | fnv=7EE6F3A05BE13204
+bmw/more/mini_k2_20unlock.sub | 434190000 | BMW/Mini V3 | x166 | 42 distinct | fnv=B3E1EC7E41C78ED5
+bmw/more/mini_k2_20unlock.sub | 434190000 | PSA | x1 | 1 distinct | fnv=C09AA529C1265580
 fiat/more/2012_2021_maserati_levante_lock_possibly_damaged.sub | 433920000 | (none)
 fiat/more/2012_2021_maserati_levante_trunk_possibly_damaged.sub | 433920000 | (none)
 fiat/more/2012_2021_maserati_levante_unlock_possibly_damaged.sub | 433920000 | (none)
@@ -211,6 +224,12 @@ kia-hyundai/more/kia_v6_kd_2_10.sub | 433920000 | Kia V6 | x10 | 10 distinct | f
 kia-hyundai/more/kia_v7_korea_h6_dxl.sub | 433920000 | Kia V7 | x20 | 10 distinct | fnv=ACA07AB6A5A1A5E9
 kia-hyundai/more/random_late_model_kia_remote_433_92mhz_fm476.sub | 433920000 | Kia Denso | x10 | 10 distinct | fnv=54B4B4897BD5EB55
 kia-hyundai/more/tucson2.sub | 433920000 | Kia V6 | x2 | 2 distinct | fnv=B21199625F41867D
+land-rover/more/2017_jaguar_xj_key2_lock_2.sub | 433920000 | Ford V1 (JLR) | x12 | 12 distinct | fnv=300B18CCDDFE385B
+land-rover/more/2017_jaguar_xj_key2_lock_3.sub | 433920000 | Ford V1 (JLR) | x14 | 14 distinct | fnv=355B2D70EEC26896
+land-rover/more/2017_jaguar_xj_key2_trunk_2.sub | 433920000 | Ford V1 (JLR) | x10 | 10 distinct | fnv=2AE3881F8EB5084C
+land-rover/more/2017_jaguar_xj_key2_trunk_3.sub | 433920000 | Ford V1 (JLR) | x15 | 15 distinct | fnv=EABE24556F999167
+land-rover/more/2017_jaguar_xj_key2_unlock_2.sub | 433920000 | Ford V1 (JLR) | x19 | 19 distinct | fnv=A60DCB3FFB5A5469
+land-rover/more/2017_jaguar_xj_key2_unlock_3.sub | 433920000 | Ford V1 (JLR) | x14 | 14 distinct | fnv=2D69489998BB9F2A
 mazda/more/20x_long_lock.sub | 433920000 | Mazda V2 | x52 | 48 distinct | fnv=DE71B84E5CFC91F3
 mazda/more/20x_long_lock_b.sub | 433920000 | Mazda V2 | x43 | 40 distinct | fnv=0884A4EFEDB78A4C
 mazda/more/20x_long_unlock.sub | 433920000 | Mazda V2 | x404 | 384 distinct | fnv=6CEF9FD590192FE0
@@ -264,6 +283,7 @@ mitsubishi/more/keyfob1_6.sub | 433920000 | Mitsubishi V1 | x203 | 20 distinct |
 mitsubishi/more/mitsh_btn3_x20_f3.sub | 433920000 | Mitsubishi V1 | x72 | 20 distinct | fnv=2CB647FB2799605D
 mitsubishi/more/mitsh_lock_x20_f3.sub | 433920000 | Mitsubishi V1 | x80 | 20 distinct | fnv=B72227D1E9B1A185
 mitsubishi/more/mitsh_unlock_x20_f3.sub | 433920000 | Mitsubishi V1 | x64 | 18 distinct | fnv=B4618C423970EE81
+nissan/more/2010_nissan_qashqai_5xl_5xu.sub | 433920000 | Fiat V1 | x30 | 10 distinct | fnv=8517F6BFEDF0A08F
 nissan/more/2014_nissan_almera_xhorse_300lck.sub | 433920000 | Renault V1 | x53 | 29 distinct | fnv=2A377775267DBFCB
 nissan/more/2014_nissan_almera_xhorse_300lck.sub | 433920000 | Renault/xHorse V4 | x34 | 17 distinct | fnv=3F048A31717E96F5
 nissan/more/2014_nissan_almera_xhorse_5lck_hold10s.sub | 433920000 | Renault V1 | x11 | 5 distinct | fnv=DBB1E6D6B1E2BCA1
@@ -286,6 +306,9 @@ psa/more/2016_peugeot_208_k3.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_ka1.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_silca_hu83r21_1.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_silca_hu83r21_2.sub | 433920000 | (none)
+psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | PSA 2-Button | x303 | 303 distinct | fnv=E417F212F4A28D6C
+psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | Opel V1 | x1 | 1 distinct | fnv=598EF82AA0A8F705
+psa/more/citroen_two_button_valeo_key_unlock_x350.sub | 433910000 | PSA 2-Button | x318 | 318 distinct | fnv=8D4BEAA3EF3CFBE8
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault V1 | x437 | 299 distinct | fnv=D759FC733C8B1703
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault/xHorse V4 | x56 | 55 distinct | fnv=F185A7E15336D7B6
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Hitag2 | x1 | 1 distinct | fnv=0E03DB533624568B
@@ -428,3 +451,5 @@ vag/more/vw2.sub | 434420000 | key | VAG | data=C04BD2912006F9DB/80 extra=800000
 vag/more/vw_07c8f963.sub | 434420000 | key | VAG | data=C09CEFB357ABD724/80 extra=800000010204BC2B sn=7C8F963 btn=2 cnt=4E58 crc=1 tx=1
 vag/more/vw_vag_2_roundtrip.sub | 434420000 | VAG | x10 | 1 distinct | fnv=1DC80D83A7BA739B
 vag/more/yyyy.sub | 434420000 | key | VAG | data=C0A85B55AD5465B9/80 extra=8000000002040B1D sn=7C8F963 btn=1 cnt=4EA8 crc=1 tx=1
+volvo/more/volvo_lu.sub | 433657070 | (none)
+volvo/more/volvo_u.sub | 433657070 | (none)

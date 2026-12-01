@@ -22,6 +22,264 @@
    "year": "2004"
   },
   {
+   "bytes": 154747,
+   "folder": "bmw",
+   "frequency": 433920000,
+   "make": "BMW",
+   "model": "FZV",
+   "more": true,
+   "path": "bmw/more/bmw_fzv_40_close_clean.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 33792,
+   "reads": [
+    {
+     "distinct": 22,
+     "frames": 44,
+     "protocol": "BMW FZV"
+    }
+   ],
+   "seconds": 30.11,
+   "type": "raw"
+  },
+  {
+   "bytes": 156564,
+   "folder": "bmw",
+   "frequency": 433920000,
+   "make": "BMW",
+   "model": "FZV",
+   "more": true,
+   "path": "bmw/more/bmw_fzv_40_open_clean.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 34196,
+   "reads": [
+    {
+     "distinct": 20,
+     "frames": 40,
+     "protocol": "BMW FZV"
+    }
+   ],
+   "seconds": 30.05,
+   "type": "raw"
+  },
+  {
+   "bytes": 144034,
+   "folder": "bmw",
+   "frequency": 433920000,
+   "make": "BMW",
+   "model": "FZV",
+   "more": true,
+   "path": "bmw/more/bmw_fzv_40_trunk_clean.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 31343,
+   "reads": [
+    {
+     "distinct": 23,
+     "frames": 46,
+     "protocol": "BMW FZV"
+    }
+   ],
+   "seconds": 28.41,
+   "type": "raw"
+  },
+  {
+   "bytes": 427842,
+   "custom": {
+    "bandwidth_hz": 101562,
+    "baud": 15869,
+    "keying": "OOK"
+   },
+   "folder": "bmw",
+   "frequency": 433139465,
+   "make": "BMW",
+   "more": true,
+   "path": "bmw/more/bmw_working.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 116012,
+   "reads": [
+    {
+     "distinct": 44,
+     "frames": 173,
+     "protocol": "BMW"
+    }
+   ],
+   "seconds": 51.71,
+   "type": "raw"
+  },
+  {
+   "bytes": 120427,
+   "folder": "bmw",
+   "frequency": 433920000,
+   "make": "BMW",
+   "more": true,
+   "path": "bmw/more/bmw_x20_lock.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 26263,
+   "reads": [
+    {
+     "distinct": 6,
+     "frames": 12,
+     "protocol": "BMW FZV"
+    }
+   ],
+   "seconds": 28.93,
+   "type": "raw"
+  },
+  {
+   "bytes": 118983,
+   "folder": "bmw",
+   "frequency": 433920000,
+   "make": "BMW",
+   "more": true,
+   "path": "bmw/more/bmw_x20_trunk.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 25581,
+   "reads": [
+    {
+     "distinct": 14,
+     "frames": 26,
+     "protocol": "BMW FZV"
+    }
+   ],
+   "seconds": 34.45,
+   "type": "raw"
+  },
+  {
+   "bytes": 500830,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "more": true,
+   "path": "bmw/more/mini.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 118784,
+   "reads": [
+    {
+     "distinct": 32,
+     "frames": 124,
+     "protocol": "BMW/Mini V3"
+    }
+   ],
+   "seconds": 22.37,
+   "type": "raw"
+  },
+  {
+   "bytes": 1115783,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "model": "K1",
+   "more": true,
+   "path": "bmw/more/mini_k1_20lock.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 264000,
+   "reads": [
+    {
+     "distinct": 42,
+     "frames": 234,
+     "protocol": "BMW/Mini V3"
+    }
+   ],
+   "seconds": 55.67,
+   "type": "raw"
+  },
+  {
+   "bytes": 954010,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "model": "K1",
+   "more": true,
+   "path": "bmw/more/mini_k1_20trunk.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 226011,
+   "reads": [
+    {
+     "distinct": 47,
+     "frames": 182,
+     "protocol": "BMW/Mini V3"
+    }
+   ],
+   "seconds": 42.6,
+   "type": "raw"
+  },
+  {
+   "bytes": 824051,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "model": "K1",
+   "more": true,
+   "path": "bmw/more/mini_k1_20unlock.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 195244,
+   "reads": [
+    {
+     "distinct": 36,
+     "frames": 174,
+     "protocol": "BMW/Mini V3"
+    }
+   ],
+   "seconds": 38.98,
+   "type": "raw"
+  },
+  {
+   "bytes": 846299,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "model": "K2",
+   "more": true,
+   "path": "bmw/more/mini_k2_20trunk.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 200869,
+   "reads": [
+    {
+     "distinct": 44,
+     "frames": 166,
+     "protocol": "BMW/Mini V3"
+    }
+   ],
+   "seconds": 36.34,
+   "type": "raw"
+  },
+  {
+   "bytes": 810851,
+   "folder": "bmw",
+   "frequency": 434190000,
+   "make": "Mini",
+   "model": "K2",
+   "more": true,
+   "path": "bmw/more/mini_k2_20unlock.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 192339,
+   "reads": [
+    {
+     "distinct": 42,
+     "frames": 166,
+     "protocol": "BMW/Mini V3"
+    },
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "PSA"
+    }
+   ],
+   "seconds": 34.89,
+   "type": "raw"
+  },
+  {
    "bytes": 2102,
    "folder": "byd",
    "frequency": 433920000,
@@ -6460,6 +6718,174 @@
    "year": "2017"
   },
   {
+   "bytes": 271363,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_lock_2.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 65465,
+   "reads": [
+    {
+     "distinct": 12,
+     "frames": 12,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 14.74,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 252806,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_lock_3.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 60928,
+   "reads": [
+    {
+     "distinct": 14,
+     "frames": 14,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 12.34,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 244711,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_trunk_2.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 59385,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 11.33,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 315038,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_trunk_3.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 76143,
+   "reads": [
+    {
+     "distinct": 15,
+     "frames": 15,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 15.21,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 328727,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_unlock_2.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 79360,
+   "reads": [
+    {
+     "distinct": 19,
+     "frames": 19,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 14.27,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 311958,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "land-rover",
+   "frequency": 433920000,
+   "make": "Jaguar",
+   "model": "XJ",
+   "more": true,
+   "path": "land-rover/more/2017_jaguar_xj_key2_unlock_3.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 75504,
+   "reads": [
+    {
+     "distinct": 14,
+     "frames": 14,
+     "protocol": "Ford V1 (JLR)"
+    }
+   ],
+   "seconds": 14.28,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
    "bytes": 39034,
    "folder": "ldv",
    "frequency": 433889000,
@@ -7813,6 +8239,28 @@
    "year": "2022"
   },
   {
+   "bytes": 41251,
+   "folder": "nissan",
+   "frequency": 433920000,
+   "make": "Nissan",
+   "model": "Qashqai",
+   "more": true,
+   "path": "nissan/more/2010_nissan_qashqai_5xl_5xu.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 9061,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 30,
+     "protocol": "Fiat V1"
+    }
+   ],
+   "seconds": 9.27,
+   "type": "raw",
+   "year": "2010"
+  },
+  {
    "bytes": 307200,
    "folder": "nissan",
    "frequency": 433920000,
@@ -8520,6 +8968,61 @@
    "seconds": 3.11,
    "type": "raw",
    "year": "2016"
+  },
+  {
+   "bytes": 797636,
+   "custom": {
+    "bandwidth_hz": 203125,
+    "baud": 3794,
+    "keying": "OOK"
+   },
+   "folder": "psa",
+   "frequency": 433910000,
+   "make": "Citroën",
+   "more": true,
+   "path": "psa/more/citroen_two_button_valeo_key_lock_x335.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 185659,
+   "reads": [
+    {
+     "distinct": 303,
+     "frames": 303,
+     "protocol": "PSA 2-Button"
+    },
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Opel V1"
+    }
+   ],
+   "seconds": 94.21,
+   "type": "raw"
+  },
+  {
+   "bytes": 865101,
+   "custom": {
+    "bandwidth_hz": 203125,
+    "baud": 3794,
+    "keying": "OOK"
+   },
+   "folder": "psa",
+   "frequency": 433910000,
+   "make": "Citroën",
+   "more": true,
+   "path": "psa/more/citroen_two_button_valeo_key_unlock_x350.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "pulses": 200399,
+   "reads": [
+    {
+     "distinct": 318,
+     "frames": 318,
+     "protocol": "PSA 2-Button"
+    }
+   ],
+   "seconds": 100.37,
+   "type": "raw"
   },
   {
    "bytes": 22256,
@@ -12794,6 +13297,34 @@
    "seconds": 5.1,
    "type": "raw",
    "year": "1999"
+  },
+  {
+   "bytes": 195,
+   "folder": "volvo",
+   "frequency": 433657070,
+   "make": "Volvo",
+   "more": true,
+   "path": "volvo/more/volvo_lu.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 10,
+   "reads": [],
+   "seconds": 2.79,
+   "type": "raw"
+  },
+  {
+   "bytes": 227,
+   "folder": "volvo",
+   "frequency": 433657070,
+   "make": "Volvo",
+   "more": true,
+   "path": "volvo/more/volvo_u.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 16,
+   "reads": [],
+   "seconds": 4.25,
+   "type": "raw"
   }
  ],
  "folder": "IMPORTS",

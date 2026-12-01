@@ -49,8 +49,9 @@ const ORIGIN = 'https://kat.karazajac.io';
 const REPO = 'https://github.com/KaraZajac/KAT';
 
 // What in this folder is not part of the published site.
+// ecu-files/ (the ECU tuning-file collection, 1.5 GB) stays in the repository: its page links each file there.
 const SKIP = new Set(['build.mjs', 'package.json', 'package-lock.json', 'node_modules', 'dist',
-  '_config.yml', 'og-card.html', 'README.md']);
+  '_config.yml', 'og-card.html', 'README.md', 'ecu-files']);
 // Pages that explain how to use KAT, in the order the guide list shows them.
 const GUIDES = ['install', 'recording', 'radio', 'flipper_radio', 'transmit', 'session', 'analyze', 'timing_analysis', 'compare',
   'add_manually', 'flipper_key_files', 'hitag2_hell', 'unidentified_captures'];
@@ -269,7 +270,7 @@ const counts = {
 // Small pieces of HTML
 
 const mhz = (hz) => (hz / 1e6).toFixed(3).replace(/\.?0+$/, '');
-const size = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} kB` : `${(b / 1048576).toFixed(1)} MB`);
+const size = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} kB` : b < 1073741824 ? `${(b / 1048576).toFixed(1)} MB` : `${(b / 1073741824).toFixed(2)} GB`);
 const pageLink = (p, text) => `<a href="${p.page}.html">${esc(text ?? p.name)}</a>`;
 
 function presetCell(c) {
@@ -935,7 +936,7 @@ ${fccTable(fcc)}`);
   const fw = fwByProto.get(page) ?? [];
   if (fw.length) {
     out.push(`<h2 id="firmware">Firmware<a class="h-anchor" href="#firmware" aria-label="Link to this section">#</a></h2>
-<p>Memory images of the car modules and fobs behind this protocol, sanitized before publication: no VINs, keys, remote IDs, counters or PINs. <a href="firmware.html">Firmware</a> lists every image KAT publishes.</p>
+<p>Memory images of the car modules and fobs behind this protocol, sanitized before publication: no VINs, remote keys or fob IDs. <a href="firmware.html">Firmware</a> lists every image KAT publishes.</p>
 ${fwTable(fw)}`);
     toc.push({ depth: 2, id: 'firmware', text: 'Firmware' });
   }
@@ -977,7 +978,7 @@ if (redirect && !/^https:\/\/[^/]+$/.test(target)) {
 const files = readdirSync(HERE).filter((f) => !SKIP.has(f) && !f.startsWith('.'));
 const pages = files.filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
 // Pages this script writes itself.
-const made = ['protocols', 'makes', ...TAX.groups.map((g) => `make-${g.slug}`), 'captures', 'firmware', 'fcc', 'coverage', 'guides',
+const made = ['protocols', 'makes', ...TAX.groups.map((g) => `make-${g.slug}`), 'captures', 'firmware', 'ecu_files', 'fcc', 'coverage', 'guides',
   'remotes', 'chips', ...remotes.map((r) => r.slug), ...CHIPS.chips.map((c) => `chip-${c.key}`)];
 const changelogSrc = join(HERE, '..', 'CHANGELOG.md');
 if (existsSync(changelogSrc)) made.push('changelog');
@@ -1278,12 +1279,13 @@ ${captureTable(s.list.slice().sort(byCar), { folder: true, ids: true })}`;
   const makes = [...byMake.keys()].sort((a, b) => a.localeCompare(b));
   const files = FW.entries.flatMap((e) => e.files);
   const mods = FW.entries.filter((e) => e.kind === 'module'), fobs = FW.entries.filter((e) => e.kind === 'fob');
+  const ecus = FW.entries.filter((e) => e.kind === 'ecu'), reads = FW.entries.filter((e) => e.kind === 'transponder');
   const toc = [{ depth: 2, id: 'prepared', text: 'How these were prepared' }, { depth: 2, id: 'sources', text: 'Sources' },
     ...makes.map((m) => ({ depth: 2, id: `fw-${anchor(m)}`, text: m }))];
   const order = (a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'module' ? -1 : 1);
-  const body = `<p class="lead">Firmware and memory images of key fobs and of the car modules that receive them: ${mods.length} modules and ${fobs.length} fobs, ${files.length} files (${size(files.reduce((n, f) => n + f.size, 0))}). They sit beside the protocols, pictures and recordings KAT already has, so a remote can be followed from the radio frame down to the code that makes it.</p>
+  const body = `<p class="lead">Firmware and memory images of key fobs, of the car modules that receive them, of engine ECUs and of key transponders: ${plural(mods.length, 'module')}, ${plural(fobs.length, 'fob')}, ${plural(ecus.length, 'ECU or immobiliser dump')} and ${plural(reads.length, 'transponder read')}, ${files.length} files (${size(files.reduce((n, f) => n + f.size, 0))}). They sit beside the protocols, pictures and recordings KAT already has, so a remote can be followed from the radio frame down to the code that makes it.</p>
 <h2 id="prepared">How these were prepared<a class="h-anchor" href="#prepared" aria-label="Link to this section">#</a></h2>
-<p>No published image identifies a car. A module image carries the car it came from, so before publication each is run through a sanitizer that blanks per‑car data: VINs are overwritten with <code>X</code>; keys, remote IDs, counters, PINs and immobiliser codes with zero bytes. The <em>Blanked</em> column says what was taken out of each image, and <code>data/firmware.json</code> gives the offset and length of every change. Images whose secrets could not all be located are held back until they can be. Hover a file for its SHA‑256.</p>
+<p>No published image leads to a car. A module image carries the car it came from, so before publication each is run through a sanitizer that blanks what could identify it: VINs are overwritten with <code>X</code>, remote keys and fob IDs with zero bytes, and so is anything a program image copies from the module's data. Where two cars' images of the same module exist, every byte that differs between them is blanked. A module whose layout is not mapped yet keeps only its structure and text. Engine-ECU and immobiliser dumps belong to no known car: with the VIN gone, their PINs and immobiliser codes are kept. The <em>Blanked</em> column says what was taken out of each image, and <code>data/firmware.json</code> gives the offset and length of every change. Hover a file for its SHA‑256.</p>
 <p>The fobs' images are programs for NXP's MRK II core, whose instruction set NXP never published. <a href="mrk2.html">MRK II instruction set</a> gives KAT's decoding of it, with a disassembler and an emulator that runs a fob's firmware; <a href="renault_koleos.html">Renault Koleos</a> is a key read that way.</p>
 <h2 id="sources">Sources<a class="h-anchor" href="#sources" aria-label="Link to this section">#</a></h2>
 <ul>${Object.values(FW.sources).map((s) => `<li>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : `<strong>${esc(s.name)}</strong>`}: ${esc(s.note)}</li>`).join('\n')}</ul>
@@ -1291,10 +1293,54 @@ ${makes.map((m) => `<h2 id="fw-${anchor(m)}">${esc(m)}<a class="h-anchor" href="
 ${fwTable(byMake.get(m).slice().sort(order), { ids: true, source: true })}`).join('\n')}`;
   html.set('firmware.html', wikiPage({
     file: 'firmware.html', title: 'Firmware', wide: true,
-    description: `${mods.length} car-module and ${fobs.length} key-fob firmware and memory images, sanitized, with their chips, radios and sources.`,
+    description: `${mods.length} car-module, ${fobs.length} key-fob and ${ecus.length} ECU firmware and memory images, sanitized, with their chips, radios and sources.`,
     trail: [['./', 'KAT']], side: tocList(toc) + indexSide('firmware.html'), body,
   }, parts));
   for (const e of FW.entries) search.push({ t: e.title, u: `firmware.html#${e.slug}`, k: 'Firmware', d: `${e.module}; ${e.chip}`, x: e.make });
+}
+
+// --- ecu_files.html: the ECU tuning-file collection (data/ecu_files.json, written by
+// REFERENCES/tools/scripts/firmware-publish/ecu_files.py). The files live in docs/ecu-files/ and are not
+// copied into the site: each links to the repository, as the recordings do.
+{
+  const EF = data('ecu_files.json');
+  const all = EF.folders.flatMap((f) => f.files);
+  const bytes = all.reduce((n, f) => n + f.size, 0);
+  const count = (k) => all.filter((f) => f.kind === k).length;
+  const link = (f, text) => `<a href="${raw(`docs/ecu-files/${f.path}`)}" title="${esc(`${f.name} · ${size(f.size)} · SHA-256 ${f.sha256}`)}">${text}</a>${f.redactions.length ? ' <span class="tag" title="VIN-shaped text overwritten with X">VIN blanked</span>' : ''}`;
+  // Folders whose names differ only in spacing share a slug: number the repeats so each row has its own anchor.
+  const seenId = new Map();
+  for (const d of EF.folders) {
+    const base = `ef-${anchor(d.slug)}`;
+    let n = (seenId.get(base) ?? 0) + 1, id = n > 1 ? `${base}-${n}` : base;
+    while (seenId.has(id) && id !== base) id = `${base}-${++n}`;
+    seenId.set(base, n); seenId.set(id, seenId.get(id) ?? 1); d.id = id;
+  }
+  const rows = EF.folders.map((d) => {
+    const dumps = d.files.filter((f) => f.kind === 'dump'), imgs = d.files.filter((f) => f.kind === 'image'), docs = d.files.filter((f) => f.kind === 'document');
+    const total = d.files.reduce((n, f) => n + f.size, 0);
+    return `<tr id="${d.id}" data-q="${esc(`${d.name} ${d.files.map((f) => f.name).join(' ')}`.toLowerCase())}">
+<td>${esc(d.name)}</td>
+<td class="file">${dumps.map((f) => `${link(f, esc(f.name))} <span class="dim">${size(f.size)}</span>`).join('<br>') || '<span class="dim">–</span>'}</td>
+<td>${[...imgs.map((f, i) => link(f, String(i + 1))), ...docs.map((f) => link(f, esc(f.name)))].join(' ') || '<span class="dim">–</span>'}</td>
+<td class="num" data-v="${total}">${size(total)}</td></tr>`;
+  }).join('\n');
+  const left = EF.skipped;
+  const body = `<p class="lead">${plural(EF.folders.length, 'car')} and ECUs, ${plural(all.length, 'file')} (${size(bytes)}): original reads and modified maps of engine ECUs, with the photos and notes that came with them. The collection is <a href="${esc(EF.source.url)}">${esc(EF.source.name)}</a>'s, mirrored on 2026-11-25; the files are kept in the <a href="${REPO}/tree/${CAPS.branch}/docs/ecu-files"><code>docs/ecu-files</code> folder</a> of the repository, and a file name here downloads it from there.</p>
+<p>KAT overwrote VIN-shaped text with <code>X</code> and number plates in file names with “plate”, and left out ${plural(left.immo, 'file')} about removing the immobiliser and ${plural(left.vin_image + left.unread_image, 'photo')} in which a VIN or a VIN field could be read. A file whose VIN was blanked is marked. The ECU families these reads belong to are on <a href="ecu_catalog.html">Engine-ECU families</a>; the module and fob images are on <a href="firmware.html">Firmware</a>.</p>
+${filterBox('Filter: a car, an engine, an ECU, a file name …', 'ecu-file')}
+<div class="table-wrap"><table class="data sortable">
+<thead><tr><th>Car / ECU</th><th>Reads and maps</th><th>Photos and notes</th><th class="num">Size</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>`;
+  html.set('ecu_files.html', wikiPage({
+    file: 'ecu_files.html', title: 'ECU tuning files', wide: true,
+    description: `${all.length} ECU tuning files of ${EF.folders.length} cars (${count('dump')} reads and maps, ${count('image')} photos), with VINs blanked.`,
+    trail: [['./', 'KAT'], ['ecu.html', 'ECUs']], side: indexSide('ecu.html'), body,
+  }, parts));
+  search.push({ t: 'ECU tuning files', u: 'ecu_files.html', k: 'ECUs', d: `${plural(all.length, 'file')} of ${plural(EF.folders.length, 'car')}`, x: 'tuning winols ori mod' });
+  for (const d of EF.folders) search.push({ t: d.name, u: `ecu_files.html#${d.id}`, k: 'ECU files', d: plural(d.files.length, 'file'), x: '' });
 }
 
 // --- fcc.html

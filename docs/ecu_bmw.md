@@ -34,5 +34,6 @@ The 2.0–2.8 L petrol **MS41.0 DME** is a full engine‑management image in **2
 2. 29F200 (256 KB) → full DME firmware; the immobiliser/EWS‑sync bytes are a small region inside it,
    not the whole file. Work from a map of the MS41 image rather than scanning blind.
 
-> BMW EWS/ISN values are vehicle‑specific and kept in the local reference set, not published. Board
+> The reference dumps are on [Firmware](firmware.html#fw-ecu-and-immobiliser-dumps), anonymous: VINs blanked, the
+> vehicle‑specific EWS/ISN values kept, as they belong to no known car. Board
 > photographs identifying the chips are held locally (TMW *Immo Tool* material, not republished).

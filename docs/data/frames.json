@@ -65,6 +65,126 @@
    "files": 7,
    "frames": 101
   },
+  "BMW": {
+   "bits": 128,
+   "examples": [
+    {
+     "bits": 128,
+     "button": 2,
+     "counter": "9E8A",
+     "data": "599EAED6F3B01189",
+     "extra": "4F4553D1EE23B08B",
+     "file": "bmw/more/bmw_working.sub",
+     "name": "BMW",
+     "serial": "AED6F3B0"
+    },
+    {
+     "bits": 128,
+     "button": 1,
+     "counter": "9E9F",
+     "data": "599EAED6F3B00989",
+     "extra": "4F4FED2355EE9C0A",
+     "file": "bmw/more/bmw_working.sub",
+     "name": "BMW",
+     "serial": "AED6F3B0"
+    },
+    {
+     "bits": 128,
+     "button": 3,
+     "counter": "9EA9",
+     "data": "599EAED6F3B01989",
+     "extra": "4F54F3ED048C3E89",
+     "file": "bmw/more/bmw_working.sub",
+     "name": "BMW",
+     "serial": "AED6F3B0"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 173,
+     "how": "",
+     "offset": 11,
+     "values": 3,
+     "width": 4,
+     "word": "data"
+    },
+    "counter": {
+     "frames": 173,
+     "how": "",
+     "offset": 47,
+     "values": 44,
+     "width": 16,
+     "word": "extra"
+    },
+    "serial": {
+     "frames": 173,
+     "how": "",
+     "offset": 16,
+     "values": 1,
+     "width": 32,
+     "word": "data"
+    }
+   },
+   "files": 1,
+   "frames": 173
+  },
+  "BMW FZV": {
+   "bits": 64,
+   "examples": [
+    {
+     "bits": 64,
+     "button": null,
+     "counter": null,
+     "data": "30421778024A4093",
+     "extra": null,
+     "file": "bmw/more/bmw_fzv_40_close_clean.sub",
+     "name": "BMW FZV",
+     "serial": "40"
+    },
+    {
+     "bits": 64,
+     "button": null,
+     "counter": null,
+     "data": "3098B14E0D43405D",
+     "extra": null,
+     "file": "bmw/more/bmw_fzv_40_close_clean.sub",
+     "name": "BMW FZV",
+     "serial": "40"
+    },
+    {
+     "bits": 64,
+     "button": null,
+     "counter": null,
+     "data": "30341026DDF240AF",
+     "extra": null,
+     "file": "bmw/more/bmw_fzv_40_open_clean.sub",
+     "name": "BMW FZV",
+     "serial": "40"
+    },
+    {
+     "bits": 64,
+     "button": null,
+     "counter": null,
+     "data": "304245886FC540B9",
+     "extra": null,
+     "file": "bmw/more/bmw_fzv_40_trunk_clean.sub",
+     "name": "BMW FZV",
+     "serial": "40"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 168,
+     "how": "",
+     "offset": 8,
+     "values": 2,
+     "width": 8,
+     "word": "data"
+    }
+   },
+   "files": 5,
+   "frames": 168
+  },
   "BMW/Mini V3": {
    "bits": 64,
    "examples": [
@@ -100,43 +220,43 @@
     },
     {
      "bits": 64,
-     "button": 8,
-     "counter": "C2",
-     "data": "80BFBB36E5280C2",
+     "button": 4,
+     "counter": "6F",
+     "data": "4DA9B46E4AAD96F",
      "extra": null,
-     "file": "bmw/more/2004_bmwe60_868_fm_cl.sub",
+     "file": "bmw/more/mini.sub",
      "name": "BMW/Mini V3",
-     "serial": "BFB"
+     "serial": "DA9B"
     }
    ],
    "fields": {
     "button": {
-     "frames": 61,
+     "frames": 1107,
      "how": "",
      "offset": 56,
-     "values": 3,
+     "values": 5,
      "width": 8,
      "word": "data"
     },
     "counter": {
-     "frames": 61,
+     "frames": 1107,
      "how": "",
      "offset": 0,
-     "values": 7,
+     "values": 193,
      "width": 8,
      "word": "data"
     },
     "serial": {
-     "frames": 61,
+     "frames": 1107,
      "how": "",
      "offset": 40,
-     "values": 1,
-     "width": 12,
+     "values": 7,
+     "width": 16,
      "word": "data"
     }
    },
-   "files": 1,
-   "frames": 61
+   "files": 7,
+   "frames": 1107
   },
   "CAME Atomo": {
    "bits": 62,
@@ -473,7 +593,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 6171,
+     "frames": 6201,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -481,7 +601,7 @@
      "word": "data"
     },
     "counter": {
-     "frames": 6171,
+     "frames": 6201,
      "how": "",
      "offset": 2,
      "values": 773,
@@ -489,16 +609,16 @@
      "word": "data"
     },
     "serial": {
-     "frames": 6171,
+     "frames": 6201,
      "how": "",
      "offset": 16,
-     "values": 11,
+     "values": 12,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 49,
-   "frames": 6171
+   "files": 50,
+   "frames": 6201
   },
   "Fiat V2": {
    "bits": 112,
@@ -650,8 +770,8 @@
     }
    ],
    "fields": {},
-   "files": 15,
-   "frames": 321
+   "files": 21,
+   "frames": 405
   },
   "Ford V3": {
    "bits": 104,
@@ -2627,24 +2747,44 @@
      "file": "gm/2016_holden_barina_au.sub",
      "name": "Opel V1",
      "serial": "4F2679"
+    },
+    {
+     "bits": 93,
+     "button": 157,
+     "counter": "53EA",
+     "data": "1224888888891122",
+     "extra": "4444444",
+     "file": "psa/more/citroen_two_button_valeo_key_lock_x335.sub",
+     "name": "Opel V1",
+     "serial": "449111"
     }
    ],
    "fields": {
     "serial": {
-     "frames": 5,
+     "frames": 6,
      "how": "",
      "offset": 35,
-     "values": 1,
+     "values": 2,
      "width": 24,
      "word": "data"
     }
    },
-   "files": 1,
-   "frames": 5
+   "files": 2,
+   "frames": 6
   },
   "PSA": {
    "bits": 128,
    "examples": [
+    {
+     "bits": 128,
+     "button": 2,
+     "counter": "DEAB",
+     "data": "946A55DFFE5020F5",
+     "extra": "E2AD",
+     "file": "bmw/more/mini_k2_20unlock.sub",
+     "name": "PSA",
+     "serial": "A58FA0"
+    },
     {
      "bits": 128,
      "button": 3,
@@ -2667,16 +2807,6 @@
     },
     {
      "bits": 128,
-     "button": 2,
-     "counter": "68E4",
-     "data": "B6DA697D8D2EE55C",
-     "extra": "C2F7",
-     "file": "psa/delphi_remote_unlock_x10.sub",
-     "name": "PSA",
-     "serial": "725335"
-    },
-    {
-     "bits": 128,
      "button": 0,
      "counter": "D381",
      "data": "FF5A34B657455304",
@@ -2687,8 +2817,8 @@
     }
    ],
    "fields": {},
-   "files": 7,
-   "frames": 45
+   "files": 8,
+   "frames": 46
   },
   "PSA 2-Button": {
    "bits": 76,
@@ -2736,7 +2866,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 90,
+     "frames": 711,
      "how": "",
      "offset": 0,
      "values": 2,
@@ -2744,8 +2874,8 @@
      "word": "extra"
     }
    },
-   "files": 2,
-   "frames": 90
+   "files": 4,
+   "frames": 711
   },
   "Renault 1-Button": {
    "bits": 72,

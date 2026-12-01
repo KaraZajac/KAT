@@ -2,6 +2,8 @@
  "decoders": 169,
  "display_names": {
   "Audi V3": "Audi V3",
+  "BMW": "BMW",
+  "BMW FZV": "BMW FZV",
   "BMW/Mini V3": "BMW/Mini V3",
   "CAME Atomo": "CAME Atomo",
   "Chevrolet V0": "Chevrolet V0",
@@ -21972,5 +21974,5 @@
    "te_short": null
   }
  ],
- "version": "1.35.0"
+ "version": "1.36.0"
 }

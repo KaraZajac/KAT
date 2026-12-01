@@ -100,7 +100,7 @@ Actuator, RFA): an NXP **MC9S12XE**-family microcontroller with its **XGATE** co
 part **FK72-19H440-BF** from the 2017 XJ the library recordings come from, and **DPLA-19H440-AF**, **-BB** and two
 DPLA modules read as full P-Flash by the specialist. Key programmers read three images from such a module: the
 program flash (P-Flash), 4 KB of data flash (D-Flash) and 2 KB of emulated EEPROM (EEE). The images hold the car's
-VIN and are not published.
+VIN and RKE key: [Firmware](firmware.html#fw-jaguar-land-rover) has them with both blanked, and the fobs' IDs too.
 
 ### The key
 

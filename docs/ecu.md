@@ -123,6 +123,10 @@ For identifying the engine ECU itself — which Bosch / Siemens / Marelli / Delp
 its microcontroller and memory, and where in it the PIN sits — see the
 [engine-ECU families](ecu_catalog.md) catalog.
 
+The dumps themselves: the reference set behind these pages is on [Firmware](firmware.html#fw-ecu-and-immobiliser-dumps),
+and a collection of real ECU reads and tuning maps, by car, is on [ECU tuning files](ecu_files.html). VINs are
+blanked in both.
+
 ## Sources
 
 The corpus is grounded in a reference set of real ECU dumps and in the public catalogue and

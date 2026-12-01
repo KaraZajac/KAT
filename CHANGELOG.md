@@ -2,6 +2,34 @@
 
 All notable changes to KAT are documented here.
 
+## [1.36.0] - 2026-11-30
+
+Every firmware dump KAT has, on the Firmware page; a collection of ECU tuning files; and 23 more recordings.
+
+### Added
+
+- **Every firmware dump KAT has, on the Firmware page**: the images that were held back are published
+  too, 242 files in all: the Porsche, Maserati and Ferrari modules, the Audi A5 BCM2's data flash, the
+  2024 Fiat body computer, the 2017 Jaguar XJ's RFA and a second JLR RFA, the Peugeot 307 body
+  computers and engine ECU, 33 engine-ECU and immobiliser dumps (each linked from its ECU page) and two
+  key transponder reads. What is blanked follows one rule: what could identify the car. VINs, remote
+  keys and fob IDs are blanked, and so is anything a program image copies from the module's data;
+  where two cars' images of a module exist, every byte that differs between them is blanked; a module
+  whose layout is not mapped yet keeps only its structure and text; engine-ECU and immobiliser dumps,
+  which belong to no known car, keep their PINs and codes. An immobiliser-removed image is left out.
+- **ECU tuning files**: the youyoukiller.free.fr collection of ECU tuning files (original reads,
+  modified maps, photos and notes) is in the repository, `docs/ecu-files/`, with a page that lists it
+  by car and links every file. VIN-shaped text is overwritten with X; every file about removing the
+  immobiliser is left out, and so is every photo in which a VIN could be read.
+- **23 more recordings**: Mini keys read as BMW/Mini V3, BMW FZV and BMW remotes, a 2010 Nissan
+  Qashqai (Fiat V1), the Citroën two-button key's long recordings (335 and 350 presses), two Volvo
+  recordings KAT does not read, and six more presses of the 2017 Jaguar XJ's second key.
+
+### Changed
+
+- **CI checks out the repository without `docs/ecu-files/`** (a sparse checkout in every workflow):
+  the tests and the builds do not need the 1.5 GB collection.
+
 ## [1.35.0] - 2026-11-30
 
 The recording library in order by make and model, twenty more recordings from testers and the first IQ captures, and a Recordings page to match.

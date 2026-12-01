@@ -17,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            /*
+            !/docs/ecu-files/
+          sparse-checkout-cone-mode: false
 
       - name: Install native libraries
         run: |
@@ -54,6 +59,11 @@ jobs:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            /*
+            !/docs/ecu-files/
+          sparse-checkout-cone-mode: false
 
       - name: Install MSYS2 with Rust, libusb and the HackRF library
         uses: msys2/setup-msys2@v2

@@ -754,7 +754,7 @@ dependencies = [
 
 [[package]]
 name = "kat"
-version = "1.35.0"
+version = "1.36.0"
 dependencies = [
  "anyhow",
  "bytemuck",

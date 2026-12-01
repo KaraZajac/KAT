@@ -129,8 +129,9 @@ the second picture is what you see, change the preset and record again while the
 
 ## Sending it in
 
-Recordings go into the repository's [`IMPORTS`](https://github.com/KaraZajac/KAT/tree/main/IMPORTS) folder, one
-folder per make, by a pull request or attached to an [issue](https://github.com/KaraZajac/KAT/issues). A
+Recordings go into [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings), KAT's recording library (a
+repository of its own, which KAT includes as its `IMPORTS` folder), one folder per make, by a pull request there
+or attached to an [issue](https://github.com/KaraZajac/KAT/issues). A
 recording of a remote on the [wanted list](https://kat.karazajac.io/coverage.html#wanted) is the most useful,
 and so is any recording of a remote KAT reads only by a signal match.
 

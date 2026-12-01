@@ -47,11 +47,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'dist');
 const ORIGIN = 'https://kat.karazajac.io';
 const REPO = 'https://github.com/KaraZajac/KAT';
+// The recordings and the firmware are kept in repositories of their own: KAT-Recordings (which KAT includes as its
+// IMPORTS submodule; data/captures.json names it) and KAT-Dumps. Their files are linked there, never copied into the site.
+const DUMPS_REPO = 'https://github.com/KaraZajac/KAT-Dumps';
 
 // What in this folder is not part of the published site.
-// ecu-files/ (the ECU tuning-file collection, 1.5 GB) stays in the repository: its page links each file there.
 const SKIP = new Set(['build.mjs', 'package.json', 'package-lock.json', 'node_modules', 'dist',
-  '_config.yml', 'og-card.html', 'README.md', 'ecu-files']);
+  '_config.yml', 'og-card.html', 'README.md']);
 // Pages that explain how to use KAT, in the order the guide list shows them.
 const GUIDES = ['install', 'recording', 'radio', 'flipper_radio', 'transmit', 'session', 'analyze', 'timing_analysis', 'compare',
   'add_manually', 'flipper_key_files', 'hitag2_hell', 'unidentified_captures'];
@@ -86,6 +88,7 @@ const FCC = data('fcc.json');
 const COV = data('coverage.json');
 const TAX = data('taxonomy.json');
 const ECUS = data('ecus.json');
+const ECU_FILES = data('ecu_files.json');
 const ECU_CATALOG = data('ecu_catalog.json');
 const RFCC = data('remotes_fcc.json');
 const ROWN = data('remotes.json');
@@ -102,7 +105,7 @@ const FRAMES = data('frames.json');
 const FHAND = data('frames_hand.json');
 const VARIANTS = data('variants.json');
 // Firmware and memory images of key fobs and of the car modules that receive them: data/firmware.json, written by
-// REFERENCES/tools/scripts/firmware-publish/build_catalog.py from sanitized dumps (the files live in docs/firmware/).
+// REFERENCES/tools/scripts/firmware-publish/build_catalog.py from sanitized dumps (the files are in KAT-Dumps' firmware/).
 const FW = data('firmware.json');
 const fwByProto = new Map();
 for (const e of FW.entries) for (const p of e.protocols ?? []) (fwByProto.get(p) ?? fwByProto.set(p, []).get(p)).push(e);
@@ -112,9 +115,7 @@ const fwSource = (e) => { const s = FW.sources[e.source]; return s?.url ? `<a hr
 const fwKind = (k) => (/VIN/.test(k) ? 'VIN' : /fob (table|record)/.test(k) ? 'fob records' : /constant/.test(k) ? 'manufacturer key'
   : /PIN/.test(k) ? 'PIN' : /immobili[sz]er/i.test(k) ? 'immobiliser code' : /key|master|ISN/i.test(k) ? 'keys' : k);
 const fwBlanked = (e) => [...new Set(e.files.flatMap((f) => f.redactions.map((r) => fwKind(r.kind))))];
-// ?v=<content hash>: the site is behind Cloudflare, which keeps a static file's 404 (and old copies) for a day; a hash
-// query is its own cache key, and a changed file gets a new one.
-const fwFiles = (e) => e.files.map((f) => `<a href="${esc(f.href)}?v=${f.sha256.slice(0, 12)}" download title="SHA-256 ${f.sha256}">${esc(f.region)}</a> <span class="dim">${size(f.size)}</span>`).join('<br>');
+const fwFiles = (e) => e.files.map((f) => `<a href="${DUMPS_REPO}/raw/main/${repoPath(f.href)}" title="SHA-256 ${f.sha256}">${esc(f.region)}</a> <span class="dim">${size(f.size)}</span>`).join('<br>');
 const fwLinks = (e) => [
   ...(e.protocols ?? []).filter((p) => rendered.has(p)).map((p) => `<a href="${p}.html">${esc(titles.get(p) ?? p)}</a>`),
   ...(e.remotes ?? []).map((s) => remotes.find((r) => r.slug === `remote-${s}`)).filter(Boolean).map((r) => `<a href="${r.slug}.html">${esc(r.short)}</a>`),
@@ -143,8 +144,9 @@ const KIND = { Vehicle: 'Car key fob or alarm remote', Gate: 'Gate, garage or ho
 
 /** An address for a file in the repository, each part of the path escaped. */
 const repoPath = (path) => path.split('/').map(encodeURIComponent).join('/');
-const blob = (path) => `${REPO}/blob/${CAPS.branch}/${repoPath(path)}`;
-const raw = (path) => `${REPO}/raw/${CAPS.branch}/${repoPath(path)}`;
+const blob = (path) => `${REPO}/blob/main/${repoPath(path)}`;
+/** A recording's address in KAT-Recordings: `kind` blob, raw or tree; `path` inside that repository (no IMPORTS/). */
+const rec = (kind, path) => `${CAPS.repo}/${kind}/${CAPS.branch}/${repoPath(path)}`.replace(/\/$/, '');
 const anchor = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // The entries of a page, and the page of a name.
@@ -304,7 +306,7 @@ const recordingWords = (c) => `${c.path} ${c.car} ${c.reads.map((r) => r.protoco
 /** A table of recordings. `own`: only the decodes of these pages are named. */
 function captureTable(list, { own = null, folder = false, ids = false } = {}) {
   const rows = list.map((c) => `<tr${ids ? ` id="${c.id}"` : ''} data-q="${esc(recordingWords(c))}">
-<td class="file"><a href="${blob(c.repo)}" title="${esc(c.repo)}">${fileName(c.name)}</a><a class="dl" href="${raw(c.repo)}" title="Download ${esc(c.name)}" aria-label="Download ${esc(c.name)}">↓</a></td>
+<td class="file"><a href="${rec('blob', c.path)}" title="${esc(c.repo)}">${fileName(c.name)}</a><a class="dl" href="${rec('raw', c.path)}" title="Download ${esc(c.name)}" aria-label="Download ${esc(c.name)}">↓</a></td>
 <td class="car" data-s="${esc(carSortKey(c))}">${c.car ? esc(c.car) : '<span class="dim">–</span>'}</td>
 ${folder ? `<td>${esc(c.path.split('/').slice(0, -1).join('/'))}</td>` : ''}<td class="num" data-v="${c.frequency ?? 0}">${c.frequency ? mhz(c.frequency) : '–'}</td>
 <td>${c.type === 'iq' ? `<code>${esc(c.format)}</code>${c.sample_rate ? ` <span class="dim">${msps(c.sample_rate)}</span>` : ''}` : presetCell(c)}</td>
@@ -492,7 +494,7 @@ function frameBlock(entry, many) {
 <td class="mono">${e.serial ?? '<span class="dim">–</span>'}</td>
 <td>${e.button == null ? '<span class="dim">–</span>' : `<span class="mono">${e.button.toString(16).toUpperCase()}</span>${name ? ` ${esc(name)}` : ''}`}</td>
 <td class="mono">${e.counter ?? '<span class="dim">–</span>'}</td>
-<td class="file">${cap ? `<a href="${blob(cap.repo)}" title="${esc(cap.repo)}">${esc(cap.name)}</a>` : esc(e.file.split('/').pop())}${e.name !== entry.name ? ` <span class="dim">${esc(e.name)}</span>` : ''}</td></tr>`;
+<td class="file">${cap ? `<a href="${rec('blob', cap.path)}" title="${esc(cap.repo)}">${esc(cap.name)}</a>` : esc(e.file.split('/').pop())}${e.name !== entry.name ? ` <span class="dim">${esc(e.name)}</span>` : ''}</td></tr>`;
   }).join('\n');
   const where = (x) => {
     const hi = x.offset + x.width - 1;
@@ -672,10 +674,10 @@ function clip(s, max = 200) {
 /** Where a path named in the text can be opened: a recording, a folder of them, a source file. */
 function pathHref(text) {
   const t = text.replace(/[.,;:]+$/, '');
-  if (capByRepoPath.has(t)) return blob(t);
+  if (capByRepoPath.has(t)) return rec('blob', capByRepoPath.get(t).path);
   const dir = t.replace(/\/$/, '');
-  if (dir === CAPS.folder) return `${REPO}/tree/${CAPS.branch}/${CAPS.folder}`;
-  if (/^IMPORTS\/[^*…{<]+$/.test(dir) && CAPS.captures.some((c) => c.repo.startsWith(`${dir}/`))) return `${REPO}/tree/${CAPS.branch}/${repoPath(dir)}`;
+  if (dir === CAPS.folder) return CAPS.repo;
+  if (/^IMPORTS\/[^*…{<]+$/.test(dir) && CAPS.captures.some((c) => c.repo.startsWith(`${dir}/`))) return rec('tree', dir.slice(CAPS.folder.length + 1));
   if (/^(src|scripts|testdata)\/[\w./-]+\.(rs|py|txt)$/.test(t)) return blob(t);
   if (/^docs\/[\w-]+\.md$/.test(t)) return pageHref(t);
   return null;
@@ -978,7 +980,8 @@ if (redirect && !/^https:\/\/[^/]+$/.test(target)) {
 const files = readdirSync(HERE).filter((f) => !SKIP.has(f) && !f.startsWith('.'));
 const pages = files.filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
 // Pages this script writes itself.
-const made = ['protocols', 'makes', ...TAX.groups.map((g) => `make-${g.slug}`), 'captures', 'firmware', 'ecu_files', 'fcc', 'coverage', 'guides',
+const made = ['protocols', 'makes', ...TAX.groups.map((g) => `make-${g.slug}`), 'captures', 'firmware', 'ecu_files',
+  ...ECU_FILES.makes.map((m) => `ecu-files-${m.slug}`), 'fcc', 'coverage', 'guides',
   'remotes', 'chips', ...remotes.map((r) => r.slug), ...CHIPS.chips.map((c) => `chip-${c.key}`)];
 const changelogSrc = join(HERE, '..', 'CHANGELOG.md');
 if (existsSync(changelogSrc)) made.push('changelog');
@@ -1080,9 +1083,12 @@ const ecuCatalogTable = () => {
     const name = (f.pin_page && rendered.has(f.pin_page)) ? `<a href="${f.pin_page}.html">${esc(f.family)}</a>` : esc(f.family);
     return f.note ? `<span title="${esc(f.note)}">${name}</span>` : name;
   };
+  // The cars and ECUs of the tuning-file library with an ECU of the family: a link to the family on that page, by make.
+  const cars = (f) => ECU_FILES.makes.reduce((n, m) => n + m.items.filter((it) => it.fam?.[f.family]).length, 0);
+  const carsCell = (f) => (cars(f) ? `<a href="ecu_files.html#fam-${anchor(f.family)}">${cars(f)}</a>` : '<span class="dim">–</span>');
   const rows = [...bySup].map(([sup, fs]) => fs.map((f, i) =>
-    `<tr>${i === 0 ? `<th rowspan="${fs.length}" scope="rowgroup">${esc(sup)}</th>` : ''}<td>${fam(f)}</td><td>${esc(f.mcu)}</td><td>${esc(f.memory)}</td><td>${esc(f.years)}</td><td>${esc(f.pin)}</td><td>${esc(f.makes.join(', '))}</td></tr>`).join('\n')).join('\n');
-  return `<div class="table-wrap"><table class="ecu-families data"><thead><tr><th>Supplier</th><th>ECU family</th><th>MCU</th><th>Memory</th><th>Years</th><th>PIN</th><th>Makes seen</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
+    `<tr id="fam-${anchor(f.family)}">${i === 0 ? `<th rowspan="${fs.length}" scope="rowgroup">${esc(sup)}</th>` : ''}<td>${fam(f)}</td><td>${esc(f.mcu)}</td><td>${esc(f.memory)}</td><td>${esc(f.years)}</td><td>${esc(f.pin)}</td><td>${esc(f.makes.join(', '))}</td><td class="num">${carsCell(f)}</td></tr>`).join('\n')).join('\n');
+  return `<div class="table-wrap"><table class="ecu-families data"><thead><tr><th>Supplier</th><th>ECU family</th><th>MCU</th><th>Memory</th><th>Years</th><th>PIN</th><th>Makes seen</th><th class="num" title="Cars and ECUs of the ECU tuning-file library with an ECU of this family">Tuning files</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>`;
 };
 
 for (const [p, r] of rendered) {
@@ -1189,7 +1195,7 @@ ${gateRows}
 <div><dt>Recordings</dt><dd>${g.captures.length ? `${g.captures.length} <span class="dim">(${read} read)</span>` : '<span class="dim">none</span>'}</dd></div>
 <div><dt>FCC IDs</dt><dd>${g.fcc.length || '<span class="dim">none tied yet</span>'}</dd></div>
 ${cov ? `<div><dt title="Model-years of this make in North American parts catalogues whose remote KAT reads">Catalogue</dt><dd>${pct(cov.read)} read${cov.likely ? `, ${pct(cov.likely)} likely` : ''} <span class="dim">of ${cov.model_years} model-years</span></dd></div>` : ''}
-${g.folders.length ? `<div><dt>Folders</dt><dd>${g.folders.map((f) => `<a class="path" href="${REPO}/tree/${CAPS.branch}/${repoPath(`${CAPS.folder}/${f}`)}"><code>${esc(f)}</code></a>`).join(' ')}</dd></div>` : ''}
+${g.folders.length ? `<div><dt>Folders</dt><dd>${g.folders.map((f) => `<a class="path" href="${rec('tree', f)}"><code>${esc(f)}</code></a>`).join(' ')}</dd></div>` : ''}
 </dl>
 </aside>
 `;
@@ -1251,7 +1257,7 @@ ${sections.map((s) => {
     return `<tr><td><a href="#${s.slug}">${esc(s.title)}</a></td><td class="num">${s.list.length}</td><td class="num">${r || '–'}</td><td class="num">${s.list.length - r || '–'}</td><td class="num">${q || '–'}</td><td class="num">${m || '–'}</td><td>${topProtocols(s.list) || '<span class="dim">–</span>'}</td></tr>`;
   }).join('\n')}
 </tbody></table></div>`;
-  const body = `<p class="lead">${plural(all.length, 'recording')} of real remotes, ${size(bytes)} in all, kept in the <a href="${REPO}/tree/${CAPS.branch}/${CAPS.folder}"><code>IMPORTS</code> folder</a> of the repository: a folder for each make, the files named by year, make and model and what was pressed. KAT reads ${read} of them; what it reads from each is listed, and pinned by tests, so a change to a decoder that loses a frame is noticed.</p>
+  const body = `<p class="lead">${plural(all.length, 'recording')} of real remotes, ${size(bytes)} in all, kept in <a href="${CAPS.repo}">KAT-Recordings</a>, KAT's recording library (KAT includes it as its <code>IMPORTS</code> folder): a folder for each make, the files named by year, make and model and what was pressed. KAT reads ${read} of them; what it reads from each is listed, and pinned by tests, so a change to a decoder that loses a frame is noticed.</p>
 <p>Most files are Flipper Zero <code>.sub</code> files: <strong>RAW</strong> files hold the pulse widths the radio saw, <strong>key files</strong> one decoded frame. ${plural(iq.length, 'recording is an IQ capture', 'recordings are IQ captures')}: the radio's own samples, from a PortaPack or an RTL-SDR, zipped, with the centre frequency and sample rate in the file's name or in the PortaPack <code>.TXT</code> beside it. A file name opens the recording in the repository and the arrow downloads it. <code>kat --decode file.sub</code> prints what KAT reads from one, and the same for an unzipped IQ file; <a href="recording.html">Recording a remote</a> says how such files are made and why some hold no data.</p>
 <h2 id="by-make">By make<a class="h-anchor" href="#by-make" aria-label="Link to this section">#</a></h2>
 ${overview}
@@ -1285,7 +1291,7 @@ ${captureTable(s.list.slice().sort(byCar), { folder: true, ids: true })}`;
   const order = (a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'module' ? -1 : 1);
   const body = `<p class="lead">Firmware and memory images of key fobs, of the car modules that receive them, of engine ECUs and of key transponders: ${plural(mods.length, 'module')}, ${plural(fobs.length, 'fob')}, ${plural(ecus.length, 'ECU or immobiliser dump')} and ${plural(reads.length, 'transponder read')}, ${files.length} files (${size(files.reduce((n, f) => n + f.size, 0))}). They sit beside the protocols, pictures and recordings KAT already has, so a remote can be followed from the radio frame down to the code that makes it.</p>
 <h2 id="prepared">How these were prepared<a class="h-anchor" href="#prepared" aria-label="Link to this section">#</a></h2>
-<p>No published image leads to a car. A module image carries the car it came from, so before publication each is run through a sanitizer that blanks what could identify it: VINs are overwritten with <code>X</code>, remote keys and fob IDs with zero bytes, and so is anything a program image copies from the module's data. Where two cars' images of the same module exist, every byte that differs between them is blanked. A module whose layout is not mapped yet keeps only its structure and text. Engine-ECU and immobiliser dumps belong to no known car: with the VIN gone, their PINs and immobiliser codes are kept. The <em>Blanked</em> column says what was taken out of each image, and <code>data/firmware.json</code> gives the offset and length of every change. Hover a file for its SHA‑256.</p>
+<p>No published image leads to a car. A module image carries the car it came from, so before publication each is run through a sanitizer that blanks what could identify it: VINs are overwritten with <code>X</code>, remote keys and fob IDs with zero bytes, and so is anything a program image copies from the module's data. Where two cars' images of the same module exist, every byte that differs between them is blanked. A module whose layout is not mapped yet keeps only its structure and text. Engine-ECU and immobiliser dumps belong to no known car: with the VIN gone, their PINs and immobiliser codes are kept. The <em>Blanked</em> column says what was taken out of each image, and <code>data/firmware.json</code> gives the offset and length of every change. The files are kept in <a href="${DUMPS_REPO}/tree/main/firmware"><code>firmware/</code></a> of <a href="${DUMPS_REPO}">KAT-Dumps</a>, KAT's firmware library: a file's name here downloads it from there. Hover it for its SHA‑256.</p>
 <p>The fobs' images are programs for NXP's MRK II core, whose instruction set NXP never published. <a href="mrk2.html">MRK II instruction set</a> gives KAT's decoding of it, with a disassembler and an emulator that runs a fob's firmware; <a href="renault_koleos.html">Renault Koleos</a> is a key read that way.</p>
 <h2 id="sources">Sources<a class="h-anchor" href="#sources" aria-label="Link to this section">#</a></h2>
 <ul>${Object.values(FW.sources).map((s) => `<li>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : `<strong>${esc(s.name)}</strong>`}: ${esc(s.note)}</li>`).join('\n')}</ul>
@@ -1299,48 +1305,119 @@ ${fwTable(byMake.get(m).slice().sort(order), { ids: true, source: true })}`).joi
   for (const e of FW.entries) search.push({ t: e.title, u: `firmware.html#${e.slug}`, k: 'Firmware', d: `${e.module}; ${e.chip}`, x: e.make });
 }
 
-// --- ecu_files.html: the ECU tuning-file collection (data/ecu_files.json, written by
-// REFERENCES/tools/scripts/firmware-publish/ecu_files.py). The files live in docs/ecu-files/ and are not
-// copied into the site: each links to the repository, as the recordings do.
+// --- ecu_files.html and ecu-files-<make>.html: the ECU tuning-file library (data/ecu_files.json, written by
+// scripts/ecu_library.py from a clone of KAT-Dumps). The files are kept in KAT-Dumps' ecu-files/ folder and are not
+// copied into the site: each links there, as the recordings link to KAT-Recordings.
 {
-  const EF = data('ecu_files.json');
-  const all = EF.folders.flatMap((f) => f.files);
-  const bytes = all.reduce((n, f) => n + f.size, 0);
-  const count = (k) => all.filter((f) => f.kind === k).length;
-  const link = (f, text) => `<a href="${raw(`docs/ecu-files/${f.path}`)}" title="${esc(`${f.name} · ${size(f.size)} · SHA-256 ${f.sha256}`)}">${text}</a>${f.redactions.length ? ' <span class="tag" title="VIN-shaped text overwritten with X">VIN blanked</span>' : ''}`;
-  // Folders whose names differ only in spacing share a slug: number the repeats so each row has its own anchor.
-  const seenId = new Map();
-  for (const d of EF.folders) {
-    const base = `ef-${anchor(d.slug)}`;
-    let n = (seenId.get(base) ?? 0) + 1, id = n > 1 ? `${base}-${n}` : base;
-    while (seenId.has(id) && id !== base) id = `${base}-${++n}`;
-    seenId.set(base, n); seenId.set(id, seenId.get(id) ?? 1); d.id = id;
+  const EF = ECU_FILES;
+  const lib = (kind, path) => `${EF.repo}/${kind}/${EF.branch}/${repoPath(`${EF.folder}/${path}`)}`;
+  const page = (m) => `ecu-files-${m.slug}.html`;
+  const h2 = (id, text) => `<h2 id="${id}">${esc(text)}<a class="h-anchor" href="#${id}" aria-label="Link to this section">#</a></h2>`;
+  const bytesOf = (it) => it.files.reduce((n, f) => n + f[1], 0);
+  const famsOf = (it) => Object.keys(it.fam ?? {});
+  // A row of nothing but "other" files (download counters, folder thumbnails) is not listed: they are in the folders.
+  const shown = (it) => it.files.some((f) => f[2] !== 'o');
+  for (const m of EF.makes) {
+    m.rows = m.items.filter(shown);
+    m.fileCount = m.items.reduce((n, it) => n + it.files.length, 0);
+    m.bytes = m.items.reduce((n, it) => n + bytesOf(it), 0);
+    // Rows whose names differ only in spacing or case share an anchor: number the repeats.
+    const seen = new Set();
+    for (const it of m.rows) {
+      const base = `ef-${anchor(`${it.set ?? ''} ${it.name}`) || 'row'}`;
+      let id = base;
+      for (let n = 2; seen.has(id); n++) id = `${base}-${n}`;
+      seen.add(id);
+      it.id = id;
+    }
   }
-  const rows = EF.folders.map((d) => {
-    const dumps = d.files.filter((f) => f.kind === 'dump'), imgs = d.files.filter((f) => f.kind === 'image'), docs = d.files.filter((f) => f.kind === 'document');
-    const total = d.files.reduce((n, f) => n + f.size, 0);
-    return `<tr id="${d.id}" data-q="${esc(`${d.name} ${d.files.map((f) => f.name).join(' ')}`.toLowerCase())}">
-<td>${esc(d.name)}</td>
-<td class="file">${dumps.map((f) => `${link(f, esc(f.name))} <span class="dim">${size(f.size)}</span>`).join('<br>') || '<span class="dim">–</span>'}</td>
-<td>${[...imgs.map((f, i) => link(f, String(i + 1))), ...docs.map((f) => link(f, esc(f.name)))].join(' ') || '<span class="dim">–</span>'}</td>
-<td class="num" data-v="${total}">${size(total)}</td></tr>`;
-  }).join('\n');
-  const left = EF.skipped;
-  const body = `<p class="lead">${plural(EF.folders.length, 'car')} and ECUs, ${plural(all.length, 'file')} (${size(bytes)}): original reads and modified maps of engine ECUs, with the photos and notes that came with them. The collection is <a href="${esc(EF.source.url)}">${esc(EF.source.name)}</a>'s, mirrored on 2026-11-25; the files are kept in the <a href="${REPO}/tree/${CAPS.branch}/docs/ecu-files"><code>docs/ecu-files</code> folder</a> of the repository, and a file name here downloads it from there.</p>
-<p>KAT overwrote VIN-shaped text with <code>X</code> and number plates in file names with “plate”, and left out ${plural(left.immo, 'file')} about removing the immobiliser and ${plural(left.vin_image + left.unread_image, 'photo')} in which a VIN or a VIN field could be read. A file whose VIN was blanked is marked. The ECU families these reads belong to are on <a href="ecu_catalog.html">Engine-ECU families</a>; the module and fob images are on <a href="firmware.html">Firmware</a>.</p>
-${filterBox('Filter: a car, an engine, an ECU, a file name …', 'ecu-file')}
-<div class="table-wrap"><table class="data sortable">
-<thead><tr><th>Car / ECU</th><th>Reads and maps</th><th>Photos and notes</th><th class="num">Size</th></tr></thead>
+  const all = EF.makes.flatMap((m) => m.items);
+  const allFiles = all.flatMap((it) => it.files);
+  const bytes = all.reduce((n, it) => n + bytesOf(it), 0);
+  const other = allFiles.filter((f) => f[2] === 'o').length, packed = allFiles.filter((f) => f[2] === 'p').length;
+  const rowCount = EF.makes.reduce((n, m) => n + m.rows.length, 0);
+  const url = (it, f) => lib('raw', f[0] ? `${it.path}/${f[0]}` : it.path);
+  const fileLink = (it, f, text) => `<a href="${url(it, f)}" title="${esc(`${f[0] || it.name} · ${size(f[1])}`)}">${text}</a>`;
+  const famCell = (it) => famsOf(it).map((f) => `<a href="ecu_catalog.html#fam-${anchor(f)}" title="${it.fam[f] === 'n' ? 'As its file names say' : 'As the ECU’s own text in the dump says'}">${esc(f)}</a>`).join('<br>') || '<span class="dim">–</span>';
+  const PACKED = ' <span class="tag" title="Kept packed, as given: the archive is damaged in the source or locked with a password">packed</span>';
+  const row = (it) => {
+    const reads = it.files.filter((f) => f[2] === 'd' || f[2] === 'p'), photos = it.files.filter((f) => f[2] === 'i');
+    const notes = it.files.filter((f) => f[2] === 'n'), rest = it.files.filter((f) => f[2] === 'o');
+    const label = (f) => esc(f[0] || it.name);
+    const name = it.dir ? `<a href="${lib('tree', it.path)}" title="Open the folder in KAT-Dumps">${esc(it.name)}</a>` : esc(it.name);
+    const extra = [...photos.map((f, i) => fileLink(it, f, String(i + 1))), ...notes.map((f) => fileLink(it, f, label(f))),
+      ...(rest.length ? [`<a class="dim" href="${it.dir ? lib('tree', it.path) : url(it, rest[0])}" title="${esc(rest.map((f) => f[0] || it.name).join(' · '))}">${plural(rest.length, 'other file')}</a>`] : [])];
+    return `<tr id="${it.id}" data-q="${esc(`${it.set ?? ''} ${it.name} ${famsOf(it).join(' ')} ${it.from} ${it.files.map((f) => f[0]).join(' ')}`.toLowerCase())}">
+<td>${name}<br><span class="dim">${[it.set ? esc(it.set) : '', esc(it.from)].filter(Boolean).join(' · ')}</span></td>
+<td>${famCell(it)}</td>
+<td class="file">${reads.map((f) => `${fileLink(it, f, label(f))}${f[2] === 'p' ? PACKED : ''} <span class="dim">${size(f[1])}</span>`).join('<br>') || '<span class="dim">–</span>'}</td>
+<td>${extra.join(' ') || '<span class="dim">–</span>'}</td>
+<td class="num" data-v="${bytesOf(it)}">${size(bytesOf(it))}</td></tr>`;
+  };
+  const trail = [['./', 'KAT'], ['ecu.html', 'ECUs'], ['ecu_files.html', 'ECU tuning files']];
+  for (const m of EF.makes) {
+    const body = `<p class="lead">${plural(m.rows.length, 'car or ECU', 'cars and ECUs')} with ${plural(m.fileCount, 'file')} (${size(m.bytes)}) of the <a href="ecu_files.html">ECU tuning-file library</a>, kept in <a href="${lib('tree', m.make)}"><code>ecu-files/${esc(m.make)}</code></a> of KAT-Dumps. A row is a car or an ECU as its collection had it, with the set it came in and the collection's name under it; a file's name downloads the file, a folder's name opens the folder.</p>
+${filterBox('Filter: a car, an engine, an ECU family, a part number …', 'ecu-file')}
+<div class="table-wrap"><table class="data sortable ecu-rows">
+<thead><tr><th>Car / ECU</th><th>ECU family</th><th>Reads and maps</th><th>Photos, notes, other</th><th class="num">Size</th></tr></thead>
 <tbody>
-${rows}
+${m.rows.map(row).join('\n')}
+</tbody></table></div>`;
+    html.set(page(m), wikiPage({
+      file: page(m), title: `ECU tuning files: ${m.make}`, wide: true,
+      description: `${m.fileCount} ECU tuning files of ${m.rows.length} ${m.make} cars and ECUs: original reads, modified maps, photos and notes, as they were published.`,
+      trail, side: indexSide('ecu.html'), body,
+    }, parts));
+    search.push({ t: `ECU tuning files: ${m.make}`, u: page(m), k: 'ECUs', d: `${plural(m.fileCount, 'file')} of ${plural(m.rows.length, 'car or ECU', 'cars and ECUs')}` });
+    for (const it of m.rows) search.push({ t: it.name, u: `${page(m)}#${it.id}`, k: 'ECU files', d: [m.make, it.set].filter(Boolean).join(' · ') });
+  }
+
+  // The index: where the files come from, the makes, and the ECU families with the makes that have them.
+  const famMakes = new Map();
+  for (const m of EF.makes) for (const it of m.rows) for (const f of famsOf(it)) {
+    const by = famMakes.get(f) ?? famMakes.set(f, new Map()).get(f);
+    by.set(m, (by.get(m) ?? 0) + 1);
+  }
+  const families = ECU_CATALOG.families.map((f) => f.family).filter((f) => famMakes.has(f));
+  const famCount = (f) => [...famMakes.get(f).values()].reduce((a, b) => a + b, 0);
+  const topFams = (m) => {
+    const c = new Map();
+    for (const it of m.rows) for (const f of famsOf(it)) c.set(f, (c.get(f) ?? 0) + 1);
+    return [...c].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f]) => f);
+  };
+  const filtered = (m, f) => `${page(m)}?q=${encodeURIComponent(f.toLowerCase())}`;
+  const src = EF.sources;
+  const toc = [{ depth: 2, id: 'where', text: 'Where they come from' }, { depth: 2, id: 'makes', text: 'By make' }, { depth: 2, id: 'families', text: 'By ECU family' }];
+  const body = `<p class="lead">${plural(rowCount, 'car or ECU', 'cars and ECUs')} of ${plural(EF.makes.length, 'make')}, ${plural(allFiles.length, 'file')} (${size(bytes)}): original reads and modified maps of engine ECUs, with the photos, notes and tools that came with them. They are kept in <a href="${EF.repo}">KAT-Dumps</a>, KAT's firmware library, in <a href="${EF.repo}/tree/${EF.branch}/${EF.folder}"><code>ecu-files/</code></a>, a folder for each make: clone it for all of them, or open a make below.</p>
+${h2('where', 'Where they come from')}
+<p>Two collections of ECU tuning files that are public on the internet, rehosted as they were published, with nothing left out: a mirror of <a href="${esc(src.youyoukiller.url)}">${esc(src.youyoukiller.name)}</a> (${src.youyoukiller.date}) and the DUMPS collection, ${esc(src.DUMPS.note)} (${src.DUMPS.date}). The files are as they were, with their VINs and other data. The module and key-fob images on <a href="firmware.html">Firmware</a> are another matter: they came from people, not from the internet, and what could find their car is blanked.</p>
+<ul>
+<li>Every archive inside the collections, zip or rar and at any depth, is unpacked into a folder of its own name. The ${plural(packed, 'archive')} that are damaged in the source or locked with a password are kept packed, as given, and marked <span class="tag">packed</span>.</li>
+<li>Car and ECU folders keep their names: only the make is put above them, with the makes' names made one (<em>Alfa</em> and <em>ALFA ROMEO</em> are Alfa Romeo). Where a collection sorted its files by theme first, the set's name stays under the make (<em>AUTO › ALFA</em>, <em>new EDC16 files › Audi +</em>). A car in both collections is there twice, marked <em>(DUMPS)</em> and <em>(youyoukiller)</em>. A folder of many files is listed folder by folder.</li>
+<li><em>Volkswagen Group</em> and <em>PSA Group</em> hold what is known only by a group part number, <em>Various makes</em> what names no make (an ECU name, a DOS-era short name).</li>
+<li>${plural(other, 'other file')} came with them: the DUMPS site's download counters (<code>.dlcnt</code>, a number each, beside the file it counted), folder thumbnails, shortcuts and two small DOS programs. A row counts its own; rows of nothing else are not listed.</li>
+<li><a href="${EF.repo}/blob/${EF.branch}/${EF.folder}/MANIFEST.tsv"><code>MANIFEST.tsv</code></a> gives every file's size, SHA-256 and where it was in what was published, archive by archive.</li>
+</ul>
+<p>The ECU family of a read is given where its file names state it, or where the ECU wrote it into its own software (the family string of its identification); nothing is guessed from a file's size. Families link to <a href="ecu_catalog.html">Engine-ECU families</a>.</p>
+${h2('makes', 'By make')}
+<div class="table-wrap"><table class="data sortable">
+<thead><tr><th>Make</th><th class="num">Cars and ECUs</th><th class="num">Files</th><th class="num">Size</th><th>ECU families seen most</th></tr></thead>
+<tbody>
+${EF.makes.map((m) => `<tr><td><a href="${page(m)}">${esc(m.make)}</a></td><td class="num">${m.rows.length.toLocaleString('en-US')}</td><td class="num">${m.fileCount.toLocaleString('en-US')}</td><td class="num" data-v="${m.bytes}">${size(m.bytes)}</td><td>${topFams(m).map((f) => `<a href="${filtered(m, f)}">${esc(f)}</a>`).join(', ') || '<span class="dim">–</span>'}</td></tr>`).join('\n')}
+</tbody></table></div>
+${h2('families', 'By ECU family')}
+<p>The cars and ECUs with reads of each family, by make: a make's number opens its page filtered to the family.</p>
+<div class="table-wrap"><table class="data">
+<thead><tr><th>ECU family</th><th class="num">Cars and ECUs</th><th>Makes</th></tr></thead>
+<tbody>
+${families.map((f) => `<tr id="fam-${anchor(f)}"><td><a href="ecu_catalog.html#fam-${anchor(f)}">${esc(f)}</a></td><td class="num">${famCount(f)}</td><td>${[...famMakes.get(f)].sort((a, b) => b[1] - a[1]).map(([m, n]) => `${esc(m.make)} <a href="${filtered(m, f)}">${n}</a>`).join(', ')}</td></tr>`).join('\n')}
 </tbody></table></div>`;
   html.set('ecu_files.html', wikiPage({
     file: 'ecu_files.html', title: 'ECU tuning files', wide: true,
-    description: `${all.length} ECU tuning files of ${EF.folders.length} cars (${count('dump')} reads and maps, ${count('image')} photos), with VINs blanked.`,
-    trail: [['./', 'KAT'], ['ecu.html', 'ECUs']], side: indexSide('ecu.html'), body,
+    description: `${allFiles.length} ECU tuning files of ${rowCount} cars and ECUs of ${EF.makes.length} makes, by make: original reads, modified maps, photos and notes, as they were published.`,
+    trail: [['./', 'KAT'], ['ecu.html', 'ECUs']], side: tocList(toc) + indexSide('ecu.html'), body,
   }, parts));
-  search.push({ t: 'ECU tuning files', u: 'ecu_files.html', k: 'ECUs', d: `${plural(all.length, 'file')} of ${plural(EF.folders.length, 'car')}`, x: 'tuning winols ori mod' });
-  for (const d of EF.folders) search.push({ t: d.name, u: `ecu_files.html#${d.id}`, k: 'ECU files', d: plural(d.files.length, 'file'), x: '' });
+  search.push({ t: 'ECU tuning files', u: 'ecu_files.html', k: 'ECUs', d: `${plural(allFiles.length, 'file')} of ${plural(rowCount, 'car or ECU', 'cars and ECUs')}`, x: 'tuning winols ori mod bin' });
 }
 
 // --- fcc.html

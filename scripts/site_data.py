@@ -234,11 +234,17 @@ def pinned():
 
 
 def library_files():
-    git = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z', 'IMPORTS'], capture_output=True)
-    if git.returncode == 0 and git.stdout:
-        return [f for f in git.stdout.decode().split('\0') if f]   # only what is in the repository
-    # an export without .git: every file is
-    return [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for d, _, fs in os.walk(IMPORTS) for f in fs]
+    """The files of the recording library, as IMPORTS/<path>. IMPORTS is the KAT-Recordings submodule: its own git
+    says what is in it (only what is committed there)."""
+    files = []
+    if os.path.exists(os.path.join(IMPORTS, '.git')):
+        git = subprocess.run(['git', '-C', IMPORTS, 'ls-files', '-z'], capture_output=True, check=True)
+        files = ['IMPORTS/' + f for f in git.stdout.decode().split('\0') if f]
+    else:   # an export without git: every file is
+        files = [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/') for d, _, fs in os.walk(IMPORTS) for f in fs]
+    if not any(f.endswith('.sub') for f in files):
+        sys.exit('IMPORTS holds no recordings: check out the submodule (git submodule update --init)')
+    return files
 
 
 def is_iq(rel):
@@ -369,7 +375,7 @@ def captures(key_names=None):
     missing = [r['path'] for r in rows if not r['pinned']]
     if missing:
         print('not in the pinned lists (%d):' % len(missing), *missing[:8], sep='\n  ')
-    doc = {'repo': 'https://github.com/KaraZajac/KAT', 'branch': 'main', 'folder': 'IMPORTS', 'captures': rows}
+    doc = {'repo': 'https://github.com/KaraZajac/KAT-Recordings', 'branch': 'main', 'folder': 'IMPORTS', 'captures': rows}
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'captures.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=True); f.write('\n')

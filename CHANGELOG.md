@@ -2,6 +2,28 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **The recordings and the firmware in repositories of their own.** The recording library is
+  [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings), which KAT includes as a git submodule at
+  `IMPORTS/` (clone with `--recurse-submodules`); the firmware images and the ECU tuning files are in
+  [KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps). KAT's history was rewritten without them, so the
+  repository is about a tenth of its size, and a clone made before has to be made again. The site links
+  every file there: the Firmware page's files are no longer served from kat.karazajac.io itself.
+
+### Added
+
+- **The ECU tuning-file library, by make**: two collections that are public on the internet, the
+  youyoukiller.free.fr mirror and the DUMPS collection (a 38-part RAR archive), rehosted as they were
+  published with nothing left out: 19,736 files of 54 makes, every archive inside them unpacked (the 10
+  that are damaged or locked are kept packed), car folders under their own names, a page for each make,
+  and every file's origin in `MANIFEST.tsv`. A car or ECU is tied to its engine-ECU family where its file
+  names or the ECU's own text name one (never from a size); Engine-ECU families counts each family's cars
+  and ECUs and links to them. A filter box takes its words from the address (`?q=bosch edc16`).
+  `scripts/ecu_library.py` writes the site's data from a clone of KAT-Dumps.
+
 ## [1.36.0] - 2026-11-30
 
 Every firmware dump KAT has, on the Firmware page; a collection of ECU tuning files; and 23 more recordings.

@@ -135,6 +135,9 @@
       out.textContent = words.length ? `${n} of ${rows.length}` : `${rows.length}`;
     };
     input.addEventListener('input', apply);
+    // A link may bring its filter: page.html?q=words (the first filter box of the page takes it).
+    const asked = new URLSearchParams(location.search).get('q');
+    if (asked && find === document.querySelector('.table-find') && !input.value) input.value = asked;
     apply();
   });
 

@@ -18,10 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: |
-            /*
-            !/docs/ecu-files/
-          sparse-checkout-cone-mode: false
+          submodules: true   # IMPORTS: the recording library (KAT-Recordings), which the tests decode
 
       - name: Install native libraries
         run: |
@@ -60,10 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: |
-            /*
-            !/docs/ecu-files/
-          sparse-checkout-cone-mode: false
+          submodules: true   # IMPORTS: the recording library (KAT-Recordings), which the tests decode
 
       - name: Install MSYS2 with Rust, libusb and the HackRF library
         uses: msys2/setup-msys2@v2

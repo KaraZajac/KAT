@@ -3,7 +3,8 @@
 # Part of KAT (https://github.com/KaraZajac/KAT). See https://kat.karazajac.io/renault_koleos.html
 """Run the Renault Koleos key's firmware (part 285970036R) in the MRK II emulator and print what it transmits.
 
-    python3 koleos_demo.py                      # the firmware files KAT publishes, next to this folder on the site
+    python3 koleos_demo.py                      # the firmware files KAT publishes, from KAT-Dumps: a clone of it
+                                                # beside KAT's, or erom.bin and eeprom.bin downloaded into this folder
     python3 koleos_demo.py EROM.bin EEPROM.bin  # or explicit paths
 
 The published EEPROM is a factory template: no ID, the default key. The demo writes a made-up identity into a
@@ -19,7 +20,9 @@ sys.dont_write_bytecode = True                              # no __pycache__ bes
 import hitag2cu  # noqa: E402
 import mrk2emu  # noqa: E402
 
-FW = HERE.parent.parent / "firmware" / "renault" / "tp-285970036r"
+# KAT-Dumps (https://github.com/KaraZajac/KAT-Dumps) keeps the images: a clone beside KAT's, or the files in this folder
+FW_PATH = "firmware/renault/tp-285970036r"
+FW_PLACES = [HERE.parents[3] / "KAT-Dumps" / FW_PATH, HERE]
 UID, KEY16, KEY32 = 0x1A2B3C4D, 0x5A6B, 0xC0FFEE12        # made up
 HITAG2_RET = 0x388                                          # RET of the firmware's HITAG2 routine (function 374)
 
@@ -81,7 +84,14 @@ def run(erom, eeprom, button):
 
 
 def main():
-    erom, eeprom = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else (FW / "erom.bin", FW / "eeprom.bin")
+    if len(sys.argv) > 2:
+        erom, eeprom = sys.argv[1], sys.argv[2]
+    else:
+        fw = next((p for p in FW_PLACES if (p / "erom.bin").exists() and (p / "eeprom.bin").exists()), None)
+        if fw is None:
+            sys.exit("Download erom.bin and eeprom.bin into this folder (or clone KAT-Dumps beside KAT):\n"
+                     + "\n".join(f"  https://github.com/KaraZajac/KAT-Dumps/raw/main/{FW_PATH}/{n}" for n in ("erom.bin", "eeprom.bin")))
+        erom, eeprom = fw / "erom.bin", fw / "eeprom.bin"
     print(f"Renault Koleos key firmware 285970036R; test identity UID {UID:08X}, key {KEY16:04X} {KEY32:08X} (made up)")
     for button in range(4):
         fs, iv = run(erom, eeprom, button)

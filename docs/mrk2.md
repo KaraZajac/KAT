@@ -196,7 +196,8 @@ EEPROM into the unit.
 ## Tools
 
 The tools are Python 3 with no other dependencies. Download them together with an image from the
-[Firmware](firmware.html) catalog.
+[Firmware](firmware.html) catalog. `koleos_demo.py` finds the Koleos key's two images in a clone of
+[KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps) beside KAT's, or downloaded into its own folder.
 
 ```
 python3 mrk2.py erom.bin             # listing of the code reached from the vectors

@@ -122,10 +122,12 @@ sudo pacman -S hackrf libusb                                 # Arch Linux
 On Windows, build in an [MSYS2](https://www.msys2.org) UCRT64 shell, which has Rust and the HackRF library: `pacman -S --needed mingw-w64-ucrt-x86_64-{toolchain,rust,pkgconf,libusb,hackrf}`, then the commands below. `kat.exe` needs `libhackrf.dll`, `libusb-1.0.dll` and `libwinpthread-1.dll` from `/ucrt64/bin` next to it (or that folder on the `PATH`).
 
 ```bash
-git clone https://github.com/KaraZajac/KAT.git
+git clone --recurse-submodules https://github.com/KaraZajac/KAT.git
 cd KAT
 cargo build --release
 ```
+
+`--recurse-submodules` also fetches the recording library into `IMPORTS/`: [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings), which the tests decode. Firmware and memory images and the ECU tuning-file library are in [KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps).
 
 The binary is `target/release/kat`. Use a release build for live receive and IQ decoding: a debug build is about 20 times slower. Key recovery on a graphics card (through `wgpu`: Vulkan, Metal or DirectX 12) is built in; `cargo build --release --no-default-features` leaves it out, and the searches then run on the CPU.
 
@@ -617,7 +619,7 @@ One receive pipeline serves the HackRF, the RTL-SDR and IQ recordings ([docs/rad
 
 Each protocol has its own page in [docs/](docs/README.md): how it works, the frame layout and what KAT does with it. Feature pages: [receive](docs/radio.md), [transmit](docs/transmit.md), [session autosave and saved-fob matching](docs/session.md), [Analyze](docs/analyze.md) and its [timing comparison](docs/timing_analysis.md), [Compare](docs/compare.md), [Add Manually](docs/add_manually.md), [Flipper key files](docs/flipper_key_files.md), [KeeLoq and key recovery](docs/keeloq.md), [HiTag2 key recovery](docs/hitag2_hell.md) and [unidentified captures](docs/unidentified_captures.md).
 
-The `IMPORTS/` directory holds sample `.sub` captures by manufacturer; the test suite decodes every file directly in a manufacturer's folder. A manufacturer's `more/` folder holds further captures (sessions of hundreds of presses among them) which the suite leaves out for their size: the ignored test `imports_more_decode_golden` pins their decodes (`cargo test --release --bin kat imports_more_decode_golden -- --ignored`). If you see `desktop.ini` files in its subfolders (from Windows), you can delete them; git ignores them.
+`IMPORTS/` is the recording library, [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings): a repository of its own, which KAT includes as a git submodule pinned to one commit (in a clone made without `--recurse-submodules`: `git submodule update --init`). It holds `.sub` captures and IQ recordings by make; the test suite decodes every file directly in a make's folder. A manufacturer's `more/` folder holds further captures (sessions of hundreds of presses among them) which the suite leaves out for their size: the ignored test `imports_more_decode_golden` pins their decodes (`cargo test --release --bin kat imports_more_decode_golden -- --ignored`). If you see `desktop.ini` files in its subfolders (from Windows), you can delete them.
 
 ### Project structure
 

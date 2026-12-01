@@ -369,6 +369,9 @@ kbd {
 .prose table.data td.ids code, .infobox a[href^="fcc.html"] > code { white-space: nowrap; }
 .prose table.data td.nw { white-space: nowrap; }
 .prose table.data td.ids code, .prose table.data td.file code { font-size: 0.72rem; }
+/* ECU tuning files: a file column that wraps anywhere would otherwise be squeezed to a few letters */
+.prose table.ecu-rows td:first-child { width: 28%; overflow-wrap: anywhere; }
+.prose table.ecu-rows td.file { width: 38%; max-width: none; }
 .prose table.data a { text-decoration: none; }
 .prose table.data a:hover { text-decoration: underline; }
 .prose table.data .dl { margin-left: 0.4rem; color: var(--ink-3); font-family: var(--sans); }

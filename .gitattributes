@@ -6,8 +6,3 @@
 *.fob -text
 *.cs8 binary
 *.cu8 binary
-
-# Firmware images and the ECU tuning files are kept byte for byte: their SHA-256 is published.
-docs/firmware/** binary
-docs/ecu-files/** binary
-IMPORTS/**/*.zip binary

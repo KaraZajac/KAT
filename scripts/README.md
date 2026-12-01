@@ -7,8 +7,8 @@ Writes the data kat.karazajac.io's pages are built from, into `docs/data/`:
 - `protocols.json`: KAT's own facts about every protocol (name, make, line coding, RF, pulse widths, frame length,
   encoder), the page of each, and which entry reads each display name and key-file name. A cargo test writes it
   from the program (`src/protocols/site_data.rs`), so the site cannot say something else than KAT does.
-- `captures.json`: every recording in `IMPORTS` (type, frequency, preset, length) and what KAT reads from it, from
-  the files' headers and the two pinned lists in `testdata/`.
+- `captures.json`: every recording in `IMPORTS` (the KAT-Recordings submodule: type, frequency, preset, length) and
+  what KAT reads from it, from the files' headers and the two pinned lists in `testdata/`.
 
 ```bash
 python3 scripts/site_data.py              # both files (runs the cargo test)
@@ -18,6 +18,17 @@ python3 scripts/site_data.py --captures   # captures.json only
 Run it from the repository root on the tree that is published, after the pinned lists were regenerated, and
 commit the result: `docs/build.mjs` reads only `docs/`, so the site builds without the rest of the repository.
 `docs/data/fcc.json`, `coverage.json` and `taxonomy.json` are not written by this script.
+
+## ecu_library.py
+
+Writes `docs/data/ecu_files.json`, the ECU tuning-file library's pages on the site, from a clone of
+[KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps): one row per car or ECU as the collections had it (a folder of
+many files is shown folder by folder), its files, and the engine-ECU families they belong to, from their names or
+from the family string the ECU writes into its own software (never from a size).
+
+```bash
+python3 -I scripts/ecu_library.py ../KAT-Dumps
+```
 
 ## demod_sub_to_bits.py
 

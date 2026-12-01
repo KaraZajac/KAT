@@ -21,11 +21,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            /*
-            !/docs/ecu-files/
-          sparse-checkout-cone-mode: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - uses: actions/setup-node@v4

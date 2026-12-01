@@ -124,8 +124,8 @@ its microcontroller and memory, and where in it the PIN sits — see the
 [engine-ECU families](ecu_catalog.md) catalog.
 
 The dumps themselves: the reference set behind these pages is on [Firmware](firmware.html#fw-ecu-and-immobiliser-dumps),
-and a collection of real ECU reads and tuning maps, by car, is on [ECU tuning files](ecu_files.html). VINs are
-blanked in both.
+and a library of real ECU reads and tuning maps, by make and car, is on [ECU tuning files](ecu_files.html). The reference
+set's VINs are blanked; the tuning files are public collections, rehosted as they were published.
 
 ## Sources
 

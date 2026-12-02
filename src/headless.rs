@@ -643,7 +643,8 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
         }
         [key] => {
             let p = jlr::key_matches(&presses, key).unwrap();
-            println!("Recovered the car key for fob {:08X} (last press: {}, counter {:06X}).", p.id, jlr::button_name(p.button).unwrap_or("?"), p.counter);
+            let btn = jlr::button_name(p.button).map(str::to_string).unwrap_or_else(|| format!("button 0x{:02X}", p.button));
+            println!("Recovered the car key for fob {:08X} (last press: {btn}, counter {:06X}).", p.id, p.counter);
             if opts.show {
                 let hex: String = key.iter().map(|b| format!("{b:02X}")).collect();
                 println!("key {hex}");

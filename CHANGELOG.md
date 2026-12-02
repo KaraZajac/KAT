@@ -2,6 +2,17 @@
 
 All notable changes to KAT are documented here.
 
+## [1.37.2] - 2026-12-02
+
+### Fixed
+
+- **Jaguar Land Rover key recovery (`--jlr-recover`) no longer needs the fob pressed on a button KAT
+  names.** Recovery and decode now accept a deciphered frame on the fold of its ID alone — the
+  cryptographic check that pins the car key — and read the button out rather than requiring it to be
+  Lock, Unlock or Trunk. A fob captured only on its Panic or Light button could not be recovered
+  before, because the correct key deciphered to a button the filter rejected. The two codes are now
+  named too (`08` Light, `10` Panic), and any other shows as its raw code.
+
 ## [1.37.1] - 2026-12-01
 
 ### Changed

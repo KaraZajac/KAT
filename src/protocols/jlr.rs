@@ -15,7 +15,8 @@
 //! `M1 = L ^ F1(R); M2 = R ^ F2(M1); M3 = M1 ^ F3(M2); plaintext = M3‖M2`. The fob enciphers with the
 //! same network run the other way (the module only ever runs AES forward, hence no inverse S-box in
 //! its firmware). The 8-byte plaintext is `button(1) ‖ counter(3, big-endian) ‖ fob ID(4)`; the
-//! button is 0x01 Lock, 0x02 Unlock, 0x04 Trunk, and the counter rises by 2 each press.
+//! button is a bit flag — 0x01 Lock, 0x02 Unlock, 0x04 Trunk, 0x08 Light, 0x10 Panic (others show
+//! as their raw code) — and the counter rises by 2 each press.
 //!
 //! The key `K` is the car's, 16 bytes from the module's D-Flash configuration record (offset 0x0E14);
 //! KAT never ships one. A user supplies their own car's key (see [`crate::keystore`]); without a key
@@ -175,17 +176,21 @@ pub fn button_name(code: u8) -> Option<&'static str> {
         0x01 => Some("Lock"),
         0x02 => Some("Unlock"),
         0x04 => Some("Trunk"),
+        0x08 => Some("Light"),
+        0x10 => Some("Panic"),
         _ => None,
     }
 }
 
 /// Try `key` against an 8-byte payload whose header carried `folded` (the folded ID). Accepts it only
-/// when the deciphered ID folds to `folded` and the button is one the fob sends — a filter a wrong key
-/// passes with probability about 3/256 · 2^-16 ≈ 2^-22 (one press), so two presses of a fob pin its
-/// key uniquely (see [`recover`]).
+/// when the deciphered ID folds to `folded` — a filter a wrong key passes with probability 2^-16 per
+/// press; with the shared-ID check across two presses ([`key_matches`]) that is about 2^-48, so two
+/// presses of a fob pin its key uniquely (see [`recover`]). The button is read out and reported, not
+/// required to be one KAT names — a fob's extra buttons (Panic 0x10, Light 0x08, …) must not block
+/// recovery or decode of a frame whose key is right.
 pub fn try_decipher(payload: &[u8; 8], folded: u16, key: &[u8; 16]) -> Option<Press> {
     let p = parse_plain(&decipher(payload, key));
-    (button_name(p.button).is_some() && fold_id(p.id) == folded).then_some(p)
+    (fold_id(p.id) == folded).then_some(p)
 }
 
 /// The 16-byte key built from a 32-bit `X`: `X ‖ ~X ‖ ~X ‖ X`. Every configured module's key has this
@@ -312,7 +317,7 @@ fn recover_range_fast(presses: &[(u16, [u8; 8])], lo: u64, hi: u64) -> Vec<u32> 
 /// checks they agree.
 #[cfg(target_arch = "x86_64")]
 mod aesni {
-    use super::{button_name, candidate_key, fold_id, xor4};
+    use super::{candidate_key, fold_id, xor4};
     use core::arch::x86_64::*;
 
     #[target_feature(enable = "aes")]
@@ -361,9 +366,10 @@ mod aesni {
                 let (l, r): ([u8; 4], [u8; 4]) = (pay[0..4].try_into().unwrap(), pay[4..8].try_into().unwrap());
                 let m1 = xor4(l, f(&rk, r, 1));
                 let m2 = xor4(r, f(&rk, m1, 2));
-                let m3 = xor4(m1, f(&rk, m2, 3));
+                // Only the ID half (m2) is needed to pin the key by its fold; the button/counter
+                // half (the third Feistel round) is read out later, not during the sweep.
                 let pid = u32::from_be_bytes(m2);
-                if button_name(m3[0]).is_none() || fold_id(pid) != *folded || id.replace(pid).is_some_and(|p| p != pid) {
+                if fold_id(pid) != *folded || id.replace(pid).is_some_and(|p| p != pid) {
                     ok = false;
                     break;
                 }
@@ -394,7 +400,7 @@ mod tests {
             .collect();
         assert_eq!(recover_range(&presses, 0, 0x2_0000), vec![x], "the planted X is uniquely recovered");
         // one press alone leaves more than one candidate in the same short range (needs a second press)
-        assert!(recover_range(&presses[..1], 0, 0x2_0000).len() >= 1);
+        assert!(!recover_range(&presses[..1], 0, 0x2_0000).is_empty());
     }
 
     /// An unconfigured module uses the all-zero key, which `candidate_key(X)` never produces, so the

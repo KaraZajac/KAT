@@ -82,7 +82,7 @@ firmware has an AES S-box but no inverse one). The 8-byte plaintext is:
 
 | Byte | Field |
 |------|-------|
-| 0 | button: `01` Lock, `02` Unlock, `04` Trunk |
+| 0 | button (bit flag): `01` Lock, `02` Unlock, `04` Trunk, `08` Light, `10` Panic |
 | 1–3 | a 24-bit counter, big-endian; it goes up by 2 each press |
 | 4–7 | the fob's full 32-bit transponder ID |
 

@@ -2,6 +2,15 @@
 
 All notable changes to KAT are documented here.
 
+## [1.37.1] - 2026-12-01
+
+### Changed
+
+- **`kat --emit-next` names the button it sends, and reminds you of `--button`.** Each line now reads
+  `captured Lock | … next Lock` (the remote's own button name), and when no `--button` is given KAT
+  notes that it kept the captured button and how to change it — so a next code built from a Lock
+  capture isn't transmitted as Lock when the intent was to open the car.
+
 ## [1.37.0] - 2026-12-01
 
 The recordings and firmware move to repositories of their own, `kat --emit-next` writes a remote's

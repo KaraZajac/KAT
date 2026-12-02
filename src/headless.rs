@@ -792,6 +792,17 @@ fn emit_out_path(input: &Path, out: &Option<PathBuf>, i: usize, count: usize) ->
     base.with_file_name(format!("{stem} (cnt {i}).{ext}"))
 }
 
+/// The remote's own name for a button code ("Lock", "Unlock", …), or a hex fallback, for the
+/// human-readable `--emit-next` lines.
+fn btn_label(protocol: &str, button: Option<u8>) -> String {
+    match button {
+        Some(b) => crate::protocols::native_button_name(protocol, b)
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| format!("button 0x{b:02X}")),
+        None => "no button".to_string(),
+    }
+}
+
 /// Emit `count` successive codes for one input file.
 fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, count: usize) -> Result<(), String> {
     let src = emit_source(reg, path)?;
@@ -803,7 +814,16 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
     if src.decoded.counter.is_none() {
         eprintln!("kat: {}: {} has no rolling counter; the \"next\" code is the same code", path.display(), src.name);
     }
-    println!("{} | {} | captured {}", path.display(), src.name, fields(&src.decoded));
+    println!("{} | {} | captured {} | {}", path.display(), src.name, btn_label(&src.name, src.decoded.button), fields(&src.decoded));
+    // The captured button is kept unless --button overrides it; name it and point at the option, so
+    // a next code built from a Lock capture isn't sent as Lock when the intent was to open the car.
+    if opts.button.is_none() {
+        eprintln!(
+            "kat: {}: no --button given — keeping the captured button ({}); pass --button lock|unlock|trunk|panic to send a different action",
+            path.display(),
+            btn_label(&src.name, src.decoded.button),
+        );
+    }
     let mut cur = src.decoded.clone();
     // How far one press moves the counter (VAG: 3, most others: 1); the decode-back must match it.
     // `counter` is the low 16 bits, so compare at u16 (a step past the 16-bit edge wraps the same way).
@@ -865,7 +885,7 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
         };
         let out = emit_out_path(path, &opts.out, i, count);
         write_raw_sub(&out, src.frequency, &src.preset_lines, &up)?;
-        println!("  -> {} | next {}", out.display(), fields(&back));
+        println!("  -> {} | next {} | {}", out.display(), btn_label(&src.name, back.button), fields(&back));
         cur = back;
     }
     Ok(())

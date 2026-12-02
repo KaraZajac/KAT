@@ -60,11 +60,12 @@
 //!
 //! Re-encrypts serial / counter + 3 (24-bit, `COUNTER_STEP` per press) / button with the stored
 //! type and key index (a
-//! missing key index is recovered by re-parsing Key1/Key2, as the C does) and builds the C upload:
-//! Type 1/2 = 220 × (HIGH 300, LOW 300), LOW 300, HIGH 300, prefix + ~Key1 + ~Key2 Manchester at
-//! 300µs (bit 1 = HIGH,LOW), LOW 6000 (635 entries); Type 3/4 = twice [45 × (HIGH 500, LOW 500),
-//! HIGH 1000, LOW 500, 3 × (HIGH 750, LOW 750), Key1 + Key2 Manchester at 500µs, LOW 10000] (518
-//! entries). KAT returns that upload with same-level runs merged (the C emits each half-bit
+//! missing key index is recovered by re-parsing Key1/Key2, as the C does) and builds the upload:
+//! Type 1/2 = the C's 220 × (HIGH 300, LOW 300), LOW 300, HIGH 300, prefix + ~Key1 + ~Key2
+//! Manchester at 300µs (bit 1 = HIGH,LOW), LOW 6000 (635 entries); Type 3/4 = twice [126 × (HIGH
+//! 500, LOW 500), HIGH 1000, LOW 500, 3 × (HIGH 750, LOW 750), Key1 + Key2 Manchester at 500µs, LOW
+//! 1000] (842 entries) — the real fob's envelope, not the C's 45-pair / 10 ms one (see Deviation).
+//! KAT returns that upload with same-level runs merged (the C emits each half-bit
 //! separately; on air they are one pulse). The Flipper loops the upload while the button is held
 //! (PP `repeat` 10, ARF 1); KAT returns it once. KAT's generic button maps like ProtoPirate's
 //! emulate scene (ARF's D-pad gives the same codes): Lock → 0x20/2, Unlock → 0x10/1, Trunk →
@@ -77,6 +78,15 @@
 //! with AUT64 key 1 (consistent serial, consecutive counters), i.e. those fobs speak Type 1; KAT
 //! therefore keeps Type 1. (Using the full-byte button form for Type 1 avoids the nibble-button
 //! problem that conversion papered over.)
+//!
+//! **Deviation (Type 3/4 preamble):** the C encoder sends a 45-pair (~45 ms) preamble and a 10 ms
+//! gap between the two frames. A Flipper re-decodes that, but on real hardware the car stays asleep
+//! — so the frame is byte-correct yet the car does nothing, the long-standing "VAG won't open on a
+//! Flipper". Every real Type 3/4 capture in `IMPORTS/vag` (two A3 fobs plus the specialist's, three
+//! models) sends a 126-pair (~126 ms) preamble and repeats ~1 ms apart. KAT transmits that measured
+//! envelope ([`T34_TX_PREAMBLE_PAIRS`] / [`T34_TX_REPEAT_GAP`]) so the code opens the car. This is
+//! separate from, and compounded with, the +3 counter fix ([`COUNTER_STEP`]): the counter made the
+//! value right, the preamble makes the car listen.
 //!
 //! # Key files
 //!
@@ -154,6 +164,18 @@ const T34_SYNC_PAIRS: u8 = 3;
 /// step is +3, independent of the button; the specialist's A3 captures are all ≡ 0 mod 3 with gaps
 /// +33 / +3. `encode` re-encrypts at counter + `COUNTER_STEP`, and `--emit-next` chains it.
 const COUNTER_STEP: u32 = 3;
+
+/// Real Audi/VW Type 3/4 fobs send a long preamble — 126 × (HIGH 500, LOW 500), ~126 ms — ahead of
+/// every frame and repeat frames ~1 ms apart. Measured on each IMPORTS/vag Type 3/4 capture
+/// (`audi_a3_p8.sub`, `a3_5l_5t_5u.sub`, `2012_audi_a3_unlock_5times.sub`, `audi_a3_p8_20ll.sub`,
+/// and the specialist's A3 `b55236e8`): every repeat carries 252 preamble half-bits and the gap
+/// between repeats is ~950–1000 µs. The ProtoPirate/ARF encoder KAT used to copy sends only 45
+/// pairs (~45 ms) then a 10 ms gap — a Flipper in RX re-decodes that, but a car's receiver sleeps
+/// until the preamble wakes it and settles its AGC, so it never arms its decoder and the (correct)
+/// frame that follows is ignored. That is the real reason "VAG won't open on a Flipper". KAT
+/// transmits the real fob's envelope instead; see the Deviation note in the module docs.
+const T34_TX_PREAMBLE_PAIRS: usize = 126;
+const T34_TX_REPEAT_GAP: u32 = 1000;
 
 const DATA_GAP_MIN: u32 = 4001;
 const TOTAL_BITS: u8 = 80;
@@ -639,17 +661,20 @@ impl VagDecoder {
         up
     }
 
-    /// vag_encoder_build_type3_4 upload (518 entries: the frame twice).
+    /// Type 3/4 upload (842 entries: the frame twice). Unlike `vag_encoder_build_type3_4` in the C
+    /// (45-pair preamble, 10 ms gap), this is the measured **real-fob** envelope —
+    /// [`T34_TX_PREAMBLE_PAIRS`] preamble pairs and a [`T34_TX_REPEAT_GAP`] gap — so the frame
+    /// actually opens a car, not just a Flipper. See the Deviation note in the module docs.
     fn build_upload_type34(key1: u64, key2: u16) -> Vec<LevelDuration> {
-        let mut up = Vec::with_capacity(518);
+        let mut up = Vec::with_capacity(2 * (2 * T34_TX_PREAMBLE_PAIRS + 2 + 6 + 128 + 32 + 1));
         for _ in 0..2 {
-            Self::emit_pairs(&mut up, 500, 45);
+            Self::emit_pairs(&mut up, 500, T34_TX_PREAMBLE_PAIRS);
             up.push(LevelDuration::new(true, 1000));
             up.push(LevelDuration::new(false, 500));
             Self::emit_pairs(&mut up, 750, 3);
             Self::emit_manchester(&mut up, key1, 64, 500);
             Self::emit_manchester(&mut up, key2 as u64, 16, 500);
-            up.push(LevelDuration::new(false, 10000));
+            up.push(LevelDuration::new(false, T34_TX_REPEAT_GAP));
         }
         up
     }
@@ -1194,7 +1219,7 @@ mod tests {
                 } else {
                     VagDecoder::build_upload_type34(k1n, k2n)
                 };
-                assert_eq!(c_upload.len(), if vag_type <= 2 { 635 } else { 518 });
+                assert_eq!(c_upload.len(), if vag_type <= 2 { 635 } else { 842 });
                 let pulses = |v: &[LevelDuration]| v.iter().map(|p| (p.level, p.duration_us)).collect::<Vec<_>>();
                 assert_eq!(pulses(&up), pulses(&merged(&c_upload)), "the C upload, same-level runs merged");
                 let frames = decode_all(&up);
@@ -1346,7 +1371,8 @@ mod tests {
         }
     }
 
-    /// Upload layout matches vag_encoder_build_type1/2/3_4 entry for entry.
+    /// Type 1/2 upload matches vag_encoder_build_type1/2 entry for entry; Type 3/4 uses the real
+    /// fob's envelope (126-pair preamble, 1 ms repeat gap — see the Deviation note), not the C's.
     #[test]
     fn upload_layout_matches_c() {
         let up = VagDecoder::build_upload_type12(1, 0x0123_4567_89AB_CDEF, 0x2A55);
@@ -1357,9 +1383,11 @@ mod tests {
         // prefix 0xAF3F: first bit 1 → HIGH,LOW
         assert!(up[442].level && !up[443].level);
         let up = VagDecoder::build_upload_type34(0, 0);
-        assert_eq!(up.len(), 518);
-        assert_eq!((up[90].level, up[90].duration_us, up[91].duration_us), (true, 1000, 500));
-        assert_eq!((up[258].level, up[258].duration_us), (false, 10000));
+        assert_eq!(up.len(), 842);
+        // 126 preamble pairs of 500µs, then the sync HIGH 1000 / LOW 500 at index 252.
+        assert!(up[..252].chunks(2).all(|p| p[0].level && !p[1].level && p[0].duration_us == 500));
+        assert_eq!((up[252].level, up[252].duration_us, up[253].duration_us), (true, 1000, 500));
+        assert_eq!((up[420].level, up[420].duration_us), (false, T34_TX_REPEAT_GAP));
     }
 
     /// Flipper-ARF ("VAG GROUP") writes a Type 1 button as its high nibble (`Btn: 2` for 0x20).

@@ -2,6 +2,20 @@
 
 All notable changes to KAT are documented here.
 
+## [1.37.3] - 2026-12-02
+
+### Fixed
+
+- **VAG remotes now transmit the long preamble a real car needs to wake up.** The Type 3/4 encoder
+  (every Audi/VW/Seat/Škoda fob) copied ProtoPirate's 45-pair (~45 ms) preamble and 10 ms repeat
+  gap. A Flipper in receive mode re-decodes that, but a car's receiver is asleep and needs the full
+  preamble to wake and settle its gain before it looks for the sync — so the cryptographically
+  correct frame was ignored and the car did nothing. Every real Type 3/4 fob KAT has captured sends
+  a 126-pair (~126 ms) preamble and repeats ~1 ms apart; KAT now transmits that measured envelope.
+  This is the missing half of the v1.37.0 +3-counter fix: the counter made the value right, the
+  preamble makes the car listen. The frame content is unchanged — `kat --emit-next` still reproduces
+  a real fob's next code bit-for-bit.
+
 ## [1.37.2] - 2026-12-02
 
 ### Fixed

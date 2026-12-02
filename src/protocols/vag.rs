@@ -58,7 +58,8 @@
 //!
 //! # Encoder (`subghz_protocol_encoder_vag_deserialize` + `vag_encoder_build_*`)
 //!
-//! Re-encrypts serial / counter + 1 (24-bit) / button with the stored type and key index (a
+//! Re-encrypts serial / counter + 3 (24-bit, `COUNTER_STEP` per press) / button with the stored
+//! type and key index (a
 //! missing key index is recovered by re-parsing Key1/Key2, as the C does) and builds the C upload:
 //! Type 1/2 = 220 × (HIGH 300, LOW 300), LOW 300, HIGH 300, prefix + ~Key1 + ~Key2 Manchester at
 //! 300µs (bit 1 = HIGH,LOW), LOW 6000 (635 entries); Type 3/4 = twice [45 × (HIGH 500, LOW 500),
@@ -147,6 +148,12 @@ const T34_SYNC: u32 = 750;
 const T34_SYNC_DELTA: u32 = 150;
 const T34_PREAMBLE_MIN: u16 = 31;
 const T34_SYNC_PAIRS: u8 = 3;
+
+/// VAG fobs advance the rolling counter by 3 per button press, not 1. Measured on three Audi A3
+/// fobs: `IMPORTS/vag/more/audi_a3_p8.sub` is 15 consecutive presses of serial FD548380 and every
+/// step is +3, independent of the button; the specialist's A3 captures are all ≡ 0 mod 3 with gaps
+/// +33 / +3. `encode` re-encrypts at counter + `COUNTER_STEP`, and `--emit-next` chains it.
+const COUNTER_STEP: u32 = 3;
 
 const DATA_GAP_MIN: u32 = 4001;
 const TOTAL_BITS: u8 = 80;
@@ -909,9 +916,13 @@ impl ProtocolDecoder for VagDecoder {
         true
     }
 
+    fn counter_step(&self) -> u32 {
+        COUNTER_STEP
+    }
+
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
         let mut f = Self::encode_fields(decoded)?;
-        f.cnt = f.cnt.wrapping_add(1) & 0xFF_FFFF;
+        f.cnt = f.cnt.wrapping_add(COUNTER_STEP) & 0xFF_FFFF;
         f.btn = Self::map_button(f.vag_type, f.btn, button);
         Self::build(&f).map(|(upload, _, _)| Self::merge_levels(upload))
     }
@@ -1137,8 +1148,8 @@ mod tests {
         VagDecoder::signal_from(key1, key2, &p)
     }
 
-    /// Encoder → decoder round trip: the transmitted frame decodes to the same serial, counter + 1
-    /// (24-bit, carried through `extra`) and the requested button. Covered: the key layouts the C
+    /// Encoder → decoder round trip: the transmitted frame decodes to the same serial, counter + 3
+    /// (`COUNTER_STEP`, 24-bit, carried through `extra`) and the requested button. Covered: the key layouts the C
     /// decoder always reads back — Type 1 with AUT64 key 1 (Passat captures), Type 2 (XTEA) and
     /// Type 3/4 with key 3 (every 500µs capture). Frames under the other keys are tried after a
     /// first key whose weak button check passes ~19% of random plaintexts, so the C itself
@@ -1173,7 +1184,7 @@ mod tests {
             for (cmd, want_nibble) in [(0x01u8, 2u8), (0x02, 1), (0x04, 4)] {
                 let up = VagDecoder::new().encode(&cap, cmd).expect("encodes");
                 let (_, k1n, k2n) = VagDecoder::build(&EncodeFields {
-                    cnt: (f.cnt + 1) & 0xFF_FFFF,
+                    cnt: (f.cnt + 3) & 0xFF_FFFF,
                     btn: VagDecoder::map_button(vag_type, f.btn, cmd),
                     ..f
                 })
@@ -1192,7 +1203,7 @@ mod tests {
                     let want_btn = if vag_type == 1 { want_nibble << 4 } else { want_nibble };
                     assert_eq!(
                         fields(d),
-                        (f.serial, want_btn, (f.cnt + 1) & 0xFF_FFFF, decoded_type, key_idx),
+                        (f.serial, want_btn, (f.cnt + 3) & 0xFF_FFFF, decoded_type, key_idx),
                         "type {vag_type} cmd {cmd}"
                     );
                     assert_eq!(d.data >> 56, type_byte as u64);
@@ -1213,7 +1224,7 @@ mod tests {
         assert_eq!(back.len(), 1);
         let (ser, btn, cnt, ty, kidx) = fields(&back[0]);
         let (ser0, _, cnt0, _, _) = fields(f);
-        assert_eq!((ser, btn, cnt, ty, kidx), (ser0, 0x10, cnt0 + 1, 1, 0));
+        assert_eq!((ser, btn, cnt, ty, kidx), (ser0, 0x10, cnt0 + 3, 1, 0));
     }
 
     /// `.fob` files from KAT <= v1.3.0 stored `extra = vag_type | key_idx << 8` (no Key2).
@@ -1235,7 +1246,7 @@ mod tests {
         };
         let back = decode_all(&VagDecoder::new().encode(&legacy, 0x01).unwrap());
         assert_eq!(back.len(), 1);
-        assert_eq!(fields(&back[0]), (0x1234_5678, 2, 0x1235, 2, NO_KEY));
+        assert_eq!(fields(&back[0]), (0x1234_5678, 2, 0x1237, 2, NO_KEY));
         assert_eq!(VagDecoder::parse_extra(0x0104), (4, 1, None, 0));
     }
     /// Cross-protocol guard for VAG, Subaru and Chrysler V0: no other registry protocol's encoder
@@ -1420,9 +1431,9 @@ mod tests {
         assert_eq!((zs, zb, zc, z.data_count_bit), (130_611_555, 2, 20045, 80));
         assert!(dec.from_flipper_key(&key(&zero.replace("Serial: 130611555", "Serial: 130611556"))).is_none());
         assert!(dec.from_flipper_key(&key(&zero.replace("Cnt: 20045", "Cnt: 20046"))).is_none());
-        // TX from the loaded key: counter + 1.
+        // TX from the loaded key: counter + 3 (COUNTER_STEP).
         let tx = decode_all(&dec.encode(&l, 0x02).unwrap());
-        assert_eq!(fields(&tx[0]), (0x0C21_578B, 1, 0x012B07, 4, 2));
+        assert_eq!(fields(&tx[0]), (0x0C21_578B, 1, 0x012B09, 4, 2));
     }
 
     /// Oracle vectors (`#[ignore]`d): `KAT_KEY_VECTORS=<dir> cargo test vag::tests::key_vectors --

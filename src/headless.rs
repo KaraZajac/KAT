@@ -672,6 +672,221 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
     }
 }
 
+/// `kat --emit-next`: write the next rolling code of a decoded remote as a transmittable RAW `.sub`.
+/// KAT decodes the capture, advances the counter by one (per code), re-encrypts with the fob's own
+/// key, then decodes the frame it built back and only writes a file whose own checksum and button
+/// are right — so a captured, single-use code becomes a fresh one the receiver has not seen.
+#[derive(Debug, Default, PartialEq)]
+pub struct EmitNextOptions {
+    pub paths: Vec<PathBuf>,
+    /// Output path (one code) or base name (several): with more than one code the counter is added
+    /// before the extension. Default: `<input>.next.sub` beside the input.
+    pub out: Option<PathBuf>,
+    /// Button to send as a generic code (1 = lock/first, 2 = unlock/second, 4 = trunk, 8 = panic);
+    /// None keeps the captured button.
+    pub button: Option<u8>,
+    /// How many successive codes to write (each the previous + 1). Default 1.
+    pub count: usize,
+    pub freq: Option<u32>,
+    pub rate: Option<u32>,
+}
+
+/// `--button` names → the generic button code KAT's encoders take (`map_button`). A bare number
+/// (`3`, `0x0A`) is passed through unchanged for a protocol's own code.
+pub fn parse_button(s: &str) -> Result<u8, String> {
+    let t = s.trim().to_ascii_lowercase();
+    Ok(match t.as_str() {
+        "lock" => 0x01,
+        "unlock" => 0x02,
+        "trunk" | "boot" => 0x04,
+        "panic" => 0x08,
+        _ => {
+            let n = t.strip_prefix("0x").map(|h| u16::from_str_radix(h, 16)).unwrap_or_else(|| t.parse::<u16>());
+            let n = n.map_err(|_| format!("unknown button {s:?} (lock, unlock, trunk, panic, or a code like 3 or 0x0A)"))?;
+            u8::try_from(n).map_err(|_| format!("button code {s} out of range (0-255)"))?
+        }
+    })
+}
+
+/// A capture decoded for `--emit-next`: the protocol, its decoded signal, and the channel lines to
+/// copy into the output `.sub` so a Flipper transmits on the same frequency and preset.
+struct EmitSource {
+    name: String,
+    decoded: DecodedSignal,
+    frequency: u32,
+    preset_lines: Vec<String>,
+}
+
+/// Decode a `.sub` (key or RAW) to the one remote whose next code we can build.
+fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, String> {
+    if IqFormat::from_path(path).is_some() {
+        return Err("--emit-next reads a Flipper .sub capture (decode an IQ recording first)".to_string());
+    }
+    let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    // The frequency and preset the capture was heard on go into the output verbatim.
+    let preset_lines: Vec<String> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.starts_with("Preset:") || l.starts_with("Custom_preset_module:") || l.starts_with("Custom_preset_data:"))
+        .map(str::to_string)
+        .collect();
+    match crate::export::flipper::parse_sub_content(&text).map_err(|e| format!("{e:#}"))? {
+        crate::export::flipper::SubContent::Raw(sub) => {
+            if let Some(damage) = &sub.damage {
+                eprintln!("kat: {}: {damage}", path.display());
+            }
+            let pairs: Vec<LevelDuration> = sub.pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+            let rf = sub.preset.as_ref().and_then(|p| p.rf());
+            let decoded = reg.process_signal_stream_rf(&pairs, sub.frequency, rf);
+            let (name, d) = decoded
+                .into_iter()
+                .map(|(n, d, _)| (n, d))
+                .find(|(n, _)| reg.get(n).is_some_and(|p| p.supports_encoding()))
+                .ok_or("no remote KAT can resend decoded from this RAW capture")?;
+            Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset_lines })
+        }
+        crate::export::flipper::SubContent::Key(key) => {
+            let (name, d) = reg.decode_key(&key).ok_or_else(|| reg.key_refusal(&key))?;
+            let preset_lines = if preset_lines.is_empty() {
+                key.field("Preset").map(|p| vec![format!("Preset: {p}")]).unwrap_or_default()
+            } else {
+                preset_lines
+            };
+            Ok(EmitSource { name, decoded: d, frequency: key.frequency, preset_lines })
+        }
+    }
+}
+
+/// Write pulses as a transmittable Flipper RAW `.sub` on the capture's channel.
+fn write_raw_sub(path: &Path, frequency: u32, preset_lines: &[String], pulses: &[LevelDuration]) -> Result<(), String> {
+    let mut lines = vec![
+        "Filetype: Flipper SubGhz RAW File".to_string(),
+        "Version: 1".to_string(),
+        format!("Frequency: {frequency}"),
+    ];
+    if preset_lines.is_empty() {
+        lines.push("Preset: FuriHalSubGhzPresetOok650Async".to_string());
+    } else {
+        lines.extend(preset_lines.iter().cloned());
+    }
+    lines.push("Protocol: RAW".to_string());
+    let vals: Vec<i64> = pulses.iter().map(|p| if p.level { p.duration_us as i64 } else { -(p.duration_us as i64) }).collect();
+    for chunk in vals.chunks(512) {
+        lines.push(format!("RAW_Data: {}", chunk.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")));
+    }
+    std::fs::write(path, lines.join("\n") + "\n").map_err(|e| e.to_string())
+}
+
+/// Output path for code `i` of `count`: the given path (or `<input>.next.sub`), with ` (cnt N)`
+/// before the extension when more than one code is written.
+fn emit_out_path(input: &Path, out: &Option<PathBuf>, i: usize, count: usize) -> PathBuf {
+    let base = out.clone().unwrap_or_else(|| {
+        let stem = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "code".to_string());
+        input.with_file_name(format!("{stem}.next.sub"))
+    });
+    if count <= 1 {
+        return base;
+    }
+    let ext = base.extension().map(|e| e.to_string_lossy().into_owned()).unwrap_or_else(|| "sub".to_string());
+    let stem = base.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "code".to_string());
+    base.with_file_name(format!("{stem} (cnt {i}).{ext}"))
+}
+
+/// Emit `count` successive codes for one input file.
+fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, count: usize) -> Result<(), String> {
+    let src = emit_source(reg, path)?;
+    // `encoder_capable` is the per-decode "can be transmitted" flag: false for a receive-only
+    // decoder and for a frame KAT holds no key for (e.g. KeeLoq with an unknown manufacturer key).
+    if !src.decoded.encoder_capable {
+        return Err(format!("{} decoded but KAT cannot resend it (a receive-only decoder, or no key for this remote)", src.name));
+    }
+    if src.decoded.counter.is_none() {
+        eprintln!("kat: {}: {} has no rolling counter; the \"next\" code is the same code", path.display(), src.name);
+    }
+    println!("{} | {} | captured {}", path.display(), src.name, fields(&src.decoded));
+    let mut cur = src.decoded.clone();
+    // How far one press moves the counter (VAG: 3, most others: 1); the decode-back must match it.
+    // `counter` is the low 16 bits, so compare at u16 (a step past the 16-bit edge wraps the same way).
+    let step = reg.get(&src.name).map_or(1u16, |p| p.counter_step() as u16);
+    for i in 1..=count {
+        // Build the candidate upload(s) first (drops the shared borrow of reg before decoding back).
+        let candidates: Vec<Vec<LevelDuration>> = {
+            let proto = reg.get(&src.name).expect("protocol present");
+            match opts.button {
+                Some(b) => vec![proto.encode(&cur, b)],
+                // Keep the captured button: encode(…, 0) hits the "keep" arm for KAT's encoders;
+                // encode_next is the fallback for a protocol whose button code is not 0-based.
+                None => vec![proto.encode(&cur, 0), proto.encode_next(&cur)],
+            }
+            .into_iter()
+            .flatten()
+            .collect()
+        };
+        // Accept a candidate only when a decode-back is the *intended* frame: same protocol and
+        // serial, checksum valid, and the counter advanced by one press (`step`). VAG (and any
+        // scheme with a weak plaintext check) can decode one on-air frame under more than one key,
+        // so the right reading is picked by serial + counter, not by taking the first decode.
+        // Keeping the captured button also requires the button to be unchanged.
+        let want_serial = cur.serial;
+        let want_cnt = cur.counter.map(|c| c.wrapping_add(step));
+        let mut chosen = None;
+        for up in candidates {
+            let back = reg
+                .process_signal_stream(&up, src.frequency)
+                .into_iter()
+                .filter(|(n, _, _)| *n == src.name)
+                .map(|(_, d, _)| d)
+                .find(|d| {
+                    d.crc_valid
+                        && d.serial == want_serial
+                        && want_cnt.is_none_or(|w| d.counter == Some(w))
+                        && (opts.button.is_some() || d.button == cur.button)
+                });
+            if let Some(back) = back {
+                chosen = Some((up, back));
+                break;
+            }
+        }
+        let Some((up, back)) = chosen else {
+            if i == 1 {
+                return Err(format!("could not build a valid next {} code (try --button lock|unlock|trunk|panic)", src.name));
+            }
+            // A later code in the chain: KAT's decoder cannot confirm this one (some schemes, VAG
+            // among them, read a frame back under a key tried before the fob's own). Keep the codes
+            // already verified and stop rather than write one we cannot check.
+            eprintln!(
+                "kat: {}: wrote {} verified code{}; stopped because KAT's {} decoder cannot read the next frame back under the fob's key (a known quirk — the written codes are confirmed)",
+                path.display(),
+                i - 1,
+                if i - 1 == 1 { "" } else { "s" },
+                src.name,
+            );
+            return Ok(());
+        };
+        let out = emit_out_path(path, &opts.out, i, count);
+        write_raw_sub(&out, src.frequency, &src.preset_lines, &up)?;
+        println!("  -> {} | next {}", out.display(), fields(&back));
+        cur = back;
+    }
+    Ok(())
+}
+
+/// Run `kat --emit-next`; exit status 0 when every input produced its codes.
+pub fn emit_next(opts: &EmitNextOptions) -> i32 {
+    load_keystores();
+    let mut reg = ProtocolRegistry::new();
+    reg.set_auto_key_search(false);
+    let count = opts.count.max(1);
+    let mut failed = false;
+    for path in &opts.paths {
+        if let Err(e) = emit_one(&mut reg, path, opts, count) {
+            eprintln!("kat: {}: {e}", path.display());
+            failed = true;
+        }
+    }
+    i32::from(failed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -834,5 +1049,65 @@ mod tests {
             .collect();
         assert_eq!(files, ["a.sub", "sub/b.cs8"]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// One field of a decode line's `fields` string, e.g. `cnt` from `… cnt=AEDD crc=1 …`.
+    fn field_val(fields: &str, key: &str) -> String {
+        let pat = format!("{key}=");
+        fields.split_whitespace().find_map(|t| t.strip_prefix(&pat)).unwrap_or_default().to_string()
+    }
+
+    /// `--emit-next` builds the next rolling code: a VAG type-3 key file (AUT64) re-sent keeps the
+    /// serial and advances the counter by one press (VAG steps by 3), and the written RAW `.sub`
+    /// decodes back with a valid checksum. Needs the IMPORTS submodule (skips without it).
+    #[test]
+    fn emit_next_advances_the_counter() {
+        let src = Path::new("IMPORTS/vag/more/2010_audi_a3_full.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+            return;
+        }
+        crate::protocols::keys::load_keystore_from_embedded();
+        let mut reg = ProtocolRegistry::new();
+        let cap = decode_sub(&mut reg, src).unwrap();
+        let capd = cap.decodes.iter().find(|d| d.protocol == "VAG").expect("a VAG capture");
+        let (cap_sn, cap_cnt) = (field_val(&capd.fields, "sn"), field_val(&capd.fields, "cnt"));
+        assert!(capd.fields.contains("tx=1"), "the fixture must be re-sendable: {}", capd.fields);
+
+        let dir = std::env::temp_dir().join(format!("kat_emit_next_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = dir.join("next.sub");
+        let opts = EmitNextOptions { paths: vec![src.to_path_buf()], out: Some(out.clone()), button: None, count: 1, freq: None, rate: None };
+        emit_one(&mut reg, src, &opts, 1).expect("emits the next code");
+
+        let back = decode_sub(&mut reg, &out).unwrap();
+        let backd = back.decodes.iter().find(|d| d.protocol == "VAG").expect("a VAG next code");
+        assert_eq!(field_val(&backd.fields, "sn"), cap_sn, "serial preserved: {}", backd.fields);
+        let (a, b) = (u32::from_str_radix(&cap_cnt, 16).unwrap(), u32::from_str_radix(&field_val(&backd.fields, "cnt"), 16).unwrap());
+        assert_eq!(b, (a + 3) & 0xFFFF, "counter advanced by one press of +3 ({cap_cnt} -> {})", field_val(&backd.fields, "cnt"));
+        assert!(backd.fields.contains("crc=1"), "valid checksum: {}", backd.fields);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A decode KAT cannot transmit (a remote with no key: KeeLoq with an unknown manufacturer code)
+    /// is refused, not written.
+    #[test]
+    fn emit_next_refuses_a_receive_only_decode() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let dir = std::env::temp_dir().join(format!("kat_emit_next_ro_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let key = dir.join("unknown_keeloq.sub");
+        std::fs::write(
+            &key,
+            "Filetype: Flipper SubGhz Key File\nVersion: 1\nFrequency: 433920000\n\
+             Preset: FuriHalSubGhzPresetOok650Async\nProtocol: KeeLoq\nBit: 64\n\
+             Key: DF 7B FF A8 67 C1 14 04\nManufacture: Unknown\n",
+        )
+        .unwrap();
+        let opts = EmitNextOptions { paths: vec![key.clone()], out: Some(dir.join("x.sub")), button: None, count: 1, freq: None, rate: None };
+        let e = emit_one(&mut ProtocolRegistry::new(), &key, &opts, 1).unwrap_err();
+        assert!(e.contains("cannot resend"), "{e}");
+        assert!(!dir.join("x.sub").exists(), "nothing is written when it refuses");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

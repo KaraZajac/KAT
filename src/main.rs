@@ -118,6 +118,8 @@ enum CliAction {
     Decode(headless::DecodeOptions),
     /// `--keeloq-bf <path>...`: recover a magic-serial KeeLoq manufacturer key.
     KeeloqBf(headless::KeeloqBfOptions),
+    /// `--emit-next <path>...`: write a decoded remote's next rolling code as a transmittable RAW `.sub`.
+    EmitNext(headless::EmitNextOptions),
     /// `--jlr-recover <path>...`: recover a Ford V1 (JLR) fob's 32-bit car key from captured presses.
     JlrRecover(headless::JlrRecoverOptions),
     Help,
@@ -128,6 +130,7 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
        kat --decode <file|dir>... [--freq <MHz|Hz>] [--rate <S/s>] [--all] [--verbose]
        kat --keeloq-bf <file|dir>... [--type auto|6|7|8] [--save] [--freq <MHz|Hz>] [--rate <S/s>]
        kat --jlr-recover <file|dir>... [--save] [--show] [--freq <MHz|Hz>] [--rate <S/s>]
+       kat --emit-next <file.sub>... [--button lock|unlock|trunk|panic] [--count <n>] [-o <out.sub>]
 
   --iq <file>     Decode an IQ recording at startup, with or without a radio attached:
                   .cs8 (hackrf_transfer), .cu8 (rtl_sdr / rtl_433), .cf32 (GNU Radio, URH),
@@ -148,6 +151,14 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
                   more different button presses of it (.sub or IQ files). The key is 32-bit effective,
                   so the search takes about a minute. --save adds the key to jlr_keys; --show prints
                   it (off by default: it is a vehicle secret).
+  --emit-next <p>...
+                  Write a decoded remote's NEXT rolling code as a transmittable RAW .sub: KAT
+                  decodes the capture, advances the counter and re-encrypts with the fob's own
+                  key, then checks the frame it built decodes back before writing it. A captured
+                  code is single-use; this is a fresh one the car has not seen. --button picks
+                  the button (default: the captured one); --count <n> writes n successive codes
+                  (for receivers that need two in a row to resync); -o/--out sets the output
+                  path (default <input>.next.sub). Transmitting is real RF — only where allowed.
   --freq <f>      Centre frequency of the recording, MHz (433.92) or Hz (433920000);
                   default: from a PortaPack's .TXT or the file name, else the configured
                   frequency (433.92 MHz for --decode)
@@ -193,8 +204,12 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
     let mut opts = CliOptions::default();
     let mut decode: Option<Vec<std::path::PathBuf>> = None;
     let mut keeloq_bf: Option<Vec<std::path::PathBuf>> = None;
+    let mut emit_next: Option<Vec<std::path::PathBuf>> = None;
     let mut jlr_recover: Option<Vec<std::path::PathBuf>> = None;
     let mut bf_types: Option<Vec<u32>> = None;
+    let mut emit_out: Option<std::path::PathBuf> = None;
+    let mut emit_button: Option<u8> = None;
+    let mut emit_count: Option<usize> = None;
     let mut save = false;
     let mut show = false;
     let mut all = false;
@@ -203,7 +218,7 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
     while let Some(raw) = it.next() {
         let arg: String = match raw.into_string() {
             Ok(arg) => arg,
-            Err(raw) => match decode.as_mut().or(keeloq_bf.as_mut()).or(jlr_recover.as_mut()) {
+            Err(raw) => match decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()) {
                 Some(paths) => {
                     paths.push(std::path::PathBuf::from(raw));
                     continue;
@@ -211,8 +226,8 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
                 None => return Err(format!("{}: not valid UTF-8 text", raw.to_string_lossy())),
             },
         };
-        // Paths after --decode / --keeloq-bf / --jlr-recover (up to the next flag).
-        if let Some(paths) = decode.as_mut().or(keeloq_bf.as_mut()).or(jlr_recover.as_mut()) {
+        // Paths after --decode / --keeloq-bf / --emit-next / --jlr-recover (up to the next flag).
+        if let Some(paths) = decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()) {
             if !arg.starts_with('-') {
                 paths.push(std::path::PathBuf::from(arg));
                 continue;
@@ -244,6 +259,19 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
                 if let Some(v) = inline {
                     paths.push(std::path::PathBuf::from(v));
                 }
+            }
+            "--emit-next" => {
+                let paths = emit_next.get_or_insert_with(Vec::new);
+                if let Some(v) = inline {
+                    paths.push(std::path::PathBuf::from(v));
+                }
+            }
+            "-o" | "--out" => emit_out = Some(std::path::PathBuf::from(flag_value(inline, &mut it, "--out")?)),
+            "--button" => emit_button = Some(headless::parse_button(&flag_value(inline, &mut it, "--button")?)?),
+            "--count" => {
+                let v = flag_value(inline, &mut it, "--count")?;
+                let n = v.parse::<usize>().ok().filter(|&n| (1..=256).contains(&n)).ok_or(format!("invalid --count: {v} (1 to 256)"))?;
+                emit_count = Some(n);
             }
             "--jlr-recover" => {
                 let paths = jlr_recover.get_or_insert_with(Vec::new);
@@ -290,6 +318,25 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
         }
         let types = bf_types.unwrap_or_else(|| protocols::keeloq_bf::AUTO_TYPES.to_vec());
         return Ok(CliAction::KeeloqBf(headless::KeeloqBfOptions { paths, freq: opts.freq, rate: opts.rate, types, save }));
+    }
+    if let Some(paths) = emit_next {
+        if paths.is_empty() {
+            return Err("--emit-next needs at least one .sub file".to_string());
+        }
+        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose || bf_types.is_some() || save || show {
+            return Err("--emit-next cannot be combined with --decode, --jlr-recover, --iq, --all, --verbose, --type, --save or --show".to_string());
+        }
+        return Ok(CliAction::EmitNext(headless::EmitNextOptions {
+            paths,
+            out: emit_out,
+            button: emit_button,
+            count: emit_count.unwrap_or(1),
+            freq: opts.freq,
+            rate: opts.rate,
+        }));
+    }
+    if emit_out.is_some() || emit_button.is_some() || emit_count.is_some() {
+        return Err("--out, --button and --count are --emit-next options".to_string());
     }
     if let Some(paths) = jlr_recover {
         if paths.is_empty() {
@@ -349,6 +396,13 @@ fn main() -> Result<()> {
                 std::process::exit(2);
             }
             std::process::exit(headless::keeloq_bf(&opts))
+        }
+        Ok(CliAction::EmitNext(opts)) => {
+            if let Some(path) = opts.paths.iter().find(|p| !p.exists()) {
+                eprintln!("kat: --emit-next {}: no such file or directory", path.display());
+                std::process::exit(2);
+            }
+            std::process::exit(headless::emit_next(&opts))
         }
         Ok(CliAction::JlrRecover(opts)) => {
             if let Some(path) = opts.paths.iter().find(|p| !p.exists()) {
@@ -878,10 +932,38 @@ mod cli_tests {
     /// The short aliases and the exit status are in --help.
     #[test]
     fn usage_lists_aliases_and_exit_status() {
-        for needle in ["-d, --decode", "-v, --verbose", "-h, --help", "-V, --version", "Exit status: 0", "200k to 40M"] {
+        for needle in ["-d, --decode", "-v, --verbose", "-h, --help", "-V, --version", "Exit status: 0", "200k to 40M", "--emit-next"] {
             assert!(USAGE.contains(needle), "{needle}");
         }
         assert_eq!(parse_args(args(&["-d", "a.sub", "-v"])).map(|a| matches!(a, CliAction::Decode(o) if o.verbose)), Ok(true));
+    }
+
+    /// `--emit-next` takes paths, a button name or code, a count and an output path, and rejects its
+    /// options when they appear without it or with a conflicting mode.
+    #[test]
+    fn parses_emit_next_options() {
+        let emit = |paths: &[&str], out: Option<&str>, button, count| {
+            Ok(CliAction::EmitNext(headless::EmitNextOptions {
+                paths: paths.iter().map(std::path::PathBuf::from).collect(),
+                out: out.map(std::path::PathBuf::from),
+                button,
+                count,
+                freq: None,
+                rate: None,
+            }))
+        };
+        assert_eq!(parse_args(args(&["--emit-next", "a.sub"])), emit(&["a.sub"], None, None, 1));
+        assert_eq!(
+            parse_args(args(&["--emit-next", "a.sub", "--button", "unlock", "--count", "3", "-o", "n.sub"])),
+            emit(&["a.sub"], Some("n.sub"), Some(0x02), 3)
+        );
+        assert_eq!(parse_args(args(&["--emit-next=a.sub", "--button=0x0A"])), emit(&["a.sub"], None, Some(0x0A), 1));
+        assert!(parse_args(args(&["--emit-next"])).is_err());
+        assert!(parse_args(args(&["--emit-next", "a.sub", "--button", "wiggle"])).is_err());
+        assert!(parse_args(args(&["--emit-next", "a.sub", "--count", "0"])).is_err());
+        // The options need --emit-next, and the mode does not mix with --decode.
+        assert!(parse_args(args(&["--out", "n.sub"])).unwrap_err().contains("--emit-next"));
+        assert!(parse_args(args(&["--emit-next", "a.sub", "--decode", "b.sub"])).is_err());
     }
 
     #[cfg(unix)]

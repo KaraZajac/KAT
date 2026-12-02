@@ -436,6 +436,12 @@ pub trait ProtocolDecoder: Send + Sync {
         self.encode(decoded, decoded.button.unwrap_or(0))
     }
 
+    /// How far the rolling counter moves per button press. `encode`/`encode_next` advance by this,
+    /// and `--emit-next` verifies the decode-back against it. Default 1; VAG fobs step by 3.
+    fn counter_step(&self) -> u32 {
+        1
+    }
+
     /// The decode of the frame `encode(decoded, button)` sends, for an encoder whose upload its
     /// own decoder cannot always read back. After a transmission the app keeps the frame sent on
     /// the capture (`app/tx.rs`); None: the app decodes the upload instead.

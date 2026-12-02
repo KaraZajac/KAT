@@ -2,7 +2,11 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.37.0] - 2026-12-01
+
+The recordings and firmware move to repositories of their own, `kat --emit-next` writes a remote's
+next rolling code from the command line, and VAG remotes' rolling counter is corrected to advance by
+three per press — the step a real fob uses.
 
 ### Changed
 
@@ -23,6 +27,22 @@ All notable changes to KAT are documented here.
   names or the ECU's own text name one (never from a size); Engine-ECU families counts each family's cars
   and ECUs and links to them. A filter box takes its words from the address (`?q=bosch edc16`).
   `scripts/ecu_library.py` writes the site's data from a clone of KAT-Dumps.
+- **`kat --emit-next`**: write a decoded remote's next rolling code as a transmittable RAW `.sub`,
+  from the command line, the way the terminal interface's "Send next code" does. A captured code is
+  single-use — the receiver has already seen its counter — so KAT advances the counter, re-encrypts
+  with the fob's own key, and before writing each file decodes the frame it built back to check the
+  serial is unchanged, the counter advanced by one press and the checksum valid. `--button` picks the
+  button (default: the captured one), `--count` writes successive codes for a receiver that needs two
+  in a row to resync, and `-o`/`--out` names the output. A decode KAT cannot resend (a receive-only
+  decoder, or a remote it holds no key for) is refused, and nothing is written.
+
+### Fixed
+
+- **VAG remotes advance the rolling counter by 3 per press, not 1.** Measured across 15 consecutive
+  presses of one Audi A3 fob (`IMPORTS/vag/more/audi_a3_p8.sub`): every step is +3, whatever the
+  button. "Send next code" and `--emit-next` now re-encrypt at counter + 3, so the frame they build
+  is the one the fob would send on its next press. A counter + 1 code — what KAT produced before —
+  is one the fob never sends, so the car ignores it even though the decode and the cipher are right.
 
 ## [1.36.0] - 2026-11-30
 

@@ -32,26 +32,26 @@ Get the archive for your machine, and its `.sha256` file, from the
 
 | Archive | For |
 |---|---|
-| `kat-v1.36.0-x86_64-linux.tar.gz` | 64-bit Intel or AMD Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later) |
-| `kat-v1.36.0-aarch64-linux.tar.gz` | 64-bit ARM Linux, such as 64-bit Raspberry Pi OS bookworm |
-| `kat-v1.36.0-aarch64-macos.tar.gz` | Apple Silicon Macs. It isn't notarized; `xattr -d com.apple.quarantine kat` clears the block |
-| `kat-v1.36.0-x86_64-windows.zip` | 64-bit Windows 10 and 11. It isn't signed, so SmartScreen may stop its first start: “More info”, then “Run anyway” |
+| `kat-v1.37.0-x86_64-linux.tar.gz` | 64-bit Intel or AMD Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later) |
+| `kat-v1.37.0-aarch64-linux.tar.gz` | 64-bit ARM Linux, such as 64-bit Raspberry Pi OS bookworm |
+| `kat-v1.37.0-aarch64-macos.tar.gz` | Apple Silicon Macs. It isn't notarized; `xattr -d com.apple.quarantine kat` clears the block |
+| `kat-v1.37.0-x86_64-windows.zip` | 64-bit Windows 10 and 11. It isn't signed, so SmartScreen may stop its first start: “More info”, then “Run anyway” |
 
 Intel Macs and other platforms: [build from source](#build-from-source).
 
 ```sh
-sha256sum -c kat-v1.36.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.36.0-x86_64-linux.tar.gz
-./kat-v1.36.0-x86_64-linux/kat
+sha256sum -c kat-v1.37.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.37.0-x86_64-linux.tar.gz
+./kat-v1.37.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.36.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.36.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.36.0-x86_64-windows.zip .
-.\kat-v1.36.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.37.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.37.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.37.0-x86_64-windows.zip .
+.\kat-v1.37.0-x86_64-windows\kat.exe
 ```
 
 ## Run it
@@ -154,3 +154,29 @@ recordings/hcs361_lock_315.1M_250k.cu8 | 315100000 | am | Microchip-HCS361 [KeeL
 ```
 
 The last three lines are receive-only rtl_433 ports: Audiovox, Elero (FM, 869.4 MHz) and Microchip HCS361.
+
+## Write the next rolling code (`--emit-next`)
+
+A rolling-code remote never sends the same frame twice: each press carries a counter, and a receiver
+ignores a code whose counter it has already seen. So a captured `.sub`, transmitted again, is a replay
+the car rejects — it decodes, but the door stays shut. `kat --emit-next` turns a decoded capture into
+the remote's **next** code: it advances the counter by one press — by the remote's own step, which is
+not always one (a VAG fob moves it 3 at a time) — re-encrypts with the fob's own key, the way the
+terminal interface's "Send next code" does, and writes a transmittable RAW `.sub`.
+
+```sh
+kat --emit-next audi_a3.sub                       # -> audi_a3.next.sub, the next code, same button
+kat --emit-next audi_a3.sub --button unlock       # the unlock button, whatever was captured
+kat --emit-next audi_a3.sub --count 2 -o a3.sub   # a3 (cnt 1).sub, a3 (cnt 2).sub: two in a row
+```
+
+Before writing each file KAT decodes the frame it built back and checks it carries the same serial, the
+counter advanced by one press, and a valid checksum — so a file it writes is one it can read. A decode it
+cannot resend (a receive-only decoder, or a remote KAT holds no key for — the `tx=0` files above) is
+refused, nothing is written. `--count` writes several successive codes for a receiver that wants two in
+a row to resync; a scheme whose frames KAT cannot read back unambiguously stops the run early, keeping
+the codes already confirmed. The counter in a capture goes stale as the real remote is used, so emit
+from the most recent capture and transmit promptly.
+
+Transmitting is real radio: only send on a remote and receiver you own or are authorised to test, on a
+frequency you are allowed to use.

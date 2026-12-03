@@ -892,8 +892,8 @@
    "page": "ford_v3",
    "prefix": null,
    "presets": [
-    "AM650",
-    "F4"
+    "F4",
+    "AM650"
    ],
    "registered": true,
    "rf": "Both",
@@ -2220,8 +2220,8 @@
    "page": "mazda_v0",
    "prefix": null,
    "presets": [
-    "AM650",
-    "F2"
+    "F2",
+    "AM650"
    ],
    "registered": true,
    "rf": "Both",
@@ -3582,8 +3582,8 @@
    "page": "mazda_v2",
    "prefix": null,
    "presets": [
-    "AM650",
-    "FM476"
+    "FM476",
+    "AM650"
    ],
    "registered": true,
    "rf": "Both",
@@ -13940,10 +13940,11 @@
    "page": "santa_fe",
    "prefix": null,
    "presets": [
+    "FM476",
     "AM650"
    ],
    "registered": true,
-   "rf": "AM",
+   "rf": "Both",
    "rtl433": false,
    "te_delta": 100,
    "te_long": 375,
@@ -15086,8 +15087,8 @@
    "page": "mazda_v1",
    "prefix": null,
    "presets": [
-    "AM650",
-    "FM476"
+    "FM476",
+    "AM650"
    ],
    "registered": true,
    "rf": "Both",
@@ -15312,8 +15313,8 @@
    "page": "audi_v3",
    "prefix": null,
    "presets": [
-    "AM650",
-    "FM476"
+    "FM476",
+    "AM650"
    ],
    "registered": true,
    "rf": "Both",
@@ -21974,5 +21975,5 @@
    "te_short": null
   }
  ],
- "version": "1.37.3"
+ "version": "1.37.4"
 }

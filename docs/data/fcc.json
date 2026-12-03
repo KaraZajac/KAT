@@ -377,13 +377,11 @@
    "title": "Fiat / Alfa Romeo remote (Magneti Marelli TRF198)"
   },
   {
-   "evidence": "assumed",
-   "kat": "SantaFe 13-16 (not confirmed)",
+   "evidence": "signal",
+   "kat": "",
    "key": "hk-santafe",
-   "note": "",
-   "protocols": [
-    "SantaFe 13-16"
-   ],
+   "note": "SantaFe 13-16 (three copies of about 67 ms, with gaps) does not fit one unbroken block",
+   "protocols": [],
    "signal": "315 or 433.92 MHz FSK, one 0.44 to 0.46 s block",
    "status": "filed",
    "title": "Hyundai Santa Fe / Azera / Genesis smart keys (Continental Korea, 2012-2018)"

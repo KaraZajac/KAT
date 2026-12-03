@@ -363,11 +363,20 @@ impl RfPreset {
     }
 }
 
-/// Choose the preset (and so the modulation) KAT transmits a capture with and writes on export:
-/// 1. the capture's own preset (imported `.sub` / `.fob`) when KAT can decode it;
-/// 2. a live capture's demodulator path: AM → the protocol's OOK preset (AM650 if it has none);
-///    FM → the protocol's FSK preset; a protocol the references only know as AM keeps its OOK preset
-///    (an FM-path decode of an OOK burst is possible, the reverse is not); an unknown protocol → FM476;
+/// The protocol's remotes are FSK only: it has presets and every one is 2-FSK (the references flag
+/// it FM only). Its receiver in the car is an FSK receiver, which does not hear OOK.
+fn fsk_only(presets: &[&PresetDef]) -> bool {
+    !presets.is_empty() && presets.iter().all(|d| d.modulation().is_fsk())
+}
+
+/// Choose the preset (and so the modulation) KAT transmits a capture with:
+/// 1. the capture's own preset (imported `.sub` / `.fob`) when KAT can decode it — except an OOK
+///    preset on an FSK-only protocol ([fsk_only]): that is how the remote was received (a Flipper's
+///    OOK `rx_raw`, a `.sub` recorded with an OOK preset), not how it sends, so it goes out FSK;
+/// 2. a live capture's demodulator path: AM → the protocol's OOK preset, its FSK preset when it has
+///    no OOK one (an FSK-only protocol), AM650 for an unknown protocol; FM → the protocol's FSK
+///    preset; a protocol the references only know as AM keeps its OOK preset (an FM-path decode of an
+///    OOK burst is possible); an unknown protocol → FM476;
 /// 3. otherwise the protocol's primary preset, or AM650 for an unknown protocol (KAT ≤ 1.4's OOK).
 ///
 /// `protocol_presets` is the protocol's preset list (primary first), None for an unknown protocol.
@@ -376,19 +385,37 @@ pub fn choose_tx_preset(
     received: Option<RfModulation>,
     protocol_presets: Option<&[&'static PresetDef]>,
 ) -> (RfPreset, TxModulation) {
+    let presets = protocol_presets.unwrap_or(&[]);
     if let Some(own) = own {
         if let Some(m) = own.modulation() {
-            return (own.clone(), m);
+            if m.is_fsk() || !fsk_only(presets) {
+                return (own.clone(), m);
+            }
         }
     }
-    let presets = protocol_presets.unwrap_or(&[]);
     let find = |fsk: bool| presets.iter().copied().find(|d| d.modulation().is_fsk() == fsk);
     let def: &PresetDef = match received {
-        Some(RfModulation::AM) => find(false).unwrap_or(&AM650),
+        Some(RfModulation::AM) => find(false).or_else(|| find(true)).unwrap_or(&AM650),
         Some(RfModulation::FM) => find(true).or_else(|| presets.first().copied()).unwrap_or(&FM476),
         _ => presets.first().copied().unwrap_or(&AM650),
     };
     (RfPreset::from_def(def), def.modulation())
+}
+
+/// The preset KAT writes for a capture in a file (`.sub` `Preset:`, `.fob` `preset`, `--emit-next`):
+/// its own preset verbatim — also one KAT cannot read, which the firmware that wrote it can — unless
+/// KAT transmits it with another ([choose_tx_preset]: an FSK-only protocol received with an OOK
+/// preset); without one, the preset KAT transmits with. So a file of an FM protocol is never OOK.
+pub fn choose_export_preset(
+    own: Option<&RfPreset>,
+    received: Option<RfModulation>,
+    protocol_presets: Option<&[&'static PresetDef]>,
+) -> RfPreset {
+    let (tx, _) = choose_tx_preset(own, received, protocol_presets);
+    match own {
+        Some(own) if own.modulation().is_none() || *own == tx => own.clone(),
+        _ => tx,
+    }
 }
 
 #[cfg(test)]
@@ -537,12 +564,45 @@ mod tests {
         // Live captures: the demodulator path picks the protocol's preset of that kind.
         assert_eq!(name(choose_tx_preset(None, Some(RfModulation::FM), Some(both))), "F3");
         assert_eq!(name(choose_tx_preset(None, Some(RfModulation::AM), Some(both))), "AM650");
-        assert_eq!(name(choose_tx_preset(None, Some(RfModulation::AM), Some(fm_only))), "AM650");
         assert_eq!(name(choose_tx_preset(None, Some(RfModulation::FM), Some(am_only))), "AM650");
         assert_eq!(name(choose_tx_preset(None, Some(RfModulation::FM), None)), "FM476");
+        assert_eq!(name(choose_tx_preset(None, Some(RfModulation::AM), None)), "AM650");
+        // An FSK-only protocol never goes out OOK: not from the AM path (a Flipper's OOK rx_raw) ...
+        assert_eq!(name(choose_tx_preset(None, Some(RfModulation::AM), Some(fm_only))), "F4");
+        // ... nor with its capture's own OOK preset (a `.sub` recorded with OOK650) ...
+        let ook = RfPreset::from_def(&AM650);
+        let ook270 = RfPreset::from_def(&AM270);
+        assert_eq!(name(choose_tx_preset(Some(&ook), None, Some(fm_only))), "F4");
+        assert_eq!(name(choose_tx_preset(Some(&ook270), Some(RfModulation::AM), Some(fm_only))), "F4");
+        // ... while its own FSK preset (another deviation) still wins, and an AM/FM protocol keeps
+        // the capture's OOK preset (its OOK remotes are real).
+        let fm476 = RfPreset::from_def(&FM476);
+        assert_eq!(name(choose_tx_preset(Some(&fm476), None, Some(fm_only))), "FM476");
+        assert_eq!(name(choose_tx_preset(Some(&ook), None, Some(fsk_first))), "AM650");
+        assert_eq!(name(choose_tx_preset(Some(&ook), None, Some(am_only))), "AM650");
         // No evidence: the protocol's primary preset; unknown protocol → OOK (KAT ≤ 1.4).
         assert_eq!(name(choose_tx_preset(None, None, Some(fsk_first))), "FM476");
         assert_eq!(name(choose_tx_preset(None, None, Some(both))), "AM650");
         assert_eq!(choose_tx_preset(None, None, None).1, TxModulation::Ook);
+    }
+
+    #[test]
+    fn export_preset_is_the_own_one_unless_kat_sends_the_capture_otherwise() {
+        let fm_only: &[&'static PresetDef] = &[&F4];
+        let both: &[&'static PresetDef] = &[&AM650, &F3];
+        let ook = RfPreset::from_def(&AM650);
+        let honda = RfPreset::from_def(&HONDA1);
+        // The own preset, verbatim (a custom image stays one).
+        assert_eq!(choose_export_preset(Some(&honda), None, Some(fm_only)), honda);
+        assert_eq!(choose_export_preset(Some(&ook), None, Some(both)), ook);
+        // One KAT cannot read is kept for the firmware that wrote it.
+        let odd = RfPreset { name: "FuriHalSubGhzPresetIDLE".into(), module: None, data: None };
+        assert_eq!(choose_export_preset(Some(&odd), None, Some(fm_only)), odd);
+        // An FSK-only protocol recorded with OOK is written with its FSK preset, as KAT sends it.
+        assert_eq!(choose_export_preset(Some(&ook), None, Some(fm_only)), RfPreset::from_def(&F4));
+        // No own preset: the one KAT transmits with (the AM path of an FSK-only protocol is FSK).
+        assert_eq!(choose_export_preset(None, Some(RfModulation::AM), Some(fm_only)), RfPreset::from_def(&F4));
+        assert_eq!(choose_export_preset(None, Some(RfModulation::AM), Some(both)), ook);
+        assert_eq!(choose_export_preset(None, None, None), ook);
     }
 }

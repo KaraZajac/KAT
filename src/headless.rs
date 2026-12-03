@@ -31,6 +31,7 @@ use crate::protocols::{DecodedSignal, FlipperKey, ProtocolRegistry};
 use crate::radio::dsp::IqFormat;
 use crate::radio::iq_file::IqFileSpec;
 use crate::radio::pipeline::RxPipeline;
+use crate::radio::preset::RfPreset;
 use crate::radio::LevelDuration;
 use crate::plural;
 
@@ -709,13 +710,24 @@ pub fn parse_button(s: &str) -> Result<u8, String> {
     })
 }
 
-/// A capture decoded for `--emit-next`: the protocol, its decoded signal, and the channel lines to
-/// copy into the output `.sub` so a Flipper transmits on the same frequency and preset.
+/// A capture decoded for `--emit-next`: the protocol, its decoded signal, the frequency it was
+/// heard on and the preset it was recorded with (the output's channel, see [emit_preset]).
 struct EmitSource {
     name: String,
     decoded: DecodedSignal,
     frequency: u32,
-    preset_lines: Vec<String>,
+    preset: Option<RfPreset>,
+}
+
+/// The preset the output `.sub` carries: the capture's own, as `.sub` export writes it (verbatim,
+/// unless the protocol is FSK only and it was recorded with OOK), else the protocol's — never a
+/// blanket OOK650, which would send an FM remote's code OOK.
+fn emit_preset(src: &EmitSource) -> RfPreset {
+    crate::radio::preset::choose_export_preset(
+        src.preset.as_ref(),
+        None,
+        crate::protocols::protocol_info(&src.name).map(|i| i.presets),
+    )
 }
 
 /// Decode a `.sub` (key or RAW) to the one remote whose next code we can build.
@@ -724,13 +736,6 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
         return Err("--emit-next reads a Flipper .sub capture (decode an IQ recording first)".to_string());
     }
     let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-    // The frequency and preset the capture was heard on go into the output verbatim.
-    let preset_lines: Vec<String> = text
-        .lines()
-        .map(str::trim)
-        .filter(|l| l.starts_with("Preset:") || l.starts_with("Custom_preset_module:") || l.starts_with("Custom_preset_data:"))
-        .map(str::to_string)
-        .collect();
     match crate::export::flipper::parse_sub_content(&text).map_err(|e| format!("{e:#}"))? {
         crate::export::flipper::SubContent::Raw(sub) => {
             if let Some(damage) = &sub.damage {
@@ -744,32 +749,23 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
                 .map(|(n, d, _)| (n, d))
                 .find(|(n, _)| reg.get(n).is_some_and(|p| p.supports_encoding()))
                 .ok_or("no remote KAT can resend decoded from this RAW capture")?;
-            Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset_lines })
+            Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset: sub.preset })
         }
         crate::export::flipper::SubContent::Key(key) => {
             let (name, d) = reg.decode_key(&key).ok_or_else(|| reg.key_refusal(&key))?;
-            let preset_lines = if preset_lines.is_empty() {
-                key.field("Preset").map(|p| vec![format!("Preset: {p}")]).unwrap_or_default()
-            } else {
-                preset_lines
-            };
-            Ok(EmitSource { name, decoded: d, frequency: key.frequency, preset_lines })
+            Ok(EmitSource { name, decoded: d, frequency: key.frequency, preset: key.rf_preset() })
         }
     }
 }
 
-/// Write pulses as a transmittable Flipper RAW `.sub` on the capture's channel.
-fn write_raw_sub(path: &Path, frequency: u32, preset_lines: &[String], pulses: &[LevelDuration]) -> Result<(), String> {
+/// Write pulses as a transmittable Flipper RAW `.sub` on the capture's channel and preset.
+fn write_raw_sub(path: &Path, frequency: u32, preset: &RfPreset, pulses: &[LevelDuration]) -> Result<(), String> {
     let mut lines = vec![
         "Filetype: Flipper SubGhz RAW File".to_string(),
         "Version: 1".to_string(),
         format!("Frequency: {frequency}"),
     ];
-    if preset_lines.is_empty() {
-        lines.push("Preset: FuriHalSubGhzPresetOok650Async".to_string());
-    } else {
-        lines.extend(preset_lines.iter().cloned());
-    }
+    lines.extend(crate::export::flipper::preset_lines(preset));
     lines.push("Protocol: RAW".to_string());
     let vals: Vec<i64> = pulses.iter().map(|p| if p.level { p.duration_us as i64 } else { -(p.duration_us as i64) }).collect();
     for chunk in vals.chunks(512) {
@@ -885,7 +881,7 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             return Ok(());
         };
         let out = emit_out_path(path, &opts.out, i, count);
-        write_raw_sub(&out, src.frequency, &src.preset_lines, &up)?;
+        write_raw_sub(&out, src.frequency, &emit_preset(&src), &up)?;
         println!("  -> {} | next {} | {}", out.display(), btn_label(&src.name, back.button), fields(&back));
         cur = back;
     }
@@ -1107,6 +1103,36 @@ mod tests {
         let (a, b) = (u32::from_str_radix(&cap_cnt, 16).unwrap(), u32::from_str_radix(&field_val(&backd.fields, "cnt"), 16).unwrap());
         assert_eq!(b, (a + 3) & 0xFFFF, "counter advanced by one press of +3 ({cap_cnt} -> {})", field_val(&backd.fields, "cnt"));
         assert!(backd.fields.contains("crc=1"), "valid checksum: {}", backd.fields);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `--emit-next` writes an FM remote's next code with an FSK preset: the capture's own, else its
+    /// protocol's. An OOK preset on an FM-only protocol (Kia V6) or no `Preset:` line at all made it
+    /// OOK650 — a code the car's FSK receiver never hears. Needs the IMPORTS submodule.
+    #[test]
+    fn emit_next_keeps_an_fm_remote_fsk() {
+        let src = Path::new("IMPORTS/kia-hyundai/hyu_v6_test.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+            return;
+        }
+        crate::protocols::keys::load_keystore_from_embedded();
+        let text = std::fs::read_to_string(src).unwrap();
+        const FM476: &str = "FuriHalSubGhzPreset2FSKDev476Async";
+        assert!(text.contains(FM476), "the fixture is an FM476 recording");
+        let ook = text.replace(FM476, "FuriHalSubGhzPresetOok650Async");
+        let none: String = text.lines().filter(|l| !l.starts_with("Preset:")).map(|l| format!("{l}\n")).collect();
+        let dir = std::env::temp_dir().join(format!("kat_emit_next_fm_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, body) in [("fm476", text.clone()), ("ook650", ook), ("no_preset", none)] {
+            let input = dir.join(format!("{name}.sub"));
+            std::fs::write(&input, body).unwrap();
+            let out = dir.join(format!("{name}.next.sub"));
+            let opts = EmitNextOptions { paths: vec![input.clone()], out: Some(out.clone()), button: None, count: 1, freq: None, rate: None };
+            emit_one(&mut ProtocolRegistry::new(), &input, &opts, 1).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let written = std::fs::read_to_string(&out).unwrap();
+            assert!(written.contains(&format!("\nPreset: {FM476}\nProtocol: RAW\n")), "{name}: {}", &written[..written.len().min(160)]);
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

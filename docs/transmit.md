@@ -66,12 +66,18 @@ the deviation (`radio::preset::choose_tx_preset`):
 
 1. **The capture's own preset.** Imported `.sub` files carry one (`Preset:`, plus `Custom_preset_module` /
    `Custom_preset_data` for a custom CC1101 preset); `.fob` files written by KAT 1.5 persist one. It is used
-   whenever KAT can decode it.
-2. **The receive path of a live capture** (`received_rf`, no deviation): AM → the protocol's OOK preset;
-   FM → the protocol's FSK preset (its deviation). A protocol the references only know as AM keeps its OOK
-   preset (an FM-path decode of an OOK burst is possible, the reverse is not); an unknown signal received as FM
-   gets FM476.
+   whenever KAT can decode it — except an OOK preset on an **FM-only protocol** (every preset in its row
+   below is 2-FSK): such a remote is FSK and so is the car's receiver, which does not hear OOK, so an OOK
+   recording of it (a Flipper's OOK `rx_raw`, a `.sub` saved with an OOK preset) is sent with the protocol's
+   FSK preset.
+2. **The receive path of a live capture** (`received_rf`, no deviation): AM → the protocol's OOK preset, or
+   its FSK preset when it has no OOK one (an FM-only protocol); FM → the protocol's FSK preset (its
+   deviation). A protocol the references only know as AM keeps its OOK preset (an FM-path decode of an OOK
+   burst is possible); an unknown signal received as FM gets FM476, one received as AM AM650.
 3. **The protocol's primary preset** (first in the table below), or AM650 for an unknown protocol.
+
+Before KAT 1.37.4 the AM path and an OOK own preset gave an FM-only protocol AM650, so a Flipper's OOK
+reception of an FSK remote was sent, and exported, OOK.
 
 The status line names the choice, e.g. `Transmitted Unlock for #03 (2-FSK ±14.28 kHz, F4)`.
 
@@ -130,7 +136,7 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Mitsubishi V0 | FM | FM476 | ±47.61 kHz | PP help "Mitsubishi V0 [FM476]"; ARF `mitsubishi_v0.c` flag FM | both the 61-bit (Kia V0 type) and 96-bit formats |
 | Ford V1 | FM | F4 | ±14.28 kHz | PP help "V1 [F4 315/433]", catalog FM F4; ARF flag FM | |
 | Ford V2 | FM | F4 | ±14.28 kHz | PP help "V2 [F4 434]", catalog FM F4; ARF flag FM | |
-| Ford V3 | AM/FM | AM650 + F4 | ±14.28 kHz | PP help "V3 [AM650+F4 434]", PP flags AM + FM, catalog FM F4; ARF flags AM + FM | |
+| Ford V3 | AM/FM | F4 + AM650 | ±14.28 kHz | PP help "V3 [AM650+F4 434]", PP flags AM + FM, catalog FM F4; ARF flags AM + FM | F4 first: 6 of the 7 `ford/` recordings, the 2026 Amarok's IQ recording and the testers' are 2-FSK; the one OOK recording (a 2022 Escape at 315 MHz) keeps its own preset |
 | Honda V5 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW flag AM (decode only: no TX); `honda/lock_honda.sub` / `Unlock_honda.sub` were received with Honda1 | KAT declares AM/FM for the real FSK captures |
 | Mitsubishi V1 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `mitsubishi_v1.c` flags AM + FM; both fobs in IMPORTS (`mitsubishi/`) are 2-FSK, received with FM476 and with a custom 2-FSK preset | KAT's own encoder (FoxFW has none): the captured frame again, in the fob's press |
 | Honda Static | FM | Honda1 | ±15.87 kHz | PP help "Static [Honda1 315/433]", catalog FM Honda1; ARF flag FM | IMPORTS `honda/*_honda.sub` were recorded with exactly Honda1's registers |
@@ -141,10 +147,10 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Honda V10 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `honda_v10.c` flags AM + FM ("native 2-FSK") | decode only; no recording, deviation unknown → FM476 |
 | Scher-Khan | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "Scher-Khan [FM 315/433]", PP flag FM, catalog FM default; ARF flags FM + AM | no named FM preset → FM476 |
 | PSA | AM/FM | AM650 + F3 | ±31.74 kHz | PP help "[AM650+F3]", PP flags AM + FM, catalog by modulation; ARF flags AM + FM | IMPORTS `GROUPE PSA` captures are OOK |
-| Mazda V0 | AM/FM | AM650 + F2 | ±19.04 kHz | PP help "Mazda V0 [AM650+F2 315/433]", PP flags AM + FM; ARF flag FM | F2 from doctor-firmware's `setting_user.example` (PP's README: "FM (F2?)") |
+| Mazda V0 | AM/FM | F2 + AM650 | ±19.04 kHz | PP help "Mazda V0 [AM650+F2 315/433]", PP flags AM + FM; ARF flag FM | F2 from doctor-firmware's `setting_user.example` (PP's README: "FM (F2?)"); F2 first: both recordings are 2-FSK |
 | Mazda Siemens | FM | FM476 | ±47.61 kHz | ARF `mazda_siemens.c` flag FM | no named preset → FM476 |
-| Mazda V1 | AM/FM | AM650 + FM476 | ±47.61 kHz | FoxFW `mazda_v1.c` flag AM (decode only: no TX); the IMPORTS `mazda/` recordings of real fobs were received with FM476 | KAT declares AM/FM for the real FSK captures; KAT's own encoder: the captured frame again, in Mazda V2's upload |
-| Mazda V2 | AM/FM | AM650 + FM476 | ±47.61 kHz | ARF `mazda_v2.c` flags AM + FM; doctor "AM/FM" | no named FM preset → FM476; the IMPORTS `mazda/` recordings were received with FM476 |
+| Mazda V1 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `mazda_v1.c` flag AM (decode only: no TX); the IMPORTS `mazda/` recordings of real fobs were received with FM476 | KAT declares AM/FM for the real FSK captures, FM476 first as for Honda V5; KAT's own encoder: the captured frame again, in Mazda V2's upload |
+| Mazda V2 | AM/FM | FM476 + AM650 | ±47.61 kHz | ARF `mazda_v2.c` flags AM + FM; doctor "AM/FM" | no named FM preset → FM476; the IMPORTS `mazda/` recordings (24) were all received with FM476, so it comes first |
 | Mercedes V0 | FM | FM20K | ±12.70 kHz | ARF / doctor `mercedes_v0.c` flag FM (433 MHz); doctor's built-in "mercedes" preset (`subghz_device_cc1101_preset_mercedes_async_regs`, registered as FM20K) | |
 | Mercedes V1 | FM | FM20K | ±12.70 kHz | ARF / doctor `mercedes_v1.c` flag FM (433 MHz); doctor's "mercedes" preset | FM20K's 20 kBaud matches V1's 50 µs chips |
 | Fiat V1 | AM/FM | AM650 + FM476 | ±47.61 kHz | PP flags AM; ARF `fiat_v1.c` and doctor `hitag2.c` flag AM + FM | no named FM preset → FM476; every capture so far is AM |
@@ -158,7 +164,8 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Ansonic | AM/FM | AM650 + FM476 | ±47.61 kHz | Flipper-ARF `ansonic.c` (garage app and lib) flag FM; doctor `ansonic.c` flag AM | gate remote; the Flipper unit-test capture `ansonic_raw.sub` was recorded with OOK650 and the UberGuidoZ Ansonic brute-force files use it; no named FM preset → FM476 |
 | Hormann BiSecur | FM | F3 | ±31.74 kHz | Momentum / RogueMaster `hormann_bisecur.c` flag FM (868 MHz); their unit-test captures use a custom preset with DEVIATN 0x40 (±25.39 kHz) | that deviation lies exactly between F2 (±19.04) and F3 (±31.74); KAT transmits with a capture's own preset whenever it has one (the key files and the RAW capture carry it) |
 | Cardin S508 | FM | FM12K | ±12.70 kHz | RogueMaster `cardin_s508.c` flag FM (868 MHz); its header: "read with the FM12K preset" | decode-only (rolling AES-128): Replay of the recording only |
-| Audi V3 | AM/FM | AM650 + FM476 | ±47.61 kHz | FoxFW `audi_v3.c` flags 433 / 315 + AM + FM (2-FSK per its header) | C's frames: decode-only (encrypted hop), Replay only. BCM2 frames: KAT makes a key's next press when the car's key is loaded ([audi_v3.md](audi_v3.md#encoding-the-bcm2-frame)); else Replay. No named FM preset → FM476; the one key recorded (a 2008–2015 Audi A4, 868.35 MHz) was recorded with a custom 2-FSK preset of ±9.52 kHz, which a replay of its recording keeps |
+| Audi V3 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `audi_v3.c` flags 433 / 315 + AM + FM (2-FSK per its header) | C's frames: decode-only (encrypted hop), Replay only. BCM2 frames: KAT makes a key's next press when the car's key is loaded ([audi_v3.md](audi_v3.md#encoding-the-bcm2-frame)); else Replay. No named FM preset → FM476, first: every key recorded (2008–2015 Audi A4s, 868.35 MHz) is 2-FSK, recorded with a custom preset of ±9.52 kHz, which a replay of its recording keeps |
+| SantaFe 13-16 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `santa_fe.c` flags 433 + AM (from Flipper-ARF's unregistered `auto_rke_protocols.c`: "All use OOK AM modulation") | no capture of this frame exists; every 2013–2016 Santa Fe remote filed with the FCC is 2-FSK (Mobis flip keys `TQ8-RKE-3F04`, `-4F31`; Continental smart keys `SY5DMFNA04`, `SY5DMFNA433`, `SY5MDFNA433`), so FM476 comes first; a capture's own OOK preset is kept |
 | BMW/Mini V3 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `bmw_v3.c` flags 433 / 315 + AM + FM ("2-FSK -> add FM") | decode-only (HITAG2 rolling code on CAS3, see [bmw_v3.md](bmw_v3.md)): Replay of the recording only; no named FM preset → FM476; a 2004 E60 capture (868.35 MHz, FSK476) |
 | Continental-KR5V2X | FM | FM476 | ±47.61 kHz | rtl_433 `continental_car_remote.c` (`FSK_PULSE_MANCHESTER_ZEROBIT`) | rtl_433 port, receive only (replay of the recorded pulses); KAT measures ±43 kHz on the rtl_433_tests recordings → FM476 |
 | Honda-KR5V2X1X | FM | FM476 | ±47.61 kHz | rtl_433 `continental_car_remote.c` `honda_keyfob` (`FSK_PULSE_MANCHESTER_ZEROBIT`) | rtl_433 port, receive only; no recording, deviation unknown → FM476 |
@@ -173,11 +180,12 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 
 AM650 (OOK): Kia V1, VAG, Ford V0, Honda V1, Honda V4, Honda V7, Fiat V0, Fiat V2, Star Line, Sheriff CFM,
 KeeLoq (registry and generic fallback), Chrysler V0, Porsche Cayenne, Toyota, BMW, Opel V1, Renault V0, GM, FoxFW's
-Tesla Charge, Hyundai/Kia RIO and SantaFe 13-16 (flag AM; their encoder plugins transmit), and the unregistered
+Tesla Charge and Hyundai/Kia RIO (flag AM; their encoder plugins transmit), and the unregistered
 Land Rover RKE, Audi, Hyundai, Mazda Infinity and Honda V8. ProtoPirate's help lists AM650 for every one
 it carries. doctor-firmware lists Fiat V2 as AM/FM; no reference names an FM preset for it and no capture shows
 one, so KAT keeps it AM. Fiat V1 and Subaru, which Flipper-ARF and FoxFW flag AM + FM, are in the FM table above
-(AM650 first: every capture so far is AM). A capture of any of them with its own FSK preset (an imported `.sub`)
+(AM650 first: every capture so far is AM). FoxFW's SantaFe 13-16, flagged AM, is there too, with FM476 first
+because the remotes of the car it names are 2-FSK. A capture of any of them with its own FSK preset (an imported `.sub`)
 still transmits FSK.
 
 `src/protocols/info.rs` checks that this table lists every FM and AM/FM protocol with the presets the code uses.
@@ -299,8 +307,11 @@ remote made with `:new` worked once after pairing.
 - **`.sub` import** reads `Preset:` (stock names, doctor-firmware's `FM20K` / `FM14K` / `AM101`, short names
   such as `AM650`) and `Custom_preset_module` / `Custom_preset_data`, and keeps them on the capture
   (`Capture::rf_preset`).
-- **`.sub` export** writes the capture's own preset back verbatim; otherwise the preset KAT transmits with
-  (KAT ≤ 1.4 wrote `FuriHalSubGhzPresetOok270Async` for everything).
+- **`.sub` export** (RAW and key file, and `kat --emit-next`) writes the capture's own preset back verbatim,
+  unless KAT transmits it with another (an FM-only protocol recorded with an OOK preset is written with its
+  FSK preset); otherwise the preset KAT transmits with (`radio::preset::choose_export_preset`). A file KAT
+  writes for an FM-only protocol is never OOK. (KAT ≤ 1.4 wrote `FuriHalSubGhzPresetOok270Async` for
+  everything; `--emit-next` ≤ 1.37.3 copied the capture's `Preset:` lines and wrote OOK650 when it had none.)
 - **`.fob`** adds optional `signal.received_rf` ("AM" / "FM", live captures), `signal.preset`,
   `signal.custom_preset_module`, `signal.custom_preset_data` (hex, as in `.sub`) and an informational
   `signal.tx_modulation` ("2-FSK ±14.28 kHz"). For a live capture KAT persists the preset it chose, so the file

@@ -77,7 +77,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     make: "Audi",
     category: Category::Vehicle,
     buttons: Some(buttons),
-    presets: &[&AM650, &FM476],
+    presets: &[&FM476, &AM650],
 };
 
 /// The two buttons the C accepts (its header: 0x0C Unlock, 0x0D Lock), and the BCM2 key's byte 0

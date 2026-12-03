@@ -462,9 +462,15 @@ impl Capture {
     }
 
     /// Preset written on export (`.sub` `Preset:`, `.fob` `preset`): the capture's own preset
-    /// verbatim when it has one, else the one KAT transmits with.
+    /// verbatim when it has one, unless KAT transmits it with another (an FM-only protocol recorded
+    /// with an OOK preset goes out FSK); else the one KAT transmits with
+    /// ([crate::radio::preset::choose_export_preset]).
     pub fn export_preset(&self) -> crate::radio::preset::RfPreset {
-        self.rf_preset.clone().unwrap_or_else(|| self.tx_preset().0)
+        crate::radio::preset::choose_export_preset(
+            self.rf_preset.as_ref(),
+            self.received_rf,
+            self.protocol_info().map(|i| i.presets),
+        )
     }
 
     /// Get the counter as a formatted string

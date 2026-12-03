@@ -12,7 +12,8 @@ firmware hands it).
 ## Overview
 
 An 80-bit frame with a CRC-8, for the 2013-2016 Hyundai Santa Fe fob. The reference flags it
-`SubGhzProtocolTypeStatic`, `433 | AM`. KAT decodes it and transmits it as FoxFW's encoder does.
+`SubGhzProtocolTypeStatic`, `433 | AM`; KAT declares AM/FM with FM476 first (see [RF](#rf)). KAT decodes it and
+transmits it as FoxFW's encoder does. No remote that sends this frame is known (see [The remote](#the-remote)).
 
 **Provenance.** The format comes from Flipper-ARF's `lib/subghz/protocols/auto_rke_protocols.c` ("Additional automotive
 RKE protocols — ported from Pandora DXL 5000 firmware": its SantaFe 13-16, ID 0x1A, the Hyundai Santa Fe / Solaris TRW fob), a reverse-engineering file ARF never registers, like its
@@ -21,6 +22,20 @@ written by Google's Jules bot in May 2026) ported it to Rust, "aligned with Flip
 FoxFW's C, whose header says "ported from KAT `src/protocols/santa_fe.rs`", comes from that fork, and KAT's module is
 ported from FoxFW's C. KAT registers it because FoxFW does (owner's decision, 2026-11-07). No capture of the remote exists
 in any reference or in KAT's corpus.
+
+## The remote
+
+The 2013-2016 Hyundai Santa Fe (platform DM) has two kinds of remote. The FCC filings of both say 2-FSK, and
+neither sends this frame:
+
+| Remote | FCC ID, part number | Filed | What it sends |
+|--------|---------------------|-------|---------------|
+| Flip key (Hyundai Mobis) | `TQ8-RKE-3F04` (315 MHz, 95430-4Z100); `TQ8-RKE-4F31` (433.92 MHz, 95430-2W110, 2015-2019); in Europe RKE-4F08 (95430-2W400, sold as 433 MHz FSK) | FSK (both test reports) | 1 kbps Manchester: a 260-bit header, then two 52-bit frames (8-bit user code, 24-bit ID, 4-bit function, 12-bit rolling code, 4-bit parity), 380 ms per press (`TQ8-RKE-3F04` manual; `-4F31`: 0.38 s). That is the layout and rate of the [Kia V2](kia_v2.md) frame (32-bit serial, 4-bit button, 12-bit counter, CRC-4); no recording of this car's flip key confirms it |
+| Smart key (Continental Korea) | `SY5DMFNA04` (315 MHz); `SY5DMFNA433`, `SY5MDFNA433` (433.92 MHz) | FSK (all three; `SY5DMFNA433`: `141K0F1D`) | one unbroken block of about 0.46 s per press; KAT reads none yet (the [2018 Santa Fe](unidentified_captures.md#2018-hyundai-santa-fe) recordings) |
+
+SantaFe 13-16 is three copies of about 67 ms: a 375 µs pulse, 12 ms with the carrier off, 80 bits in 40 ms, then
+15 ms off. None of the catalogue entries or filings checked names a TRW remote for the car. Flipper-ARF states "All
+use OOK AM modulation" for its five Pandora-derived protocols together, with no source for it.
 
 ## Timing
 
@@ -82,7 +97,10 @@ sends the capture's own button. A `Repeat` line in a key file is not applied (Fo
 ## RF
 
 - **Encoding:** PWM (pulse width)
-- **RF modulation:** AM (AM650)
+- **RF modulation:** AM/FM, FM476 first (FM476 + AM650). FoxFW flags it AM, but every remote of the car it names
+  is 2-FSK ([The remote](#the-remote)). So an FSK recording reaches the decoder, a frame without a preset of its
+  own (a key file without a `Preset` line) goes out FM476, and a capture with its own OOK preset keeps it. Before
+  KAT 1.37.4 it was AM650 only.
 - **Encryption:** CRC-8 only; the rolling word is not decrypted
 
 ## Validation

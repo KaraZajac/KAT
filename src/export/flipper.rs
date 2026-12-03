@@ -113,6 +113,20 @@ pub fn export_flipper_key(capture: &Capture, registry: &ProtocolRegistry, path: 
     Ok(())
 }
 
+/// A preset's `.sub` header lines: `Preset:`, and for a custom CC1101 preset its
+/// `Custom_preset_module` / `Custom_preset_data` (as `subghz_block_generic_serialize` writes them).
+pub fn preset_lines(preset: &RfPreset) -> Vec<String> {
+    let mut lines = vec![format!("Preset: {}", preset.name)];
+    if preset.is_custom() {
+        if let Some(data) = &preset.data {
+            let module = preset.module.as_deref().unwrap_or(crate::radio::preset::CUSTOM_PRESET_MODULE);
+            lines.push(format!("Custom_preset_module: {module}"));
+            lines.push(format!("Custom_preset_data: {}", format_hex_bytes(data)));
+        }
+    }
+    lines
+}
+
 /// Export a capture to Flipper Zero .sub RAW format
 pub fn export_flipper_sub(capture: &Capture, path: &Path) -> Result<()> {
     if capture.raw_pairs.is_empty() {
@@ -126,15 +140,7 @@ pub fn export_flipper_sub(capture: &Capture, path: &Path) -> Result<()> {
     lines.push("Version: 1".to_string());
     // Where the remote was heard, which a Flipper then transmits on.
     lines.push(format!("Frequency: {}", capture.heard_frequency()));
-    let preset = capture.export_preset();
-    lines.push(format!("Preset: {}", preset.name));
-    if preset.is_custom() {
-        if let Some(data) = &preset.data {
-            let module = preset.module.as_deref().unwrap_or(crate::radio::preset::CUSTOM_PRESET_MODULE);
-            lines.push(format!("Custom_preset_module: {module}"));
-            lines.push(format!("Custom_preset_data: {}", format_hex_bytes(data)));
-        }
-    }
+    lines.extend(preset_lines(&capture.export_preset()));
     lines.push("Protocol: RAW".to_string());
 
     // Convert raw_pairs to alternating +/- durations
@@ -471,22 +477,33 @@ mod tests {
     }
 
     /// `.sub` export writes the capture's own preset back verbatim (stock name, or custom module +
-    /// registers) so an imported capture round-trips.
+    /// registers) so an imported capture round-trips — except an OOK preset on an FM-only protocol,
+    /// which KAT sends, and so writes, with the protocol's FSK preset.
     #[test]
     fn sub_roundtrip_keeps_the_capture_preset() {
-        for preset in [
-            RfPreset::from_def(&FM476),
-            RfPreset::from_def(&HONDA1),
-            RfPreset { name: "FuriHalSubGhzPresetOok270Async".into(), module: None, data: None },
+        let ook270 = RfPreset { name: "FuriHalSubGhzPresetOok270Async".into(), module: None, data: None };
+        for (protocol, preset) in [
+            ("Kia V5", RfPreset::from_def(&FM476)),
+            ("Kia V5", RfPreset::from_def(&HONDA1)),
+            // Kia V0 has OOK remotes too (AM/FM): its OOK recording stays OOK.
+            ("Kia V0", ook270.clone()),
             // A preset KAT does not know is still written back as it came.
-            RfPreset { name: "FM20KR".into(), module: None, data: None },
+            ("Kia V5", RfPreset { name: "FM20KR".into(), module: None, data: None }),
         ] {
-            let mut c = capture(Some("Kia V5"), None);
+            let mut c = capture(Some(protocol), None);
             c.rf_preset = Some(preset.clone());
             let (_, sub) = roundtrip(&c);
-            assert_eq!(sub.preset.as_ref(), Some(&preset));
+            assert_eq!(sub.preset.as_ref(), Some(&preset), "{protocol}");
             assert_eq!(sub.pairs.len(), 3);
         }
+        // Kia V5 is FM only (its remotes and the car's receiver are FSK): an OOK recording of it is
+        // written FM476, never OOK.
+        let mut c = capture(Some("Kia V5"), None);
+        c.rf_preset = Some(ook270);
+        let (_, sub) = roundtrip(&c);
+        assert_eq!(sub.preset, Some(RfPreset::from_def(&FM476)));
+        // So is its key file, and so it is sent.
+        assert_eq!(c.tx_preset().0, RfPreset::from_def(&FM476));
     }
 
     /// `.sub` files are RAW (pairs) or key files (Protocol/Bit/Key); a RAW header without pairs is

@@ -79,7 +79,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     make: "Mazda",
     category: Category::Vehicle,
     buttons: None,
-    presets: &[&AM650, &FM476],
+    presets: &[&FM476, &AM650],
 };
 
 const TE_SHORT: u32 = 505;

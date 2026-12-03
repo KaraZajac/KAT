@@ -2,6 +2,35 @@
 
 All notable changes to KAT are documented here.
 
+## [1.37.4] - 2026-12-03
+
+FM remotes are written and sent FSK: KAT no longer makes an OOK file or transmission of a remote whose
+car listens for FSK.
+
+### Fixed
+
+- **Files and transmissions of FM remotes are no longer OOK.** A protocol whose remotes are FSK only
+  (Kia V3–V7, Ford V1/V2, Honda Static/V2/V6, Mitsubishi V0, Mercedes, Hörmann BiSecur … every preset
+  in its row of [transmit.md](docs/transmit.md#per-protocol-presets) is 2-FSK) was sent, and exported
+  as `.sub` / `.fob` / key file, with AM650 when it reached KAT through an OOK receiver (a Flipper's
+  `rx_raw`, the AM path) or came in a key file saved with an OOK preset. The car's receiver is FSK and
+  never hears that. Such a capture now goes out, and is written, with its protocol's FSK preset; a
+  capture's own FSK preset (another deviation, a custom image) still wins, and AM/FM protocols keep
+  the OOK they were received with ([Choosing the modulation](docs/transmit.md#choosing-the-modulation)).
+- **`kat --emit-next` writes the preset KAT would send with.** It copied the capture's `Preset:` lines
+  and wrote OOK650 when there were none; it now chooses as `.sub` export does, so an FM remote's next
+  code is never written OOK.
+- **Audi V3, Ford V3, Mazda V0, Mazda V1 and Mazda V2 put their FSK preset first.** Every recording of
+  them in the library is 2-FSK (Mazda V2 24 of 24, Audi V3 7 of 7, Ford V3 6 of 7, with the testers'
+  recordings agreeing), yet a capture with no preset or receive path of its own went out AM650.
+- **SantaFe 13-16 is AM/FM, FM476 first.** FoxFW flags it AM, but every 2013–2016 Santa Fe remote filed
+  with the FCC is 2-FSK: the Hyundai Mobis flip keys, which file Kia V2's frame, and the Continental
+  smart keys. An FSK recording now reaches its decoder, and a key file without a preset goes out
+  FM476; an OOK capture keeps its own preset. [Its page](docs/santa_fe.md#the-remote) now says what the
+  car's remotes send: none of them sends this frame. The FCC map no longer ties the Continental Santa
+  Fe / Azera / Genesis smart keys to it; that tie was an assumption, and their single 0.46 s block does
+  not fit.
+
 ## [1.37.3] - 2026-12-02
 
 ### Fixed

@@ -379,7 +379,8 @@ Atto 3's two recordings are under [BYD Atto 3 2022](#byd-atto-3-2022).
   the time, with quiet holes. Carrier only.
 - **Record with.** `FM476` at 433.92 MHz (±47.6 kHz is near the key's ±37.5 kHz; the rate is not filed), untested; or
   an SDR.
-- **Decoder.** None known. KAT's [SantaFe 13-16](santa_fe.md) is for an on-off keyed TRW fob, not this key.
+- **Decoder.** None known. KAT's [SantaFe 13-16](santa_fe.md) frame (three copies of about 67 ms, with gaps) does
+  not fit one unbroken 0.46 s block, and no remote that sends it is known.
 
 ### 2017 Hyundai Elantra
 

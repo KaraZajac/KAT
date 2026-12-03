@@ -104,7 +104,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     make: "Mazda",
     category: Category::Vehicle,
     buttons: Some(native_buttons),
-    presets: &[&AM650, &FM476],
+    presets: &[&FM476, &AM650],
 };
 
 /// Bit 7 is carried through; 0x06/0x0A/0x0E are the "alt" Lock/Unlock/Trunk family.

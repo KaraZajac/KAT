@@ -106,7 +106,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     make: "Ford",
     category: Category::Vehicle,
     buttons: Some(native_buttons),
-    presets: &[&AM650, &F4],
+    presets: &[&F4, &AM650],
 };
 
 /// US variant; the EU variant reports 0x01/0x02 (generic Lock/Unlock).

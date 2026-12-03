@@ -86,7 +86,7 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     make: "Mazda",
     category: Category::Vehicle,
     buttons: Some(native_buttons),
-    presets: &[&AM650, &F2],
+    presets: &[&F2, &AM650],
 };
 
 /// Mazda V0 buttons.

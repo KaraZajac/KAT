@@ -12,9 +12,12 @@
 //! by Google's Jules bot in May 2026) ported it to Rust "aligned with Flipper-ARF reference:
 //! `auto_rke_protocols.c`"; FoxFW's C ("ported from KAT src/protocols/santa_fe.rs") comes from that
 //! fork, and KAT's module is ported from FoxFW's C. KAT registers it because FoxFW does (owner's
-//! decision, 2026-11-07). No capture of the remote exists in any reference or in KAT's corpus.
+//! decision, 2026-11-07). No capture of the remote exists in any reference or in KAT's corpus, and
+//! the frame fits none of the 2013-2016 Santa Fe's remotes filed with the FCC (the Mobis flip keys
+//! send Kia V2's frame, the Continental smart keys one unbroken 0.46 s block); all of them are
+//! 2-FSK (`docs/santa_fe.md`).
 //!
-//! **Air format** (433.92 MHz, AM): te_short 125 µs, te_long 375 µs, te_delta 100 µs. A frame is a
+//! **Air format** (433.92 MHz; the reference says AM, KAT declares AM/FM, see `INFO`): te_short 125 µs, te_long 375 µs, te_delta 100 µs. A frame is a
 //! HIGH 375 (±100) + LOW 12000 (±1800) sync, then 80 pulse pairs: HIGH 375 = 1, HIGH 125 = 0, each
 //! followed by a LOW of 125 or 375 (±100, the gap carries nothing). The frame is reported on the
 //! LOW of the 80th pair when its CRC holds; a HIGH or LOW longer than 3000 µs after 80 bits reports
@@ -53,19 +56,21 @@ use crate::radio::demodulator::LevelDuration;
 
 use super::info::prelude::*;
 
-/// Metadata (see `info.rs`): `SubGhzProtocolFlag_433 | AM`, static type, CRC-8.
+/// Metadata (see `info.rs`): static type, CRC-8. The reference flags `SubGhzProtocolFlag_433 | AM`;
+/// KAT declares AM/FM with FM476 first, since every 2013-2016 Santa Fe remote filed with the FCC is
+/// 2-FSK. A capture's own OOK preset is kept.
 pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     name: NAME,
     decoder: NAME,
     aliases: &[],
     name_prefix: None,
     encoding: Coding::Pwm,
-    rf: Rf::AM,
+    rf: Rf::Both,
     encryption: "Fixed Code",
     make: "Hyundai",
     category: Category::Vehicle,
     buttons: None,
-    presets: &[&AM650],
+    presets: &[&FM476, &AM650],
 };
 
 const NAME: &str = "SantaFe 13-16";

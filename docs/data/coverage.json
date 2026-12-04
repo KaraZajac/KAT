@@ -712,7 +712,7 @@
    "filing_read": true,
    "frequency": "315 MHz",
    "id": "OHT692713AA",
-   "keying": "both",
+   "keying": "ASK",
    "maker": "Strattec Security Corporation",
    "makes": [
     "Dodge",
@@ -891,7 +891,7 @@
    "filing_read": true,
    "frequency": "433.92 MHz",
    "id": "HYQ14AHK",
-   "keying": "both",
+   "keying": "FSK",
    "maker": "Denso Corporation",
    "makes": [
     "Subaru",

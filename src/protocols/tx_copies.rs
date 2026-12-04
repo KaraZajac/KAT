@@ -189,7 +189,14 @@ pub fn transmission(
     if let Some(te) = measured_te_us {
         scale_to_clock(&mut out, te);
     }
-    let c = tx_copies(p.name());
+    repeated(p.name(), out, repeat)
+}
+
+/// The encoder `name`'s upload `out` as [transmission] sends it: [TxCopies::default] copies, or
+/// `repeat` (a key file's `Repeat` line) where the reference reads that line; None for `Repeat: 0`.
+/// `kat --emit-next` writes this, so its file carries what "Send next code" transmits.
+pub fn repeated(name: &str, out: Vec<LevelDuration>, repeat: Option<u32>) -> Option<Vec<LevelDuration>> {
+    let c = tx_copies(name);
     let n = match repeat {
         Some(n) if c.repeat_line => n,
         _ => c.default,

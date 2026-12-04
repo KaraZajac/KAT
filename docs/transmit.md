@@ -236,6 +236,9 @@ the reference reads it (`src/protocols/tx_copies.rs`):
   and VAG. For that last group KAT sends 3, not ProtoPirate's 10: ten copies last up to 12 s (a Kia V1 upload
   takes 1.2 s), ProtoPirate's own emulate screen stops at the button's release once 666 ms have passed, and
   doctor-firmware's copies of the same encoders send 3. A key file's `Repeat: 10` gives ProtoPirate's full count.
+- **`kat --emit-next`** writes these copies into its file, so a Flipper playing it sends what "Send next code"
+  sends. Through 1.38.0 it wrote one upload: for most car remotes a single frame, where the remote itself repeats
+  its frame (a 2018 Audi Q3 sends five per press).
 - **`Repeat` line.** Loading a key file keeps its `Repeat` line with the capture (and saving it as a key file
   writes it back). Every listed encoder except VAG's and Kia V3/V4's reads it, as their references do; KeeLoq,
   PSA, Porsche Cayenne, Telcoma/Cardin EDGE, Doorbell32 and MARELLI ignore it, as theirs do; Renault V1 (ARF)

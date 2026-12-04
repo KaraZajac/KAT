@@ -2,13 +2,18 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.38.1] - 2026-12-04
 
 A pass over the whole library and the site. Every recording, firmware image and ECU file was already on the site;
 this ties them together: recordings to their cars and remotes, firmware to its remotes and makes, remotes to their
-filings and families.
+filings and families. And VAG, checked against a 2018 Audi Q3's remote and every VAG recording press by press:
+next codes step as each remote counts, and decodes no longer invent remotes.
 
 ### Added
+
+- **A 2018 Audi Q3's remote** (VAG Type 2: XTEA, 434.42 MHz), ten presses each of Lock, Unlock and Trunk, in the
+  recording library (`vag/more/2018_audi_q3_*_x10.sub`). KAT reads 29 of the 30 presses (one Trunk press was
+  recorded too faintly), and its next code after a press is the remote's own next press, bit for bit.
 
 - **The Range Rover smart key** (Lear, FCC ID `KOBJTF10A`, the [Ford V1 (JLR)](docs/ford_v1_jlr.md) fob): its filing
   read (2009: a "Range Rover fob" and a "Land Rover fob" with five buttons; 315 MHz on three channels, ASK and FSK
@@ -35,15 +40,33 @@ filings and families.
 
 ### Changed
 
-- **47 more recordings name their car** on the site (246 with a model, 394 with a make): file names that give the
+- **47 more recordings name their car** on the site (249 with a model, 397 with a make): file names that give the
   model without the make (`2008_focus_lock`, `giulietta_open`, `tundra19_lock`, `25mazda_cx50…`, `pt_lck100`) or
   a misspelt make.
-- **[Unread recordings](docs/unidentified_captures.md) covers every unread file again** (102 of the library's 598):
+- **[Unread recordings](docs/unidentified_captures.md) covers every unread file again** (102 of the library's 601):
   new sections for the Peugeot 208 Silca key (five recordings and an IQ capture: clean PSA frames that do not
   decrypt), the Mazda ute and a Volvo key; counts brought up to date there and in [Recording a remote](docs/recording.md).
 - On the firmware page, Land Rover's renewal files are under "Jaguar / Land Rover" with the JLR modules.
 
 ### Fixed
+
+- **VAG next codes step as the remote counts.** Only the Audi A3-family fobs (Type 3) move the counter 3 per press;
+  Types 1, 2 and 4 move it 1 — measured press by press on every VAG recording (the Q3, Passats, Golf 4,
+  Skoda/Seat, a VW Suran's 60 presses). Since 1.37.0 KAT advanced every VAG type by 3: the car accepts such a
+  code, but the remote then needs extra presses to catch up, and two codes written for a resync were not
+  consecutive. [VAG](docs/vag.md#counter-step) lists the recordings.
+- **VAG decodes no longer invent remotes.** The references' check lets a wrong AUT64 key through about one time in
+  five, and for a 500 µs frame they try key 3 first, so about one Audi A3 press in five was shown as a Type 4 frame
+  of a remote with a random serial (211 such decodes in the library, in every A3 recording), and the real press
+  went missing. KAT now accepts a key only when the decrypted button byte is exactly the button the frame sends
+  in clear, which every genuine frame of every type satisfies; the A3 presses read as the A3's own.
+- **`--emit-next` builds on the newest press** of a capture holding several; it took the first, whose next code the
+  remote had already sent, so the car ignores it (for the Q3's Unlock recording it wrote counter 0x12, a code the
+  remote sends later in the same file).
+- **`--emit-next` writes what "Send next code" transmits**: the encoder's copies for one press (three for VAG and
+  most car remotes), not one upload. A VAG Type 1/2 file held a single frame; the Q3 itself sends five.
+- [VAG](docs/vag.md) described the Type 3/4 upload as ProtoPirate's 45-pair one and the counter as +1; it now
+  describes the encoder as it is, the counter step of each type and the real remotes' envelopes.
 
 - **`KR5FS14`** was shown as read (VAG Polo): its filing is a 434.42 MHz key, and the recording that tied it, a
   2020 Atlas's, is at 315 MHz. The coverage map now checks a recording's band against the read filing's own

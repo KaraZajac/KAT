@@ -307,7 +307,7 @@ mod mazda_infinity;
 pub use common::DecodedSignal;
 pub use rtl433::{is_keeloq_chip, redecode_keeloq_chip};
 pub use flipper_key::FlipperKey;
-pub use tx_copies::transmission;
+pub use tx_copies::{repeated, transmission};
 pub(crate) use tx_copies::base_te;
 pub(crate) use fiat_v1::saved_key_any_epoch as fiat_v1_saved_key_any_epoch;
 pub use stream_locator::{LocatedFrame, StreamLocator};
@@ -436,9 +436,10 @@ pub trait ProtocolDecoder: Send + Sync {
         self.encode(decoded, decoded.button.unwrap_or(0))
     }
 
-    /// How far the rolling counter moves per button press. `encode`/`encode_next` advance by this,
-    /// and `--emit-next` verifies the decode-back against it. Default 1; VAG fobs step by 3.
-    fn counter_step(&self) -> u32 {
+    /// How far the rolling counter of the remote that sent `decoded` moves per button press.
+    /// `encode`/`encode_next` advance by this, and `--emit-next` verifies the decode-back against
+    /// it. Default 1; VAG's A3-family (Type 3) fobs step by 3.
+    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
         1
     }
 

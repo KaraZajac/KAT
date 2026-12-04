@@ -743,12 +743,32 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
             }
             let pairs: Vec<LevelDuration> = sub.pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
             let rf = sub.preset.as_ref().and_then(|p| p.rf());
-            let decoded = reg.process_signal_stream_rf(&pairs, sub.frequency, rf);
-            let (name, d) = decoded
+            let decoded: Vec<(String, DecodedSignal)> = reg
+                .process_signal_stream_rf(&pairs, sub.frequency, rf)
                 .into_iter()
                 .map(|(n, d, _)| (n, d))
-                .find(|(n, _)| reg.get(n).is_some_and(|p| p.supports_encoding()))
+                .filter(|(n, _)| reg.get(n).is_some_and(|p| p.supports_encoding()))
+                .collect();
+            // The first remote decoded is the one the capture is of. A capture often holds several
+            // of its presses (a fob pressed ten times): build on the newest, the counter the car saw
+            // last — the next code after an older press is one the remote itself has already sent.
+            let (name, serial) = decoded
+                .first()
+                .map(|(n, d)| (n.clone(), d.serial))
                 .ok_or("no remote KAT can resend decoded from this RAW capture")?;
+            let own: Vec<&DecodedSignal> =
+                decoded.iter().filter(|(n, d)| *n == name && d.serial == serial).map(|(_, d)| d).collect();
+            let d = (*own.last().expect("the first decode is its own")).clone();
+            let mut codes: Vec<(u64, Option<u64>)> = own.iter().map(|d| (d.data, d.extra)).collect();
+            codes.dedup();
+            if codes.len() > 1 {
+                eprintln!(
+                    "kat: {}: {} codes of this remote in the capture; building on the newest{}",
+                    path.display(),
+                    codes.len(),
+                    d.counter.map_or(String::new(), |c| format!(" (cnt={c:X})")),
+                );
+            }
             Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset: sub.preset })
         }
         crate::export::flipper::SubContent::Key(key) => {
@@ -822,10 +842,11 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
         );
     }
     let mut cur = src.decoded.clone();
-    // How far one press moves the counter (VAG: 3, most others: 1); the decode-back must match it.
-    // `counter` is the low 16 bits, so compare at u16 (a step past the 16-bit edge wraps the same way).
-    let step = reg.get(&src.name).map_or(1u16, |p| p.counter_step() as u16);
     for i in 1..=count {
+        // How far one press of this remote moves the counter (an A3-family VAG fob: 3, most others:
+        // 1); the decode-back must match it. `counter` is the low 16 bits, so compare at u16 (a step
+        // past the 16-bit edge wraps the same way).
+        let step = reg.get(&src.name).map_or(1u16, |p| p.counter_step(&cur) as u16);
         // Build the candidate upload(s) first (drops the shared borrow of reg before decoding back).
         let candidates: Vec<Vec<LevelDuration>> = {
             let proto = reg.get(&src.name).expect("protocol present");
@@ -881,7 +902,11 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             return Ok(());
         };
         let out = emit_out_path(path, &opts.out, i, count);
-        write_raw_sub(&out, src.frequency, &emit_preset(&src), &up)?;
+        // The file carries what "Send next code" transmits for one press: the verified upload as
+        // many times as KAT (and the reference) sends it — a single VAG Type 1/2 frame went out
+        // once, where the remote itself repeats it five times.
+        let tx = crate::protocols::repeated(&src.name, up.clone(), None).unwrap_or(up);
+        write_raw_sub(&out, src.frequency, &emit_preset(&src), &tx)?;
         println!("  -> {} | next {} | {}", out.display(), btn_label(&src.name, back.button), fields(&back));
         cur = back;
     }
@@ -1103,6 +1128,40 @@ mod tests {
         let (a, b) = (u32::from_str_radix(&cap_cnt, 16).unwrap(), u32::from_str_radix(&field_val(&backd.fields, "cnt"), 16).unwrap());
         assert_eq!(b, (a + 3) & 0xFFFF, "counter advanced by one press of +3 ({cap_cnt} -> {})", field_val(&backd.fields, "cnt"));
         assert!(backd.fields.contains("crc=1"), "valid checksum: {}", backd.fields);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A capture of many presses: `--emit-next` builds on the newest (the code after an older press
+    /// is one the remote has already sent), at the remote's own step, and the file carries the copies
+    /// "Send next code" transmits (VAG: 3 of the upload). The 2018 Audi Q3's trunk recording ends at
+    /// counter 0x22 (Type 2, +1 a press; one frame an upload), `audi_a3_p8.sub` at 0xAFD (Type 3,
+    /// +3; two frames an upload). Needs the IMPORTS submodule.
+    #[test]
+    fn emit_next_builds_on_the_newest_press() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let dir = std::env::temp_dir().join(format!("kat_emit_newest_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (rel, newest, step, frames_per_upload) in [
+            ("IMPORTS/vag/more/2018_audi_q3_trunk_x10.sub", 0x22u32, 1u32, 1usize),
+            ("IMPORTS/vag/more/audi_a3_p8.sub", 0xAFD, 3, 2),
+        ] {
+            let src = Path::new(rel);
+            if !src.exists() {
+                eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+                continue;
+            }
+            let mut reg = ProtocolRegistry::new();
+            let out = dir.join("next.sub");
+            let opts = EmitNextOptions { paths: vec![src.to_path_buf()], out: Some(out.clone()), button: None, count: 1, freq: None, rate: None };
+            emit_one(&mut reg, src, &opts, 1).expect("emits the next code");
+            let back = decode_sub(&mut reg, &out).unwrap();
+            let vag: Vec<&DecodeLine> = back.decodes.iter().filter(|d| d.protocol == "VAG").collect();
+            assert_eq!(vag.len(), 3 * frames_per_upload, "{rel}: three copies of the upload");
+            assert!(vag.iter().all(|d| d.data == vag[0].data && d.extra == vag[0].extra), "{rel}: one code");
+            let cnt = u32::from_str_radix(&field_val(&vag[0].fields, "cnt"), 16).unwrap();
+            assert_eq!(cnt, (newest + step) & 0xFFFF, "{rel}: one press after the newest");
+            assert!(vag[0].fields.contains("crc=1"), "{rel}: {}", vag[0].fields);
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

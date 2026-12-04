@@ -371,35 +371,38 @@ vag/more/2008_2015_audi_a4_bcm2_lock.sub | 868350000 | Audi V3 | x21 | 21 distin
 vag/more/2008_2015_audi_a4_bcm2_trunk.sub | 868350000 | Audi V3 | x20 | 20 distinct | fnv=778105AC9634C9FC
 vag/more/2008_2015_audi_a4_bcm2_unlock.sub | 868350000 | Audi V3 | x20 | 20 distinct | fnv=29A9BED57B825B4F
 vag/more/2010_audi_a3_full.sub | 434420000 | key | VAG | data=C15F5CB3B0CA3345/80 extra=800000060103372B sn=3C0E23BF btn=2 cnt=76CE crc=1 tx=1
-vag/more/2012_audi_a3_unlock_5times.sub | 434420000 | VAG | x7 | 5 distinct | fnv=FE06BCBDAF70DA38
+vag/more/2012_audi_a3_unlock_5times.sub | 434420000 | VAG | x7 | 5 distinct | fnv=6948695695ABEFCC
+vag/more/2018_audi_q3_lock_x10.sub | 434420000 | VAG | x37 | 10 distinct | fnv=D463415D25D2A686
+vag/more/2018_audi_q3_trunk_x10.sub | 434420000 | VAG | x12 | 9 distinct | fnv=A3BF8FEB56C774D4
+vag/more/2018_audi_q3_unlock_x10.sub | 434420000 | VAG | x36 | 10 distinct | fnv=37BA125A6F8FD6F6
 vag/more/2026_vw_amarok_lock.sub | 434240000 | Ford V3 | x40 | 20 distinct | fnv=5BBE0BEEA679B351
 vag/more/2026_vw_amarok_unlock.sub | 434240000 | Ford V3 | x40 | 20 distinct | fnv=AF621B85A5A3129B
 vag/more/2_2.sub | 434420000 | key | VAG | data=C0F61F121EF99164/80 extra=800000000204001D sn=7C8F963 btn=1 cnt=4E92 crc=1 tx=1
 vag/more/32_audi_v1.sub | 433920000 | key | refused: no decoder reads "Audi V1" key files (88 bits)
-vag/more/a120ll.sub | 434420000 | VAG | x80 | 20 distinct | fnv=61261DDF0EC5AD21
-vag/more/a120ls.sub | 434420000 | VAG | x39 | 20 distinct | fnv=1D24C87F190D2572
-vag/more/a120tl.sub | 434420000 | VAG | x84 | 21 distinct | fnv=C5409D61C4DCE8B9
-vag/more/a120ts.sub | 434420000 | VAG | x29 | 20 distinct | fnv=27AB32145C8FEF28
-vag/more/a120ul.sub | 434420000 | VAG | x80 | 20 distinct | fnv=A2F763B96DEDB3CD
-vag/more/a120us.sub | 434420000 | VAG | x42 | 21 distinct | fnv=7097E5EA0D0237D3
-vag/more/a1_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=A97BED8B71ED7651
-vag/more/a220ll.sub | 434420000 | VAG | x80 | 20 distinct | fnv=6B9C8065A54AC559
-vag/more/a220ls.sub | 434420000 | VAG | x40 | 20 distinct | fnv=8A803BB33A50D6CB
-vag/more/a220tl.sub | 434420000 | VAG | x80 | 20 distinct | fnv=DD4265B4C54F063D
-vag/more/a220ts.sub | 434420000 | VAG | x40 | 20 distinct | fnv=B54AE88549304D6D
-vag/more/a220ul.sub | 434420000 | VAG | x80 | 20 distinct | fnv=A93EAD87A7AF6249
-vag/more/a220us.sub | 434420000 | VAG | x40 | 20 distinct | fnv=9D5E2EEF35D97BBB
-vag/more/a2_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=2853A693E3298887
-vag/more/a3_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=72D7A971E1D4C7E3
-vag/more/am650_5l_5t_5u.sub | 434420000 | VAG | x32 | 15 distinct | fnv=80B396F1350D56C8
-vag/more/am650_mix_1l_2t_3u.sub | 434420000 | VAG | x31 | 15 distinct | fnv=BD79C682022D0E68
+vag/more/a120ll.sub | 434420000 | VAG | x80 | 20 distinct | fnv=A33BC686AE9FBC55
+vag/more/a120ls.sub | 434420000 | VAG | x39 | 20 distinct | fnv=63F527B0560E3FFE
+vag/more/a120tl.sub | 434420000 | VAG | x84 | 21 distinct | fnv=21E6C6EBDB4A43ED
+vag/more/a120ts.sub | 434420000 | VAG | x29 | 20 distinct | fnv=31AD80C85375741A
+vag/more/a120ul.sub | 434420000 | VAG | x80 | 20 distinct | fnv=89B215A447581C0D
+vag/more/a120us.sub | 434420000 | VAG | x42 | 21 distinct | fnv=537A143AB99EF5FD
+vag/more/a1_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=9A2C77336E93EDB1
+vag/more/a220ll.sub | 434420000 | VAG | x80 | 20 distinct | fnv=5C0AA798E05984D1
+vag/more/a220ls.sub | 434420000 | VAG | x40 | 20 distinct | fnv=A8EC2A6F8DFE1E2D
+vag/more/a220tl.sub | 434420000 | VAG | x80 | 20 distinct | fnv=96D567C66E9AAFED
+vag/more/a220ts.sub | 434420000 | VAG | x40 | 20 distinct | fnv=A3137FE1189F629B
+vag/more/a220ul.sub | 434420000 | VAG | x80 | 20 distinct | fnv=B2516980D97BED5D
+vag/more/a220us.sub | 434420000 | VAG | x40 | 20 distinct | fnv=33CB778A4F47BAE7
+vag/more/a2_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=311CA91D994A8579
+vag/more/a3_5l_5t_5u.sub | 434420000 | VAG | x30 | 15 distinct | fnv=8759E1E245198999
+vag/more/am650_5l_5t_5u.sub | 434420000 | VAG | x32 | 15 distinct | fnv=F706007ACB0375AC
+vag/more/am650_mix_1l_2t_3u.sub | 434420000 | VAG | x31 | 15 distinct | fnv=309EF4B4ACD3C016
 vag/more/audi_a3_p8.sub | 434390000 | VAG | x46 | 15 distinct | fnv=50E99F35EDD44B57
-vag/more/audi_a3_p8_20ll.sub | 434390000 | VAG | x96 | 24 distinct | fnv=82918313A9474FD5
-vag/more/audi_a3_p8_20ls.sub | 434390000 | VAG | x40 | 20 distinct | fnv=47B1D5E777EAC459
-vag/more/audi_a3_p8_20tl.sub | 434390000 | VAG | x84 | 21 distinct | fnv=E3EFCFEDF48E8D41
-vag/more/audi_a3_p8_20ts.sub | 434390000 | VAG | x40 | 20 distinct | fnv=4C73C509EC39A9E5
-vag/more/audi_a3_p8_20us.sub | 434390000 | VAG | x60 | 30 distinct | fnv=530BA19A09DC5151
-vag/more/audi_a3_p8_30ul.sub | 434390000 | VAG | x96 | 25 distinct | fnv=DB91F7E5B08A422E
+vag/more/audi_a3_p8_20ll.sub | 434390000 | VAG | x96 | 24 distinct | fnv=DCE305FCE28E26C5
+vag/more/audi_a3_p8_20ls.sub | 434390000 | VAG | x40 | 20 distinct | fnv=1899DCAA15570301
+vag/more/audi_a3_p8_20tl.sub | 434390000 | VAG | x84 | 21 distinct | fnv=75C7D0DAC9D0E4CD
+vag/more/audi_a3_p8_20ts.sub | 434390000 | VAG | x40 | 20 distinct | fnv=AD5294BE28B2566D
+vag/more/audi_a3_p8_20us.sub | 434390000 | VAG | x60 | 30 distinct | fnv=D1354B760E6EF539
+vag/more/audi_a3_p8_30ul.sub | 434390000 | VAG | x96 | 25 distinct | fnv=236EE5296E0A0A16
 vag/more/audi_v1.sub | 433920000 | key | refused: no decoder reads "Audi V1" key files (64 bits)
 vag/more/audi_v1_100x_close.sub | 433920000 | Fiat V1 | x365 | 101 distinct | fnv=9B970426C30F04AC
 vag/more/audi_v1_100x_trunk.sub | 433920000 | Fiat V1 | x363 | 100 distinct | fnv=6562B0B2AC51FA12
@@ -445,7 +448,7 @@ vag/more/vag_big_sidorovich.sub | 434190000 | key | VAG | data=F851A7077A0AB9/80
 vag/more/vag_great_kot.sub | 434190000 | key | VAG | data=335CFE47F269C0/80 extra=80000002FF02D346 sn=E3097F45 btn=4 cnt=1338 crc=1 tx=1
 vag/more/vag_liquid_juzyk.sub | 434190000 | key | VAG | data=26D114D7F11B6A/80 extra=80000002FF02302A sn=E3097F45 btn=2 cnt=1337 crc=1 tx=1
 vag/more/vag_little_zalaz.sub | 434190000 | key | VAG | data=4EC6DBDF4236BA/80 extra=80000002FF02AE1C sn=E3097F45 btn=1 cnt=1339 crc=1 tx=1
-vag/more/vag_v4.sub | 434420000 | VAG | x50 | 15 distinct | fnv=68875FBB60E96AD7
+vag/more/vag_v4.sub | 434420000 | VAG | x50 | 15 distinct | fnv=7675E4EECFE7E993
 vag/more/vw.sub | 434420000 | key | VAG | data=C0446B3BDD5EE13B/80 extra=800000000204001D sn=7C8F963 btn=1 cnt=4EAD crc=1 tx=1
 vag/more/vw2.sub | 434420000 | key | VAG | data=C04BD2912006F9DB/80 extra=800000000204D02B sn=7C8F963 btn=2 cnt=4EA2 crc=1 tx=1
 vag/more/vw_07c8f963.sub | 434420000 | key | VAG | data=C09CEFB357ABD724/80 extra=800000010204BC2B sn=7C8F963 btn=2 cnt=4E58 crc=1 tx=1

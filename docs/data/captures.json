@@ -11218,13 +11218,13 @@
       "1",
       "2"
      ],
-     "crc_ok": 36,
+     "crc_ok": 34,
      "distinct": 18,
      "encodable": true,
      "frames": 38,
      "protocol": "VAG",
      "serial": "A2F9F3C",
-     "serials": 3
+     "serials": 1
     }
    ],
    "seconds": 10.61,
@@ -11542,6 +11542,72 @@
    "seconds": 1.85,
    "type": "raw",
    "year": "2012"
+  },
+  {
+   "bytes": 175340,
+   "folder": "vag",
+   "frequency": 434420000,
+   "make": "Audi",
+   "model": "Q3",
+   "more": true,
+   "path": "vag/more/2018_audi_q3_lock_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 38445,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 37,
+     "protocol": "VAG"
+    }
+   ],
+   "seconds": 22.53,
+   "type": "raw",
+   "year": "2018"
+  },
+  {
+   "bytes": 70848,
+   "folder": "vag",
+   "frequency": 434420000,
+   "make": "Audi",
+   "model": "Q3",
+   "more": true,
+   "path": "vag/more/2018_audi_q3_trunk_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 15448,
+   "reads": [
+    {
+     "distinct": 9,
+     "frames": 12,
+     "protocol": "VAG"
+    }
+   ],
+   "seconds": 14.06,
+   "type": "raw",
+   "year": "2018"
+  },
+  {
+   "bytes": 174974,
+   "folder": "vag",
+   "frequency": 434420000,
+   "make": "Audi",
+   "model": "Q3",
+   "more": true,
+   "path": "vag/more/2018_audi_q3_unlock_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 38363,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 36,
+     "protocol": "VAG"
+    }
+   ],
+   "seconds": 22.34,
+   "type": "raw",
+   "year": "2018"
   },
   {
    "bytes": 101777,

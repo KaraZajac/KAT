@@ -19,8 +19,8 @@ How the files were sorted: a file holds data when it has runs of pulses whose wi
 the bits of a frame do. In a sample of 20 recordings KAT reads, the longest such run was 109 to 1,864 pulses; in
 the 80 files that hold no data it is 56 at most, the length noise reaches by chance. Where there is no data, the
 bursts of a remote still show as stretches of carrier: their lengths and spacing were measured and compared with
-the remote's filing. Of the 598 recordings in the library, KAT reads
-496.
+the remote's filing. Of the 601 recordings in the library, KAT reads
+499.
 
 | What the files hold | Files | Section |
 |---|---|---|

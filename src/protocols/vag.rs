@@ -28,14 +28,17 @@
 //! # Decryption (`vag_parse_data`)
 //!
 //! * Type 1: dispatch must be a Type 1/2 value; AUT64 keys 1,2,3 (`key_idx` 0..2) are tried and the
-//!   first whose plaintext passes `vag_button_valid` wins. Serial = bytes 0..3 (BE), counter = bytes
+//!   first whose plaintext passes the key check wins. Serial = bytes 0..3 (BE), counter = bytes
 //!   4..6 (LE, 24 bit), button = the **whole** byte 7 (0x10/0x20/0x40; ARF keeps only the high
 //!   nibble — ProtoPirate's full byte is kept, the label uses the high nibble).
 //! * Type 2: XTEA (fixed key `0B46502D 5E253718 2BF93A19 622C1206`, 32 rounds; `vag_tea_*`); the
-//!   plaintext button nibble must match the dispatch byte (`vag_button_matches`). Button = high
-//!   nibble of byte 7.
+//!   plaintext must pass the key check. Button = high nibble of byte 7.
 //! * Type 3 (every 500µs frame): AUT64 key 3 (→ reported as Type 4), then key 2, then key 1, each
-//!   accepted on `vag_button_valid`; Type 4: key 3 + `vag_button_matches`.
+//!   accepted on the key check; Type 4: key 3 + the key check.
+//!
+//! The key check is KAT's: byte 7 of the plaintext must be exactly the dispatch byte's button in
+//! its high nibble (0x10 / 0x20 / 0x40; 0x00 counts as Lock). The references accept looser checks
+//! (`vag_button_valid` for Types 1 and 3, `vag_button_matches` for 2 and 4); see the Deviation note.
 //!
 //! Like ProtoPirate, every 80-bit frame is reported; frames that do not decrypt carry no fields
 //! (`crc_valid = false`, not encoder-capable). ARF/doctor report only decrypted frames.
@@ -58,8 +61,8 @@
 //!
 //! # Encoder (`subghz_protocol_encoder_vag_deserialize` + `vag_encoder_build_*`)
 //!
-//! Re-encrypts serial / counter + 3 (24-bit, `COUNTER_STEP` per press) / button with the stored
-//! type and key index (a
+//! Re-encrypts serial / counter + the fob's per-press step (24-bit; 3 for an A3-family Type 3
+//! fob, 1 for every other type: [`counter_step_of`]) / button with the stored type and key index (a
 //! missing key index is recovered by re-parsing Key1/Key2, as the C does) and builds the upload:
 //! Type 1/2 = the C's 220 × (HIGH 300, LOW 300), LOW 300, HIGH 300, prefix + ~Key1 + ~Key2
 //! Manchester at 300µs (bit 1 = HIGH,LOW), LOW 6000 (635 entries); Type 3/4 = twice [126 × (HIGH
@@ -85,8 +88,19 @@
 //! Flipper". Every real Type 3/4 capture in `IMPORTS/vag` (two A3 fobs plus the specialist's, three
 //! models) sends a 126-pair (~126 ms) preamble and repeats ~1 ms apart. KAT transmits that measured
 //! envelope ([`T34_TX_PREAMBLE_PAIRS`] / [`T34_TX_REPEAT_GAP`]) so the code opens the car. This is
-//! separate from, and compounded with, the +3 counter fix ([`COUNTER_STEP`]): the counter made the
-//! value right, the preamble makes the car listen.
+//! separate from, and compounded with, the A3's +3 counter step ([`counter_step_of`]): the counter
+//! made the value right, the preamble makes the car listen.
+//!
+//! **Deviation (key check):** the references accept a key on `vag_button_valid` (Types 1 and 3:
+//! the plaintext's high nibble is 1, 2 or 4, or the byte is 0 — about 49 plaintexts in 256) or
+//! `vag_button_matches` (Types 2 and 4: the high nibble is the dispatch byte's). For a 500 µs frame
+//! they try AUT64 key 3 first, so about one A3 frame (key 2) in five was read under key 3 as a
+//! Type 4 frame of a "remote" with a random serial: 211 such decodes in IMPORTS/vag, in every A3
+//! recording, where the real remote's press went missing. In every genuine frame of every type
+//! (636 distinct frames, each under its own key) the plaintext's byte 7 is exactly the dispatch
+//! byte's button in the high nibble with a zero low nibble, so KAT accepts a key only on that
+//! ([`VagDecoder::button_exact`]): a wrong key now passes 1 time in 256. Nothing a reference
+//! decrypts correctly is lost; the A3 frames it misread now decrypt under their own key.
 //!
 //! # Key files
 //!
@@ -159,11 +173,27 @@ const T34_SYNC_DELTA: u32 = 150;
 const T34_PREAMBLE_MIN: u16 = 31;
 const T34_SYNC_PAIRS: u8 = 3;
 
-/// VAG fobs advance the rolling counter by 3 per button press, not 1. Measured on three Audi A3
-/// fobs: `IMPORTS/vag/more/audi_a3_p8.sub` is 15 consecutive presses of serial FD548380 and every
-/// step is +3, independent of the button; the specialist's A3 captures are all ≡ 0 mod 3 with gaps
-/// +33 / +3. `encode` re-encrypts at counter + `COUNTER_STEP`, and `--emit-next` chains it.
-const COUNTER_STEP: u32 = 3;
+/// How far one button press moves a fob's 24-bit counter, by the decoded type. Measured press by
+/// press on every IMPORTS/vag recording (each press cut out at the pause before the next and decoded alone):
+/// the Audi A3-family **Type 3** fobs (500 µs frames under AUT64 key 2: `audi_a3_p8*.sub`,
+/// `a120*`/`a220*`, `a1`/`a2`/`a3_5l_5t_5u.sub`, `2012_audi_a3_unlock_5times.sub`; five remotes,
+/// ~200 presses) step **3**, independent of the button, and the specialist's A3 captures are all
+/// ≡ 0 mod 3 with gaps +33 / +3. Every other type steps **1**: Type 1 (`2015_passat.sub`,
+/// `vw_pasat_b7.sub`), Type 2 (the 2018 Audi Q3's 30 presses, `test_55_unlock_and_55_lock_suran.sub`,
+/// `passatb6.sub`, `skoda_*.sub`) and Type 4 (500 µs under AUT64 key 3: `golf4.sub`,
+/// `2008_vw_skoda_seat.sub`, `2007_skoda_fabia_raw.sub`, `vw_passat_b5_3bg.sub`). (`vag_v4.sub`
+/// steps 1 with an A3's serial: it is a tool's replay of `audi_a3_p8.sub`'s remote — its frames at
+/// AD9, ADC and AE2 are that remote's own, bit for bit — not the remote.) `encode` re-encrypts at
+/// counter + this step, and `--emit-next` verifies and chains it. The step goes with the frame
+/// type and key the decoder reports: a 500 µs frame under AUT64 key 3 is a Type 4 fob's (the
+/// decoder never reports Type 3 with key 3).
+const fn counter_step_of(vag_type: u8, key_idx: u8) -> u32 {
+    if vag_type == 3 && key_idx != 2 {
+        3
+    } else {
+        1
+    }
+}
 
 /// Real Audi/VW Type 3/4 fobs send a long preamble — 126 × (HIGH 500, LOW 500), ~126 ms — ahead of
 /// every frame and repeat frames ~1 ms apart. Measured on each IMPORTS/vag Type 3/4 capture
@@ -346,15 +376,15 @@ impl VagDecoder {
         matches!(dispatch, 0x2B | 0x1D | 0x47)
     }
 
-    /// vag_button_valid
-    fn button_valid(dec: &[u8; 8]) -> bool {
-        matches!(dec[7] >> 4, 1 | 2 | 4) || dec[7] == 0
-    }
-
-    /// vag_button_matches
-    fn button_matches(dec: &[u8; 8], dispatch: u8) -> bool {
+    /// KAT's key check (the references' `vag_button_valid` / `vag_button_matches`, tightened): the
+    /// decrypted button byte is the clear dispatch byte's button in its high nibble and nothing else
+    /// (0x00 also stands for Lock). Every genuine frame of every type in IMPORTS/vag passes it under
+    /// its own key (636 distinct frames); a wrong key gives a random byte, which passes 1 time in 256
+    /// — against ~49 in 256 for `vag_button_valid`, which let AUT64 key 3, tried first, misread about
+    /// one A3 frame in five as a Type 4 "remote" with a random serial (see the Deviation note).
+    fn button_exact(dec: &[u8; 8], dispatch: u8) -> bool {
         let expected = (dispatch >> 4) & 0xF;
-        (dec[7] >> 4) == expected || (dec[7] == 0 && expected == 2)
+        dec[7] == expected << 4 || (dec[7] == 0 && expected == 2)
     }
 
     /// vag_fill_from_decrypted: serial BE bytes 0..3, counter LE bytes 4..6, button = byte 7 >> 4.
@@ -387,7 +417,7 @@ impl VagDecoder {
                     if !Self::aut64_block(&mut dec, key_idx, false) {
                         continue;
                     }
-                    if Self::button_valid(&dec) {
+                    if Self::button_exact(&dec, dispatch) {
                         p.serial = u32::from_be_bytes([dec[0], dec[1], dec[2], dec[3]]);
                         p.cnt = dec[4] as u32 | (dec[5] as u32) << 8 | (dec[6] as u32) << 16;
                         p.btn = dec[7];
@@ -400,7 +430,7 @@ impl VagDecoder {
             2 if Self::dispatch_type_1_2(dispatch) => {
                 let mut dec = block;
                 Self::tea_block(&mut dec, false);
-                if Self::button_matches(&dec, dispatch) {
+                if Self::button_exact(&dec, dispatch) {
                     Self::fill_from_decrypted(&mut p, &dec);
                     p.key_idx = NO_KEY;
                     return p;
@@ -409,7 +439,7 @@ impl VagDecoder {
             3 => {
                 for (key_idx, as_type) in [(2u8, 4u8), (1, 3), (0, 3)] {
                     let mut dec = block;
-                    if Self::aut64_block(&mut dec, key_idx, false) && Self::button_valid(&dec) {
+                    if Self::aut64_block(&mut dec, key_idx, false) && Self::button_exact(&dec, dispatch) {
                         p.vag_type = as_type;
                         p.key_idx = key_idx;
                         Self::fill_from_decrypted(&mut p, &dec);
@@ -419,7 +449,7 @@ impl VagDecoder {
             }
             4 if Self::dispatch_type_3_4(dispatch) => {
                 let mut dec = block;
-                if Self::aut64_block(&mut dec, 2, false) && Self::button_matches(&dec, dispatch) {
+                if Self::aut64_block(&mut dec, 2, false) && Self::button_exact(&dec, dispatch) {
                     p.key_idx = 2;
                     Self::fill_from_decrypted(&mut p, &dec);
                     return p;
@@ -941,13 +971,16 @@ impl ProtocolDecoder for VagDecoder {
         true
     }
 
-    fn counter_step(&self) -> u32 {
-        COUNTER_STEP
+    fn counter_step(&self, decoded: &DecodedSignal) -> u32 {
+        decoded.extra.map_or(1, |e| {
+            let (vag_type, key_idx, _, _) = Self::parse_extra(e);
+            counter_step_of(vag_type, key_idx)
+        })
     }
 
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
         let mut f = Self::encode_fields(decoded)?;
-        f.cnt = f.cnt.wrapping_add(COUNTER_STEP) & 0xFF_FFFF;
+        f.cnt = f.cnt.wrapping_add(counter_step_of(f.vag_type, f.key_idx)) & 0xFF_FFFF;
         f.btn = Self::map_button(f.vag_type, f.btn, button);
         Self::build(&f).map(|(upload, _, _)| Self::merge_levels(upload))
     }
@@ -1109,7 +1142,8 @@ mod tests {
         type Frame = (u64, u16, u8, u32, u32, u8, u8);
         let cases: [(&str, usize, usize, Frame); 7] = [
             ("vag/vw_passat_b5_3bg.sub", 27, 27, (0xC09E_BD07_92CA_7FC3, 0xA72B, 4, 0x0C21_578B, 0x012B06, 2, 2)),
-            ("vag/golf4.sub", 38, 36, (0xC0C2_7ADB_B703_4BD1, 0x292B, 4, 0x0A2F_9F3C, 0x005196, 2, 2)),
+            // The C decrypts 36: two noise frames (dispatch 0xF8 / 0x56) pass its loose button check.
+            ("vag/golf4.sub", 38, 34, (0xC0C2_7ADB_B703_4BD1, 0x292B, 4, 0x0A2F_9F3C, 0x005196, 2, 2)),
             ("vag/2008_vw_skoda_seat.sub", 31, 31, (0xC0E4_3A01_2D9E_B632, 0x2A1D, 4, 0x1530_2419, 0x000038, 1, 2)),
             ("vag/2007_skoda_fabia_raw.sub", 5, 5, (0xC0D6_1B7A_4201_7AFA, 0x7B2B, 4, 0x0768_7620, 0x00847A, 0, 2)),
             ("vag/2015_passat.sub", 8, 8, (0x00D7_11F8_6F28_58A1, 0x662A, 1, 0xFD77_9294, 0x009392, 0x20, 0)),
@@ -1140,6 +1174,76 @@ mod tests {
         assert_eq!(frames.len(), 69);
         assert!(frames.iter().all(|f| f.crc_valid && f.serial == Some(0x10C7_0EF7)));
         assert!(frames.iter().all(|f| VagDecoder::parse_extra(f.extra.unwrap()).0 == 2));
+    }
+
+    /// One press moves the counter 3 on an A3-family Type 3 fob and 1 on every other type, as
+    /// measured press by press on the recordings ([`counter_step_of`]); `counter_step` reads the
+    /// type from the decode.
+    #[test]
+    fn counter_step_by_type() {
+        let dec = VagDecoder::new();
+        for (vag_type, key_idx, step) in [(1u8, 0u8, 1u32), (2, NO_KEY, 1), (3, 1, 3), (3, 0, 3), (3, 2, 1), (4, 2, 1)] {
+            let f = EncodeFields { vag_type, key_idx, type_byte: 0xC1, serial: 0x1234_5678, cnt: 0x10, btn: 2 };
+            assert_eq!(dec.counter_step(&captured(&f, 0, 0)), step, "type {vag_type}");
+        }
+    }
+
+    /// Every decrypted frame of an A3 recording is the A3's own. Under the references' check,
+    /// AUT64 key 3 (tried first) read about one in five of them as a Type 4 frame of a "remote"
+    /// with a random serial, and that press went missing ([`VagDecoder::button_exact`]).
+    #[test]
+    fn a3_frames_decrypt_under_their_own_key() {
+        load_keys();
+        for (rel, serial) in [
+            ("vag/more/a120ll.sub", 0xFFFA_741Au32),
+            ("vag/more/a220ul.sub", 0x3C61_016D),
+            ("vag/more/audi_a3_p8_20tl.sub", 0xFD26_138E),
+        ] {
+            let Some(frames) = sub_frames(rel) else { continue };
+            let dec: Vec<&DecodedSignal> = frames.iter().filter(|f| f.crc_valid).collect();
+            assert!(dec.len() >= 20, "{rel}: {} frames", dec.len());
+            for f in dec {
+                let (sn, _, cnt, ty, kidx) = fields(f);
+                assert_eq!((sn, ty, kidx), (serial, 3, 1), "{rel}: frame cnt {cnt:X} read under the wrong key");
+            }
+        }
+    }
+
+    /// KAT's next code after a press is the remote's own next press, bit for bit: Key1 and Key2 of
+    /// the frame `encode` builds (captured button kept) equal those of the next press of the same
+    /// button in the recording — at +3 for an A3-family Type 3 fob, +1 for the 2018 Audi Q3
+    /// (Type 2), a Passat B7 (Type 1) and a VW/Skoda/Seat (Type 4).
+    #[test]
+    fn next_code_is_the_remotes_next_press() {
+        load_keys();
+        for (rel, step) in [
+            ("vag/more/audi_a3_p8.sub", 3u32),
+            ("vag/more/2018_audi_q3_unlock_x10.sub", 1),
+            ("vag/more/2018_audi_q3_lock_x10.sub", 1),
+            ("vag/vw_pasat_b7.sub", 1),
+            ("vag/2008_vw_skoda_seat.sub", 1),
+        ] {
+            let Some(frames) = sub_frames(rel) else { continue };
+            // The presses: decrypted frames, a press's repeats counted once.
+            let mut presses: Vec<&DecodedSignal> = Vec::new();
+            for f in frames.iter().filter(|f| f.crc_valid) {
+                if presses.last().is_none_or(|l| (l.data, l.extra) != (f.data, f.extra)) {
+                    presses.push(f);
+                }
+            }
+            let mut checked = 0;
+            for w in presses.windows(2) {
+                let ((sa, ba, ca, _, _), (sb, bb, cb, _, _)) = (fields(w[0]), fields(w[1]));
+                if (sa, ba) != (sb, bb) || cb != (ca + step) & 0xFF_FFFF {
+                    continue;
+                }
+                let next = decode_all(&VagDecoder::new().encode(w[0], 0).expect("encodes"));
+                let key = |d: &DecodedSignal| (d.data, d.extra.map(|e| e as u16));
+                assert_eq!(key(&next[0]), key(w[1]), "{rel}: the press after cnt {ca:X}");
+                checked += 1;
+            }
+            assert!(checked >= 2, "{rel}: only {checked} consecutive presses of one button");
+        }
     }
 
     /// Undecryptable frames are still reported (ProtoPirate shows them as "corrupted"), carry
@@ -1173,12 +1277,13 @@ mod tests {
         VagDecoder::signal_from(key1, key2, &p)
     }
 
-    /// Encoder → decoder round trip: the transmitted frame decodes to the same serial, counter + 3
-    /// (`COUNTER_STEP`, 24-bit, carried through `extra`) and the requested button. Covered: the key layouts the C
-    /// decoder always reads back — Type 1 with AUT64 key 1 (Passat captures), Type 2 (XTEA) and
-    /// Type 3/4 with key 3 (every 500µs capture). Frames under the other keys are tried after a
-    /// first key whose weak button check passes ~19% of random plaintexts, so the C itself
-    /// misreads some of them (KAT matches the compiled C there too; checked offline).
+    /// Encoder → decoder round trip: the transmitted frame decodes to the same serial, counter + one
+    /// press ([`counter_step_of`]: 1 for these types; 24-bit, carried through `extra`) and the
+    /// requested button. Covered: Type 1 with AUT64 key 1 (Passat captures), Type 2 (XTEA) and
+    /// Type 3/4 with key 3 (every 500µs capture). Random frames under the other keys are tried
+    /// after a first key whose check a wrong key passes 1 time in 256 ([`VagDecoder::button_exact`];
+    /// the C's passes ~19%), so a random sample can still hit one; the A3's own key is covered on
+    /// real captures in `next_code_is_the_remotes_next_press`.
     #[test]
     fn encode_decode_round_trip_all_types() {
         load_keys();
@@ -1208,8 +1313,10 @@ mod tests {
             let cap = captured(&f, k1, k2);
             for (cmd, want_nibble) in [(0x01u8, 2u8), (0x02, 1), (0x04, 4)] {
                 let up = VagDecoder::new().encode(&cap, cmd).expect("encodes");
+                let step = counter_step_of(vag_type, key_idx);
+                assert_eq!(step, 1, "only an A3-family Type 3 fob steps 3");
                 let (_, k1n, k2n) = VagDecoder::build(&EncodeFields {
-                    cnt: (f.cnt + 3) & 0xFF_FFFF,
+                    cnt: (f.cnt + step) & 0xFF_FFFF,
                     btn: VagDecoder::map_button(vag_type, f.btn, cmd),
                     ..f
                 })
@@ -1228,7 +1335,7 @@ mod tests {
                     let want_btn = if vag_type == 1 { want_nibble << 4 } else { want_nibble };
                     assert_eq!(
                         fields(d),
-                        (f.serial, want_btn, (f.cnt + 3) & 0xFF_FFFF, decoded_type, key_idx),
+                        (f.serial, want_btn, (f.cnt + step) & 0xFF_FFFF, decoded_type, key_idx),
                         "type {vag_type} cmd {cmd}"
                     );
                     assert_eq!(d.data >> 56, type_byte as u64);
@@ -1249,7 +1356,7 @@ mod tests {
         assert_eq!(back.len(), 1);
         let (ser, btn, cnt, ty, kidx) = fields(&back[0]);
         let (ser0, _, cnt0, _, _) = fields(f);
-        assert_eq!((ser, btn, cnt, ty, kidx), (ser0, 0x10, cnt0 + 3, 1, 0));
+        assert_eq!((ser, btn, cnt, ty, kidx), (ser0, 0x10, cnt0 + 1, 1, 0), "a Type 1 fob steps 1");
     }
 
     /// `.fob` files from KAT <= v1.3.0 stored `extra = vag_type | key_idx << 8` (no Key2).
@@ -1271,7 +1378,7 @@ mod tests {
         };
         let back = decode_all(&VagDecoder::new().encode(&legacy, 0x01).unwrap());
         assert_eq!(back.len(), 1);
-        assert_eq!(fields(&back[0]), (0x1234_5678, 2, 0x1237, 2, NO_KEY));
+        assert_eq!(fields(&back[0]), (0x1234_5678, 2, 0x1235, 2, NO_KEY), "a Type 2 fob steps 1");
         assert_eq!(VagDecoder::parse_extra(0x0104), (4, 1, None, 0));
     }
     /// Cross-protocol guard for VAG, Subaru and Chrysler V0: no other registry protocol's encoder
@@ -1459,9 +1566,9 @@ mod tests {
         assert_eq!((zs, zb, zc, z.data_count_bit), (130_611_555, 2, 20045, 80));
         assert!(dec.from_flipper_key(&key(&zero.replace("Serial: 130611555", "Serial: 130611556"))).is_none());
         assert!(dec.from_flipper_key(&key(&zero.replace("Cnt: 20045", "Cnt: 20046"))).is_none());
-        // TX from the loaded key: counter + 3 (COUNTER_STEP).
+        // TX from the loaded key: counter + one press (a Type 4 fob steps 1).
         let tx = decode_all(&dec.encode(&l, 0x02).unwrap());
-        assert_eq!(fields(&tx[0]), (0x0C21_578B, 1, 0x012B09, 4, 2));
+        assert_eq!(fields(&tx[0]), (0x0C21_578B, 1, 0x012B07, 4, 2));
     }
 
     /// Oracle vectors (`#[ignore]`d): `KAT_KEY_VECTORS=<dir> cargo test vag::tests::key_vectors --
@@ -1492,3 +1599,4 @@ mod tests {
         }
     }
 }
+

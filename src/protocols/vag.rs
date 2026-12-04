@@ -85,9 +85,11 @@
 //! **Deviation (Type 3/4 preamble):** the C encoder sends a 45-pair (~45 ms) preamble and a 10 ms
 //! gap between the two frames. A Flipper re-decodes that, but on real hardware the car stays asleep
 //! — so the frame is byte-correct yet the car does nothing, the long-standing "VAG won't open on a
-//! Flipper". Every real Type 3/4 capture in `IMPORTS/vag` (two A3 fobs plus the specialist's, three
-//! models) sends a 126-pair (~126 ms) preamble and repeats ~1 ms apart. KAT transmits that measured
-//! envelope ([`T34_TX_PREAMBLE_PAIRS`] / [`T34_TX_REPEAT_GAP`]) so the code opens the car. This is
+//! Flipper" on the A3. Every real A3-family (Type 3) capture in `IMPORTS/vag` (the A3 fobs plus the
+//! specialist's) sends a 126-pair (~126 ms) preamble and repeats ~1 ms apart. KAT transmits that
+//! measured envelope ([`T34_TX_PREAMBLE_PAIRS`] / [`T34_TX_REPEAT_GAP`]) so the code opens the car.
+//! Type 4 fobs (key 3, the Golf 4 era) send 46 pairs on every frame, with the same ~1 ms repeat
+//! ([`T4_TX_PREAMBLE_PAIRS`]): the C's 45 was theirs, and KAT sends each family its own. This is
 //! separate from, and compounded with, the A3's +3 counter step ([`counter_step_of`]): the counter
 //! made the value right, the preamble makes the car listen.
 //!
@@ -188,11 +190,18 @@ const T34_SYNC_PAIRS: u8 = 3;
 /// type and key the decoder reports: a 500 µs frame under AUT64 key 3 is a Type 4 fob's (the
 /// decoder never reports Type 3 with key 3).
 const fn counter_step_of(vag_type: u8, key_idx: u8) -> u32 {
-    if vag_type == 3 && key_idx != 2 {
+    if a3_family(vag_type, key_idx) {
         3
     } else {
         1
     }
+}
+
+/// A 500 µs frame of the Audi A3 family: Type 3 under AUT64 key 1 or 2 (the decoder reports a
+/// frame under key 3 as Type 4). Its fobs step the counter 3 a press and send a 126-pair preamble;
+/// Type 4 fobs step 1 and send 46 pairs.
+const fn a3_family(vag_type: u8, key_idx: u8) -> bool {
+    vag_type == 3 && key_idx != 2
 }
 
 /// Real Audi/VW Type 3/4 fobs send a long preamble — 126 × (HIGH 500, LOW 500), ~126 ms — ahead of
@@ -206,6 +215,12 @@ const fn counter_step_of(vag_type: u8, key_idx: u8) -> u32 {
 /// transmits the real fob's envelope instead; see the Deviation note in the module docs.
 const T34_TX_PREAMBLE_PAIRS: usize = 126;
 const T34_TX_REPEAT_GAP: u32 = 1000;
+/// Type 4 fobs (500 µs frames under AUT64 key 3: the Golf 4 era) send a shorter preamble: 46 ×
+/// (HIGH 500, LOW 500) ahead of every frame, the first of a press included (92 preamble half-bits
+/// behind a clean pause in `IMPORTS/vag/more/lock_vw.sub` and `unlock_vw.sub`, and on every frame of
+/// `golf4.sub` and `2008_vw_skoda_seat.sub`), repeated ~1 ms apart like Type 3. ProtoPirate's 45
+/// pairs were this, not the A3's 126; KAT sends each family its own.
+const T4_TX_PREAMBLE_PAIRS: usize = 46;
 
 const DATA_GAP_MIN: u32 = 4001;
 const TOTAL_BITS: u8 = 80;
@@ -695,10 +710,10 @@ impl VagDecoder {
     /// (45-pair preamble, 10 ms gap), this is the measured **real-fob** envelope —
     /// [`T34_TX_PREAMBLE_PAIRS`] preamble pairs and a [`T34_TX_REPEAT_GAP`] gap — so the frame
     /// actually opens a car, not just a Flipper. See the Deviation note in the module docs.
-    fn build_upload_type34(key1: u64, key2: u16) -> Vec<LevelDuration> {
-        let mut up = Vec::with_capacity(2 * (2 * T34_TX_PREAMBLE_PAIRS + 2 + 6 + 128 + 32 + 1));
+    fn build_upload_type34(key1: u64, key2: u16, preamble_pairs: usize) -> Vec<LevelDuration> {
+        let mut up = Vec::with_capacity(2 * (2 * preamble_pairs + 2 + 6 + 128 + 32 + 1));
         for _ in 0..2 {
-            Self::emit_pairs(&mut up, 500, T34_TX_PREAMBLE_PAIRS);
+            Self::emit_pairs(&mut up, 500, preamble_pairs);
             up.push(LevelDuration::new(true, 1000));
             up.push(LevelDuration::new(false, 500));
             Self::emit_pairs(&mut up, 750, 3);
@@ -734,7 +749,8 @@ impl VagDecoder {
         let upload = if f.vag_type <= 2 {
             Self::build_upload_type12(f.vag_type, key1, key2)
         } else {
-            Self::build_upload_type34(key1, key2)
+            let pairs = if a3_family(f.vag_type, f.key_idx) { T34_TX_PREAMBLE_PAIRS } else { T4_TX_PREAMBLE_PAIRS };
+            Self::build_upload_type34(key1, key2, pairs)
         };
         Some((upload, key1, key2))
     }
@@ -1253,7 +1269,7 @@ mod tests {
         load_keys();
         let key1 = 0xC012_3456_789A_BCDEu64;
         let key2 = 0x5A00u16; // dispatch 0x00: no type accepts it
-        let wire = merged(&VagDecoder::build_upload_type34(key1, key2));
+        let wire = merged(&VagDecoder::build_upload_type34(key1, key2, T34_TX_PREAMBLE_PAIRS));
         let frames = decode_all(&wire);
         assert_eq!(frames.len(), 2);
         for f in &frames {
@@ -1321,12 +1337,13 @@ mod tests {
                     ..f
                 })
                 .unwrap();
+                // These 500 µs cases are all Type 4 fobs (key 3): their 46-pair preamble.
                 let c_upload = if vag_type <= 2 {
                     VagDecoder::build_upload_type12(vag_type, k1n, k2n)
                 } else {
-                    VagDecoder::build_upload_type34(k1n, k2n)
+                    VagDecoder::build_upload_type34(k1n, k2n, T4_TX_PREAMBLE_PAIRS)
                 };
-                assert_eq!(c_upload.len(), if vag_type <= 2 { 635 } else { 842 });
+                assert_eq!(c_upload.len(), if vag_type <= 2 { 635 } else { 522 });
                 let pulses = |v: &[LevelDuration]| v.iter().map(|p| (p.level, p.duration_us)).collect::<Vec<_>>();
                 assert_eq!(pulses(&up), pulses(&merged(&c_upload)), "the C upload, same-level runs merged");
                 let frames = decode_all(&up);
@@ -1489,7 +1506,7 @@ mod tests {
         assert_eq!((up[634].level, up[634].duration_us), (false, 6000));
         // prefix 0xAF3F: first bit 1 → HIGH,LOW
         assert!(up[442].level && !up[443].level);
-        let up = VagDecoder::build_upload_type34(0, 0);
+        let up = VagDecoder::build_upload_type34(0, 0, T34_TX_PREAMBLE_PAIRS);
         assert_eq!(up.len(), 842);
         // 126 preamble pairs of 500µs, then the sync HIGH 1000 / LOW 500 at index 252.
         assert!(up[..252].chunks(2).all(|p| p[0].level && !p[1].level && p[0].duration_us == 500));

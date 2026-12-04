@@ -220,11 +220,11 @@ the reference reads it (`src/protocols/tx_copies.rs`):
 
 | Copies | Encoders |
 |---|---|
-| 1 | CAME Atomo, Hormann HSM / BiSecur, Honda V1, Mercedes V0, Renault V0, Renault V1, Datsun Lada; Ford V1 (the remote's press, three sends with the flags bytes 00, 08, 10, see [Ford V1](ford_v1.md#encoder); ProtoPirate sends its first burst, flags 08, 10 times); and KAT's own encoders, which send the fob's press once: Chrysler V0 (the frame twice behind one preamble; the references send their payloads A and B twice), the Kia V0 family (the press the recorded remotes send: Kia and Suzuki the frame twice, Mitsubishi twice with the 80-pair repeat, Honda one frame, or two for a trunk or panic long press; the references send their upload 3 times), Honda V6 (the block twice in one frame), Mitsubishi V1 (the wake-up and four copies of the frame), Suzuki TS002 (four copies of the frame), Opel Rolling (three), VW-1 (three); and the encoders KAT has not compared with a reference's, whose upload is the whole transmission: Beninca ARC, Cham_Code, Honeywell Sec, Jarolift, X10, Toyota |
+| 1 | CAME Atomo, Hormann HSM / BiSecur, Honda V1, Mercedes V0, Renault V0, Renault V1, Datsun Lada; Ford V1 (the remote's press, three sends with the flags bytes 00, 08, 10, see [Ford V1](ford_v1.md#encoder); ProtoPirate sends its first burst, flags 08, 10 times); Fiat V2 (the remote's press: a wake-up burst and five frames 125 ms apart, see [Fiat V2](fiat_v2.md); doctor-firmware sends 6 frames 2 ms apart); and KAT's own encoders, which send the fob's press once: Chrysler V0 (the frame twice behind one preamble; the references send their payloads A and B twice), the Kia V0 family (the press the recorded remotes send: Kia and Suzuki the frame twice, Mitsubishi twice with the 80-pair repeat, Honda one frame, or two for a trunk or panic long press; the references send their upload 3 times), Honda V6 (the block twice in one frame), Mitsubishi V1 (the wake-up and four copies of the frame), Suzuki TS002 (four copies of the frame), Opel Rolling (three), VW-1 (three); and the encoders KAT has not compared with a reference's, whose upload is the whole transmission: Beninca ARC, Cham_Code, Honeywell Sec, Jarolift, X10, Toyota |
 | 3 | the gate and home remotes (CAME, Nice FLO, Princeton, Security+ …), BMW, BMW CAS3, Hyundai/Kia RIO, SantaFe 13-16, Sheriff CFM, Mazda V2, Mazda V1 (Mazda V2's upload); and Honda Static, Kia V7, Fiat V0, Ford V0 / V2, Honda V2, Kia V1 / V2 / V6, Mazda V0, Subaru, VAG |
 | 4 | Ditec GOL4, Mercedes V1, Mazda Siemens |
 | 5 | Allstar Firefly, KeyFinder, KeyFinder2, Tesla Charge, GM |
-| 6 | Fiat V1, Fiat V2, Kia V5 |
+| 6 | Fiat V1, Kia V5 |
 | 7 | Scher-Khan |
 | 10 | Proteco |
 | 16 | Kia V3/V4 (ProtoPirate's 16 bursts, each with another CRC nibble) |
@@ -258,6 +258,43 @@ the reference reads it (`src/protocols/tx_copies.rs`):
   doctor-firmware's default. Kia V3/V4 ignores `Repeat` in KAT (the C would send its first n bursts). Ford V1
   no longer matches: KAT sends the remote's three sends where the C sends its first burst; the second send is the
   C's burst exactly.
+
+
+## Checked against the remotes
+
+Every encoder with a recording in the library was compared with the remotes' own presses: in each
+recording KAT's decoder finds every frame (where a frame ends is exact), the same decoder finds the frames
+in what KAT transmits for that remote, and the two are compared — the frame period inside a press, the
+preamble ahead of a frame, the gap behind it and the frames in a press (the ignored test
+`sweep_tx_envelope` writes the data). Changed to match the remotes:
+
+| Protocol | The remotes | KAT sent | Now |
+|---|---|---|---|
+| [Fiat V2](fiat_v2.md) | a frame every 125 ms, five or more a press (FCC filings and every recording); a 53–64 ms wake-up burst ahead on the Maserati and Alfa Romeo fobs | 6 frames 2 ms apart (doctor-firmware's) | a 256-cell wake-up burst, then 5 frames 125 ms apart |
+| [VAG](vag.md) Type 4 (Golf 4 era) | 46 preamble pairs ahead of every frame | the A3's 126 | 46; the A3 family keeps 126 |
+| [Kia V5](kia_v5.md) | about 4 ms of carrier between the frames of a press | 400 µs: the copies ran into each other, and a receiver read one of six | 4 ms |
+| [Ford V0](ford_v0.md) | a frame every 100 ms | 48 ms where two copies met | 100 ms throughout |
+| [PSA 2-Button](psa_two_button.md) | the whole press, wake-up carrier included, every 240 ms while held | three frames 7 ms apart behind one wake-up | the press every 240 ms |
+| [Kia V3/V4](kia_v3_v4.md) | a 60 ms carrier opening every press, straight into the first preamble | no carrier: the preamble first | the 60 ms carrier first |
+
+Already as the remotes send them: Chrysler V0, Fiat V1, Ford V1, Honda V0 / V1 / V2 / V6, Kia V0 / V1 /
+V7 (and V3 / V4 apart from the carrier), the KeeLoq gate remotes, Mazda V0 (wake-up burst included), Mercedes V1, Opel Rolling,
+Renault V1, Security+ 2.0, Suzuki TS002, Toyota, VAG Type 1/2 (a 2018 Audi Q3: 214 preamble pairs against
+KAT's 219, 7.0 ms between frames against 6.3) and Type 3 (the A3), VW-1. Where KAT sends more frames
+than a short press, that is the references' count (a held button sends more).
+
+Different, and not changed (no clear single envelope, or every copy KAT sends is a whole valid frame):
+
+- **Mazda V1 / V2**: a remote sends its preamble once and the data twice, 74 ms apart; KAT sends three whole
+  frames, each with its preamble, 257 ms apart.
+- **PSA** (older code): the Delphi and Peugeot remotes repeat their frame every 220 to 245 ms; KAT sends
+  ProtoPirate's ten copies back to back.
+- **Mitsubishi V1**: one remote repeats every 125 ms, another every 67 ms; KAT every 65 ms.
+- **Renault V0**: the Kangoo repeats every 28 ms, its first frame behind a long preamble; KAT every 51 ms
+  behind 32 cells.
+- **BMW**: a frame every 203 ms; KAT every 242 ms.
+- **Fiat V2**: the Maserati's frames carry 76 preamble cells, the Alfa Romeo, Jeep and Chrysler fobs' 29
+  (KAT sends 29). **Fiat V1**: some remotes open a press with a 382-cell preamble, most do not (KAT does not).
 
 ## After a transmission
 

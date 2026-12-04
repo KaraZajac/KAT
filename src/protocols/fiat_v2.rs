@@ -130,7 +130,9 @@
 //!   IMPORTS) the 14 captured bytes are replayed unchanged, as ARF and doctor-firmware do.
 //! - Waveform: doctor-firmware `fiat_v2_encoder_build_upload`. Per copy: LOW 2000µs, 112 bits
 //!   with bit b sent as (!b, b) half-bits of 210µs, a HIGH 210µs stop pulse if the last half-bit
-//!   was low, LOW 2000µs; same-level runs merged; 6 copies (doctor's default repeat). That polarity
+//!   was low, LOW 2000µs; same-level runs merged. Doctor-firmware sends 6 copies 2 ms apart; KAT
+//!   sends the press as the remotes do: a 256-cell wake-up burst, then 5 frames, frame starts
+//!   125 ms apart (`ENC_SLOT_US`; the family's FCC filings and every recording). That polarity
 //!   is the one the real FCA captures above use (they all decode through the C's inverted path);
 //!   Flipper-ARF's upload uses the opposite polarity behind a 2033µs carrier lead copied from its
 //!   Fiat V1 encoder, so KAT keeps doctor-firmware's (deviation from ARF, from capture evidence).
@@ -208,9 +210,21 @@ pub(super) const HITAG2_FLAG: u32 = 48;
 /// (doctor-firmware's encoder appends a one-cell stop pulse after a frame ending low).
 const MAX_TRAILING_CELLS: usize = 1;
 
-// Encoder (doctor-firmware hitag2.c, `fiat_v2.c` before 2026-11).
+// Encoder (doctor-firmware hitag2.c, `fiat_v2.c` before 2026-11): one frame's waveform.
 const ENC_GAP_US: u32 = 2000;
-const ENC_REPEAT: usize = 6;
+/// The press, as the remotes send it (KAT's; doctor-firmware sends 6 frames 2 ms apart): a wake-up
+/// burst of [`ENC_WAKE_CELLS`] alternating cells, then [`ENC_FRAMES`] frames, each in its own
+/// [`ENC_SLOT_US`] slot (frame starts 125 ms apart, ~78 ms of silence after each 47 ms frame).
+/// The FCC filings of the family say "five frames, only one of which may occur within any given
+/// 100 ms window" (GQ4-53T, M3N-40821302), "every 125 ms until a minimum of 5 packets" (GQ4-53T),
+/// "Δ 125.00 msec between frame 1 and 2 starts" (GQ4-54T), "every 125ms" (IYZ-C01C); the
+/// recordings agree: frames 125 ms apart on every Maserati, Alfa Romeo, Jeep and Chrysler fob in
+/// IMPORTS (119 ms on the Giulia), and the Maserati and Alfa Romeo fobs open each press with a
+/// burst of single cells, 53 to 64 ms long, a slot ahead of the first frame (the Jeep Renegade
+/// does not; it is harmless to a receiver that does not wait for it).
+const ENC_FRAMES: usize = 5;
+const ENC_SLOT_US: u32 = 125_000;
+const ENC_WAKE_CELLS: usize = 256;
 
 /// Flipper-ARF `fiat_v1_known_keys` (`FIAT_V1_KNOWN_KEY_COUNT` = 8: ProtoPirate's Fiat V1 list
 /// without its 9th key), the keys ARF's Fiat V2 encoder tries in this order.
@@ -563,6 +577,26 @@ impl FiatV2Decoder {
         signal.push(LevelDuration::new(level, duration));
     }
 
+    /// A press as the remotes send it: the wake-up burst, then [`ENC_FRAMES`] copies of the frame,
+    /// each burst at the start of its own [`ENC_SLOT_US`] slot (the rest of the slot silent).
+    fn press(raw: &[u8; WIRE_BYTES]) -> Vec<LevelDuration> {
+        let mut signal = Vec::with_capacity(ENC_WAKE_CELLS + ENC_FRAMES * (WIRE_BITS * 2 + 4));
+        let fill_slot = |signal: &mut Vec<LevelDuration>, slot_start: u32| {
+            let used: u32 = signal.iter().map(|p| p.duration_us).sum::<u32>() - slot_start;
+            Self::enc_add_level(signal, false, ENC_SLOT_US.saturating_sub(used).max(ENC_GAP_US));
+        };
+        for cell in 0..ENC_WAKE_CELLS {
+            Self::enc_add_level(&mut signal, cell % 2 == 0, TE_SHORT);
+        }
+        fill_slot(&mut signal, 0);
+        for _ in 0..ENC_FRAMES {
+            let slot_start: u32 = signal.iter().map(|p| p.duration_us).sum();
+            Self::append_frame(&mut signal, raw);
+            fill_slot(&mut signal, slot_start);
+        }
+        signal
+    }
+
     /// doctor-firmware fiat_v2_encoder_build_upload (one copy).
     fn append_frame(signal: &mut Vec<LevelDuration>, raw: &[u8; WIRE_BYTES]) {
         Self::enc_add_level(signal, false, ENC_GAP_US);
@@ -661,11 +695,7 @@ impl ProtocolDecoder for FiatV2Decoder {
             let hop = Self::compute_hop(&raw, &key, combo);
             Self::patch_hop(&mut raw, hop);
         }
-        let mut signal = Vec::with_capacity(ENC_REPEAT * (WIRE_BITS * 2 + 3));
-        for _ in 0..ENC_REPEAT {
-            Self::append_frame(&mut signal, &raw);
-        }
-        Some(signal)
+        Some(Self::press(&raw))
     }
 
     /// `subghz_protocol_decoder_fiat_v2_deserialize`: Bit 112 and a valid Raw frame.
@@ -830,7 +860,8 @@ mod tests {
             raw[13] = last; // ends high, and ends low (doctor's stop pulse is emitted)
             let original = FiatV2Decoder::build_signal(&raw);
             let signal = FiatV2Decoder::new().encode(&original, 0x01).unwrap();
-            // Six copies, each a separate decode once the decoder is reset (registry behaviour).
+            // Five frames behind the wake-up burst, each a separate decode once the decoder is reset
+            // (registry behaviour); the wake-up burst decodes as nothing.
             let mut decoder = FiatV2Decoder::new();
             let mut hits = Vec::new();
             for p in &signal {
@@ -839,7 +870,7 @@ mod tests {
                     hits.push(d);
                 }
             }
-            assert_eq!(hits.len(), ENC_REPEAT, "last byte {last:#x}");
+            assert_eq!(hits.len(), ENC_FRAMES, "last byte {last:#x}");
             for d in &hits {
                 assert_eq!(d.data, original.data);
                 assert_eq!(d.extra, original.extra);

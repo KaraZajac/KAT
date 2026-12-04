@@ -2,6 +2,33 @@
 
 All notable changes to KAT are documented here.
 
+## [1.38.2] - 2026-12-04
+
+Every transmission checked against the remotes' own presses in the recording library: where a remote's
+envelope differs from what KAT sent — the time between frames, the preamble, a wake-up — KAT now sends the
+remote's. [Transmit](docs/transmit.md#checked-against-the-remotes) lists what was compared, what changed and
+what still differs.
+
+### Changed
+
+- **Fiat V2** (Alfa Romeo, Maserati, Jeep and Chrysler fobs): a press is a wake-up burst and five frames 125 ms
+  apart, as the family's FCC filings ("only one [frame] may occur within any given 100 ms window", "every
+  125 ms until a minimum of 5 packets") and every recording have it. KAT sent doctor-firmware's six frames 2 ms
+  apart, about 300 ms in all.
+- **VAG Type 4** (the Golf 4 era's VW, Skoda and Seat fobs): a 46-pair preamble, as those remotes send; 1.37.3
+  had given them the Audi A3's 126 (the A3 family keeps its 126).
+- **Kia V3/V4**: a press opens with the 60 ms carrier that every recorded remote sends before its first frame.
+- **PSA 2-Button**: the press repeats every 240 ms, wake-up carrier included, as a held key sends it; KAT sent
+  three frames 7 ms apart behind one wake-up.
+
+### Fixed
+
+- **Kia V5's copies ran into each other**: the references close a frame with 400 µs of carrier, so the next
+  preamble followed the last bit at once and a receiver (KAT's own decoder too) read one frame of six. KAT closes
+  each frame with the 4 ms of carrier a remote holds between its frames.
+- **Ford V0**: where two copies of the press met, a frame followed the previous one 48 ms after it started; a
+  remote's frames are 100 ms apart, and KAT's now are throughout.
+
 ## [1.38.1] - 2026-12-04
 
 A pass over the whole library and the site. Every recording, firmware image and ECU file was already on the site;

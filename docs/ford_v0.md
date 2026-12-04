@@ -87,7 +87,9 @@ doctor-firmware add the rolling-counter step in the encoder; kept within its 19 
 Lock/Unlock/Trunk/Panic to the button field (the emulate scene's Up/OK/Down/Left; any other code keeps the
 captured field, e.g. Remote start), recomputes BS (`ford_v0_calculate_checksum`) and CRC (matrix ^ 0x80),
 re-scrambles key1 (`encode_ford_v0`) and emits 6 bursts: short HIGH, long LOW, 4 long pairs, short HIGH,
-3500 µs LOW, then the transition-coded `~key1` bits 62..0 and `~key2`, with a 50 ms LOW between bursts.
+3500 µs LOW, then the transition-coded `~key1` bits 62..0 and `~key2`, with a 50 ms LOW after every burst
+(the references leave it off the last one, so where KAT's copies met, a burst followed the previous one 48 ms
+after it started; a remote's frames are 100 ms apart, as in `IMPORTS/ford/2008_focus_lock.sub`).
 KAT sends this upload 3 times per press, back to back as a Flipper repeats it (ProtoPirate and Flipper-ARF
 send 10, doctor-firmware 3; a key file's `Repeat: 10` gives ProtoPirate's count, see
 [Copies per press](transmit.md#copies-per-press)).

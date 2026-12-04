@@ -306,10 +306,12 @@ nibble. `serial` None, `counter` None, `crc_valid` false, `encoder_capable` true
 ## Transmit (replay)
 
 The encoder rebuilds the frame's pulses from the decoded `extra` ‖ `code` — the half bit of carrier, the 76
-Manchester bits (carrier-then-pause is a 1) and the 2.5 ms closing carrier — and sends it three times behind
-one 78 ms wake-up carrier, each copy kept apart by its closing carrier and the next pause. It is a **replay**:
-the 64-bit code is an unbroken rolling cipher, so KAT resends the captured code with its own button (the
-requested button is ignored, since the code is bound to it) and cannot make the next code. It works from a
+Manchester bits (carrier-then-pause is a 1) and the 2.5 ms closing carrier — and sends the press three times
+as a held button repeats it: the 78 ms wake-up carrier, the 6.9 ms pause and the frame each time, one every
+240 ms (the key repeats every 239 to 242 ms in `citroen_two_button_valeo_key_lock_x50.sub`; KAT 1.38.1 and
+earlier sent the three frames 7 ms apart behind one wake-up). With the cipher table loaded and the frame
+deciphered it sends the **next code** (see above); otherwise it is a **replay** of the captured code with its
+own button (the requested button is ignored, since the code is bound to it). It works from a
 live decode or a reloaded `.fob` (both keep `extra`); there is no Flipper key-file form, as the 76-bit frame
 does not fit the generic `Key`.
 

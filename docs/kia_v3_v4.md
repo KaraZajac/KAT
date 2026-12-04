@@ -60,7 +60,9 @@ Supported (`kia_protocol_encoder_v3_v4_get_upload` + yield): plaintext `counter1
 | button << 28`, KeeLoq-encrypted with the KIA key; per burst 12 preamble pairs, sync (V4: LOW 400, HIGH
 1200; V3: HIGH 400, LOW 1200), the 64 key bits as PWM (V4: LOW first, 1 → 400/800, 0 → 800/400; V3: HIGH
 first), the 4-bit field, end marker 800/800. The C sends 16 bursts with that field 0..15 (a brute force of
-the unknown CRC), so `encode()` returns all 16. Counter + 1 per press; version from `extra` (default V4, as
+the unknown CRC), so `encode()` returns all 16 — behind a 60 ms carrier, which the C does not send but every
+press of every Kia V3 and V4 recording in IMPORTS opens with (59.9 to 61.1 ms, straight into the first
+preamble), as a receiver's wake-up. Counter + 1 per press; version from `extra` (default V4, as
 the C); KAT's generic button maps to Lock 1, Unlock 2, Trunk 3, Panic 4, anything else keeps the captured
 button. (KAT's earlier encoder sent 3 bursts with a guessed CRC and `serial & 0xFF | 1 << 24` plaintext.)
 

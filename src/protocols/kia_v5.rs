@@ -39,7 +39,9 @@
 //! Encoder (`kia_protocol_encoder_v5_deserialize` + `get_upload`): hop = `mixer_encode(serial,
 //! counter, button)`, key = reverse(yek), CRC recomputed; 200 × (HIGH 400, LOW 400), LOW 400,
 //! HIGH 800, LOW 400, HIGH 400, the 64 key bits + `0` + 2 CRC bits as Manchester (1 → LOW, HIGH;
-//! 0 → HIGH, LOW, 400µs halves), closing LOW 400 + HIGH 400; adjacent equal levels merged. One
+//! 0 → HIGH, LOW, 400µs halves), closing LOW 400 + HIGH 4000 (the C's closing HIGH is 400; KAT
+//! sends the real remote's ~4 ms carrier between frames, [`CLOSING_CARRIER_US`]); adjacent equal
+//! levels merged. One
 //! upload per call, which KAT sends 6 times as the C's TX loop does (`tx_copies.rs`). Each press sends counter + 1, as both
 //! references do; KAT's generic button maps to the codes above: Lock → 0x1, Unlock → 0x2,
 //! Trunk → 0x4, Panic → 0x8 ("Horn"); anything else keeps the captured button.
@@ -490,9 +492,16 @@ fn build_upload(key: u64) -> Vec<LevelDuration> {
     push_bit(&mut out, crc & 2 != 0);
     push_bit(&mut out, crc & 1 != 0);
     push(&mut out, false, TE_SHORT);
-    push(&mut out, true, TE_SHORT);
+    push(&mut out, true, CLOSING_CARRIER_US);
     out
 }
+
+/// The carrier that closes a frame. The C closes with HIGH 400, so its copies run into each other:
+/// the next preamble follows the frame's last bit at once and a receiver (KAT's decoder too) never
+/// sees the frame end. A real remote holds the carrier ~4 ms between the frames of a press
+/// (`IMPORTS/kia-hyundai/kia_v5_n2_raw.sub`: `-414, +4396, -406, +406…`, the 4.4 ms being this
+/// carrier and the next preamble's first HIGH), which ends the frame; KAT sends the same.
+const CLOSING_CARRIER_US: u32 = 4000;
 
 #[cfg(test)]
 mod tests {

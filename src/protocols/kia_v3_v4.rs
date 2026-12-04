@@ -25,7 +25,8 @@
 //! << 16 | btn << 28, KeeLoq-encrypted; per burst 12 preamble pairs, sync (V4: LOW 400, HIGH
 //! 1200; V3: HIGH 400, LOW 1200), the 64 bits as PWM (V4: LOW first, 1 → 400/800, 0 → 800/400;
 //! V3: HIGH first), the 4 "CRC" bits, end marker 800/800. The C sends 16 bursts (repeat 16),
-//! patching the CRC nibble 0..15 — a brute force of the unknown CRC — so `encode()` returns all 16.
+//! patching the CRC nibble 0..15 — a brute force of the unknown CRC — so `encode()` returns all 16,
+//! behind the 60 ms carrier a remote opens every press with (`WAKE_CARRIER_US`; not in the C).
 //! Like the emulate scene each press sends counter + 1; KAT's generic button maps to the C/ARF
 //! codes: Lock 1, Unlock 2, Trunk 3, Panic 4 (ARF also names 8 "Horn"); others keep the captured
 //! button.
@@ -81,6 +82,11 @@ const PREAMBLE_PAIRS: usize = 12;
 const SYNC_DURATION: u32 = 1200;
 const END_MARKER_US: u32 = 800;
 const CRC_SWEEP_COUNT: u8 = 16;
+/// The carrier a remote holds before the first frame of a press: 60 ms on every press of every
+/// Kia V3 and V4 recording in IMPORTS (`kia3_5cl_5op_5tr.sub`, `kia4_5cl_5op_5tr.sub`,
+/// `more/kia3_30ts.sub`, `more/kia4_30ts.sub`: 59.9 to 61.1 ms, straight into the first preamble).
+/// The references start with the preamble; KAT sends the carrier first, as the remotes do.
+const WAKE_CARRIER_US: u32 = 60_000;
 
 /// Decoder states (`KiaV3V4DecoderStep`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -408,9 +414,15 @@ impl ProtocolDecoder for KiaV3V4Decoder {
             Some(version) => version == 0,
             None => decoded.protocol_display_name.as_deref() != Some("Kia V3"),
         };
-        let mut out = Vec::new();
+        // The remote's wake-up carrier, then the bursts (its first preamble HIGH merges into it).
+        let mut out = vec![LevelDuration::new(true, WAKE_CARRIER_US)];
         for crc in 0..CRC_SWEEP_COUNT {
-            out.extend(build_burst(serial, button, counter, v4, crc));
+            for p in build_burst(serial, button, counter, v4, crc) {
+                match out.last_mut() {
+                    Some(last) if last.level == p.level => last.duration_us += p.duration_us,
+                    _ => out.push(p),
+                }
+            }
         }
         Some(out)
     }

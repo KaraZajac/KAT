@@ -14,7 +14,9 @@
 //! doctor-firmware's copies of the same encoders send 3. KAT sends 3; a key file's `Repeat: 10` gives
 //! ProtoPirate's full count. Ford V1 is the exception: its `encode` is the remote's whole press, the
 //! three sends whose flags bytes ProtoPirate's burst table holds but never sends (`ford_v1.rs`), so
-//! KAT sends it once, and `Repeat: n` n times. Every other count is the module's reference's: Honda
+//! KAT sends it once, and `Repeat: n` n times. So is Fiat V2's: a wake-up burst and five frames
+//! 125 ms apart, as the remotes and their FCC filings send them (`fiat_v2.rs`), where
+//! doctor-firmware sends 6 frames 2 ms apart. Every other count is the module's reference's: Honda
 //! Static / Kia V7 3, Kia V5 6 (ProtoPirate and doctor-firmware), Mazda Siemens 4 and GM 5
 //! (Flipper-ARF).
 //! Chrysler V0 and the Kia V0 family are not listed: their `encode` is the remote's whole press,
@@ -68,7 +70,7 @@ const TABLE: &[(&[&str], TxCopies)] = &[
     ),
     // Ford V1: `encode` is the remote's press, three sends with flags 00, 08, 10 (ProtoPirate sends
     // its burst 0, flags 08, 10 times); `Repeat: n` sends the press n times.
-    (&["Ford V1"], copies(1, 1, true)),
+    (&["Ford V1", "Fiat V2"], copies(1, 1, true)),
     (&["VAG"], copies(1, 3, false)),
     (&["Mazda Siemens"], copies(1, 4, true)),
     (&["GM"], copies(1, 5, true)),
@@ -94,7 +96,7 @@ const TABLE: &[(&[&str], TxCopies)] = &[
     ),
     (&["Ditec GOL4", "Mercedes V1"], copies(4, 4, true)),
     (&["Allstar Firefly", "KeyFinder", "KeyFinder2", "Tesla Charge"], copies(5, 5, true)),
-    (&["Fiat V1", "Fiat V2"], copies(6, 6, true)),
+    (&["Fiat V1"], copies(6, 6, true)),
     (&["Scher-Khan"], copies(7, 7, true)),
     (&["Proteco"], copies(10, 10, true)),
     (&["Star Line"], copies(40, 40, true)),

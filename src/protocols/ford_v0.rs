@@ -42,13 +42,15 @@
 //! transition-coded ~key1 bits 62..0 and ~key2. Matches the C upload, including its first-bit
 //! special case (only the wire-bit-62 = 0 branch, i.e. key1 bit 62 = 1, is reachable with the 0x55
 //! header; the other branch emits a long HIGH the decoder cannot lock onto), except that a final
-//! wire bit 0 is finished with its HIGH half as on real captures (see `build_upload`).
+//! wire bit 0 is finished with its HIGH half as on real captures (see `build_upload`) and the last
+//! burst is followed by the same 50 ms gap as the others, so repeated uploads keep the remote's
+//! 100 ms frame period.
 //!
 //! **Deviations from C**: `TE_DELTA` 120 (captures with ~390µs longs); Reset also accepts a long
 //! HIGH (re-sync mid-preamble); CRC-gated emission; 5-bit button field (Remote start); the BS
 //! checksum adds the 5-bit field (identical to the C for its four buttons); the encoder's trailing
 //! HIGH half-bit after a final 0 (without it the C's bursts lose their last bit to the gap
-//! whenever the CRC's last wire bit is 0).
+//! whenever the CRC's last wire bit is 0); the gap behind the last burst.
 //!
 //! **Key files** (`subghz_protocol_decoder_ford_v0_serialize` / `_deserialize`): KAT writes
 //! ProtoPirate's lines — `Protocol: Ford V0`, `Bit: 64`, `Key` = key1, `Checksum` and `CRC` (key2's
@@ -454,7 +456,7 @@ impl FordV0Decoder {
         let tx_key1 = !key1;
         let tx_key2 = !key2;
 
-        for burst in 0..TOTAL_BURSTS {
+        for _ in 0..TOTAL_BURSTS {
             // Preamble start: short HIGH + long LOW
             Self::add_level(&mut signal, true, TE_SHORT);
             Self::add_level(&mut signal, false, TE_LONG);
@@ -501,10 +503,11 @@ impl FordV0Decoder {
                 Self::add_level(&mut signal, true, TE_SHORT);
             }
 
-            // Inter-burst gap (except for last burst)
-            if burst < TOTAL_BURSTS - 1 {
-                Self::add_level(&mut signal, false, TE_LONG * 100);
-            }
+            // The 50 ms gap behind every burst, the last one included (the C leaves it off the
+            // last): KAT sends the upload several times (`tx_copies.rs`), and without it the next
+            // copy's first burst followed 48 ms after the last one started, where a remote's frames
+            // are ~100 ms apart (`IMPORTS/ford/2008_focus_lock.sub`: every 100.5 ms).
+            Self::add_level(&mut signal, false, TE_LONG * 100);
         }
 
         signal

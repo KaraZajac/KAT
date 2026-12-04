@@ -199,10 +199,19 @@ Frame content from Flipper-ARF, waveform from doctor-firmware:
   KAT does not read the one Flipper-ARF writes.
 - **Replay:** otherwise (every capture in IMPORTS — no known key matches them in ARF either) the 14
   captured bytes are replayed unchanged, as ARF and doctor-firmware do.
-- **Waveform (doctor-firmware):** each of 6 copies is LOW 2000 µs, then the 112 bits as (!b, b) half-bits of
+- **Waveform:** a frame is doctor-firmware's: LOW 2000 µs, then the 112 bits as (!b, b) half-bits of
   210 µs, then a HIGH 210 µs stop pulse if the last half-bit was LOW, then LOW 2000 µs, with same-level runs
   merged. This polarity matches the real captures; Flipper-ARF's upload is inverted behind a 2033 µs
   carrier lead copied from its Fiat V1 encoder, so KAT keeps doctor-firmware's (capture evidence).
+- **The press:** doctor-firmware sends 6 frames 2 ms apart, about 300 ms in all. The remotes send a frame
+  every 125 ms: the family's FCC filings say so ("five frames, only one of which may occur within any given
+  100 ms window", GQ4-53T and M3N-40821302; "every 125 ms until a minimum of 5 packets", GQ4-53T; 125.00 ms
+  between frame starts, GQ4-54T; "every 125ms", IYZ-C01C), and so does every recording in IMPORTS (frames
+  125 ms apart on the Maserati, Alfa Romeo, Jeep and Chrysler fobs, 119 ms on the Giulia). The Maserati and
+  Alfa Romeo fobs also open each press with a burst of single cells, 53 to 64 ms long, one slot ahead of the
+  first frame; the Jeep Renegade does not. KAT sends the press as the remotes do: a wake-up burst of 256
+  cells, then 5 frames, each burst at the start of its own 125 ms slot (about 750 ms in all, once per
+  press). A receiver that does not wait for the wake-up burst ignores it.
 
 ## Validation
 

@@ -3037,6 +3037,82 @@ mod tests {
         }
     }
 
+    /// Diagnostic for the transmit envelope (preambles, gaps, frames per press) against the real
+    /// remotes', for the captures listed (one path per line) in the file `KAT_TIMING_FILES` names.
+    /// Per decoded frame one `ENV` line (JSON): capture, protocol, serial, button, counter, the
+    /// protocol's te, and where the frame lies in the capture (µs from its start: the start of its
+    /// pulse segment, which can include what came before it, and its end, which is the frame's).
+    /// Once per remote and capture, `tx` holds what KAT transmits for that decode — "Send next code"
+    /// at the nominal clock, every copy of one press (signed µs, HIGH positive). `#[ignore]`d; run in
+    /// a release build with `KAT_TIMING_FILES=list cargo test --release sweep_tx_envelope -- --ignored
+    /// --nocapture`.
+    #[test]
+    #[ignore]
+    fn sweep_tx_envelope() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let Some(list) = std::env::var_os("KAT_TIMING_FILES") else {
+            eprintln!("Skip: KAT_TIMING_FILES not set");
+            return;
+        };
+        let list = std::fs::read_to_string(list).unwrap();
+        let mut reg = ProtocolRegistry::new();
+        for path in list.lines().filter(|l| !l.trim().is_empty()) {
+            let Ok(sub) = crate::export::flipper::import_sub(Path::new(path)) else { continue };
+            let pairs: Vec<LevelDuration> = sub.pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+            let rf = sub.preset.as_ref().and_then(|p| p.rf());
+            let mut at_us = Vec::with_capacity(pairs.len() + 1);
+            let mut acc = 0u64;
+            for p in &pairs {
+                at_us.push(acc);
+                acc += u64::from(p.duration_us);
+            }
+            at_us.push(acc);
+            let located = reg.process_signal_stream_rf_located(&pairs, sub.frequency, rf);
+            let mut sent = std::collections::HashSet::new();
+            for (name, d, at) in located {
+                let Some(p) = reg.get(&name) else { continue };
+                let te = p.timing().te_short;
+                let tx_pulses = (p.supports_encoding() && d.encoder_capable && sent.insert((name.clone(), d.serial)))
+                    .then(|| crate::protocols::transmission(p, &d, None, None, None))
+                    .flatten();
+                let tx = tx_pulses
+                    .as_ref()
+                    .map(|v| v.iter().map(|l| if l.level { i64::from(l.duration_us) } else { -i64::from(l.duration_us) }).collect::<Vec<_>>());
+                // Where KAT's own decoder finds frames in that transmission (end times, µs), with a
+                // closing gap so the last frame completes.
+                let tx_ends = tx_pulses.map(|mut v| {
+                    v.push(LevelDuration::new(false, 100_000));
+                    let mut acc = 0u64;
+                    let mut at = Vec::with_capacity(v.len() + 1);
+                    for p in &v {
+                        at.push(acc);
+                        acc += u64::from(p.duration_us);
+                    }
+                    at.push(acc);
+                    let mut r = ProtocolRegistry::new();
+                    r.process_signal_stream_rf_located(&v, sub.frequency, rf)
+                        .into_iter()
+                        .filter(|(n, _, _)| *n == name)
+                        .map(|(_, _, at_)| at[at_.end])
+                        .collect::<Vec<u64>>()
+                });
+                let line = serde_json::json!({
+                    "tx_ends": tx_ends,
+                    "file": path,
+                    "protocol": name,
+                    "serial": d.serial,
+                    "button": d.button,
+                    "counter": d.counter,
+                    "te": te,
+                    "start_us": at_us[at.start],
+                    "end_us": at_us[at.end],
+                    "tx": tx,
+                });
+                println!("ENV\t{line}");
+            }
+        }
+    }
+
     /// Flipper's own Sub-GHz unit test (`applications/debug/unit_tests/tests/subghz/subghz_test.c`,
     /// Flipper-ARF copy), over its captures in `REFERENCES/` (skipped when absent, e.g. in CI):
     /// every `subghz_decoder_*` case must decode at least one frame of its protocol.

@@ -83,7 +83,11 @@ frame it sits in.
 Supported (new; `kia_protocol_encoder_v5_deserialize` + `get_upload`): hop = `mixer_encode(serial,
 counter + 1, button)`, key = reverse(yek), CRC recomputed; 200 × (HIGH 400, LOW 400), LOW 400, HIGH 800,
 LOW 400, HIGH 400, then the 64 key bits, `0` and the 2 CRC bits as Manchester (1 → LOW, HIGH; 0 → HIGH,
-LOW), closing LOW 400 + HIGH 400; adjacent equal levels merged. KAT's generic button maps to the codes
+LOW), closing LOW 400 + HIGH 4000; adjacent equal levels merged. The references close with HIGH 400, so
+their copies run into each other: the next preamble follows the last bit at once and a receiver never sees the
+frame end (KAT's own decoder read one of six). A real remote holds the carrier about 4 ms between the frames
+of a press (`IMPORTS/kia-hyundai/kia_v5_n2_raw.sub`: `-414, +4396, -406, +406…`), which ends the frame;
+KAT sends the same. KAT's generic button maps to the codes
 above: Lock 0x1, Unlock 0x2, Trunk 0x4, Panic 0x8 (Horn); anything else keeps the captured button.
 
 ## Validation

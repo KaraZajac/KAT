@@ -68,15 +68,18 @@ Supported. From the capture's type, key index (recovered by re-parsing Key1/Key2
 C), serial, button and counter + one press (24-bit; see Counter step): builds the plaintext block,
 encrypts (AUT64 / XTEA), recomputes the dispatch byte and emits the upload — Type 1/2: ProtoPirate's
 220 × (HIGH 300, LOW 300), LOW 300, HIGH 300, prefix + ~Key1 + ~Key2 Manchester at 300 µs, LOW 6000 (635
-entries); Type 3/4: two copies of 126 × (HIGH 500, LOW 500), HIGH 1000, LOW 500, 3 × (HIGH 750, LOW 750),
-Key1 + Key2 at 500 µs, LOW 1000 (842 entries) — the real fobs' envelope, where ProtoPirate sends a 45-pair
-preamble and a 10 ms gap (deviation below). ProtoPirate's encoder sends the upload 10 times,
+entries); Type 3/4: two copies of N × (HIGH 500, LOW 500), HIGH 1000, LOW 500, 3 × (HIGH 750, LOW 750),
+Key1 + Key2 at 500 µs, LOW 1000, with N = 126 for an A3-family Type 3 fob (842 entries) and 46 for a Type 4
+fob (522) — the real fobs' envelopes, where ProtoPirate sends 45 pairs for both and a 10 ms gap (deviation
+below). ProtoPirate's encoder sends the upload 10 times,
 doctor-firmware's 3 and Flipper-ARF's once; KAT sends it 3 times per press, and `kat --emit-next` writes
 those 3 copies. None of them reads a key file's `Repeat` line, and KAT ignores it too.
 
 The real remotes' own envelopes, for comparison: a 2018 Audi Q3 (Type 2) sends 5 frames per Lock or
 Unlock press and 2–3 per Trunk press, each with a 214-pair 300 µs preamble and about 7 ms between frames;
-the A3-family Type 3 fobs send 2–4 frames per press, each behind 126 pairs of 500 µs, about 1 ms apart.
+the A3-family Type 3 fobs send 2–4 frames per press, each behind 126 pairs of 500 µs, about 1 ms apart; the
+Type 4 fobs (`golf4.sub`, `2008_vw_skoda_seat.sub`, `more/lock_vw.sub`, `more/unlock_vw.sub`) put 46 pairs
+ahead of every frame, the first of a press included, with the same ~1 ms between frames.
 
 ### Counter step
 
@@ -110,8 +113,10 @@ carry type byte 0x00 and decrypt as Type 1 with AUT64 key 1 (consistent serial, 
 so KAT keeps Type 1.
 
 **Deviation (Type 3/4 preamble):** ProtoPirate's Type 3/4 upload has a 45-pair (~45 ms) preamble and a
-10 ms gap between its two frames. A Flipper decodes that, but a car's receiver stays asleep; every real
-Type 3/4 remote sends 126 pairs and repeats about 1 ms apart, and KAT sends that (since 1.37.3).
+10 ms gap between its two frames. A Flipper decodes that, but an A3's receiver stays asleep: every real
+A3-family (Type 3) remote sends 126 pairs and repeats about 1 ms apart, and KAT sends that (since 1.37.3).
+The Type 4 remotes send 46 pairs (ProtoPirate's 45 was theirs) with the same ~1 ms repeat; from 1.37.3 to
+1.38.1 KAT sent them the A3's 126, and now sends each family its own.
 
 **Deviation (key check):** the references' checks let a wrong key through: `vag_button_valid` passes 49
 random plaintexts in 256, and for a 500 µs frame AUT64 key 3 is tried first. About one A3 frame in five

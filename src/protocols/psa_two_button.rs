@@ -40,8 +40,8 @@
 //! `button` = the button nibble, `counter` = the deciphered press counter (when the table reads it,
 //! else none), `crc_valid` = the cipher verified, `encoder_capable` true.
 //!
-//! **Transmit**: [`PsaTwoButtonDecoder::encode`] sends the frame [`TX_COPIES`] times behind one
-//! wake-up carrier. When the frame deciphered (counter known, table loaded) it generates the **next
+//! **Transmit**: [`PsaTwoButtonDecoder::encode`] sends the press [`TX_COPIES`] times as a held
+//! button repeats it — wake-up carrier, pause and frame, one every 240 ms. When the frame deciphered (counter known, table loaded) it generates the **next
 //! code** (counter + 1, this remote's constants, a fresh check byte, re-enciphered); otherwise it
 //! replays the captured code. Works from a live decode or a reloaded `.fob`; there is no Flipper
 //! key-file form (the 76-bit frame does not fit the generic `Key`).
@@ -75,11 +75,16 @@ const FRAME_BITS: usize = 76;
 const END_MIN: u32 = 2_000;
 const END_MAX: u32 = 3_300;
 /// Transmit (replay): the pause before a frame, the closing carrier, and the wake-up carrier a press
-/// opens with. The frame is sent [`TX_COPIES`] times, as a held button repeats it.
+/// opens with. The press is sent [`TX_COPIES`] times, as a held button repeats it: wake-up carrier,
+/// pause and frame each time, one every [`REPEAT_US`].
 const PAUSE_US: u32 = 6_900;
 const END_US: u32 = 2_500;
 const LEADIN_US: u32 = 78_000;
 const TX_COPIES: usize = 3;
+/// A held button repeats the whole press (wake-up carrier included) every 240 ms, with ~120 ms of
+/// silence after each frame (`IMPORTS/psa/citroen_two_button_valeo_key_lock_x50.sub`: frames
+/// 239.7, 239.2, 241.9 ms … apart). KAT sent its copies 7 ms apart behind one wake-up.
+const REPEAT_US: u32 = 240_000;
 
 /// The cipher behind the 64-bit code: the PSA older-code block cipher ([`super::psa`]) under this
 /// key family's table. Inert without a table — [`decode`] and [`next_code`] return `None`, and the
@@ -238,11 +243,15 @@ impl ProtocolDecoder for PsaTwoButtonDecoder {
         let extra = decoded.extra?;
         // Next code when the frame deciphered and the table is still loaded; else replay the capture.
         let code = decoded.counter.and_then(|_| cipher::next_code(decoded.data)).unwrap_or(decoded.data);
-        // One wake-up carrier, then the frame TX_COPIES times (each ended by its 2.5 ms carrier,
-        // which the next frame's pause separates from it).
-        let mut wire = vec![LevelDuration::new(true, LEADIN_US)];
+        // The press TX_COPIES times, as a held button sends it: the wake-up carrier, the frame
+        // (behind its pause, ended by its 2.5 ms carrier), and silence to the next repeat.
+        let mut wire = Vec::new();
         for _ in 0..TX_COPIES {
-            wire.extend(frame_pulses(extra, code));
+            let mut press = vec![LevelDuration::new(true, LEADIN_US)];
+            press.extend(frame_pulses(extra, code));
+            let used: u32 = press.iter().map(|p| p.duration_us).sum();
+            press.push(LevelDuration::new(false, REPEAT_US.saturating_sub(used).max(PAUSE_US)));
+            wire.extend(press);
         }
         Some(burst::merged(wire))
     }

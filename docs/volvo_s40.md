@@ -73,8 +73,8 @@ order: `n` = `EB`, then `E1 65 20 53 CB 66`, which XORed with `EB` give the same
 - **The button.** Only one button was recorded. In the PT Cruiser's frame `p5` is the button, and `20` is its
   Lock (`10` Unlock); here `p5` is `20` in a recording named unlock. This remote may number its buttons another
   way, or lay out its bytes another way.
-- **`p6`.** In the PT Cruiser's frame `p6` is the counter's high byte, one lower each time `n` passes from 0 to
-  255. Here it would make the counter `8DEC`; two presses cannot show it change.
+- **`p6`.** In the PT Cruiser's frame `p6` is the counter's high byte, one lower each time `n` passes from
+  0 to 255. Here it would make the counter `8DEC`; two presses cannot show it change.
 - **`p1..p4`**: this remote's ID, or bytes every such remote sends. In the PT Cruiser's frame they are the fob's
   fixed bytes, and two of them come again at the end of its longer frame.
 - The remote's maker, part number and FCC ID, and which other cars use this frame.

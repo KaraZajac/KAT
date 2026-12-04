@@ -2,6 +2,14 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- **[Volvo S40](docs/volvo_s40.md)**: a wrapped line began with "255.", which the site's Markdown read as the start of
+  a numbered list, so the page split the sentence "…passes from 0 to 255. Here it would make the counter `8DEC`…"
+  into a list. The line is wrapped so that no line starts with the number.
+
 ## [1.38.2] - 2026-12-04
 
 Every transmission checked against the remotes' own presses in the recording library: where a remote's

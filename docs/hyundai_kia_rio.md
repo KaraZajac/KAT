@@ -22,6 +22,37 @@ FoxFW's C, whose header says "ported from KAT `src/protocols/hyundai_kia_rio.rs`
 ported from FoxFW's C. KAT registers it because FoxFW does (owner's decision, 2026-11-07). No capture of the remote exists
 in any reference or in KAT's corpus.
 
+## The remote
+
+No remote that sends this frame is known (checked 2026-12-03, as for [SantaFe 13-16](santa_fe.md#the-remote)):
+
+- The firmware's string is only "Hyundai/KiaRIO"; the models and years are Flipper-ARF's description.
+- The FCC filings of 21 remotes by Hyundai's and Kia's Korean suppliers from 1999-2009 were read, among them those
+  that sellers list for the Accent, Rio and Elantra. None describes this frame (pulse widths at about 960 bit/s, 64
+  bits that are the same at every press), and all but `PINHA-T001` are on 307.9-315 MHz, where the reference gives
+  433 MHz:
+
+  | Maker, FCC ID (cars in sellers' listings) | Filed | MHz | Modulation | Signal |
+  |---|---|---|---|---|
+  | Omron Korea, `OSLOKA-100T` to `-640T` (12 filings; Hyundai or Kia printed on five of their fob drawings) | 1999-2004 | 307.9, 313.85 | FSK | 100-1000 bit/s; 30 synchronous codes (`OSLOKA-310T`: 320 bits), a 24-bit ID, a 16-bit code that changes at every press, a function code (`OSLOKA-310T`: 4 bits and an 8-bit CRC) |
+  | Bontec, `PLNHM-T002` (Accent, Rio, Santa Fe) | 2005 | 315 | AM | [Kia V1](kia_v1.md)'s frame: 625 bit/s Manchester, a 178-bit header, 56 bits |
+  | Bontec, `PLNHM-T011` (Kia Rondo, Sorento), `-T012`; Hyundai Autonet, `PINHA-T038` (Accent, Santa Fe, Rio) | 2005-2009 | 315 | FSK | Kia V1's frame |
+  | Hyundai Autonet (now Mobis), `PINHA-T008` (Elantra, Forte), `-T036` (Kia Rio, Sorento) | 2007-2009 | 315 | FSK | [Kia V2](kia_v2.md)'s frame: 1 kbit/s Manchester, a 260-bit header, two 52-bit frames |
+  | Hyundai Autonet (made by ALPS Electric Korea), `PINHA-T001` | 2006 | 433.92 | ASK | Kia V2's frame |
+  | Bontec, `PLNBONTEC-T016` | 2003 | 315 | ASK | KeeLoq (Microchip HCS370), 1.2 ms bits |
+  | Hyundai Autonet, `PINHACOEF311T` (Sonata alarm) | 2001 | 311 | ASK | KeeLoq (Microchip HCS300), 1.2 ms bits |
+
+- From 2011 the Accent and Rio have Mobis's RKE-3F0x flip keys (`TQ8-RKE-3F02`, `-3F03`, `-3F05`); the family's
+  filing (`TQ8-RKE-3F04`) describes the [Kia V2](kia_v2.md) frame, sent FSK.
+- The Hyundai/Kia remotes in KAT's recordings are FSK (Kia V0, V2–V6, Kia Mobis, Kia Denso) and on-off keyed (Kia
+  V1: four recordings made with OOK650), so the make alone does not decide it.
+- Read as if OOK, none of the 265 FSK recordings in the library and the testers' uploads holds this frame.
+
+Unlike the 2013-2016 Santa Fe, whose filed remotes are all FSK, the cars Flipper-ARF names had AM remotes as well as
+FSK ones; their frames are Kia V1's, Kia V2's, Omron's and KeeLoq, none of them this one; and the one 433.92 MHz remote
+among these 21 is ASK. So KAT keeps the
+reference's AM650. A recording of a remote that sends this frame would settle it.
+
 ## Timing
 
 | Parameter | Value | Notes |
@@ -68,7 +99,7 @@ line in a key file is not applied (FoxFW deletes it before saving a file).
 ## RF
 
 - **Encoding:** PWM (pulse width)
-- **RF modulation:** AM (AM650)
+- **RF modulation:** AM (AM650), the reference's flag; no source says otherwise ([The remote](#the-remote))
 - **Encryption:** fixed code, 16-bit checksum
 
 ## Validation

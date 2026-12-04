@@ -2,6 +2,32 @@
 
 All notable changes to KAT are documented here.
 
+## [1.38.0] - 2026-12-04
+
+Twenty-one more FCC filings on the site: the Hyundai and Kia remotes of 1999-2009, read from their exhibits, with
+pictures of their boards. Four of them send a frame KAT reads.
+
+### Added
+
+- **21 FCC filings of Hyundai and Kia remotes, 1999-2009**, on the [FCC ID](https://kat.karazajac.io/fcc.html) and
+  [remote](https://kat.karazajac.io/remotes.html) pages, each with notes taken from its test report, operational
+  description and manual (frequency, modulation, timing, frame, the parts it names) and, for the 18 that have them,
+  its internal photos: Omron Korea's OKA remotes (307.9 or 313.85 MHz FSK; a 24-bit ID and a 16-bit code that changes
+  at every press), Bontec's and Hyundai Autonet's (311 to 433.92 MHz).
+- **Remotes tied to Kia V1 and Kia V2 by their filings.** Hyundai Autonet's HA-T001, HA-T008 and HA-T036 file the
+  frame KAT reads as [Kia V2](docs/kia_v2.md) field for field (1 kbit/s Manchester, a 260-bit header, two 52-bit
+  frames); HA-T001 sends it on-off keyed at 433.92 MHz. Bontec's HM-T002 files [Kia V1](docs/kia_v1.md)'s (625 bit/s
+  Manchester, 56 bits), on-off keyed. Bontec's HM-T011 and HM-T012 and Autonet's HA-T038 send Kia V1's frame FSK,
+  which KAT's Kia V1 decoder, AM only, does not take: they are listed, not tied.
+
+### Changed
+
+- **Hyundai/Kia RIO stays AM** ([The remote](docs/hyundai_kia_rio.md#the-remote)). None of those filings describes
+  its frame (pulse widths at about 960 bit/s, 64 bits that are the same at every press); the cars Flipper-ARF names
+  had AM remotes as well as FSK ones, and the one 433.92 MHz remote among them is ASK.
+- **The 2013-2016 Santa Fe's Continental smart keys and the rest of their family** (Hyundai, Genesis and Kia keys) are
+  listed as filed: since 1.37.4 nothing ties them to SantaFe 13-16, and the FCC data now says so.
+
 ## [1.37.4] - 2026-12-03
 
 FM remotes are written and sent FSK: KAT no longer makes an OOK file or transmission of a remote whose

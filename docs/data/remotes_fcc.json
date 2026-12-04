@@ -8683,6 +8683,1380 @@
     }
    ]
   },
+  "OSLOKA-100T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"RF KEYLESS ENTRY SYSTEM FOR VEHICLE\", a \"REMOTE TRANSMITTER\", model OKA-100T; manual cover \"Transmitter, RF Keyless Entry System\". Two buttons: \"Doors Lock and Doors Unlock\" (LOCK, UNLOCK). Main board \"C8D-260KA-S\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD.; ONETECH Corp. authorised as agent."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz (\"TX FREQUENCY\"; manual \"Carrer frequency 307.9MHz\", \"Frequency generation SAW resonator\"); oscillator list 308.00 MHz. Bandwidth-plot marker on the lower peak: 307.8745 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (report and manual); designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 91 kHz (table; RBW 10 kHz; limit 770 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured. Stated \"Not longer than 1 sec\" and \"deactivates the transmitter within not more than 1 second of being released\"; manual: \"typically 600 milliseconds\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated. The carrier field strength is listed with an \"Average\" detector (40.5 dBuV reading, 61.56 dBuV/m total, limit 75.19 dBuV/m); no duty-cycle factor printed."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\"; coding not stated, nor which rate is used for which part of the frame."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "a synchronous frame of 30 synchronous codes (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, and a function code (length not stated). Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD7554AG-540(4bit)\", NEC Corporation (ROM 4096 x 8bit, RAM 128 x 4bit, EEPROM 16 x 8bit, clock 500KHz by \"CR ossillation\", 20pin DIP); RF by SAW resonator; oscillator list 308.00 MHz; battery CR2032.",
+      "Schematic (low-resolution scan, readings): CPU1 \"uPD7554\"; IC1 EEPROM \"S-29131AFJ\"; transistors \"KSA1182Y\" and \"2SC3356\"; varactor VD1 \"KV1832\"; diodes \"MA151\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp. (Korea), report E99NR-004, issued November 03, 1999; measurements dated October 11, 1999; original grant, pre-production sample."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": []
+  },
+  "OSLOKA-110T": {
+   "chips": [
+    "upd789860"
+   ],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"REMOTE KEYLESS ENTRY SYSTEM\", \"RF REMOTE KEYLESS ENTRY SYSTEM FOR VEHICLE - TRANSMITTER\", model OKA-110T; manual cover \"Transmitter, RF Keyless Entry System\". Buttons \"Doors Lock, Doors Unlock, PANIC\" (PANIC: \"horn will alarm\"). Associated receiver OKA-110R, FCC ID OSLOKA-110R. Main board \"NF EC/US\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD. (applicant and manufacturer)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "313.85 MHz; oscillator/crystal list 9.807813 MHz; manual \"Frequency generation CRYSTAL OSILLATION\". Bandwidth plot centred on 313.8500 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (report and manual); designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 162.5 kHz (table and plot marker; RBW 10 kHz; limit 784.62 kHz); 99 % = not stated. Manual specification: \"Bandwidth 120KHz\" (measurement not defined)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured. Stated \"Not longer than 1 sec\" with the 1-second deactivation remark; manual: \"typically 300 milliseconds\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated. The carrier field strength is listed with a \"Peak\" detector (54.40 dBuV reading, 69.53 dBuV/m total, limit 75.55 dBuV/m); no duty-cycle factor printed."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\"; coding not stated, nor which rate is used for which part of the frame."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "a synchronous frame of 30 synchronous codes (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, and a function code (length not stated). Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD789860-xxx(8bit)\", NEC Corporation (ROM 4kbytes, RAM 128 bytes, EEPROM 32 bytes, clock 4.19MHz by \"CRYSTAL Oscillation\", 20pin SSOP); RF from a crystal (9.807813 MHz in the report's list); battery CR2032.",
+      "Internal photos (readings): CPU1 a 20-pin package, marking illegible; IC2 marked \"5101\" over two further lines; X2 a metal can marked \"419a\"; X1 a rectangular metal package, marking only partly legible; board text \"NF EC/US\", \"SL-D1A\", \"0342S\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp. (Testing & Evaluation Lab., Korea), file E03DR-094; sample received November 25, 2003; measurements November 27, 2003; issued December 31, 2003; original grant, pre-production sample."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": [
+    {
+     "date": "2004-01-16",
+     "doc": 389649,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-110T/Internal-Photos/Internal-Photos-389649.pdf",
+     "src": "img/fobs/osloka-110t/1.webp",
+     "thumb": "img/fobs/osloka-110t/1t.webp",
+     "w": 651
+    },
+    {
+     "date": "2004-01-16",
+     "doc": 389649,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/OSLOKA-110T/Internal-Photos/Internal-Photos-389649.pdf",
+     "src": "img/fobs/osloka-110t/2.webp",
+     "thumb": "img/fobs/osloka-110t/2t.webp",
+     "w": 651
+    },
+    {
+     "date": "2004-01-16",
+     "doc": 389649,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/OSLOKA-110T/Internal-Photos/Internal-Photos-389649.pdf",
+     "src": "img/fobs/osloka-110t/3.webp",
+     "thumb": "img/fobs/osloka-110t/3t.webp",
+     "w": 651
+    }
+   ]
+  },
+  "OSLOKA-220T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"RF KEYLESS ENTRY SYSTEM FOR VEHICLE\", a \"REMOTE TRANSMITTER\", model OKA-220T; manual cover \"Transmitter, RF Keyless Entry System\". Buttons \"Doors Lock, Doors Unlock, Trunk Open\" (LOCK, UNLOCK, TRUNK). Main board listed as \"OKA-300T\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz (\"TX FREQUENCY RANGE\"; manual \"Carrer frequency 307.9MHz\", \"Frequency generation SAW resonator\"); oscillator list 308.00 MHz. Bandwidth-plot marker on the lower peak: 307.8670 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (report and manual); designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 92.5 kHz (table; RBW 10 kHz; limit 770 kHz), but the plot reads about 113 kHz at its 20 dB display line (see figures); 99 % = not stated. Manual specification: \"Bandwidth 120KHz\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured. Stated \"Not longer than 1 sec\" with the 1-second deactivation remark; manual: \"typically 600 milliseconds\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated. The carrier field strength is listed with an \"Average\" detector (37.7 dBuV reading, 58.76 dBuV/m total, limit 75.19 dBuV/m); no duty-cycle factor printed."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\"; coding not stated, nor which rate is used for which part of the frame."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "a synchronous frame of 30 synchronous codes (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, and a function code (length not stated). Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD754144-xxx(4bit)\", NEC Corporation (ROM 4096 x 8bit, RAM 128 x 4bit, EEPROM 16 x 8bit, clock 500KHz); RF by SAW resonator; oscillator list 308.00 MHz; battery CR2032.",
+      "Schematic (scan, readings): CPU1 \"uPD754144\"; resonator \"SAW1\"; RF transistor Q1 \"2SC3356\"; varactor VD1 \"KV1832\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp. (Korea), report E99NR-005, issued November 03, 1999; measurements dated October 04, 1999; original grant, pre-production sample."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": []
+  },
+  "OSLOKA-221T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"REMOTE KEYLESS ENTRY SYSTEM\", \"RF REMOTE KEYLESS ENTRY SYSTEM FOR VEHICLE - TRANSMITTER\", model OKA-221T. Buttons \"Doors Lock, Doors Unlock and Trunk Open\"; the manual drawing labels LOCK, UNLOCK, TRUNK (\"TRK\") and an LED. Receiver OKA-221R (FCC ID OSLOKA-221R) listed as test-system equipment. Main board \"XG-US\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD. (applicant and manufacturer)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "\"HYUNDAI\" is printed on the remote in the manual's drawing (User-manual-229858 p2); no vehicle model named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz; oscillator list 307.9 MHz; manual drawing \"Transmitter f = 307.9MHz\". Bandwidth plot centred on 307.9000 MHz."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\"; designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 113 kHz (table; plot MKR Δ 113.0 kHz; RBW 10 kHz; limit 769.75 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured. Stated \"Not longer than 1 sec\" with the 1-second deactivation remark; manual (scan): \"typically 600 milliseconds\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated. The carrier field strength is listed twice: \"Peak\" 48.3 dBuV reading (64.83 dBuV/m) and \"Average\" 44.6 dBuV reading (61.13 dBuV/m), limit 75.19 dBuV/m; no duty-cycle factor printed."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "not stated. Neither the text nor the scanned pages give one: the manual exhibit holds sections 1, 2 and 5 only (no \"Specification\" section) and the block-diagram exhibit holds section 3."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "(manual scan) a synchronous frame of 30 synchronous codes (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, and a function code (length not stated). Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "none named in text; block diagram \"4BIT CPU\" with \"EEPROM\" and \"TRANSMISSION RF CIRCUIT\"; oscillator list 307.9 MHz.",
+      "Internal photos (readings): a 20-pin IC marked \"omron / 124 / 139E\"; a gold-rimmed metal-lid part marked \"30800\" over a logo; two round trimmers; board text \"XG-US\", \"01-11-05\", \"SL-D1A\", \"0145S\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp. (Testing & Evaluation Lab., Korea), file E022R-044; sample received February 4, 2002; measurements February 5, 2002; issued February 21, 2002; original grant, pre-production sample."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": [
+    {
+     "date": "2002-03-07",
+     "doc": 229853,
+     "exhibit": "Internal Photos",
+     "h": 959,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-221T/Internal-Photos/Internal-Photos-229853.pdf",
+     "src": "img/fobs/osloka-221t/1.webp",
+     "thumb": "img/fobs/osloka-221t/1t.webp",
+     "w": 783
+    },
+    {
+     "date": "2002-03-07",
+     "doc": 229853,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/OSLOKA-221T/Internal-Photos/Internal-Photos-229853.pdf",
+     "src": "img/fobs/osloka-221t/2.webp",
+     "thumb": "img/fobs/osloka-221t/2t.webp",
+     "w": 772
+    },
+    {
+     "date": "2002-03-07",
+     "doc": 229853,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 4,
+     "source": "https://fccid.io/OSLOKA-221T/Internal-Photos/Internal-Photos-229853.pdf",
+     "src": "img/fobs/osloka-221t/3.webp",
+     "thumb": "img/fobs/osloka-221t/3t.webp",
+     "w": 714
+    }
+   ]
+  },
+  "OSLOKA-230T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry System\", model OKA-230T; manual cover \"Transmitter, RF Keyless Entry System\". Buttons LOCK, UNLOCK, TRUNK (TRUNK opens after the button is held 0.5 s) and an LED; \"Communication method One-way\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "Omron Automotive Electronics Korea Co., Ltd. (applicant and manufacturer)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named; the manual's photo of the remote (User-Manual-482936 p4) shows an emblem above the buttons, too small to read."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz; \"Frequency Generation SAW resonator\". Bandwidth plot centred on 307.9000 MHz; transmit-time plot tuned to 307.875 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (report and manual); designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 108.8 kHz (table and plot MKR Δ 108.8 kHz; RBW 10 kHz; limit 770 kHz); 99 % = not stated. Manual specification: \"Bandwidth 120KHz\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "0.513 sec (limit 5 sec); plot MKR Δ 512.50 msec. Manual: \"typically 600 milliseconds\"; TRUNK \"is begun after 0.5s\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated. Carrier field strength: \"Peak\" 46.2 dBuV/m reading, total 63.87 dBuV/m against an \"AV Limit\" of 75.19 dBuV/m, with the note \"A peak limit is 20dB above the average limit.\"; no duty-cycle factor printed."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 1000bps or 500bps\"; coding not stated, nor which rate is used for which part of the frame."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "a synchronous frame of 30 synchronous codes (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, and a function code (length not stated). The transmit-time plot shows one unbroken block of 512.50 ms in a 5 s sweep. Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD754144-xxx(4bit)\", NEC Corporation (ROM 4096 X 8bit(4 Kbytes), RAM 128 X 4bit(64 bytes), EEPROM 16 X 8bit(16 bytes), clock 500KHZ by \"CR Osillation\", 20pin SSOP); \"SAW Resonator(SAW1)\"; \"Transistor(Q1)\"; battery CR2032.",
+      "Internal photos (low resolution, readings): a 20-pin IC and a gold-rimmed metal-lid part, markings illegible; board text \"XG-US\", \"04-07-01\", \"SL-D1A\", \"0429S\"; switches TRK, UNLOCK, LOCK."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SGS Testing Korea Co., Ltd. (Gunpo, Korea), report STROR-04-012; tests \"Sep 1, 2004 ~ Sep 20, 2004\" (plots time-stamped SEP 07, 2004); issued Sep 20, 2004."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2004-10-28",
+     "doc": 482930,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-230T/Internal-Photos/Internal-Photos-482930.pdf",
+     "src": "img/fobs/osloka-230t/1.webp",
+     "thumb": "img/fobs/osloka-230t/1t.webp",
+     "w": 459
+    },
+    {
+     "date": "2004-10-28",
+     "doc": 482930,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-230T/Internal-Photos/Internal-Photos-482930.pdf",
+     "src": "img/fobs/osloka-230t/2.webp",
+     "thumb": "img/fobs/osloka-230t/2t.webp",
+     "w": 459
+    }
+   ]
+  },
+  "OSLOKA-310T": {
+   "chips": [
+    "upd789860"
+   ],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"RF Keyless Entry System\", model OKA-310T, \"FCC CLASSIFICATION : DSC- Part 15 RF Control/Security device Transmitter\"; manual cover \"Transmitter, RF Keyless Entry System\". Operations LOCK, UNLOCK, TRUNK (opens after the button is held 0.5 s) and PANIC (\"alarm the horn\"); \"Channel : 1 ch\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "Omron Automotive Electronics Korea Co, Ltd (applicant and manufacturer); trade name \"Omron\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named in text; the manual's photo (User-Manual-411093 p3) shows an oval emblem with a slanted \"H\" shape on the back of the remote."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "313.85 MHz; \"Frequency generation X-Tal\". Duty-cycle and transmit-time plots tuned to 313.811667 MHz; bandwidth plot centred on 313.850 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (report and manual); designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 150 kHz (table and plot ΔMKR 150kHz; RBW 10 kHz; limit 785 kHz); 99 % = not stated. Specification: \"Bandwidth 120KHz\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "0.233 sec (limit 5 sec); plot ΔMKR 233.3ms. Manual and operational description: \"typically 300 milliseconds\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "\"Transmission duration = 0.9585 ms\"; \"Transmission Cycle = 1.9407 ms\"; \"Transmission duty cycle = 49.4 %\"; \"Duty Cycle Correction Factor(dB) = 20 log(0.494) = -6.13 dB\". Plots: ΔMKR 958.5µs (1.50dB) across one pulse and ΔMKR 1.9407ms (-.83dB) from the start of one pulse to the next. Pulse width taken between \"the two half voltage points\". The -6.13 dB factor is applied to the fundamental: 50.68 dBuV + 17.13 dB - 6.13 dB = 61.68 dBuV/m (limit 75.55 dBuV/m)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 500bps or 1000bps\" (report and manual); coding not stated, nor which rate is used for which part of the frame."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "a synchronous frame of \"320bit synchronous codes\" (receiver wake-up), then a data frame of a 24-bit identification code, a 16-bit security code that changes at every press, a 4-bit function code and an 8-bit crc code. One block of 233.3 ms in the 5 s transmit-time sweep. Repetition period and number of repeats not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD789860-xxx(8bit)\", NEC Corporation (ROM 4 Kbytes, RAM 128 bytes, EEPROM 32 bytes, clock 4.19MHz by \"X-TAL\", 20pin SSOP); RF frequency generation \"X-Tal\"; battery CR2032.",
+      "Schematic (readings): CPU1 with crystal X2; IC2 (no part number given) with pins labelled FSKDATA, PAOUT, FSKOUT, FSEL, PDWN, LF, CLKOUT and CLKDIV, and crystal X1 on its pin 10; CPU1 pin 17 wired to IC2 FSKDATA (pin 7); antenna drawn as \"ANT PATTERN\".",
+      "Internal photos (low resolution, readings): two 20-pin ICs, one marked \"5101...\" (rest illegible); a metal-can crystal; board text \"NF EC/US\", \"SL-D1A\", \"0403S\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "BWS TECH Inc. (Korea; FCC registration 553281), report BWS-04-RF-0006; tests February 27, 2004 (the general-information page says \"February 04, 2004\"); issued February 28, 2004."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2004-03-30",
+     "doc": 411088,
+     "exhibit": "Internal Photos",
+     "h": 383,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-310T/Internal-Photos/Internal-Photos-411088.pdf",
+     "src": "img/fobs/osloka-310t/1.webp",
+     "thumb": "img/fobs/osloka-310t/1t.webp",
+     "w": 511
+    },
+    {
+     "date": "2004-03-30",
+     "doc": 411088,
+     "exhibit": "Internal Photos",
+     "h": 383,
+     "page": 2,
+     "source": "https://fccid.io/OSLOKA-310T/Internal-Photos/Internal-Photos-411088.pdf",
+     "src": "img/fobs/osloka-310t/2.webp",
+     "thumb": "img/fobs/osloka-310t/2t.webp",
+     "w": 511
+    }
+   ]
+  },
+  "OSLOKA-320T": {
+   "chips": [
+    "upd789860"
+   ],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Kind of Product : Remote Keyless Entry System\", model OKA-320T (Test-Report-482944 p1); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-482947 p1). Buttons LOCK, UNLOCK and PANIC, plus an LED (User-Manual-482947 p3, p4); \"Communication method One-way\" (Test-Report-482944 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"Omron Automotive Electronics Korea Co., Ltd.\" as applicant and manufacturer (Test-Report-482944 p1, p2)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named. The fob drawing in the manual carries an oval logo with no name (User-Manual-482947 p4); the car drawing on p3 is unlabelled."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "313.85 MHz. \"Operating Frequency 313.85 MHz\" (Test-Report-482944 p4); \"Carrer frequency 313.85MHz\" (User-Manual-482947 p5). The bandwidth plot is centred on 313.850 MHz; the zero-span plot is tuned to 313.890 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"Modulation FSK\" (Test-Report-482944 p4; User-Manual-482947 p5); \"An modulation part modulates in FSK the DIGITAL signal received by CPU(CPU1).\" (Operational-Description-482942 p1). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 135 kHz (\"313.85 135 785\": carrier MHz, bandwidth kHz, limit kHz, taken at the point 20 dB down from the modulated carrier; Test-Report-482944 p9); 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-482947 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "0.238 s (\"313.85 0.238 5 Pass\", Test-Report-482944 p10; plot marker 237.50 msec). Manual: \"The transmission time is typically 300 milliseconds.\" (User-Manual-482947 p6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength (Test-Report-482944 p7): \"313.85 58.3 Peak H 15.67 2.00 75.97 95.55 19.58\" and \"313.85 56.2 Average H 15.67 2.00 73.87 75.55 1.68\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, limit, margin); no duty-cycle correction factor stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 1000bps or 500bps\" (User-Manual-482947 p5). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identificationcode,16bit security code and function code.\" \"The security code is always changed in case of any of the buttons is pressed.\" (User-Manual-482947 p6). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; the zero-span plot shows one unbroken block per press."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD789860-xxx(8bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 4.19MHz\", \"Clock frequency generation CRYSTAL Osillation\", \"Package 20pin SSOP\"; ROM 4 Kbytes, RAM 128 bytes, EEPROM 32 bytes (User-Manual-482947 p5).",
+      "RF: \"Frequency generation CRYSTAL OSILLATION\" (User-Manual-482947 p5); \"Frequency Generation X-tal\" (Test-Report-482944 p4); \"Transmitted frequency is made from crystal(X1).\" and \"In PLL IC(IC2), it oscillates and amplifies.\" (Operational-Description-482942 p1). No PLL part number and no RF crystal frequency given.",
+      "Block diagram: 8BIT CPU with EEPROM, a crystal labelled X2 on the CPU, and a TRANSMISSION RF CIRCUIT block (Block-Diagram-482938 p1).",
+      "Internal photos: chip markings not legible (459x344-pixel images)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SGS Testing Korea Co., Ltd. (Gunpo-si, Gyeonggi-do); \"Report File No. : STROR-04-013\", \"Date of Issue : Sep 20, 2004\", \"Date of test : Sep 1, 2004 ~ Sep 20, 2004\" (Test-Report-482944 p1, p2). Both plots are time-stamped SEP 07, 2004. Exhibits dated 2004-10-28 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2004-10-28",
+     "doc": 482941,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-320T/Internal-Photos/Internal-Photos-482941.pdf",
+     "src": "img/fobs/osloka-320t/1.webp",
+     "thumb": "img/fobs/osloka-320t/1t.webp",
+     "w": 459
+    },
+    {
+     "date": "2004-10-28",
+     "doc": 482941,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-320T/Internal-Photos/Internal-Photos-482941.pdf",
+     "src": "img/fobs/osloka-320t/2.webp",
+     "thumb": "img/fobs/osloka-320t/2t.webp",
+     "w": 459
+    }
+   ]
+  },
+  "OSLOKA-510T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"RF KEYLESS ENTRY SYSTEM FOR VEHICLE\", model OKA-510T, a \"REMOTE TRANSMITTER\" (Test-Report-71063 p1); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-71065 p1). \"FUNCTION OF BUTTON Doors Lock and Doors Unlock\" (Test-Report-71063 p8); the fob drawing also shows an LED (User-Manual-71065 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD.\" as applicant (Test-Report-71063 p1, p7); the main board is listed as made by OMRON Automotive Electronics Korea Co., Ltd. (p9). No separate manufacturer line."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "HYUNDAI, printed on the fob drawings (User-Manual-71065 p3 and p4; in the image only, not in the text layer). No vehicle model named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz. \"TX FREQUENCY RANGE 307.9 MHz\" (Test-Report-71063 p8); \"Carrer frequency 307.9MHz\" (User-Manual-71065 p6); oscillator listed as \"LIST OF EACH OSC. OR 308.00 MHz\" (Test-Report-71063 p8). The plot marker sits on the lower peak at 307.8670 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"MODULATION FSK\" (Test-Report-71063 p8); \"Modulation FSK\" (User-Manual-71065 p6). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 112.5 kHz (\"307.9 112.5 770\": carrier MHz, bandwidth kHz, limit kHz; Test-Report-71063 p15); 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-71065 p6). Method: \"The plot is taken at 50kHz/division frequency span, 10kHz-resolution bandwidth and 5dB/division logarithmic display from an 8568B spectrum analyzer.\" (Test-Report-71063 p9)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured (no deactivation test or plot). Declared: \"TRANSMISSION TIME Not longer than 1 sec\" and \"This equipment automatically deactivates the transmitter within not more than 1 second of being released.\" (Test-Report-71063 p8). Manual: \"The transmission time is typically 600 milliseconds.\" (User-Manual-71065 p7)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength, average detector only (Test-Report-71063 p13): \"307.9 31.7 Average H 15.86 5.20 52.76 75.19 -22.43\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, limit, margin). During the tests \"the button on the EUT was continuousely pressed to transmit the signal\" (Test-Report-71063 p9)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\" (User-Manual-71065 p6). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identification code , 16bit security code and function code.\" \"The security code is always changed in case of any of the buttins is pressed.\" (User-Manual-71065 p7). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; no time-domain plot in the filing."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD754144-xxx(4bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 500KHz\", \"Clock frequency generation CR ossillation\", \"Package 20pin SSOP\"; \"ROM 4096 x 8bit(4kbytes)\", RAM 128 x 4bit, EEPROM 16 x 8bit (User-Manual-71065 p6).",
+      "RF: \"Frequency generation SAW resonator\" (User-Manual-71065 p6); \"LIST OF EACH OSC. OR 308.00 MHz\" (Test-Report-71063 p8). Main board OKA-N07 (Test-Report-71063 p9).",
+      "Schematic (JPG scan, drawn sideways, low resolution): CPU1 marked uPD754144; a CPU port line runs through a resistor to a varactor-diode symbol VD1 and a trimmer, then through C5 and L1 into a resonator labelled SAW1 and the base of transistor Q1, whose collector drives a printed loop with a trimmer. Part numbers of Q1 and VD1 not legible."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp. (Seongnam-City, Kyunggi-Do; test-site registration 92819); \"REPORT NO.: E99NR-006\", \"ISSUE DATE November 03, 1999\" (Test-Report-71063 p1 and page headers); field strength measured October 04, 1999, spurious emissions and bandwidth October 11, 1999 (p13 to p15). Exhibits dated 1999-12-28 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": []
+  },
+  "OSLOKA-610T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Type of Equipment : REMOTE KEYLESS ENTRY SYSTEM\", model OKA-610T (Test-Report-314629 p1); \"RF REMOTE KEYLESS ENTRY SYSTEM FOR VEHICLE\", transmitter (p3); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-314631 p1). \"FUNCTION OF BUTTON Doors Lock, Doors Unlock\" (Test-Report-314629 p4); LED, LOCK and UNLOCK on the fob drawing (User-Manual-314631 p4). Associated receiver OKA-610R, \"FCC ID: OSLOKA-610R\" (Test-Report-314629 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD.\" as applicant and manufacturer (Test-Report-314629 p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "HYUNDAI, printed on the fob drawings (User-Manual-314631 p4, and small on p3; in the image only, not in the text layer). No vehicle model named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz. \"TX FREQUENCY 307.9 MHz\" (Test-Report-314629 p4); \"Carrier frequency 307.9MHz\" (User-Manual-314631 p6); oscillator listed as \"LIST OF EACH OSC. OR 308.00 MHz\" (Test-Report-314629 p4). The bandwidth plot is centred on 307.900 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"MODULATION FSK\" (Test-Report-314629 p4); \"Modulation FSK\" (User-Manual-314631 p6). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 116.5 kHz (\"307.9 116.5 769.75\": carrier MHz, bandwidth kHz, limit kHz; Test-Report-314629 p9; plot marker delta 116.5 kHz on p10); 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-314631 p6). Method: \"The plot is taken at 50kHz/division frequency span, 10kHz resolution bandwidth and 5dB/division logarithmic display from an 8568B spectrum analyzer.\" (Test-Report-314629 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured (no deactivation test or plot). Declared: \"TRANSMISSION TIME Not longer than 1 sec\" and \"Remark: This equipment automatically deactivates the transmitter within not more than 1 second of being released.\" (Test-Report-314629 p4). Manual: \"The transmission time is typically 600 milliseconds.\" (User-Manual-314631 p7)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength, peak detector only (Test-Report-314629 p7): \"307.9 50.4 Peak H 14.81 2.05 67.26 75.19 -7.93\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, limit, margin). During the tests \"the button on the EUT was continuously pressed to transmit the signal\" (Test-Report-314629 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\" (User-Manual-314631 p6). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identification code, 16bit security code and function code.\" \"The security code is always changed in case of any of the buttons is pressed.\" (User-Manual-314631 p7). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; no time-domain plot in the filing."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD754144-xxx(4bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 500KHz\", \"Clock frequency generation CR oscillation\", \"Package 20pin SSOP\"; ROM 4096 x 8bit, RAM 128 x 4bit, EEPROM 16 x 8bit (User-Manual-314631 p6).",
+      "RF: \"Frequency generation SAW resonator\" (User-Manual-314631 p6); \"LIST OF EACH OSC. OR 308.00 MHz\" (Test-Report-314629 p4); \"CPU works the Resonator & the Q1 (2SC3356)\" (Operational-Description-314627 p1). Main board \"FO-TX (US/JP)\" (Test-Report-314629 p5).",
+      "Schematic (Schematics-314628 p1, also printed under the operation summary): CPU1 port P31 (pin 17) runs through R3 to trimmer TC1 and varactor VD1, then C5 and L1 (R4 across it) into resonator SAW1 and the base of Q1; port P32 (pin 18) feeds the base of Q1 through R5; the collector of Q1 drives a meander loop with trimmer TC2. R2 and C3 sit on the CPU clock pins CL1 and CL2; U3 (no part number) is on the RESET line.",
+      "Internal photo (p2, reading): a 20-lead IC marked 'omron / I25 / 240E', a metal-lid part marked '30800 / E 27A', board text 'FO-TX(US/JP)' and '2002.3.12'."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp., EMC Div. (test-site registration 92819); \"Test report file number : E033R-059\"; \"Date of Issuing : March 25, 2003\"; \"Date of Incoming : February 21, 2003\" (Test-Report-314629 p1). Field strength and spurious emissions measured March 07, 2003; the bandwidth page is dated \"Date: February 5, 2002\" (p9), a year before the sample arrived, as printed. Exhibits dated 2003-03-31 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2003-03-31",
+     "doc": 314626,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-610T/Internal-Photos/Internal-Photos-314626.pdf",
+     "src": "img/fobs/osloka-610t/1.webp",
+     "thumb": "img/fobs/osloka-610t/1t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-03-31",
+     "doc": 314626,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/OSLOKA-610T/Internal-Photos/Internal-Photos-314626.pdf",
+     "src": "img/fobs/osloka-610t/2.webp",
+     "thumb": "img/fobs/osloka-610t/2t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-03-31",
+     "doc": 314626,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/OSLOKA-610T/Internal-Photos/Internal-Photos-314626.pdf",
+     "src": "img/fobs/osloka-610t/3.webp",
+     "thumb": "img/fobs/osloka-610t/3t.webp",
+     "w": 651
+    }
+   ]
+  },
+  "OSLOKA-620T": {
+   "chips": [
+    "upd789860"
+   ],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Type of Equipment : REMOTE KEYLESS ENTRY SYSTEM\", model OKA-620T (Test-Report-368408 p1); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-368410 p1). \"FUNCTION OF BUTTON Doors Lock, Doors Unlock, Alarm the horn\" (Test-Report-368408 p4); LED, LOCK, UNLOCK and PANIC on the fob drawing (User-Manual-368410 p4). Associated receiver OKA-620R, \"FCC ID: OSLOKA-620R\" (Test-Report-368408 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD.\" as applicant and manufacturer (Test-Report-368408 p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "KIA, the lettering of an oval logo on the fob drawings (User-Manual-368410 p4, and small on p3; in the image only, not in the text layer). No vehicle model named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "313.85 MHz. \"TX FREQUENCY 313.85 MHz\" (Test-Report-368408 p4); \"Carrier frequency 313.85MHz\" (User-Manual-368410 p5); the only oscillator listed is \"LIST OF EACH OSC. OR 9.807813 MHz\" (Test-Report-368408 p4). The bandwidth plot is centred on 313.8600 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"MODULATION FSK\" (Test-Report-368408 p4); \"Modulation FSK\" (User-Manual-368410 p5). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 118.0 kHz (\"313.85 118.0 784.62\": carrier MHz, bandwidth kHz, limit kHz; Test-Report-368408 p9; plot marker delta 118.0 kHz on p10); 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-368410 p5). Method: \"The picture is taken at 50kHz/division frequency span, 10kHz resolution bandwidth and 10dB/division logarithmic display from an 8564E spectrum analyzer.\" (Test-Report-368408 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured (no deactivation test or plot). Declared: \"TRANSMISSION TIME Not longer than 1 sec\" and \"Remark: This equipment automatically deactivates the transmitter within not more than 1 second of being released.\" (Test-Report-368408 p4). Manual: \"The transmission time is typically 600 milliseconds.\" (User-Manual-368410 p6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength, peak detector only (Test-Report-368408 p7): \"313.85 52.70 Peak H 13.84 0.78 67.32 75.55 -8.23\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, limit, margin). During the tests \"the button on the EUT was continuously pressed to transmit the signal\" (Test-Report-368408 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\" (User-Manual-368410 p5). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identification code, 16bit security code and function code.\" \"The security code is always changed in case of any of the buttons is pressed.\" (User-Manual-368410 p6). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; no time-domain plot in the filing."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD789860-xxx(8bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 4.19MHz\", \"Clock frequency generation CRYSTAL Oscillation\", \"Package 20pin SSOP\"; ROM 4kbytes, RAM 128 bytes, EEPROM 32 bytes (User-Manual-368410 p5).",
+      "RF: the manual says \"Frequency generation SAW resonator\" (User-Manual-368410 p5), while the report lists one oscillator, \"LIST OF EACH OSC. OR 9.807813 MHz\", and not the 4.19 MHz CPU clock (Test-Report-368408 p4). Main board \"LD3B (EC/US)\" (Test-Report-368408 p5).",
+      "Internal photo (p2, reading): a 20-lead IC marked 'E9860A / 313K' with a small metal-can part beside it; a 16-lead IC marked '5101 / D2 / 0150'; a larger dark rectangular part; board text '03-04-11' and 'LD3B(EC/US)'. Markings on the metal can and the dark part not legible."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp., EMC Div. (test-site registration 92819); \"Test report file number : E03OR-015\"; \"Date of Issuing : October 10, 2003\"; \"Date of Incoming : September 16, 2003\" (Test-Report-368408 p1); field strength, spurious emissions and bandwidth measured October 02, 2003 (p7 to p9). Exhibits dated 2003-10-26 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2003-10-26",
+     "doc": 368406,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-620T/Internal-Photos/Internal-Photos-368406.pdf",
+     "src": "img/fobs/osloka-620t/1.webp",
+     "thumb": "img/fobs/osloka-620t/1t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-10-26",
+     "doc": 368406,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/OSLOKA-620T/Internal-Photos/Internal-Photos-368406.pdf",
+     "src": "img/fobs/osloka-620t/2.webp",
+     "thumb": "img/fobs/osloka-620t/2t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-10-26",
+     "doc": 368406,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/OSLOKA-620T/Internal-Photos/Internal-Photos-368406.pdf",
+     "src": "img/fobs/osloka-620t/3.webp",
+     "thumb": "img/fobs/osloka-620t/3t.webp",
+     "w": 651
+    }
+   ]
+  },
+  "OSLOKA-630T": {
+   "chips": [
+    "upd789860"
+   ],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Type of Equipment : REMOTE KEYLESS ENTRY SYSTEM\", model OKA-630T (Test-Report-368419 p1); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-368421 p1). \"FUNCTION OF BUTTON Doors Lock, Doors Unlock, Alarm the horn, Truck\" (Test-Report-368419 p4); LED, LOCK, UNLOCK, TRUNK and PANIC on the fob drawing (User-Manual-368421 p4). Associated receiver given as model OKA-630R with \"FCC ID: OSLOKA-620R\", as printed (Test-Report-368419 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"OMRON AUTOMOTIVE ELECTRONICS KOREA CO., LTD.\" as applicant and manufacturer (Test-Report-368419 p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "KIA, the lettering of an oval logo on the fob drawings (User-Manual-368421 p4, and small on p3; in the image only, not in the text layer). No vehicle model named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "313.85 MHz. \"TX FREQUENCY 313.85 MHz\" (Test-Report-368419 p4); \"Carrier frequency 313.85MHz\" (User-Manual-368421 p5); the only oscillator listed is \"LIST OF EACH OSC. OR 9.807813 MHz\" (Test-Report-368419 p4). The bandwidth plot is centred on 313.8485 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"MODULATION FSK\" (Test-Report-368419 p4); \"Modulation FSK\" (User-Manual-368421 p5). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 118.0 kHz in the table (\"313.85 118.0 784.62\": carrier MHz, bandwidth kHz, limit kHz; Test-Report-368419 p9), but the plot on p10 reads MKR delta 124.5 kHz; 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-368421 p5). Method: \"The picture is taken at 50kHz/division frequency span, 10kHz resolution bandwidth and 10dB/division logarithmic display from an 8564E spectrum analyzer.\" (Test-Report-368419 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not measured (no deactivation test or plot). Declared: \"TRANSMISSION TIME Not longer than 1 sec\" and \"Remark: This equipment automatically deactivates the transmitter within not more than 1 second of being released.\" (Test-Report-368419 p4). Manual: \"The transmission time is typically 600 milliseconds.\" (User-Manual-368421 p6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength, peak detector only (Test-Report-368419 p7): \"313.85 52.70 Peak H 13.84 0.78 67.32 75.55 -8.23\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, limit, margin). During the tests \"the button on the EUT was continuously pressed to transmit the signal\" (Test-Report-368419 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 100bps or 500bps\" (User-Manual-368421 p5). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identification code, 16bit security code and function code.\" \"The security code is always changed in case of any of the buttons is pressed.\" (User-Manual-368421 p6). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; no time-domain plot in the filing."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD789860-xxx(8bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 4.19MHz\", \"Clock frequency generation CRYSTAL Oscillation\", \"Package 20pin SSOP\"; ROM 4kbytes, RAM 128 bytes, EEPROM 32 bytes (User-Manual-368421 p5).",
+      "RF: the manual says \"Frequency generation SAW resonator\" (User-Manual-368421 p5), while the report lists one oscillator, \"LIST OF EACH OSC. OR 9.807813 MHz\", and not the 4.19 MHz CPU clock (Test-Report-368419 p4). Main board \"LD4B (EC/US)\" (Test-Report-368419 p5).",
+      "Internal photos (reading): battery side, a 20-lead IC marked 'E9860A / 313K' with a small metal-can part beside it (p3); button side, a 16-lead IC marked '5101 / D2 / 0150' and a dark rectangular part, board text '03.05.14', 'LD4B(EC/US)' and '0321S' (p2). Markings on the metal can and the dark part not legible."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "ONETECH Corp., EMC Div. (test-site registration 92819); \"Test report file number : E03OR-016\"; \"Date of Issuing : October 10, 2003\"; \"Date of Incoming : September 16, 2003\" (Test-Report-368419 p1); field strength and spurious emissions measured September 26, 2003 (p7, p8), bandwidth page dated October 02, 2003 (p9). Exhibits dated 2003-10-26 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2003-10-26",
+     "doc": 368416,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-630T/Internal-Photos/Internal-Photos-368416.pdf",
+     "src": "img/fobs/osloka-630t/1.webp",
+     "thumb": "img/fobs/osloka-630t/1t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-10-26",
+     "doc": 368416,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/OSLOKA-630T/Internal-Photos/Internal-Photos-368416.pdf",
+     "src": "img/fobs/osloka-630t/2.webp",
+     "thumb": "img/fobs/osloka-630t/2t.webp",
+     "w": 651
+    },
+    {
+     "date": "2003-10-26",
+     "doc": 368416,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/OSLOKA-630T/Internal-Photos/Internal-Photos-368416.pdf",
+     "src": "img/fobs/osloka-630t/3.webp",
+     "thumb": "img/fobs/osloka-630t/3t.webp",
+     "w": 651
+    }
+   ]
+  },
+  "OSLOKA-640T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Kind of Product : Remote Keyless Entry System\", model OKA-640T (Test-Report-482957 p1); manual title \"Transmitter, RF Keyless Entry System\" (User-Manual-482959 p1). The report says the transmitter \"controls locking and unlocking the door and opening by wireless remote controller\" (Test-Report-482957 p4); the manual lists LOCK and UNLOCK only and shows an LED (User-Manual-482959 p3, p4); \"Communication method One-way\" (Test-Report-482957 p4)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"Omron Automotive Electronics Korea Co., Ltd.\" as applicant and manufacturer (Test-Report-482957 p1, p2)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named. The manual shows a photo of a plain black two-button fob (User-Manual-482959 p4) and an unlabelled car drawing (p3)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "307.9 MHz. \"Operating Frequency 307.9 MHz\" (Test-Report-482957 p4); \"Carrer frequency 307.90MHz\" (User-Manual-482959 p5). The bandwidth plot is centred on 307.9000 MHz; the zero-span plot is tuned to 307.863 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "FSK. \"Modulation FSK\" (Test-Report-482957 p4; User-Manual-482959 p5); \"An modulation part modulates in FSK the DIGITAL signal received by CPU.\" (Operational-Description-482954 p1). Emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 117.5 kHz (\"307.9 117.5 770\": carrier MHz, bandwidth kHz, limit kHz, taken at the point 20 dB down from the modulated carrier; Test-Report-482957 p9; plot marker delta 117.5 kHz); 99 % = not stated. Manual: \"Bandwidth 120KHz\" (User-Manual-482959 p5)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "0.588 s (\"307.9 0.588 5 Pass\", Test-Report-482957 p10; plot marker 587.50 msec). Manual: \"The transmission time is typically 600 milliseconds.\" (User-Manual-482959 p6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "not stated; no duty-cycle section and no pulse widths. Carrier field strength, peak detector only (Test-Report-482957 p7): \"307.9 48.1 Peak H 15.67 2.00 65.77 75.19 9.42\" (frequency, amplitude, detector, polarisation, antenna factor, cable loss, total, AV limit, margin), with the note \"1.A peak limit is 20dB above the average limit.\"; no duty-cycle correction factor stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Bit transmission rate 1000bps or 500bps\" (User-Manual-482959 p5). Coding not stated; which of the two rates is used, and when, is not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"The synchronous frame has 30 synchronous codes that it will be used for the receiver to wake up.\" \"The data frame consists of 24bit length identificationcode,16bit security code and function code.\" \"The security code is always changed in case of any of the buttons is pressed.\" (User-Manual-482959 p6). Length of one synchronous code and of the function code, repetition period and number of repeats not stated; the zero-span plot shows one unbroken block per press."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "CPU \"uPD754144-xxx(4bit)\", \"Manufacturer : NEC Corporation\", \"Clock frequency 500 KHz\", \"Clock frequency generation CR Osillation\", \"Package 20pin SSOP\"; ROM 4096 x 8bit (4Kbytes), RAM 128 x 4bit, EEPROM 16 x 8bit (User-Manual-482959 p5).",
+      "RF: \"Frequency generation SAW resonator\" (User-Manual-482959 p5; the same words in Test-Report-482957 p4); \"Transmitted frequency is made from SAW Resonator(SAW1).\" and \"It amplifies through Transistor(Q1).\" (Operational-Description-482954 p1). No part numbers for SAW1 or Q1 and no oscillator frequency given.",
+      "Block diagram: 4BIT CPU with EEPROM and a TRANSMISSION RF CIRCUIT block (Block-Diagram-482950 p1).",
+      "Internal photos: chip markings not legible (459x344-pixel images); a square metal-lid part sits at one end of the board."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SGS Testing Korea Co., Ltd. (Gunpo-si, Gyeonggi-do); \"Report File No. : STROR-04-014\", \"Date of Issue : Sep 20, 2004\", \"Date of test : Sep 1, 2004 ~ Sep 20, 2004\" (Test-Report-482957 p1, p2). Both plots are time-stamped SEP 07, 2004. Exhibits dated 2004-10-28 in the FCC listing."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2004-10-28",
+     "doc": 482953,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-640T/Internal-Photos/Internal-Photos-482953.pdf",
+     "src": "img/fobs/osloka-640t/1.webp",
+     "thumb": "img/fobs/osloka-640t/1t.webp",
+     "w": 459
+    },
+    {
+     "date": "2004-10-28",
+     "doc": 482953,
+     "exhibit": "Internal Photos",
+     "h": 344,
+     "page": 1,
+     "source": "https://fccid.io/OSLOKA-640T/Internal-Photos/Internal-Photos-482953.pdf",
+     "src": "img/fobs/osloka-640t/2.webp",
+     "thumb": "img/fobs/osloka-640t/2t.webp",
+     "w": 459
+    }
+   ]
+  },
   "OUC6000066": {
    "chips": [],
    "notes": [
@@ -10164,6 +11538,1089 @@
      "src": "img/fobs/oucj166n/4.webp",
      "thumb": "img/fobs/oucj166n/4t.webp",
      "w": 457
+    }
+   ]
+  },
+  "PINHA-T001": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry System\", model HA-T001, a transmitter for the receiver/BCM HA-B001; \"Transmitter has one button\"; \"Every press the button, door lock and unlock is repeated.\"; functions \"Remote door lock/unlock\" and \"LED turn on (When button is pushed)\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"HYUNDAI AUTONET Co., Ltd\" (applicant); manufacturer \"ALPS ELECTRIC KOREA CO., LTD.\" (test report p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named; the manual says only \"Receiver control car door\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "\"Tx Frequency 433.92 MHz (Tx)\" and \"X-Tal: 433.92 MHz\" (test report p5); bandwidth-plot peak (Marker 1) at 433.94448898 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"Type of Modulation ASK\" (test report p5); \"AM modulation\" (manual p4); emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 50.1 kHz (RBW 10 kHz; plot \"BW 50.10020040 kHz\"); 99 % = not stated"
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "measured dwell time \"433.92 5 0.385\" (s, test report p8); plot p10: one block, Delta 1 384.769539 ms. Operational description: \"The transmission time is about 385 ms\"; \"TRANSMISSION TIME: 380ms±15%\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table; average and peak were read with the receiver's detectors \"without the necessity of additional average correction factor\" (p12). Plot p10 (sweep 100 ms): Delta 1 1.000000 ms, -0.31 dB; Marker 1 87.85 dBµV at 10.000000 ms. At 433.92 MHz: average 72.3, peak 78.1 dB(μV/m) (p13)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"BAUD RATE: 1kbps\"; \"CODING METHOD: MANCHESTER\"; \"TRANSMISSION BIT COUNT: 2 FRAME = 380BIT\" (operational description). No logic 0/1 drawing in this filing."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "drawing under \"2) DATA FRAME\" (operational description p1): HEADER H1-H260, 260 bit, 260 ms; 1FRAME D1-D52, 52 bit, 52 ms; OFF Time, 2 bit, 2 ms; SUB HEADER S1-S14, 14 bit, 14 ms; 2FRAME D1-D52, 52 bit, 52 ms; 380 ms overall. Each frame: USER CODE D1-D8 (8 bit), ID CODE D9-D32 (24 bit), FUNCTION CODE D33-D36 (4 bit), ROLLING CODE D37-D48 (12 bit), PARITY CODE D49-D52 (4 bit). Per press \"the transmitter transmits activation codes just once\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "\"X-Tal: 433.92 MHz\" (test report p5), but manual p3 says \"Modulation item is SAW Resonator\"; block diagram p1: 'CPU IC' driving a transistor with 'SAW-R' at its base and a block 'Oscillation 433.92 MHz' at its emitter, then 'MATCHING' and 'PATTERN ANTENNA'. No chip names. Photos (reading): a 20-pin IC marked '9861 / 080 / 629K' (pictured upside down); a 6-pad metal-lid part marked '4339B / EA672'; module label 'TFWB1G650A / 433MHz A03 / UIZ A'; PCB 'MP11D-11'; battery cover 'BATTERY CR1220'."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SK TECH CO., LTD., Namyangju-Si, Kyunggi-Do, Korea; report \"SKTTRT-061201-026\", \"Date of Issue: December 01, 2006\"; tests November 22 to 27, 2006 (plots dated 27.NOV.2006)."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 604,
+     "page": 1,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/1.webp",
+     "thumb": "img/fobs/pinha-t001/1t.webp",
+     "w": 940
+    },
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 607,
+     "page": 1,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/2.webp",
+     "thumb": "img/fobs/pinha-t001/2t.webp",
+     "w": 960
+    },
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 602,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/3.webp",
+     "thumb": "img/fobs/pinha-t001/3t.webp",
+     "w": 960
+    },
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 719,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/4.webp",
+     "thumb": "img/fobs/pinha-t001/4t.webp",
+     "w": 960
+    },
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 592,
+     "page": 3,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/5.webp",
+     "thumb": "img/fobs/pinha-t001/5t.webp",
+     "w": 960
+    },
+    {
+     "date": "2006-12-12",
+     "doc": 737270,
+     "exhibit": "Internal Photos",
+     "h": 679,
+     "page": 3,
+     "source": "https://fccid.io/PINHA-T001/Internal-Photos/Internal-Photos-737270.pdf",
+     "src": "img/fobs/pinha-t001/6.webp",
+     "thumb": "img/fobs/pinha-t001/6t.webp",
+     "w": 960
+    }
+   ]
+  },
+  "PINHA-T008": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Transmitter for RKE System\", model HA-T008; \"a small remote transmitter that has four buttons intended to transmit control signals to the receiver in vehicles\". Manual: \"Remote door lock/unlock/panic/tail gate unlock\"; operational description: \"Remote door lock/unlock/tail gate unlock\" (no panic)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"HYUNDAI AUTONET Co., Ltd.\" (applicant and manufacturer, test report p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named; the report says only \"receiver in vehicles\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "\"Tx Frequency 315 MHz (Tx)\"; local oscillator \"315 MHz(SAW Resonator)\" (test report p5). Two tones on the bandwidth plots: lower 314.91434118 MHz (Figure 2 marker) or 314.95160321 MHz (Figure 3 marker); upper about 315.028 / 315.027 MHz (reading)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"Type of Modulation BFSK\" (test report p5); \"FM modulation\" (manual p4); emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 147.3 kHz (RBW 10 kHz; table \"315 10 147.3 787.5\"); 99 % = 101.6 kHz (RBW 3 kHz; table \"315 3 101.6 787.5\")"
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "\"The transmission duration was about 398 ms as shown Figure 1.\" (test report p10); Figure 1: Δ Mkr1 397.7 ms, -0.055 dB, one unbroken block (RBW 1 MHz, sweep 700 ms). Report p5: \"deactivated automatically within one second after transmitting the appropriate control code\". Operational description: \"The transmission time is about 398 ms\"; manual p5: \"TRANSMISSION TIME : 380 ms ± 15 %\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table or pulse widths; average and peak were read with the receiver's detectors \"without the necessity of additional average correction factor\" (p12). At 315.00 MHz: average 70.6, peak 73.2 dB(μV/m) (p13)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"BAUD RATE: 1 kbps\"; \"CODING METHOD: MANCHESTER\"; \"TRANSMISSION BIT COUNT: 2 FRAME = 380BIT\" (operational description); manual \"TRANSMISSION BIT COUNT : 380 BIT\". Drawing \"B) DATA FORMAT\" (manual p5): LOGIC 0 drawn low then high, LOGIC 1 drawn high then low."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "drawing under \"2) DATA FRAME\" (operational description p1; the same drawing in manual p5): HEADER H1-H260, 260 bit, 260 ms; 1FRAME D1-D52, 52 bit, 52 ms; OFF Time, 2 bit, 2 ms; SUB HEADER S1-S14, 14 bit, 14 ms; 2FRAME D1-D52, 52 bit, 52 ms; 380 ms overall. Each frame: USER CODE D1-D8 (8 bit), ID CODE D9-D32 (24 bit), FUNCTION CODE D33-D36 (4 bit), ROLLING CODE D37-D48 (12 bit), PARITY CODE D49-D52 (4 bit). Per press \"the transmitter transmits activation codes just once\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "\"315 MHz(SAW Resonator)\" (test report p5); manual p3: \"Modulation item is SAW Resonator\"; block diagram p1: 'CPU IC' driving a transistor with 'SAW-R' at its base and a block labelled '발진' (Korean: oscillation) at its emitter, then 'MATCHING' and 'PATTERN ANTENNA'. No chip names. Internal photo 2 (reading): IC1, a 20-pin package marked '9861 / 085 / 702K'; X1, a 6-pad metal-lid part whose marking begins '315' (rest unclear); PCB 'MP11K-15'."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SK TECH CO., LTD., Namyangju-Si, Kyunggi-Do, Korea; report \"SKTTRT-070312-006\", \"Date of Issue: Mar. 12, 2007\"; tests Feb. 14 to 28, 2007 (plots dated 28 Feb 2007)."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2007-03-23",
+     "doc": 771573,
+     "exhibit": "Internal Photos",
+     "h": 654,
+     "page": 1,
+     "source": "https://fccid.io/PINHA-T008/Internal-Photos/Internal-Photos-771573.pdf",
+     "src": "img/fobs/pinha-t008/1.webp",
+     "thumb": "img/fobs/pinha-t008/1t.webp",
+     "w": 960
+    },
+    {
+     "date": "2007-03-23",
+     "doc": 771573,
+     "exhibit": "Internal Photos",
+     "h": 507,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T008/Internal-Photos/Internal-Photos-771573.pdf",
+     "src": "img/fobs/pinha-t008/2.webp",
+     "thumb": "img/fobs/pinha-t008/2t.webp",
+     "w": 891
+    },
+    {
+     "date": "2007-03-23",
+     "doc": 771573,
+     "exhibit": "Internal Photos",
+     "h": 522,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T008/Internal-Photos/Internal-Photos-771573.pdf",
+     "src": "img/fobs/pinha-t008/3.webp",
+     "thumb": "img/fobs/pinha-t008/3t.webp",
+     "w": 890
+    }
+   ]
+  },
+  "PINHA-T036": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "EUT \"RKE\", model HA-T036; manual exhibit \"Description of Transmitter and BCM\" lists \"Remote door lock/unlock/panic\", \"Operating distance : 30 m over\" and \"Id input(setting mode)\". Internal photos (reading): switches SW1 and SW2 on top, SW3 underneath, an empty SW4 footprint."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"Hyundai Autonet Co., Ltd.\" (applicant, Jincheon-gun, Chungbuk, Korea); no separate manufacturer named."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "\"Tx Frequency 315 MHz (Tx)\" (test report p3); manual \"Operating frequency 315㎒\". 20 dB points at 314.880 MHz (marker) and 315.180 MHz (derived); field-strength table lists 315.02 MHz (average) and 315.03 MHz (peak)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"Type of Modulation FSK\" (test report p3); \"FM modulation\" (manual p2); emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 300 kHz (RBW 100 kHz; table \"315 300 787.5 487.5\"); 99 % = not stated"
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "plot p14: one block, Delta 2 398.4 ms (RBW 1 MHz, sweep 800 ms). Text p13: \"Transmission begins approximately 0.398 seconds after activation and transmission ceases approximately 1.9 seconds after activation.\" (0.398 s matches the plotted block's length, not its start; an 800 ms sweep cannot show 1.9 s.) Manual: \"TRANSMISSION TIME : 380ms\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "table p9 \"100 1.04 20 0.54 60 0.532 53.2\", that is one period 100 ms; long pulse width 1.04 ms, 20 long pulses; short pulse width 0.54 ms, 60 short pulses; duty cycle 0.532, 53.2 %. Plot readouts: short pulse Delta 2 540.000000 µs (p11); long pulse Delta 2 1.040000 ms (p12). Field-strength table p18: \"20*log(M%) = -5.48\" (average = peak plus this)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"BAUD RATE : 1000bps\"; \"CODING METHOD : MANCHESTER\"; \"TRANSMISSION BIT COUNT : 380BIT\" (manual p3). Drawing B) DATA FORMAT: LOGIC 0 drawn low then high, LOGIC 1 drawn high then low (one level change in mid-bit)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "drawing \"A) DATA FRAME\" (manual p3): HEADER H1-H260, 260 bit, 260 ms; 1FRAME D1-D52, 52 bit, 52 ms; OFF Time, 2 bit, 2 ms; SUB HEADER S1-S14, 14 bit, 14 ms; 2FRAME D1-D52, 52 bit, 52 ms; 380 ms overall. Each 52-bit frame: USER CODE D1-D8 (8 bit), ID CODE D9-D32 (24 bit), FUNCTION CODE D33-D36 (4 bit), ROLLING CODE D37-D48 (12 bit), PARITY CODE D49-D52 (4 bit). Two frames per 380-bit transmission; whether they are identical, and any further repeats, not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "none named. Internal photos p2 (reading): IC1, a 20-pin package marked '9861 / 096 / 836E' (photo rotated); X1, a 6-pad metal-lid part marked about '3150B / E8782' (uncertain); PCB 'MP11U-72', '0834' beside a logo."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "HCT Co., Ltd., Icheon, Korea; report \"HCT-RF09-0114\", date of issue January 20, 2009; tests January 12 to 18, 2009 (plots dated 12, 14 and 18 JAN 2009)."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2009-07-20",
+     "doc": 1060191,
+     "exhibit": "Internal photos",
+     "h": 328,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T036/Internal-Photos/Internal-photos-1060191.pdf",
+     "src": "img/fobs/pinha-t036/1.webp",
+     "thumb": "img/fobs/pinha-t036/1t.webp",
+     "w": 563
+    },
+    {
+     "date": "2009-07-20",
+     "doc": 1060191,
+     "exhibit": "Internal photos",
+     "h": 338,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T036/Internal-Photos/Internal-photos-1060191.pdf",
+     "src": "img/fobs/pinha-t036/2.webp",
+     "thumb": "img/fobs/pinha-t036/2t.webp",
+     "w": 584
+    }
+   ]
+  },
+  "PINHA-T038": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "EUT \"RKE\", model HA-T038; manual exhibit \"Description of Transmitter\" lists \"Remote door lock/unlock/panic\" and \"Id input(setting mode)\"; photo caption \"PCB Bottom View(3 BUTTON)\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"Hyundai Autonet Co., Ltd.\" (applicant, Jincheon-gun, Chungbuk, Korea); no separate manufacturer named."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "\"Tx Frequency 315 MHz (Tx)\" (test report p3); manual \"Operating frequency 315㎒\". 20 dB points at 314.800 MHz (marker) and 315.244 MHz (derived); field-strength table lists 315.01 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"Type of Modulation FSK\" (test report p3); \"FM modulation\" (manual p2); emission designator not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 444 kHz (RBW 100 kHz; table \"315 444 787.5 343.5\"); 99 % = not stated"
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "plot p14: one block, Delta 2 376 ms (RBW 100 kHz, sweep 1 s). Text p13: \"Transmission begins approximately 0.376 seconds after activation and transmission ceases approximately 1.9 seconds after activation.\" (0.376 s matches the plotted block's length, not its start; a 1 s sweep cannot show 1.9 s.) Manual: \"TRANSMISSION TIME : 374.4ms±20%\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "table p9 \"100 1.58 10 0.78 40 0.470 47.0\", that is one period 100 ms; long pulse width 1.58 ms, 10 long pulses; short pulse width 0.78 ms, 40 short pulses; duty cycle 0.470, 47.0 %. Plot readouts: short pulse Delta 2 780.000000 µs (p11); long pulse Delta 2 1.580000 ms (p12). Field-strength table p18: \"20*log(M%) = -6.56\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"BAUD RATE : 625bps\"; \"CODING METHOD : MANCHESTER\"; \"TRANSMISSION BIT COUNT : 234BIT\" (manual p3). Drawing B) DATA FORMAT: LOGIC 0 drawn low then high, LOGIC 1 drawn high then low."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "drawing \"A) DATA FRAME(1FRAME)\" (manual p3, a scanned table): HEADER H1-H178, 178 bit, arrow 284.8 ms; USER CODE D1-D8 (8 bit); ID CODE D9-D32 (24 bit); FUNCTION CODE D33-D40 (8 bit); ROLLING CODE D41-D52 (12 bit); PARITY CODE D53-D56 (4 bit); arrow 89.6 ms over D1-D56. One frame drawn per 234-bit transmission; repeats not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "none named. Internal photos p2 (reading): IC1, a 20-pin package marked '9861 / 101 / 844E'; X1, a 6-pad metal-lid part, marking not reliably legible; PCB 'BPAIC-51', '0844' beside a logo."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "HCT Co., Ltd., Icheon, Korea; report \"HCT-RF09-0115\", date of issue January 21, 2009; test January 19, 2009 (plots dated 19.JAN.2009)."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2009-07-20",
+     "doc": 1060206,
+     "exhibit": "Internal photos",
+     "h": 641,
+     "page": 2,
+     "source": "https://fccid.io/PINHA-T038/Internal-Photos/Internal-photos-1060206.pdf",
+     "src": "img/fobs/pinha-t038/1.webp",
+     "thumb": "img/fobs/pinha-t038/1t.webp",
+     "w": 662
+    }
+   ]
+  },
+  "PINHACOEF311T": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Car Alarm RF Remote Control Transmitter\", model HACOEF311T, \"a one-channel wireless transmitter operating at 311MHz\"; receiver \"Rx Model No.: HACOEF311R\". Manual (scan): 'KEYLESS ENTRY SYSTEM DEVICE'; buttons 'UN LOCK' (door unlock), 'TRK' (trunk open) and 'LOCK' (door lock), plus an LED."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "\"HYUNDAI AUTONET CO., LTD.\" (applicant); certificate: \"Manufacturer: Hyundai Autonet Co., Ltd.\" (test report p1)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "'EF CAR MODEL' (manual p4, scan); schematic title 'EF KEYLESS ENTRY(F/L)' (scan). No brand named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "\"Tx Freq. Range: 311MHz\" and \"Oscillator(s): 311MHz\" (test report p5); bandwidth-plot peak (marker 1R) about 311.07 MHz (reading)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "ASK, in the schematic title 'EF KEYLESS ENTRY(F/L) TX(ASK, 311MHz)' (scan); the test report text names no modulation; emission designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 470 kHz (\"The bandwidth at 20 dB is 470 kHz\"; the plots read Δ Mkr1 235 kHz, -20.13 dB from the peak to the upper -20 dB point, RBW 100 kHz); 99 % = not stated. The text names an R&S analyzer and \"Center Frequency: 300 MHz\"; the plots are Agilent screens centred on 311 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "not stated; the filing has no deactivation test and no plot of a whole transmission."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "\"Duty Cycle = 40%\"; \"In a 100 ms period there are:\" \"44 Wide Pulses @ .8 ms\" and \"12 Narrow Pulses @ .4 ms\" (test report p12). Plots: 'WIDE PULSE' Δ Mkr1 800 µs, -1.182 dB; 'NARROW PULSE' Δ Mkr1 400 µs, -1.038 dB. Table p9 at 311.0 MHz: Level -53.0 dBm, AFCL 21.1 dB, FS (PEAK) 5688.53, F/S (AVG) 2275.41 (no unit printed), 67.1 dBµV/m (AVG), margin 8.2 dB."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "not stated. The 100 ms zero-span plot (test plots p2, 401 points), by reading: pulses from 0 to about 27 ms; quiet from about 27 to 42.5 ms (about 15.5 ms); pulses from about 42.5 to 52.6 ms (about 10 ms); quiet from about 52.6 to 55.9 ms (about 3.3 ms); pulses again to the end of the sweep."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "schematic (scan): U1 'HCS300'; Q2, Q3 and Q5 'BFQ67W'; Q1 '2N3906'; Q4, Q6 and Q7 '2N3904'; X1 drawn as a crystal at the base of Q2, no value printed. Report: \"Oscillator(s): 311MHz\". Internal photos (reading): board 'SBE-311T REV:00'; an 8-pin IC whose marking is blurred."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "PCTEST Engineering Laboratory, Inc., Columbia, MD, U.S.A.; \"Test Report S/N: TX.210305116.PIN\"; \"Dates of Tests: March 5-6, 2001\"."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2001-03-28",
+     "doc": 142109,
+     "exhibit": "Internal Photos",
+     "h": 955,
+     "page": 1,
+     "source": "https://fccid.io/PINHACOEF311T/Internal-Photos/Internal-Photos-142109.pdf",
+     "src": "img/fobs/pinhacoef311t/1.webp",
+     "thumb": "img/fobs/pinhacoef311t/1t.webp",
+     "w": 716
+    },
+    {
+     "date": "2001-03-28",
+     "doc": 142109,
+     "exhibit": "Internal Photos",
+     "h": 955,
+     "page": 2,
+     "source": "https://fccid.io/PINHACOEF311T/Internal-Photos/Internal-Photos-142109.pdf",
+     "src": "img/fobs/pinhacoef311t/2.webp",
+     "thumb": "img/fobs/pinhacoef311t/2t.webp",
+     "w": 638
+    }
+   ]
+  },
+  "PLNBONTEC-T016": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry\", model BONTEC-T016 (transmitter); receiver \"ETACS\" (\"Electronic Time & Alarm Control System\"), model BONTEC-E016. Four buttons: lock, unlock, rear glass open (\"B/Glass\", \"Back Glass Open\"; \"Trunk\" on the schematic) and panic; LED."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "BONTEC Co., Ltd., #27-31, Hanchun-Ri, Duck-San-Myun, Jinchun-Gun, Chungbuk, Korea (applicant in the test report; the manual's cover also names BONTEC Co., Ltd.). Manufacturer not stated separately."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "315MHz (stated). Field-strength table: fundamental at 314.993 MHz. Bandwidth plot: Mkr1 314.9975 MHz. Transmitter local oscillator 9.8437 MHz (receiver 10.17813 MHz)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"AM\" (test report p5; manual p5 \"AM modulation\"); operational description: \"ASK\", by on/off of the transmitter IC's internal power amplifier; designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 49.97 kHz (RBW 10 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "776.2 ms worst case, \"Lock\" button (plot Δ Mkr1 776.2 ms). Test report: deactivated \"within one second after pressing any button\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table and no pulse widths. Correction factor given only as the formula \"20log (worst case on time/100 msec)\"; \"the average and peak values were measured directly without the necessity of additional average correction factor\". Table 1 at 314.993 MHz: 63.1 dBuV/m average (limit 75.6), 70.6 dBuV/m peak (limit 95.6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "bit period \"1200usec\" (manual's code-word drawing, p6); no bit rate stated as a number. Coding shown only by the drawing: LOGIC '0' high for the first two thirds of the bit period, LOGIC '1' high for the first third, low for the rest. Operational description: a \"code hopping encoder\" combining \"a hopping code generated by a nonlinear encryption algorithm, a serial number, and status bits\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "manual drawing (p6): a \"180msec\" run of pulses, then Preamble TP, Header TH, Encrypted Portion THOP, Fixed Portion TFIX, Guard Time TG; word format Reserved 16, Padding 2, Button Code 4, Serial Number 28, Data Word 16 + Sync Counter 16. Repetition period and number of repeats not stated; the duration plot shows five gaps about 107 ms apart inside the 776.2 ms block (reading)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "Encoder U3: schematic label \"HCS370I\" (the PDF text layer also holds \"HCS1370\" at the same spot; only \"HCS370I\" shows in the render). SW1 Lock, Unlock, Trunk, Panic on pins 1-4 (RC0-RC3); pin 12 (RB1) to the transmitter IC's pin 9 through R2 \"0\"; pin 10 (RB2) to its pin 6; pin 13 (RB0/MCLR) to LED D2 through R1 470.",
+      "Transmitter IC \"TH7107\", labelled U1 on the schematic (the operational description calls it U2; the schematic's U2 is the loop antenna). Crystal Y1 \"X1 9.8437M\" with C9 68p on pin 5; loop filter between pins 1 and 16; pins 13 and 12 to the antenna through C3 6P and C4 39p.",
+      "Internal photos (reading): \"TH 7107 / .2 / 0052\"; encoder package \"HCS370I\" with a logo (further lines not legible); PCB \"A5\", \"94V-0\"; rear \"LOC.:NA,EU\", \"REV.:V005A\"; Maxell coin cell.",
+      "Receiver (ETACS) schematic: RF part U1 \"TDA5211\", Y1 \"10.17813MHZ\", Q1 \"2SC3356\", FL1 \"B3551\"; main part \"TLE4269\", \"74HC166\", \"ULN2003ADR\", \"KTC4373\", resonator \"CST8.00MTW-TF01\" (text layer, spaces removed); its microcontroller carries no part number."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SK TECH CO., LTD. (Namyangju-Si, Kyunggi-Do, Korea; NVLAP 200220-0), report SKTTRT-030602-001, issued June 02, 2003; tested May 29 ~ May 31, 2003. The receiver \"was verified on Test report No. SKTFCE-030602-070\" (not in this filing's exhibits)."
+     ],
+     "quoted": true
+    }
+   ],
+   "photos": [
+    {
+     "date": "2003-06-06",
+     "doc": 330949,
+     "exhibit": "internal photos",
+     "h": 840,
+     "page": 1,
+     "source": "https://fccid.io/PLNBONTEC-T016/Internal-Photos/internal-photos-330949.pdf",
+     "src": "img/fobs/plnbontec-t016/1.webp",
+     "thumb": "img/fobs/plnbontec-t016/1t.webp",
+     "w": 728
+    },
+    {
+     "date": "2003-06-06",
+     "doc": 330949,
+     "exhibit": "internal photos",
+     "h": 868,
+     "page": 2,
+     "source": "https://fccid.io/PLNBONTEC-T016/Internal-Photos/internal-photos-330949.pdf",
+     "src": "img/fobs/plnbontec-t016/2.webp",
+     "thumb": "img/fobs/plnbontec-t016/2t.webp",
+     "w": 728
+    }
+   ]
+  },
+  "PLNHM-T002": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry (Transmitter)\", model HM-T002, \"Three buttons\" (lock, unlock, panic); receiver \"ETACS\", model HM-E002 (\"Receiver(ETACS)–Ancillary Equipment\"). The user manual instead describes \"Remote Keyless Entry (HM-T003)\": \"Transmitter has one button\", \"Button marking are LOCK, UNLOCK\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "BONTEC Co., Ltd., # 27-31, Hanchun-Ri, Ducksan-Myun, Jinchun-Gun, Chung-Buk, Korea (applicant in the test report). Manufacturer not stated. The user manual's cover names \"HYUNDAI MOBIS Co., Ltd.\" (#80-9, MABOOK-RI, GUSEONG-EUP, YONGIN-SHI, GYUNGGI, 449-910, KOREA)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named (HYUNDAI MOBIS appears only as the test lab and on the manual's cover)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "315MHz (stated; \"SAW Resonator 315 MHz\"). Field-strength table: fundamental 314.629 MHz; harmonics 630.260 and 947.690 MHz. Bandwidth plot: marker 1 at 315.026000000 MHz. Receiver SAW resonator 65.14 MHz."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"AM\" (test report p5); manual: \"Modulation item is SAW Resonator\"; designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 160.2 kHz (RBW 10 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "\"less than 1sec\" with the \"Lock\" button; no plot. Manual (HM-T003): \"TRANSMISSION TIME : 377.4msec\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table and no pulse widths; correction factor given only as the formula \"20log (worst case on time/100 msec)\", values \"measured directly\". Table 1 at 314.629 MHz: 60.0 dBuV/m in the first block, which has no heading (limit 75.6), and 70.0 dBuV/m under \"Emissions PEAK DATA\" (limit 95.6); 630.260 and 947.690 MHz: \"25dB Below the Limit\", peak 36.0 and 40.0 dBuV/m."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "manual p5: \"BAUD RATE : 625bps\", \"CODING METHOD : MANCHESTER\". DATA FORMAT drawing: LOGIC \"0\" low, then a step up to high; LOGIC \"1\" high, then a step down to low; no times on the drawing."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"1 FRAME = 234BIT\". DATA FRAME table: H1~H178 HEADER 178bit; D1~D8 User Code 8bit; D9~D32 ID Code 24bit; D33~D40 Function Code 8bit; D41~D52 Rolling Code 12bit; D53~D56 Parity Code 4bit (178 + 8 + 24 + 8 + 12 + 4 = 234). Repetition period and number of repeats not stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "HM-T002 schematic: IC1 \"HCS1370\" (pins RC0-RC6, RB0/MCLR to RB4/VIN, Vdd, Vss); SW1 LOCK, SW2 UNLOCK, SW3 PANIC to pins 1-3 (RC0-RC2) through 102J resistors; pin 12 (RB1) \"TX DATA OUTPUT\" through R2 473J to the base of Q2 \"2SC4226\", with the SAW X1 \"SARCC315M00BXL3RO5\" on the same node; pin 9 (RB3/STEP) \"RF ENABLE OUTPUT\" (the drawn line ends without reaching a part); Q1 \"DTA114YUA\" driving LED D1 \"SML-311UT\"; battery \"CR2032\".",
+      "Manual's HM-T003 schematic (p8): IC1 \"HCS1370\", SW1 LOCK only, battery \"CR1220\", Q2 \"2SC4226\", R2 273J, the same SAW part number (reading).",
+      "Block diagram: \"CPU IC\", \"SAW-R\", a Korean label (발진) at the transistor's emitter, \"MATCHING\", \"PATTERN ANTENNA\".",
+      "Internal photo (reading): PCB \"BP99D-31\", \"0410\"; IC1 marking not legible; SW1 and SW2 on the front, SW3 on the back.",
+      "Receiver HM-E002 RF part (reading): IC101 \"TA3127?\" (last digit not legible), X101 \"SMD-49 65.14MHz\", TR101 \"2SC5006-T1\", TR103 \"2SC2412\", FL101 \"SAFC315MA71T\", CF101 \"SFECS10M7FA00\"."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "HYUNDAI MOBIS Co., Ltd. (Yongin-Shi, Gyunggi-Do, Korea; FCC registration 899163), report HM-NARPT-0412-01, issued Dec 06, 2004; tested Dec 01 ~ Dec 04, 2004."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": [
+    {
+     "date": "2005-01-03",
+     "doc": 502951,
+     "exhibit": "INTERNAL PHOTOS",
+     "h": 375,
+     "page": 1,
+     "source": "https://fccid.io/PLNHM-T002/Internal-Photos/INTERNAL-PHOTOS-502951.pdf",
+     "src": "img/fobs/plnhm-t002/1.webp",
+     "thumb": "img/fobs/plnhm-t002/1t.webp",
+     "w": 507
+    },
+    {
+     "date": "2005-01-03",
+     "doc": 502951,
+     "exhibit": "INTERNAL PHOTOS",
+     "h": 365,
+     "page": 1,
+     "source": "https://fccid.io/PLNHM-T002/Internal-Photos/INTERNAL-PHOTOS-502951.pdf",
+     "src": "img/fobs/plnhm-t002/2.webp",
+     "thumb": "img/fobs/plnhm-t002/2t.webp",
+     "w": 507
+    }
+   ]
+  },
+  "PLNHM-T011": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry System (Transmitter & Receiver)\", model HM-T011, IC: 5648A-HMT011; four buttons \"LOCK, UNLOCK, TAIL GATE UNLOCK/GLASS OPEN, PANIC\"; LED; \"Id input(setting mode)\". The receiver's report \"should be separately issued\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "BONTEC CO., LTD., 27-31, Hanchun-ri, Ducksan-myun Jinchun-gun, Chungbuk, 365-843 Korea (applicant and manufacturer, test report). The user manual's cover names \"MOBIS Co., Ltd.\" (#80-9, MABOOK-RI, GUSEONG-EUP, YONGIN-SHI, GYUNGGI, 449-910, KOREA)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "315MHz (stated); \"315 MHz Resonator\" (test report); block diagram \"SAW Resonator (315.04 MHz)\". Field-strength table: fundamental 314.99 MHz. Bandwidth plot: peaks at 314.9768 MHz (marker) and about 315.051 MHz (reading)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (test report p5); manual: \"FM modulation\", \"Modulation item is SAW Resonator\"; designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 79.9 kHz (RBW 1 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "\"about 375 ms\" (plot 1Δ 375 ms); operational description: codes sent \"just once\", \"about 375 msec\"; manual: \"377.4msec\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table and no pulse widths; correction factor given only as the formula \"20log (worst case on time/100 msec)\", values \"measured directly\". Table 1 at 314.99 MHz: 74.0 dB(μV/m) average (limit 75.6, margin 1.6), 76.7 dB(μV/m) peak (limit 95.6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Baud Rate: 625 bps\", \"Coding Method: MANCHESTER\" (operational description; manual \"625bps\"). DATA FORMAT drawing (manual p5): LOGIC \"0\" low, then a step up to high; LOGIC \"1\" high, then a step down to low; no times on the drawing, no tone named for either level."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"1 FRAME = 234 bits\": H1–H178 HEADER 178 bit; D1–D8 User Code 8 bit; D9–D32 ID Code 24 bit; D33–D40 Function Code 8 bit; D41–D52 Rolling Code 12 bit; D53–D56 Parity Code 4 bit. Codes sent \"just once\" per press; the duration plot shows one unbroken block. No repetition period stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "the text names only a \"Microcontroller\" and a \"SAW Resonator (315.04 MHz)\" (block diagram) / \"315 MHz Resonator\" (test report). Internal photos (reading): IC1, 20 pins, \"E9861A / 507K\"; SAW can \"3150B / E 533\"; PCB \"BPA0L-41\", \"0522\"; SW1, SW2, SW4 on the front, SW3 on the back; test points TP1-TP9."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SK TECH CO., LTD. (NVLAP 200220-0), report SKTTRT-051031-029, issued October 31, 2005; tested October 29, 2005."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": [
+    {
+     "date": "2005-11-08",
+     "doc": 600344,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/PLNHM-T011/Internal-Photos/Internal-Photos-600344.pdf",
+     "src": "img/fobs/plnhm-t011/1.webp",
+     "thumb": "img/fobs/plnhm-t011/1t.webp",
+     "w": 721
+    },
+    {
+     "date": "2005-11-08",
+     "doc": 600344,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/PLNHM-T011/Internal-Photos/Internal-Photos-600344.pdf",
+     "src": "img/fobs/plnhm-t011/2.webp",
+     "thumb": "img/fobs/plnhm-t011/2t.webp",
+     "w": 721
+    },
+    {
+     "date": "2005-11-08",
+     "doc": 600344,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/PLNHM-T011/Internal-Photos/Internal-Photos-600344.pdf",
+     "src": "img/fobs/plnhm-t011/3.webp",
+     "thumb": "img/fobs/plnhm-t011/3t.webp",
+     "w": 721
+    }
+   ]
+  },
+  "PLNHM-T012": {
+   "chips": [],
+   "notes": [
+    {
+     "label": "Product",
+     "lines": [
+      "\"Remote Keyless Entry System (Transmitter & Receiver)\", model HM-T012; three buttons \"LOCK, UNLOCK, TAIL GATE UNLOCK/GLASS OPEN\"; LED; \"Id input(setting mode)\". The receiver's report \"should be separately issued\". No IC number on the report."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Applicant",
+     "lines": [
+      "BONTEC CO., LTD., 27-31, Hanchun-ri, Ducksan-myun Jinchun-gun, Chungbuk, 365-843 Korea (applicant and manufacturer, test report). The user manual's cover names \"MOBIS Co., Ltd.\" (#80-9, MABOOK-RI, GUSEONG-EUP, YONGIN-SHI, GYUNGGI, 449-910, KOREA)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Cars named in the filing",
+     "lines": [
+      "none named."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frequency",
+     "lines": [
+      "315MHz (stated); \"315 MHz Resonator\" (test report); block diagram \"SAW Resonator (315.04 MHz)\". Field-strength table: fundamental 314.98 MHz. Bandwidth plot: peaks at 314.9710 MHz (marker) and about 315.047 MHz (reading)."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Modulation",
+     "lines": [
+      "\"FSK\" (test report p5); manual: \"FM modulation\", \"Modulation item is SAW Resonator\"; designator not stated."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Bandwidth",
+     "lines": [
+      "20 dB = 81 kHz (RBW 1 kHz; plot 2Δ 81.0 kHz); 99 % = not stated"
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Transmit time per press",
+     "lines": [
+      "\"about 372 ms\" (plot 1Δ 372 ms); operational description: codes sent \"just once\", \"about 375 msec\"; manual: \"377.4msec\"."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Pulse train",
+     "lines": [
+      "no duty-cycle table and no pulse widths; correction factor given only as the formula \"20log (worst case on time/100 msec)\", values \"measured directly\". Table 1 at 314.98 MHz: 74.2 dB(μV/m) average (limit 75.6, margin 1.4), 77.6 dB(μV/m) peak (limit 95.6)."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Bit rate and coding",
+     "lines": [
+      "\"Baud Rate: 625 bps\", \"Coding Method: MANCHESTER\" (operational description; manual \"625bps\"). DATA FORMAT drawing (manual p5): LOGIC \"0\" low, then a step up to high; LOGIC \"1\" high, then a step down to low; no times on the drawing, no tone named for either level."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Frame and repeats",
+     "lines": [
+      "\"1 FRAME = 234 bits\": H1–H178 HEADER 178 bit; D1–D8 User Code 8 bit; D9–D32 ID Code 24 bit; D33–D40 Function Code 8 bit; D41–D52 Rolling Code 12 bit; D53–D56 Parity Code 4 bit. Codes sent \"just once\" per press; the duration plot shows one unbroken block. No repetition period stated."
+     ],
+     "quoted": true
+    },
+    {
+     "label": "Parts named",
+     "lines": [
+      "the text names only a \"Microcontroller\" and a \"SAW Resonator (315.04 MHz)\" (block diagram) / \"315 MHz Resonator\" (test report). Internal photos (reading): IC1, 20 pins, \"E9861A / 507K\"; SAW can \"3150B / E 533\"; PCB \"BPA0L-41\", \"0522\"; SW1, SW2, SW4 fitted on the front; the SW3 footprint on the back is empty."
+     ],
+     "quoted": false
+    },
+    {
+     "label": "Test report",
+     "lines": [
+      "SK TECH CO., LTD. (NVLAP 200220-0), report SKTTRT-051031-030, issued October 31, 2005; tested October 29, 2005."
+     ],
+     "quoted": false
+    }
+   ],
+   "photos": [
+    {
+     "date": "2005-11-08",
+     "doc": 600315,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 1,
+     "source": "https://fccid.io/PLNHM-T012/Internal-Photos/Internal-Photos-600315.pdf",
+     "src": "img/fobs/plnhm-t012/1.webp",
+     "thumb": "img/fobs/plnhm-t012/1t.webp",
+     "w": 720
+    },
+    {
+     "date": "2005-11-08",
+     "doc": 600315,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 2,
+     "source": "https://fccid.io/PLNHM-T012/Internal-Photos/Internal-Photos-600315.pdf",
+     "src": "img/fobs/plnhm-t012/2.webp",
+     "thumb": "img/fobs/plnhm-t012/2t.webp",
+     "w": 720
+    },
+    {
+     "date": "2005-11-08",
+     "doc": 600315,
+     "exhibit": "Internal Photos",
+     "h": 960,
+     "page": 3,
+     "source": "https://fccid.io/PLNHM-T012/Internal-Photos/Internal-Photos-600315.pdf",
+     "src": "img/fobs/plnhm-t012/3.webp",
+     "thumb": "img/fobs/plnhm-t012/3t.webp",
+     "w": 721
     }
    ]
   },

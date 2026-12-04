@@ -317,6 +317,16 @@
    "title": "Honda remotes (Honda Lock HLIK6)"
   },
   {
+   "evidence": "signal",
+   "kat": "",
+   "key": "hk-omron-oka",
+   "note": "no KAT decoder has this frame; OKA-310T files 320 synchronous bits and adds an 8-bit CRC",
+   "protocols": [],
+   "signal": "307.9 or 313.85 MHz FSK, 100-1000 bps; 30 synchronous codes, 24-bit ID, 16-bit code that changes at every press, function code",
+   "status": "filed",
+   "title": "Hyundai / Kia remotes (Omron Korea OKA, 1999-2004)"
+  },
+  {
    "evidence": "recording",
    "kat": "GM RFA (118 µs Manchester, 84 bits, AM)",
    "key": "gm-omron-066",
@@ -363,6 +373,40 @@
    "signal": "313.85 MHz FSK, cycle 497 µs, 0.30 s",
    "status": "likely",
    "title": "Mitsubishi remote (Omron G8D-620M-A)"
+  },
+  {
+   "evidence": "signal",
+   "kat": "Kia V2 (500 µs Manchester, 53 bits)",
+   "key": "hk-autonet-kia-v2",
+   "note": "the filings give the Mobis RKE-3F04 frame field for field; no named recording",
+   "protocols": [
+    "Kia V2"
+   ],
+   "signal": "315 MHz FSK, or 433.92 MHz ASK (HA-T001); 1 kbps Manchester, 260-bit header + two 52-bit frames",
+   "status": "likely",
+   "title": "Hyundai / Kia remotes (Hyundai Autonet HA-T001, HA-T008, HA-T036, 2006-2009)"
+  },
+  {
+   "evidence": "signal",
+   "kat": "",
+   "key": "hk-kia-v1-fsk",
+   "note": "Kia V1's frame, sent FSK; KAT's Kia V1 decoder takes AM only",
+   "protocols": [],
+   "signal": "315 MHz FSK, 625 bps Manchester, 178-bit header + one 56-bit frame",
+   "status": "filed",
+   "title": "Hyundai / Kia remotes sending Kia V1's frame FSK (Bontec HM-T011, HM-T012; Hyundai Autonet HA-T038; 2005-2009)"
+  },
+  {
+   "evidence": "signal",
+   "kat": "Kia V1 (800 µs Manchester, 57 bits, AM)",
+   "key": "hk-bontec-kia-v1",
+   "note": "the frame is Kia V1's field for field; the timing figures come from the manual filed with it, written for HM-T003",
+   "protocols": [
+    "Kia V1"
+   ],
+   "signal": "315 MHz AM, 625 bps Manchester, 178-bit header + one 56-bit frame",
+   "status": "likely",
+   "title": "Hyundai remote, on-off keyed (Bontec HM-T002, 2005)"
   },
   {
    "evidence": "signal",
@@ -2261,6 +2305,198 @@
    "years": "2004-2018"
   },
   {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "2000-01-05",
+   "id": "OSLOKA-100T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "RF Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2004-01-16",
+   "id": "OSLOKA-110T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "3 Button Keyless Entry Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "1999-12-28",
+   "id": "OSLOKA-220T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "RF Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "2002-03-07",
+   "id": "OSLOKA-221T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "2004-10-28",
+   "id": "OSLOKA-230T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2004-03-30",
+   "id": "OSLOKA-310T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "RF Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2004-10-28",
+   "id": "OSLOKA-320T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "1999-12-28",
+   "id": "OSLOKA-510T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "RF Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "2003-03-31",
+   "id": "OSLOKA-610T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2003-10-26",
+   "id": "OSLOKA-620T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Control Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2003-10-26",
+   "id": "OSLOKA-630T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Control Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-omron-oka",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
+   "granted": "2004-10-28",
+   "id": "OSLOKA-640T",
+   "maker": "Omron Automotive Electronics Korea Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
    "evidence": "recording",
    "family": "gm-omron-066",
    "filing_read": true,
@@ -2511,6 +2747,166 @@
   },
   {
    "evidence": "signal",
+   "family": "hk-autonet-kia-v2",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
+   "granted": "2006-12-12",
+   "id": "PINHA-T001",
+   "maker": "Hyundai MOBIS Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [
+    "Kia V2"
+   ],
+   "status": "likely",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-autonet-kia-v2",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2007-03-23",
+   "id": "PINHA-T008",
+   "maker": "Hyundai MOBIS Co., Ltd.",
+   "makes": [
+    "Hyundai",
+    "Kia"
+   ],
+   "model_years": 26,
+   "models": "Hyundai Elantra, Hyundai Regular, Kia Forte, Kia Regular",
+   "product": "Transmitter for RKE System",
+   "protocols": [
+    "Kia V2"
+   ],
+   "status": "likely",
+   "years": "2008-2016"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-autonet-kia-v2",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2009-01-21",
+   "id": "PINHA-T036",
+   "maker": "Hyundai MOBIS Co., Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 16,
+   "models": "Kia RIO, Kia Sorento",
+   "product": "RKE (remote control)",
+   "protocols": [
+    "Kia V2"
+   ],
+   "status": "likely",
+   "years": "2006-2013"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-kia-v1-fsk",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2009-01-21",
+   "id": "PINHA-T038",
+   "maker": "Hyundai MOBIS Co., Ltd.",
+   "makes": [
+    "Hyundai",
+    "Kia"
+   ],
+   "model_years": 14,
+   "models": "Hyundai Accent, Hyundai Santa Fe, Kia RIO",
+   "product": "RKE (Remote control)",
+   "protocols": [],
+   "status": "filed",
+   "years": "2006-2012"
+  },
+  {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "311 MHz",
+   "granted": "2001-03-28",
+   "id": "PINHACOEF311T",
+   "maker": "Hyundai MOBIS Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Automotive Security Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2003-06-06",
+   "id": "PLNBONTEC-T016",
+   "maker": "Bontec Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-bontec-kia-v1",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2005-01-03",
+   "id": "PLNHM-T002",
+   "maker": "Bontec Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Part 15 Security/ Remote Control Transmitter",
+   "protocols": [
+    "Kia V1"
+   ],
+   "status": "likely",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-kia-v1-fsk",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2005-11-08",
+   "id": "PLNHM-T011",
+   "maker": "Bontec Co., Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 12,
+   "models": "Kia Regular, Kia Rondo, Kia Sorento",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": "2007-2010"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-kia-v1-fsk",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2005-11-08",
+   "id": "PLNHM-T012",
+   "maker": "Bontec Co., Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry System",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
    "family": "fca-marelli",
    "filing_read": true,
    "frequency": "433.92 MHz",
@@ -2530,8 +2926,43 @@
    "years": "2012-2021"
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "filed: 315 or 433.92 MHz FSK, one 0.44 to 0.46 s block",
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "433 MHz",
+   "granted": "2013-04-02",
+   "id": "SY5DHCFNA433",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Hyundai"
+   ],
+   "model_years": 1,
+   "models": "Hyundai Azera",
+   "product": "Smart Card Key",
+   "protocols": [],
+   "status": "filed",
+   "years": "2019-2019"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "433 MHz",
+   "granted": "2013-04-02",
+   "id": "SY5DHFNA433",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Genesis"
+   ],
+   "model_years": 2,
+   "models": "Genesis 4-DOOR",
+   "product": "Smart Key Fob",
+   "protocols": [],
+   "status": "filed",
+   "years": "2015-2016"
+  },
+  {
+   "evidence": "signal",
    "family": "hk-santafe",
    "filing_read": false,
    "frequency": "315 MHz, 433 MHz",
@@ -2546,12 +2977,11 @@
    "models": "Genesis G80, Hyundai Santa Fe",
    "product": "Smart Key Fob",
    "protocols": [],
-   "status": "unread",
+   "status": "filed",
    "years": "2013-2020"
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "filed: 315 or 433.92 MHz FSK, one 0.44 to 0.46 s block",
+   "evidence": "signal",
    "family": "hk-santafe",
    "filing_read": false,
    "frequency": "433 MHz",
@@ -2565,12 +2995,11 @@
    "models": "Hyundai Azera, Hyundai Equus, Hyundai Santa Fe, Hyundai XL",
    "product": "Smart Key Fob",
    "protocols": [],
-   "status": "unread",
+   "status": "filed",
    "years": "2013-2019"
   },
   {
-   "evidence": "assumed",
-   "expect": "filed: 315 or 433.92 MHz FSK, one 0.44 to 0.46 s block",
+   "evidence": "signal",
    "family": "hk-santafe",
    "filing_read": true,
    "frequency": "315 MHz",
@@ -2639,8 +3068,75 @@
    "years": ""
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "filed: 315 or 433.92 MHz FSK, one 0.44 to 0.46 s block",
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "",
+   "granted": "2013-12-10",
+   "id": "SY5KHCFGE00",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Smart Card Key",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "",
+   "granted": "2015-07-30",
+   "id": "SY5KHCFNA00",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Smart Card Key",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "315 MHz, 433 MHz",
+   "granted": "2012-02-16",
+   "id": "SY5KHFNA04",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 2,
+   "models": "Kia Cadenza",
+   "product": "Smart Key Fob",
+   "protocols": [],
+   "status": "filed",
+   "years": "2014-2015"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "433 MHz",
+   "granted": "2013-04-02",
+   "id": "SY5KHFNA433",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 6,
+   "models": "Kia Cadenza, Kia K900",
+   "product": "Smart Key Fob",
+   "protocols": [],
+   "status": "filed",
+   "years": "2014-2017"
+  },
+  {
+   "evidence": "signal",
    "family": "hk-santafe",
    "filing_read": true,
    "frequency": "433.92 MHz",
@@ -2654,7 +3150,7 @@
    "models": "Hyundai Elantra, Hyundai Hatchback, Hyundai Santa Fe",
    "product": "Smart Key Fob",
    "protocols": [],
-   "status": "unread",
+   "status": "filed",
    "years": "2013-2017"
   },
   {
@@ -2876,6 +3372,42 @@
    "protocols": [],
    "status": "blind",
    "years": "2018-2023"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "315 MHz",
+   "granted": "2012-06-01",
+   "id": "SY5XMFNA04",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 10,
+   "models": "Kia Optima, Kia RIO, Kia Sorento",
+   "product": "Smart Key Fob",
+   "protocols": [],
+   "status": "filed",
+   "years": "2014-2017"
+  },
+  {
+   "evidence": "signal",
+   "family": "hk-santafe",
+   "filing_read": false,
+   "frequency": "433 MHz",
+   "granted": "2013-01-22",
+   "id": "SY5XMFNA433",
+   "maker": "AUMOVIO Korea Ltd.",
+   "makes": [
+    "Kia"
+   ],
+   "model_years": 6,
+   "models": "Kia Optima, Kia Sorento, Kia Sportage",
+   "product": "Smart Key Fob",
+   "protocols": [],
+   "status": "filed",
+   "years": "2014-2018"
   },
   {
    "evidence": "assumed",

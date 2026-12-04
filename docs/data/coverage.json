@@ -93,12 +93,12 @@
   },
   {
    "all_remotes_read": 1,
-   "filing_only": 32,
-   "likely_read": 12,
+   "filing_only": 53,
+   "likely_read": 36,
    "make": "Kia",
    "maybe_read": 0,
    "model_years": 158,
-   "nothing": 83,
+   "nothing": 38,
    "recorded_no_data": 28,
    "recorded_unread": 0,
    "signal_known": 0,
@@ -119,14 +119,14 @@
   },
   {
    "all_remotes_read": 0,
-   "filing_only": 29,
-   "likely_read": 6,
+   "filing_only": 66,
+   "likely_read": 24,
    "make": "Hyundai",
    "maybe_read": 0,
    "model_years": 153,
-   "nothing": 90,
+   "nothing": 63,
    "recorded_no_data": 0,
-   "recorded_unread": 28,
+   "recorded_unread": 0,
    "signal_known": 0,
    "some_remote_read": 0
   },
@@ -496,14 +496,14 @@
   },
   {
    "all_remotes_read": 0,
-   "filing_only": 0,
+   "filing_only": 6,
    "likely_read": 0,
    "make": "Genesis",
    "maybe_read": 0,
    "model_years": 6,
-   "nothing": 2,
+   "nothing": 0,
    "recorded_no_data": 0,
-   "recorded_unread": 4,
+   "recorded_unread": 0,
    "signal_known": 0,
    "some_remote_read": 0
   },
@@ -535,9 +535,9 @@
   }
  ],
  "catalogue": {
-  "fcc_ids_known": 1303,
+  "fcc_ids_known": 1305,
   "fcc_ids_with_cars": 285,
-  "filings_read": 90,
+  "filings_read": 111,
   "model_years": 4037
  },
  "gaps": [
@@ -546,7 +546,7 @@
    "filing_read": false,
    "frequency": "315 MHz",
    "id": "CWTWB1U345",
-   "keying": "",
+   "keying": "unknown",
    "maker": "ALPS ALPINE CO., LTD.",
    "makes": [
     "Ford",
@@ -1139,7 +1139,7 @@
    "years": "1998-2012"
   },
   {
-   "expect": "filed: 315 or 433.92 MHz FSK, one 0.44..0.46 s block",
+   "expect": "",
    "filing_read": true,
    "frequency": "315 MHz",
    "id": "SY5HMFNA04",
@@ -1499,13 +1499,13 @@
  ],
  "totals": {
   "all_remotes_read": 302,
-  "filing_only": 324,
-  "likely_read": 307,
+  "filing_only": 388,
+  "likely_read": 349,
   "maybe_read": 0,
   "model_years": 4037,
-  "nothing": 2523,
+  "nothing": 2449,
   "recorded_no_data": 260,
-  "recorded_unread": 168,
+  "recorded_unread": 136,
   "signal_known": 0,
   "some_remote_read": 455
  }

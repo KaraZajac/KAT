@@ -208,6 +208,16 @@ for (const g of TAX.groups) {
   g.fcc = FCC.ids.filter((i) => i.makes.some((m) => g.catalogue.includes(m)));
   g.href = `make-${g.slug}.html`;
 }
+// The firmware images and the ECU tuning files of a make group, by their make labels ("Hyundai / Kia", "Citroen",
+// "Volkswagen Group"): a label belongs to the groups that have one of its names as a token, accents and case aside.
+const foldName = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const LABEL_GROUP = { GM: 'gm', 'Volkswagen Group': 'vag', 'PSA Group': 'psa' };
+const groupsOfLabel = (label) => TAX.groups.filter((g) => g.slug === LABEL_GROUP[label]
+  || label.split(' / ').some((t) => g.tokens.some((k) => foldName(k) === foldName(t))));
+for (const g of TAX.groups) {
+  g.firmware = FW.entries.filter((e) => groupsOfLabel(e.make).includes(g));
+  g.ecuMakes = ECU_FILES.makes.filter((m) => groupsOfLabel(m.make).includes(g));
+}
 const groupsOfPage = (page) => TAX.groups.filter((g) => g.pages.includes(page));
 const groupOfFolder = (folder) => TAX.groups.find((g) => g.folders.includes(folder)) ?? TAX.captures_only.find((g) => g.folders.includes(folder));
 
@@ -401,7 +411,12 @@ const inlineMd = new Marked({
 const inline = (s) => inlineMd.parseInline(String(s));
 
 const chipByKey = new Map(CHIPS.chips.map((c) => [c.key, c]));
-const capsWith = (prefixes = []) => CAPS.captures.filter((c) => prefixes.some((p) => c.path.startsWith(p)));
+/** The recordings whose path in KAT-Recordings starts with one of `prefixes` (data/remotes.json). A prefix that finds
+ *  nothing is an error: a file moved in the library would otherwise leave its remote's page quietly without it. */
+const capsWith = (prefixes = [], who = '') => {
+  for (const p of prefixes) if (!CAPS.captures.some((c) => c.path.startsWith(p))) throw new Error(`remotes.json: ${who}: no recording's path starts with ${p}`);
+  return CAPS.captures.filter((c) => prefixes.some((p) => c.path.startsWith(p)));
+};
 const ownPhoto = (p) => ({ ...p, cap: inline(p.caption), by: p.source ? `<a href="${esc(p.source)}" rel="noopener">${esc(p.credit ?? 'Source')}</a>` : esc(p.credit ?? '') });
 const filedPhoto = (id) => (p) => ({
   ...p, cap: `${esc(p.exhibit)}${p.date ? `, ${esc(p.date.slice(0, 4))}` : ''}`,
@@ -420,7 +435,9 @@ for (const i of FCC.ids) {
     entries: [...new Set([...i.protocols, ...(x.protocols ?? [])])].map((n) => byName.get(n)).filter(Boolean),
     photos: [...(x.photos ?? []).map(ownPhoto), ...r.photos.map(filedPhoto(i.id))],
     notes: r.notes, chips: [...(x.chips ?? []), ...named], facts: [], cars: null,
-    captures: capsWith(x.recordings), note: x.note ?? null, summary: null,
+    captures: capsWith(x.recordings, i.id), note: x.note ?? null, summary: null,
+    // Recordings of cars the catalogues list this remote for (the coverage map's ties): maybe of another remote.
+    carCaptures: CAPS.captures.filter((c) => (i.recordings ?? []).includes(c.path) && !(x.recordings ?? []).some((p) => c.path.startsWith(p))),
   });
 }
 for (const o of ROWN.remotes) {
@@ -430,10 +447,14 @@ for (const o of ROWN.remotes) {
     groups: TAX.groups.filter((g) => g.slug === o.group),
     entries: o.protocols.map((n) => byName.get(n)).filter(Boolean),
     photos: o.photos.map(ownPhoto), notes: [], chips: o.chips ?? [], facts: o.facts ?? [], cars: o.cars ?? null,
-    captures: capsWith(o.recordings), note: null, summary: o.summary ?? null,
+    captures: capsWith(o.recordings, o.slug), note: null, summary: o.summary ?? null,
   });
 }
 for (const r of remotes) for (const c of r.chips) if (!chipByKey.has(c.chip)) throw new Error(`${r.slug}: chip ${c.chip} is not in data/chips.json`);
+// What remotes.json adds to a filing shows only on that filing's page: an FCC ID the site has no page for would lose it.
+for (const id of Object.keys(ROWN.fcc_extra)) if (!RFCC_IDS.has(id)) throw new Error(`remotes.json: fcc_extra ${id} is not in data/fcc.json`);
+// A firmware entry links the remote pages it belongs to; one that names no page would lose its link without a word.
+for (const e of FW.entries) for (const s of e.remotes ?? []) if (!remotes.some((r) => r.slug === `remote-${s}`)) throw new Error(`firmware.json: ${e.slug}: there is no page remote-${s}`);
 const remotesOfPage = (page) => remotes.filter((r) => r.entries.some((e) => e.page === page));
 const remotesOfChip = (key) => remotes.filter((r) => r.chips.some((c) => c.chip === key));
 /** Remotes with pictures first, then those KAT reads, then by ID. */
@@ -549,7 +570,7 @@ ${row('Family', fam ? `<a href="fcc.html#fam-${fam.key}">${esc(fam.title)}</a>` 
 ${row('Protocol', r.entries.length ? r.entries.map((e) => pageLink(e)).join(', ') : i ? '<span class="dim">none tied yet</span>' : '')}
 ${row('Status', i ? `${status(i.status, i)} ${i.status === 'read' || i.status === 'likely' ? evidence(i.evidence) : ''}` : '')}
 ${row('Chips', r.chips.map((c) => `<a href="chip-${c.chip}.html">${inline(chipByKey.get(c.chip).name)}</a>`).join(', '))}
-${row('Recordings', r.captures.length ? `<a href="#recordings">${plural(r.captures.length, 'file')}</a>` : '')}
+${row('Recordings', [r.captures.length ? `<a href="#recordings">${plural(r.captures.length, 'file')}</a>` : '', r.carCaptures?.length ? `<a href="#car-recordings">${plural(r.carCaptures.length, 'of its cars', 'of its cars')}</a>` : ''].filter(Boolean).join(', '))}
 ${row('Firmware', fwr.length ? `<a href="#firmware">${plural(fwr.reduce((n, e) => n + e.files.length, 0), 'image')}</a>` : '')}
 ${r.facts.map(([k, v]) => row(esc(k), inline(v))).join('\n')}
 </dl>
@@ -586,6 +607,9 @@ ${r.chips.map((c) => `<li><a href="chip-${c.chip}.html">${inline(chipByKey.get(c
   const recs = r.captures.length ? `${h2('recordings', 'Recordings')}
 <p>${plural(r.captures.length, 'recording')} of this remote in the <a href="captures.html">library</a>.</p>
 ${captureTable(r.captures.slice().sort((a, b) => a.path.localeCompare(b.path)), { folder: true })}` : '';
+  const carRecs = r.carCaptures?.length ? `${h2('car-recordings', 'Recordings of its cars')}
+<p>${plural(r.carCaptures.length, 'recording')} in the <a href="captures.html">library</a> of cars the parts catalogues list this remote for. A car often has more than one remote over its years and markets, so a recording here may be of another one; the status above says how sure the tie is.</p>
+${captureTable(r.carCaptures.slice().sort(byCar), { folder: true })}` : '';
   const firmware = fwr.length ? `${h2('firmware', 'Firmware')}
 <p>Memory images of this kind of key. ${fwr.every((e) => e.source === 'transpondery') ? "They are factory renewal templates of the same part family, not this key's own memory, so they hold no keys, IDs or counters." : 'Each was sanitized before publication.'} <a href="firmware.html">Firmware</a> lists every image KAT publishes.</p>
 ${fwTable(fwr)}` : '';
@@ -598,7 +622,7 @@ ${fwTable(fwr)}` : '';
     description: clip(i ? `${i.id}: ${titleCase(i.product) || 'car remote'} by ${r.maker}${i.models ? `, for the ${i.models}` : ''}. Pictures of the board, what the FCC filing says and the KAT protocol that reads it.` : unentity((r.summary ?? '').replace(/[`*\[\]]|\([^)]*\.md[^)]*\)/g, ''))),
     trail: [['./', 'KAT'], ['remotes.html', 'Remotes'], ...(g ? [[g.href, g.short]] : [])],
     side: tocList(toc) + sideList(g ? `${g.short} remotes` : '', near.map((x) => [`${x.slug}.html`, x.short]), `${r.slug}.html`),
-    lead: box, body: `${lead}\n${pictures}\n${filing}\n${cars}\n${proto}\n${frames}\n${chips}\n${firmware}\n${recs}\n`,
+    lead: box, body: `${lead}\n${pictures}\n${filing}\n${cars}\n${proto}\n${frames}\n${chips}\n${firmware}\n${recs}\n${carRecs}\n`,
     foot: `      <div class="doc-foot"><a href="remotes.html">← All remotes</a><span>${i ? `The filing: <a href="https://fccid.io/${encodeURIComponent(i.id)}" rel="noopener">fccid.io/${esc(i.id)}</a>, a mirror of the FCC's database.` : r.fccId && r.photos.length ? `The pictures are the internal photos of its FCC filing, <a href="https://fccid.io/${encodeURIComponent(r.fccId)}" rel="noopener">fccid.io/${esc(r.fccId)}</a>, a public record.`
     : r.photos.length ? 'The pictures were sent in by the remote’s owner.' : 'No pictures of this key yet.'}</span></div>`,
   }, parts);
@@ -1169,7 +1193,7 @@ ${protocolTable(list)}
     file: 'makes.html', title: 'Makes', wide: true,
     description: 'Remote-control protocols, recordings and FCC IDs by car make, and the brands of gate, garage and home remotes.',
     trail: [['./', 'KAT']], side: indexSide('makes.html'),
-    body: `<p class="lead">Car makers buy their remotes from suppliers, so one make sends several unrelated signals over the years and one signal turns up on several makes. Each page here collects what belongs to a make: the protocols, the recordings in the library, and the FCC IDs of its remotes.</p>
+    body: `<p class="lead">Car makers buy their remotes from suppliers, so one make sends several unrelated signals over the years and one signal turns up on several makes. Each page here collects what belongs to a make: the protocols, the recordings in the library, the FCC IDs of its remotes, and its fob and module firmware and ECU tuning files.</p>
 <div class="make-grid">
 ${cards}
 </div>
@@ -1194,6 +1218,8 @@ ${gateRows}
 <div><dt>Protocols</dt><dd>${g.entries.length}${g.entries.some((p) => p.encoder) ? ` <span class="dim">(${g.entries.filter((p) => p.encoder).length} with an encoder)</span>` : ''}</dd></div>
 <div><dt>Recordings</dt><dd>${g.captures.length ? `${g.captures.length} <span class="dim">(${read} read)</span>` : '<span class="dim">none</span>'}</dd></div>
 <div><dt>FCC IDs</dt><dd>${g.fcc.length || '<span class="dim">none tied yet</span>'}</dd></div>
+${g.firmware.length ? `<div><dt>Firmware</dt><dd><a href="#firmware">${g.firmware.length}</a></dd></div>` : ''}
+${g.ecuMakes.length ? `<div><dt>ECU files</dt><dd><a href="#ecu-files">${g.ecuMakes.reduce((n, m) => n + m.items.reduce((k, it) => k + it.files.length, 0), 0)}</a></dd></div>` : ''}
 ${cov ? `<div><dt title="Model-years of this make in North American parts catalogues whose remote KAT reads">Catalogue</dt><dd>${pct(cov.read)} read${cov.likely ? `, ${pct(cov.likely)} likely` : ''} <span class="dim">of ${cov.model_years} model-years</span></dd></div>` : ''}
 ${g.folders.length ? `<div><dt>Folders</dt><dd>${g.folders.map((f) => `<a class="path" href="${rec('tree', f)}"><code>${esc(f)}</code></a>`).join(' ')}</dd></div>` : ''}
 </dl>
@@ -1211,6 +1237,12 @@ ${remoteGrid(remotes.filter((r) => !r.unit && r.groups.includes(g) && r.photos.l
 ${g.fcc.length ? `${h2('fcc-ids', 'FCC IDs')}
 <p>FCC IDs that parts catalogues list for this make's cars, the family of remotes each belongs to, and whether KAT reads it. How the ties were made is on the <a href="fcc.html">FCC ID page</a>.</p>
 ${fccTable(g.fcc.slice().sort((a, b) => b.model_years - a.model_years))}` : ''}
+${g.firmware.length ? `${h2('firmware', 'Firmware')}
+<p>${plural(g.firmware.length, 'image')} of this make's key fobs and car modules in the <a href="firmware.html">firmware library</a>: a file's name downloads it; how the images were prepared is on that page.</p>
+${fwTable(g.firmware.slice().sort((a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'module' ? -1 : 1)), { source: true })}` : ''}
+${g.ecuMakes.length ? `${h2('ecu-files', 'ECU tuning files')}
+<p>Engine-ECU reads and maps of this make in the <a href="ecu_files.html">ECU tuning-file library</a>:</p>
+<ul>${g.ecuMakes.map((m) => `<li><a href="ecu-files-${m.slug}.html">${esc(m.make)}</a>: ${plural(m.items.length, 'car or ECU', 'cars and ECUs')}, ${plural(m.items.reduce((n, it) => n + it.files.length, 0), 'file')}</li>`).join('\n')}</ul>` : ''}
 ${cov ? `${h2('coverage', 'Coverage')}
 <p>North American parts catalogues list ${plural(cov.model_years, 'model-year')} of ${esc(g.short)} cars with a remote that has an FCC ID. By the best-known remote of each:</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Read</th><th>Likely read</th><th>Recorded, no data</th><th>Recorded, not read</th><th>Filing read only</th><th>Nothing yet</th></tr></thead>

@@ -128,7 +128,7 @@ frame of a press and nothing after it: not the second copy, and none of a held b
 decoder (`mazda_v1.rs`) reads the same 71 bits without a preamble, behind a structural gate of its own (the sync
 at either polarity, button `0x06 / 0x0A / 0x0E / 0x26`, frame bit 70 set, a marker rule). KAT runs both: a frame
 Mazda V1's reader accepts with one of this protocol's buttons is reported **as Mazda V2**, with the fields above,
-and can be sent again like any other. On the 300-press recording `more/MazdaV1F4_OEM2_300lck.sub` that is 616
+and can be sent again like any other. On the 300-press recording `more/mazdav1f4_oem2_300lck.sub` that is 616
 frames instead of 293.
 
 Not covered: the second copy of a frame with button `0x04 / 0x08 / 0x10` (Mazda V1's gate rejects those buttons;
@@ -140,8 +140,8 @@ Captures (`IMPORTS/mazda/` and `IMPORTS/mazda/more/`, added 2026-11): 28 recordi
 433.92 MHz), single presses, 300-press sessions and held buttons. KAT lists 5730 frames on them: 4417 as Mazda V2
 (3126 of them only through the frames-without-a-preamble rule above) and 1313 as Mazda V1 (button `0x26`). The
 C this decoder is ported from (doctor-firmware's build, the same as Flipper-ARF's) lists 1291; FoxFW's C lists
-5679, all as its Mazda V1. Two recordings differ from FoxFW: `more/Mazda_F4.sub` (buttons `0x04 / 0x08 / 0x10`,
-which FoxFW's gate rejects: 46 frames, as in the C) and `more/MazdaF4V1_OEM_20ulk_long.sub` (64 against 59).
+5679, all as its Mazda V1. Two recordings differ from FoxFW: `more/mazda_f4.sub` (buttons `0x04 / 0x08 / 0x10`,
+which FoxFW's gate rejects: 46 frames, as in the C) and `more/mazdaf4v1_oem_20ulk_long.sub` (64 against 59).
 The older `IMPORTS/Mazda` RX-8 (433.889 MHz) and CX-50 (314.98 MHz) captures contain no usable burst at any
 timing: the longest run of in-window pulses is ≤12.
 

@@ -93,7 +93,7 @@ send 10, doctor-firmware 3; a key file's `Repeat: 10` gives ProtoPirate's count,
 [Copies per press](transmit.md#copies-per-press)).
 
 One deviation from the C upload: a final on-air 0 bit is finished with its HIGH half, as real fobs do
-(`2008_Focus_Lock.sub` bursts end `... -504 +257 -51810`). The C stops after the LOW half, which merges
+(`2008_focus_lock.sub` bursts end `... -504 +257 -51810`). The C stops after the LOW half, which merges
 into the inter-burst gap, so its bursts lose their last bit whenever the CRC's last on-air bit is 0.
 
 **Key files** ([flipper_key_files.md](flipper_key_files.md)): ProtoPirate's lines — `Protocol: Ford V0`,

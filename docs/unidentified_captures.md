@@ -17,16 +17,16 @@ these). If a decoder ever starts claiming one, rightly or as a false match, they
 
 How the files were sorted: a file holds data when it has runs of pulses whose widths fall into a few classes, as
 the bits of a frame do. In a sample of 20 recordings KAT reads, the longest such run was 109 to 1,864 pulses; in
-the 77 files that hold no data it is 56 at most, the length noise reaches by chance. Where there is no data, the
+the 80 files that hold no data it is 56 at most, the length noise reaches by chance. Where there is no data, the
 bursts of a remote still show as stretches of carrier: their lengths and spacing were measured and compared with
-the remote's filing. Of the 553 recordings in the library, KAT reads
-461.
+the remote's filing. Of the 598 recordings in the library, KAT reads
+496.
 
 | What the files hold | Files | Section |
 |---|---|---|
-| The remote's signal, from which no frame has been read yet | 8 | [A signal, no frame yet](#a-signal-no-frame-yet) |
-| No data: only the carrier, or noise | 77 | [Recordings that hold no data](#recordings-that-hold-no-data) |
-| Nothing: an empty file, or a key file holding zeros | 7 | [Files with nothing in them](#files-with-nothing-in-them), [Key files](#key-files) |
+| The remote's signal, from which no frame has been read yet | 16 | [A signal, no frame yet](#a-signal-no-frame-yet) |
+| No data: only the carrier, or noise | 80 | [Recordings that hold no data](#recordings-that-hold-no-data) |
+| Nothing: an empty file, or a key file with no real key in it | 6 | [Files with nothing in them](#files-with-nothing-in-them), [Key files](#key-files) |
 | Read since this page was last written (four files) | – | [Read now](#read-now) |
 
 ## A signal, no frame yet
@@ -152,6 +152,49 @@ receiver's centre only for those few milliseconds: the key sends off frequency, 
   reads every press, as the specialist expected: 4 in lock and 5 in unlock, one key, each frame's check good.
   So the key sends about 30 kHz above 433.92 MHz, more than the preset's deviation, as the reading above
   supposed. These first two files stay unread.
+
+### Peugeot 208 2016, Silca HU83R21 key
+
+`psa/more/2016_peugeot_208_silca_hu83r21_1.sub` and `_2.sub`, and `2016_peugeot_208_k2.sub`, `_k3.sub` and
+`_ka1.sub` (the tester's names for three more presses' recordings), 433.92 MHz, made with doctor-firmware's 2-FSK
+preset "FM20K"; and `psa/iq/2016_peugeot_208_silca_hu83r21.zip`, an RTL-SDR IQ capture of 51 s at 2 MS/s centred
+on 433.92 MHz. Sent in by a tester: an aftermarket Silca HU83R21 three-button flip key, FSK, for a 2016 Peugeot
+208. doctor-firmware read a press of this key live (a [PSA](psa.md) frame of the TEA kind), and KAT read that
+firmware's re-sending of it; neither reads the files here.
+
+- **The .sub files.** They hold the signal: runs of 321 to 380 regular pulses on a unit of about 110 µs (pulses of
+  110 and 221 µs), inside FSK noise of 30 to 100 µs. KAT's PSA decoder takes them for PSA frames, with the
+  80 bits and the constant opening of a PSA frame, but none decrypts, where the press doctor-firmware read live
+  does. doctor-firmware's own decoder, compiled from its source and fed the same pulses, gives the same frames.
+- **The IQ capture.** It is clean: KAT's FM demodulator finds 18 presses at 433.9265 MHz, deviation about 20 kHz,
+  60 dB above the noise, Manchester at about 110 µs a half bit; 17 of them give whole 82-bit frames, the same
+  20 bits first in every frame and the rest changing. The PSA decoder completes 80-bit frames from them, but
+  not one decrypts with PSA's key search (the first or the second key table, 2^24 keys each), and KAT reports
+  a PSA frame of this kind only when it decrypts. Not the tester's live press either: none of these frames
+  decrypts under that press's serial.
+- **Open.** Either a PSA variant KAT's key search does not cover, or a frame that differs from PSA's 80 bits in
+  a way the decoder does not see. A recording of the key that doctor-firmware read, with its serial, would show
+  which.
+
+### Mazda ute (model and year not known)
+
+`mazda/more/mazda_ute_am_1.sub`, `mazda_ute_ook_1.sub` and `mazda_ute.sub` (AM650) and `mazda_ute_fsk_dev476.sub`
+(FM476), 433.92 MHz, sent in by a tester as a Mazda "ute" (a pick-up). Mazda's BT-50 of about 2011–2020 was
+built on Ford's Ranger and the one from 2020 on Isuzu's D-Max, so its remote may be Ford's or Isuzu's; which
+year this one is, is not known.
+
+- **What the files hold.** `mazda_ute_am_1.sub` holds the signal: a frame of about 120 ms, sent 17 times a
+  press, a preamble and then data that looks like Manchester at about 65 µs a half bit, with heavy jitter
+  (pulses of 140 to 200 µs, gaps of 60 to 104 µs). The 17 copies drift against each other, so they cannot be
+  averaged. `mazda_ute_ook_1.sub` holds a little of the same; `mazda_ute.sub` only carrier;
+  `mazda_ute_fsk_dev476.sub` falls apart into some 590 bursts of noise, so these files do not settle whether the
+  key is on-off keyed or FSK.
+- **Record with.** An SDR (IQ), which settles the modulation; and the car's model and year, which say whether to
+  look at Ford's decoders or Isuzu's.
+- **Decoder.** None yet.
+
+`misc/more/fox_ute_404_fm.sub` (433.92 MHz, FM476), from the same tester, is noise through FM476 but for unbroken
+stretches of 120.0 ms and 21.3 ms, the same as in `mazda_ute.sub`: perhaps the same remote, or one of its kind.
 
 ## Read now
 
@@ -596,12 +639,12 @@ damaged.
 
 ### 2016–2023 Toyota and Lexus
 
-`toyota/2018_toyota_tacoma_l2_ul2_p2.sub`, `19_lexus_is_sk_l_u_t_p.sub`, `19_toyota_camry_hv_ul2_l2_t2_p2.sub`
-(312.10 MHz); `2017 Lexus NX200t_312.sub`, `23_toyota_tacoma_l2_u2_p2.sub` (312.00 MHz); `2017 Lexus NX200t_314.sub`,
-`21_lexus_is300_lluulluut.sub`, `23_toyota_rav4_l2_ul2_t2_p2.sub` (314.35 MHz); `21_toyota_tacoma_l_u.sub`
-(315.00 MHz); all AM650; `19_toyota_camry_l2_u2_t2_p2.sub` (312.00 MHz, AM270). `Toyota_Lexus NX200t_2017_312.sub`
+`toyota/2018_toyota_tacoma_l2_ul2_p2.sub`, `2019_lexus_is_sk_l_u_t_p.sub`, `2019_toyota_camry_hv_ul2_l2_t2_p2.sub`
+(312.10 MHz); `2017_lexus_nx200t_312.sub`, `2023_toyota_tacoma_l2_u2_p2.sub` (312.00 MHz); `2017_lexus_nx200t_314.sub`,
+`2021_lexus_is300_lluulluut.sub`, `2023_toyota_rav4_l2_ul2_t2_p2.sub` (314.35 MHz); `2021_toyota_tacoma_l_u.sub`
+(315.00 MHz); all AM650; `2019_toyota_camry_l2_u2_t2_p2.sub` (312.00 MHz, AM270). `2017_toyota_lexus_nx200t_312.sub`
 and `_314.sub` repeat the two NX200t recordings.
-`more/Tundra19_lock.sub`, `Tundra19_unlock2.sub` (312.10 MHz) and `Tundra19_lock2.sub`, `Tundra19_unlock.sub`
+`more/tundra19_lock.sub`, `tundra19_unlock2.sub` (312.10 MHz) and `tundra19_lock2.sub`, `tundra19_unlock.sub`
 (314.35 MHz) were made with FM238.
 
 - **Key.** Catalogue only: which key each car has is not known.
@@ -649,11 +692,20 @@ and `_314.sub` repeat the two NX200t recordings.
   deviation).
 - **Decoder.** None yet.
 
+### Volvo (model and year not known)
+
+`volvo/more/volvo_u.sub` and `volvo/more/volvo_lu.sub` (433.657 MHz, AM650), sent in by a tester.
+
+- **Recording.** Each file is three unbroken carriers of 199.4 ms and nothing else (16 and 10 level changes in
+  4.3 s and 2.8 s). Carrier only, so the key is most probably FSK (not documented).
+- **Record with.** An SDR, or `FM476` at 433.92 MHz (untested); and the car's model and year.
+- **Decoder.** None known. KAT's [Volvo S40](volvo_s40.md) decoder reads the on-off keyed remote of a 1999 S40.
+
 ### Files with nothing in them
 
 - `fiat/fiat_type_0_n2.sub`: 176 bytes, all zero. The recording was lost (a failed copy or card write).
 - `kia-hyundai/kia0_orig.sub`: three header lines and no samples; no frequency or preset.
-- `honda/2024_honda_crv_l2_u2_rs_t_p.sub` and `honda/2024_honda_crv_l2_u2_rs_t_p.sub` (the same file twice): a header
+- `honda/2024_honda_crv_l2_u2_rs_t_p.sub` (a copy under another name was dropped when the library was reorganised): a header
   (433.22 MHz, AM650) and no samples. 433.22 MHz is also 440 kHz below the key's nearer channel. Record as in the
   Honda section.
 
@@ -683,12 +735,15 @@ Neither the Fiat file nor the Kia file says which car it is from.
 | Mercedes S 430 1999 | 1 | not on-off keyed: carrier only | SDR; `FM476`, "FM12K" (untested) | none known |
 | Nissan Rogue 2018, Versa 2021 | 3 | carrier only through AM650 | `FM476` (untested); SDR | none yet |
 | Nissan Frontier | 4 | carrier only through AM650 | `FM476` (untested); SDR | none yet |
-| Nissan Skyline | 4 | carrier only through AM650 | SDR at 314.9; `FM476` (untested) | none yet |
+| Nissan Skyline | 2 | carrier only through AM650 | SDR at 314.9; `FM476` (untested) | none yet |
 | Renault Megane Scenic 2005 | 3 | wrong frequency (433.075 MHz) | SDR; `AM650` and `FM476` at 433.92 | not known |
 | Subaru Outback 2020 | 1 | FSK through AM650 | "FM29F" or "F4" (untested); SDR | none yet |
 | Toyota and Lexus, nine cars | 16 | FSK through AM; Tacoma 2021 off frequency; Tundra `FM238` pinned | SDR for both channels; "F4", "Honda1" or "FM29F" per channel (untested) | perhaps Lexus UX (not known) |
 | Volkswagen Atlas 2024 | 1 | FSK through AM650; one channel in range | SDR; "F4" per channel (untested) | none yet |
-| Fiat "type 0 N2", Kia0_orig, two CR-V 2024 files | 4 | no samples | (Fiat and Kia: car not known) | – |
+| Mazda ute (two of its four files) | 2 | carrier only (AM650), noise (FM476) | SDR | none yet |
+| Volvo (model not known) | 2 | carrier only through AM650 at 433.657 MHz | SDR | none yet |
+| "fox ute" (device not known) | 1 | noise through FM476 | SDR | none known |
+| Fiat "type 0 N2", Kia0_orig, a CR-V 2024 file | 3 | no samples | (Fiat and Kia: car not known) | – |
 
 ## Key files
 

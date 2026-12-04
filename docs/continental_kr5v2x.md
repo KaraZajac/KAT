@@ -141,11 +141,11 @@ the app offers Replay of the recorded pulses.
 
 - **Flipper recordings** (`IMPORTS/honda/` and `honda/more/`, 15 files, 433.92 MHz, FM476 or a custom 2-FSK
   preset): 473 frames, every one with a valid checksum; FoxFW's C (`Continental RKE`) lists 459. The counts are
-  equal in 11 files; KAT lists more in four (`Honda_civic_fm476.sub` 12 / 9, `Honda_v6_kd_10_10_10.sub` 45 / 38,
-  `HondaV2H4_OEM2_300ulk.sub` 51 / 49, `HondaV2_PandoraTS_cell2_300btn3.sub` 39 / 37). Five IDs: `442F9A85`
-  (the OEM fob), `58046885` and `B6204B82` (the two cells of the Pandora remote; `HondaCivic2008.sub` has the
-  first, the KeyDIY clone sends the second), `664E6485` (`Honda_civic_fm476.sub`) and `30010883`
-  (`HondaV2_3lck.sub`).
+  equal in 11 files; KAT lists more in four (`honda_civic_fm476.sub` 12 / 9, `honda_v6_kd_10_10_10.sub` 45 / 38,
+  `hondav2h4_oem2_300ulk.sub` 51 / 49, `hondav2_pandorats_cell2_300btn3.sub` 39 / 37). Five IDs: `442F9A85`
+  (the OEM fob), `58046885` and `B6204B82` (the two cells of the Pandora remote; `2008_hondacivic.sub` has the
+  first, the KeyDIY clone sends the second), `664E6485` (`honda_civic_fm476.sub`) and `30010883`
+  (`hondav2_3lck.sub`).
 
 - **Recordings** (`rtl_433_tests/tests/continental/72147-SNA-A01`, 7 files at 1024 kS/s): all decode through KAT's
   IQ pipeline with rtl_433's fields (ID, encrypted, sequence, button) — 22 frames in KAT, 21 in rtl_433: in

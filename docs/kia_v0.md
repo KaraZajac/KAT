@@ -85,7 +85,7 @@ The references are ProtoPirate's `kia_v0.c` and its copies. In order of weight:
 - **Honda frames that pass the Kia CRC.** The decoder reads 61 bits for every type; one Honda frame in 256 also
   passes the Kia CRC, and the C then waits for a Kia gap that never comes and loses the frame. KAT keeps it
   until the next HIGH: a Kia gap makes it Kia V0, anything else Honda V0. Five such frames are in the
-  recordings (`HondaV0_BD661FCA_300lck.sub` 1, `_300ulk.sub` 2, `HondaV0_FA94E9CA_300trk.sub` 2).
+  recordings (`hondav0_bd661fca_300lck.sub` 1, `_300ulk.sub` 2, `hondav0_fa94e9ca_300trk.sub` 2).
 - **One press per send.** The C's TX loop sends its upload three times, a long preamble each time. KAT sends the
   press the remote sends, once: Kia's closing HIGH is 1.5 ms (the C: 1.0), Mitsubishi's second preamble 80 pairs
   (the C's 80 plus the short pair of the frame's cleared bit 60 make 81).
@@ -176,8 +176,8 @@ the sync bit the decoder leaves in bit 60 of a Kia frame: same fields, same fram
 
 - **Kia:** which models and markets send it (every recording is 433.92 MHz, no FCC ID found), and what buttons
   1–4 are: the names are the C's.
-- **Suzuki:** whether any Suzuki fob sends it. The one recording is a KEYDIY-made remote (`Suzuki_v0_kd.sub`; its
-  id `1530242` shares `153024` with the KEYDIY Honda remote in `Honda_V0_kd_10_10_10.sub`).
+- **Suzuki:** whether any Suzuki fob sends it. The one recording is a KEYDIY-made remote (`suzuki_v0_kd.sub`; its
+  id `1530242` shares `153024` with the KEYDIY Honda remote in `honda_v0_kd_10_10_10.sub`).
 - **Mitsubishi:** which of 3, 4 and 6 is Lock or Unlock.
 - **Honda:** what the extra byte after some remotes' Lock means; whether the `5` is fixed or the low nibble of a
   28-bit id; a short panic press alone (never recorded); the rule of the TS clones' wrong checks. Whether a car
@@ -192,7 +192,7 @@ the sync bit the decoder leaves in bit 60 of a Kia frame: same fields, same fram
 - **Honda:** `honda/more/`: an OEM 2005 Civic remote (id `816BB0`, 81 frames), the 300-press sets of seven remotes,
   a KEYDIY-made and an Xhorse-made remote: 1,360 frames from 9 remotes, every one with the right CRC. Three files
   of aftermarket "TS" clones: 30 of 92 frames pass (the clones are wrong; at the counter the OEM Civic sends `0B`,
-  a clone sends `00`). `Honda_v0_RAW_oh_no_sus.sub` has the references' Honda upload on air (a 40-pair preamble,
+  a clone sends `00`). `honda_v0_raw_oh_no_sus.sub` has the references' Honda upload on air (a 40-pair preamble,
   a 1000 µs end) and frames with other values where the `5` stands, which no remote sends: a Flipper's
   transmission, it seems, not a remote's.
 - **Cut short:** 17 recordings in `honda/more/` are exactly 300 KiB and stop mid-line (the ten `HondaV0_*_300*` and

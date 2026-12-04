@@ -605,18 +605,18 @@ What the runs turned up, each reproduced in simulation (`src/radio/sim.rs`) befo
 - A Flipper replaying an FSK RAW file holds its carrier for the whole file (25–37 s): at the 3 s
   cut the floor was re-baselined to the carrier and the rest was noise (Kia V3, V4 and V5, Suzuki:
   1–2 → all of their 15–20 frames).
-- Frames back to back with no gap (`KIA V1 N1 RAW.sub`, a held fob sending a new code every
+- Frames back to back with no gap (`kiav1_5cl_5op.sub`, a held fob sending a new code every
   ~380 ms) lost the frame across the 3 s cut.
 - A Chrysler V0 preamble (a 17 ms carrier, then 320 µs pulses 3.7 ms apart) was erased by pass 2:
-  3 of the 10 frames of `Chrysler PT Cruiser 2006 close.sub` never decoded.
+  3 of the 10 frames of `2006_chrysler_pt_cruiser_close.sub` never decoded.
 
 Still missed (11 of 250):
 
 - FAAC SLH (3 frames): the Flipper's TX timing, below.
-- The last frame of `KIA V1 N1 RAW.sub`: its final low runs into silence, which the Kia V1 decoder,
+- The last frame of `kiav1_5cl_5op.sub`: its final low runs into silence, which the Kia V1 decoder,
   like ProtoPirate's, doesn't read as a bit (a real fob repeats its frame, so only the last copy of
   a press is lost).
-- `Opel Vectra 2008.sub`: two of its Fiat V1 frames come out as Renault V1 (same serial and
+- `2008_opel_vectra.sub`: two of its Fiat V1 frames come out as Renault V1 (same serial and
   counter, both HITAG2), two are missed. (Since then Fiat V1 reads a frame behind its own header
   that way too and Renault V1 leaves it alone, see [Fiat V1](fiat_v1.md); this test was not run
   again.)
@@ -624,7 +624,7 @@ Still missed (11 of 250):
   (`gate_tx_raw.sub`: received with two bits flipped, which Princeton, having no checksum, decodes
   as another serial).
 - Decodes the files don't have: that Princeton frame, and one Renault V1 (ARF) frame during
-  `Holden Barina 2016 AU.sub` (its checks are weak, as in the reference).
+  `2016_holden_barina_au.sub` (its checks are weak, as in the reference).
 
 **FAAC SLH.** `faac_slh_raw.sub` replayed by the Flipper and recorded by KAT live (433.92 MHz)
 doesn't decode: its LOWs between short pulses come out
@@ -643,7 +643,7 @@ each golden decode's RAW pulses are re-transmitted as a burst (OOK or 2FSK accor
 pipeline and the registry. **972/979 decodes reproduced, 32/38 files identical** (971 / 31 with
 the 1.5 channel). The 7 others:
 
-- 3 × Kia V1 (`KIA V1 N1 RAW`, `KiaV1_5cl_5op`, `HYU V1 N1 RAW`): the recording ends on the frame's
+- 3 × Kia V1 (`kiav1_5cl_5op`, which the library then held twice under two names, and `hyu_v1_n1_raw`): the recording ends on the frame's
   last low half-bit. Over the air that low runs into the silence after the transmission, and the
   Kia V1 decoder needs its length for the last bit; frames followed by another frame decode.
 - 4 decodes (VAG `Golf4` × 3, two of them CRC-fail frames; Suzuki V0 × 1; plus two repeated

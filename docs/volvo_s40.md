@@ -118,7 +118,7 @@ If the remote has not been pressed since the recording, its next presses of the 
 
 ## Validation
 
-- `Volvo S40 1999 unlock.sub`: both presses read, counters `EC` and `EB`, serial `0A8ECBB8`, `extra` `208D`.
+- `1999_volvo_s40_unlock.sub`: both presses read, counters `EC` and `EB`, serial `0A8ECBB8`, `extra` `208D`.
 - No other file in IMPORTS changes, in the test corpus or in the `more/` folders.
 - Unit tests: both presses rebuilt from `n` and the six bytes, and frames of other bytes read back either way
   round; a press read once, two presses in a row; the gate (any one bit changed, 15 preamble pairs, a gap of 11

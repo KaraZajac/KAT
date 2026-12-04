@@ -87,7 +87,7 @@ preamble/data boundary.
   frames but 135-bit Honda V5 frames with a valid CRC-8 (serial 0xB53EFF72, buttons 0x21 / 0x22, a rising
   counter; see [honda_v5.md](honda_v5.md)), so KAT tries Honda V5 first. Their checksums fail: doctor-firmware's
   copy decodes neither capture, and since the check above neither does KAT's Honda Static (one frame of
-  `Lock_honda.sub` that fails Honda V5's CRC was listed as Honda Static with `crc` false until then; it was the
+  `lock_honda.sub` that fails Honda V5's CRC was listed as Honda Static with `crc` false until then; it was the
   only change the check made to the IMPORTS decodes).
 
 Differential tests against the compiled C (before the Honda V5 ordering and the checksum check): 1500

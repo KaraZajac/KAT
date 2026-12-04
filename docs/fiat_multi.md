@@ -59,7 +59,7 @@ V3: `data` = `fix<<42 | btn<<40 | hop[43:4]`, 70 bits, `extra` = `status<<4 | ho
 
 ## Validation
 
-Evidence: `Passat_2015.sub` (see Status): KAT's frame equals FoxFW's (97 bits, `Key 7FFFC07F0023C047`, Type 251,
+Evidence: `2015_passat.sub` (see Status): KAT's frame equals FoxFW's (97 bits, `Key 7FFFC07F0023C047`, Type 251,
 Seed 31, Btn 128, Cnt 254). Made-up frames against the FoxFW C decoder (host oracle): two V3 frames (13 and 7
 preamble ones) and two V5 frames (15 and 11) decode identically; a broken hop invariant, a wrong button parity,
 `hop[43:42] != 00`, a missing stop bit and a 3-one preamble (V3), and button `0x10`, a missing stop bit, a

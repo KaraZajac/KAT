@@ -78,7 +78,7 @@ frame, as ProtoPirate's encoder transmits from them.
 C oracle: 500 random frames (random Fx and 16/32-bit counters) — uploads identical pulse for pulse; the
 decoder reports the C's 500 frames (key, serial, button, 32-bit counter, Fx). The second (38-pair) message
 is below the decoder's 601-pair preamble gate in both. Recordings: the RAW captures
-`IMPORTS/kia-hyundai/more/kia_v6.sub`, `kia_v6_DXL_2_10.sub`, `kia_v6_KD_2_10.sub` and `IMPORTS/kia-hyundai/more/tucson2.sub`
+`IMPORTS/kia-hyundai/more/kia_v6.sub`, `kia_v6_dxl_2_10.sub`, `kia_v6_kd_2_10.sub` and `IMPORTS/kia-hyundai/more/tucson2.sub`
 decode as Kia V6; the key files `IMPORTS/kia-hyundai/hyu_v6_test.sub` and `IMPORTS/kia-hyundai/kia_v6_n2.sub` decrypt with a
 valid CRC, and saved by KAT in ProtoPirate's layout they reload with the same parts 2 and 3.
 

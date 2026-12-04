@@ -69,9 +69,9 @@ file: no firmware has a format for this frame.
 
 ## Validation
 
-- `KIA_Niro_late_model_433.92_FM.sub`: 12 frames, counters 2 to 10, button 1.
-- `Kia_K7_433.92_FM.sub`: 12 frames, counters 2 to 10 (6 and 8 not caught), buttons 1 then 2.
-- `2019-2022_Kia_Sportage_QL__433.92_FM.sub`: 16 frames, counters 5 to 14 (11 not caught), buttons 1 then 2.
+- `kia_niro_late_model_433_92_fm.sub`: 12 frames, counters 2 to 10, button 1.
+- `kia_k7_433_92_fm.sub`: 12 frames, counters 2 to 10 (6 and 8 not caught), buttons 1 then 2.
+- `2019_2022_kia_sportage_ql_433_92_fm.sub`: 16 frames, counters 5 to 14 (11 not caught), buttons 1 then 2.
 - The two false Ford V3 lines on these files are gone; no other file in IMPORTS changes.
 - Unit tests: a synthetic burst at either polarity, the gate (five ones, a wrong word, a burst too long or too
   short, a pulse out of tolerance), the three recordings.

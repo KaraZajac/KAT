@@ -158,12 +158,12 @@
   },
   {
    "all_remotes_read": 28,
-   "filing_only": 11,
+   "filing_only": 15,
    "likely_read": 0,
    "make": "Dodge",
    "maybe_read": 0,
    "model_years": 121,
-   "nothing": 81,
+   "nothing": 77,
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
@@ -171,20 +171,20 @@
   },
   {
    "all_remotes_read": 39,
-   "filing_only": 21,
+   "filing_only": 59,
    "likely_read": 0,
    "make": "Jeep",
    "maybe_read": 0,
    "model_years": 112,
-   "nothing": 45,
+   "nothing": 7,
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
    "some_remote_read": 46
   },
   {
-   "all_remotes_read": 10,
-   "filing_only": 0,
+   "all_remotes_read": 0,
+   "filing_only": 10,
    "likely_read": 0,
    "make": "Volkswagen",
    "maybe_read": 0,
@@ -193,7 +193,7 @@
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
-   "some_remote_read": 10
+   "some_remote_read": 0
   },
   {
    "all_remotes_read": 4,
@@ -210,12 +210,12 @@
   },
   {
    "all_remotes_read": 0,
-   "filing_only": 0,
+   "filing_only": 67,
    "likely_read": 0,
    "make": "Volvo",
    "maybe_read": 0,
    "model_years": 82,
-   "nothing": 82,
+   "nothing": 15,
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
@@ -290,19 +290,6 @@
    "all_remotes_read": 0,
    "filing_only": 0,
    "likely_read": 0,
-   "make": "Land Rover",
-   "maybe_read": 0,
-   "model_years": 46,
-   "nothing": 44,
-   "recorded_no_data": 2,
-   "recorded_unread": 0,
-   "signal_known": 0,
-   "some_remote_read": 0
-  },
-  {
-   "all_remotes_read": 0,
-   "filing_only": 0,
-   "likely_read": 0,
    "make": "Scion",
    "maybe_read": 0,
    "model_years": 45,
@@ -340,12 +327,12 @@
   },
   {
    "all_remotes_read": 0,
-   "filing_only": 0,
+   "filing_only": 30,
    "likely_read": 8,
    "make": "BMW",
    "maybe_read": 0,
    "model_years": 38,
-   "nothing": 30,
+   "nothing": 0,
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
@@ -380,6 +367,19 @@
   {
    "all_remotes_read": 0,
    "filing_only": 0,
+   "likely_read": 31,
+   "make": "Land Rover",
+   "maybe_read": 0,
+   "model_years": 31,
+   "nothing": 0,
+   "recorded_no_data": 0,
+   "recorded_unread": 0,
+   "signal_known": 0,
+   "some_remote_read": 0
+  },
+  {
+   "all_remotes_read": 0,
+   "filing_only": 0,
    "likely_read": 0,
    "make": "Oldsmobile",
    "maybe_read": 0,
@@ -406,11 +406,11 @@
   {
    "all_remotes_read": 0,
    "filing_only": 0,
-   "likely_read": 0,
+   "likely_read": 1,
    "make": "Jaguar",
    "maybe_read": 0,
-   "model_years": 27,
-   "nothing": 27,
+   "model_years": 26,
+   "nothing": 25,
    "recorded_no_data": 0,
    "recorded_unread": 0,
    "signal_known": 0,
@@ -535,15 +535,15 @@
   }
  ],
  "catalogue": {
-  "fcc_ids_known": 1305,
+  "fcc_ids_known": 1309,
   "fcc_ids_with_cars": 285,
-  "filings_read": 111,
-  "model_years": 4037
+  "filings_read": 173,
+  "model_years": 4021
  },
  "gaps": [
   {
    "expect": "",
-   "filing_read": false,
+   "filing_read": true,
    "frequency": "315 MHz",
    "id": "CWTWB1U345",
    "keying": "unknown",
@@ -573,23 +573,6 @@
    "models": "Nissan Armada, Nissan Frontier, Nissan Murano, Nissan NV1500, Nissan NV2500, Nissan NV3500, Nissan Pathfinder, Nissan Quest, Nissan Sentra, Nissan Titan, Nissan",
    "status": "none",
    "years": "2001-2018"
-  },
-  {
-   "expect": "",
-   "filing_read": false,
-   "frequency": "315 MHz",
-   "id": "HYQ14AEM",
-   "keying": "ASK",
-   "maker": "Denso Corporation",
-   "makes": [
-    "Land Rover",
-    "Lexus",
-    "Toyota"
-   ],
-   "model_years": 72,
-   "models": "Land Rover Cruiser, Lexus Convertible, Lexus ES350, Lexus GS350, Lexus GS450H, Lexus GS460, Lexus IS, Lexus IS250, Lexus IS350, Lexus ISC, Lexus ISF, Lexus LX47",
-   "status": "none",
-   "years": "2008-2016"
   },
   {
    "expect": "",
@@ -644,8 +627,8 @@
   },
   {
    "expect": "",
-   "filing_read": false,
-   "frequency": "434 MHz, 433 MHz",
+   "filing_read": true,
+   "frequency": "902.16 and 903.575 MHz",
    "id": "KR55WK49266",
    "keying": "FSK",
    "maker": "AUMOVIO Germany GmbH",
@@ -654,7 +637,7 @@
    ],
    "model_years": 67,
    "models": "Volvo S60, Volvo S80, Volvo SLOT, Volvo V40, Volvo V60, Volvo V70, Volvo XC60, Volvo XC70",
-   "status": "none",
+   "status": "filed",
    "years": "2007-2018"
   },
   {
@@ -671,6 +654,22 @@
    "models": "Ford Bronco, Ford F-150, Ford F-250, Ford F-350, Ford F-450, Ford F-550, Ford F-Series, Ford F150, Ford Ranger, Ford Raptor",
    "status": "none",
    "years": "2015-2023"
+  },
+  {
+   "expect": "",
+   "filing_read": false,
+   "frequency": "315 MHz",
+   "id": "HYQ14AEM",
+   "keying": "ASK",
+   "maker": "Denso Corporation",
+   "makes": [
+    "Lexus",
+    "Toyota"
+   ],
+   "model_years": 64,
+   "models": "Lexus Convertible, Lexus ES350, Lexus GS350, Lexus GS450H, Lexus GS460, Lexus IS, Lexus IS250, Lexus IS350, Lexus ISC, Lexus ISF, Lexus LX470, Lexus LX570, Toyo",
+   "status": "none",
+   "years": "2008-2016"
   },
   {
    "expect": "",
@@ -710,8 +709,8 @@
   },
   {
    "expect": "",
-   "filing_read": false,
-   "frequency": "315 MHz, 314 MHz",
+   "filing_read": true,
+   "frequency": "315 MHz",
    "id": "OHT692713AA",
    "keying": "both",
    "maker": "Strattec Security Corporation",
@@ -721,7 +720,7 @@
    ],
    "model_years": 59,
    "models": "Dodge Nitro, Jeep Commander, Jeep Compass, Jeep Grand Cherokee, Jeep JR, Jeep Liberty, Jeep Patriot, Jeep Wrangler",
-   "status": "none",
+   "status": "filed",
    "years": "2005-2018"
   },
   {
@@ -825,23 +824,6 @@
   },
   {
    "expect": "",
-   "filing_read": true,
-   "frequency": "312.10 and 314.35 MHz",
-   "id": "HYQ14FBB",
-   "keying": "FSK",
-   "maker": "Denso Corporation",
-   "makes": [
-    "Land Rover",
-    "Lexus",
-    "Toyota"
-   ],
-   "model_years": 49,
-   "models": "Land Rover Cruiser, Lexus LX570, Lexus RX350, Lexus RX350L, Lexus RX450H, Lexus RX450HL, Toyota 4RUNNER, Toyota Land Cruiser, Toyota Sequoia, Toyota Tacoma, Toy",
-   "status": "blind",
-   "years": "2015-2023"
-  },
-  {
-   "expect": "",
    "filing_read": false,
    "frequency": "315 MHz",
    "id": "KOBDT04A",
@@ -857,6 +839,22 @@
    "models": "Chrysler Aspen, Chrysler Cruiser, Dodge Avenger, Dodge Caliber, Dodge Charger, Dodge Dakota, Dodge Durango, Dodge Magnum, Dodge Nitro, Jeep Commander, Jeep Gran",
    "status": "none",
    "years": "2004-2014"
+  },
+  {
+   "expect": "",
+   "filing_read": true,
+   "frequency": "312.10 and 314.35 MHz",
+   "id": "HYQ14FBB",
+   "keying": "FSK",
+   "maker": "Denso Corporation",
+   "makes": [
+    "Lexus",
+    "Toyota"
+   ],
+   "model_years": 47,
+   "models": "Lexus LX570, Lexus RX350, Lexus RX350L, Lexus RX450H, Lexus RX450HL, Toyota 4RUNNER, Toyota Land Cruiser, Toyota Sequoia, Toyota Tacoma, Toyota Tundra",
+   "status": "blind",
+   "years": "2015-2023"
   },
   {
    "expect": "blind: assumed like the Denso keys above",
@@ -890,8 +888,8 @@
   },
   {
    "expect": "",
-   "filing_read": false,
-   "frequency": "434 MHz, 433 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "id": "HYQ14AHK",
    "keying": "both",
    "maker": "Denso Corporation",
@@ -1311,22 +1309,6 @@
    "expect": "",
    "filing_read": false,
    "frequency": "315 MHz",
-   "id": "KOBJTF10A",
-   "keying": "both",
-   "maker": "Lear Corporation",
-   "makes": [
-    "Jaguar",
-    "Land Rover"
-   ],
-   "model_years": 33,
-   "models": "Jaguar Range Rover, Jaguar XJ, Land Rover Discovery, Land Rover LR2, Land Rover LR4, Land Rover Range Rover",
-   "status": "none",
-   "years": "2011-2020"
-  },
-  {
-   "expect": "",
-   "filing_read": false,
-   "frequency": "315 MHz",
    "id": "KR55WK50138",
    "keying": "ASK",
    "maker": "AUMOVIO Germany GmbH",
@@ -1355,8 +1337,8 @@
   },
   {
    "expect": "",
-   "filing_read": false,
-   "frequency": "315 MHz, 433 MHz",
+   "filing_read": true,
+   "frequency": "314.6 and 315.0 MHz",
    "id": "YGOHUF5662",
    "keying": "FSK",
    "maker": "Huf Huelsbeck & Fuerst GmbH & Co. KG",
@@ -1365,7 +1347,7 @@
    ],
    "model_years": 33,
    "models": "BMW Series, BMW X3, BMW X4, BMW X5, BMW X6",
-   "status": "none",
+   "status": "filed",
    "years": "2009-2018"
   },
   {
@@ -1419,20 +1401,19 @@
   },
   {
    "expect": "",
-   "filing_read": false,
-   "frequency": "315 MHz, 314 MHz",
-   "id": "HYQ12BBT",
-   "keying": "ASK",
-   "maker": "Denso Corporation",
+   "filing_read": true,
+   "frequency": "314.682, 315.000 and 315.318 MHz",
+   "id": "KOBJTF10A",
+   "keying": "both",
+   "maker": "Lear Corporation",
    "makes": [
-    "Land Rover",
-    "Lexus",
-    "Toyota"
+    "Jaguar",
+    "Land Rover"
    ],
-   "model_years": 31,
-   "models": "Land Rover Cruiser, Lexus ES330, Lexus LS430, Lexus RX330, Toyota Cruiser, Toyota FJ, Toyota Land Cruiser",
-   "status": "none",
-   "years": "2003-2015"
+   "model_years": 32,
+   "models": "Jaguar XJ, Land Rover Discovery, Land Rover LR2, Land Rover LR4, Land Rover Range Rover",
+   "status": "likely",
+   "years": "2011-2020"
   },
   {
    "expect": "",
@@ -1495,18 +1476,34 @@
    "models": "Nissan GT-R, Nissan GTR, Nissan Murano",
    "status": "none",
    "years": "2009-2020"
+  },
+  {
+   "expect": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
+   "id": "KR5TXN1",
+   "keying": "unknown",
+   "maker": "AUMOVIO Germany GmbH",
+   "makes": [
+    "Infiniti",
+    "Nissan"
+   ],
+   "model_years": 30,
+   "models": "Infiniti QX50, Infiniti QX55, Infiniti QX60, Nissan Altima, Nissan Kicks, Nissan Pathfinder, Nissan Rogue, Nissan Sentra, Nissan Versa",
+   "status": "unread",
+   "years": "2018-2024"
   }
  ],
  "totals": {
-  "all_remotes_read": 302,
-  "filing_only": 388,
-  "likely_read": 349,
+  "all_remotes_read": 292,
+  "filing_only": 537,
+  "likely_read": 381,
   "maybe_read": 0,
-  "model_years": 4037,
-  "nothing": 2449,
-  "recorded_no_data": 260,
+  "model_years": 4021,
+  "nothing": 2264,
+  "recorded_no_data": 258,
   "recorded_unread": 136,
   "signal_known": 0,
-  "some_remote_read": 455
+  "some_remote_read": 445
  }
 }

@@ -18,6 +18,12 @@ Where Ford keeps its scrambled serial, button and counter, they send **8 bytes e
 key**. KAT reads the frame, names it **Ford V1 (JLR)** and shows what travels in the clear: the fob's ID folded to
 16 bits, and whether a frame is the first send of a press or its repeat.
 
+The fob is Lear's: its US version is FCC ID [`KOBJTF10A`](remote-kobjtf10a.html), filed in 2009 as a "Range Rover fob"
+and a "Land Rover fob" with five buttons (lock, unlock, tailgate, lights, panic) and one board for every 315 MHz
+version, another for every 433.92 MHz European one. The filing's ASK words have pulses of 129.6 µs in 255.6 µs, two of
+Ford V1's 65 µs half bits; it does not give the frame. The remote's page has the filing and pictures of a research
+partner's Range Rover key of this design, whose controller is an NXP PCF7953 (`F7953PC1800`).
+
 The cipher is now worked out (from the module firmware, confirmed against every recorded press). Those 8 bytes
 decrypt to the **button, a 24-bit counter and the fob's full ID**. The key is the one in the car's keyless module,
 in a part of its data flash a normal read exports. **Given that key** — the car's own, read from the owner's module

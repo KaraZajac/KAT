@@ -46,7 +46,17 @@ PINNED = ('imports_decodes.txt', 'imports_more_decodes.txt', 'imports_iq_decodes
 # ---- the car a file name gives: <year>_<make>_<model>_<what was pressed> ----
 # Spellings in file names that are not a make's own token in docs/data/taxonomy.json.
 MAKE_ALIAS = {'chevy': 'Chevrolet', 'cadilla': 'Cadillac', 'volkswagen': 'VW', 'mercedes': 'Mercedes-Benz',
-              'citroen': 'Citroën', 'mitsh': 'Mitsubishi', 'subaro': 'Subaru'}
+              'citroen': 'Citroën', 'mitsh': 'Mitsubishi', 'subaro': 'Subaru', 'hyun': 'Hyundai', 'hyunai': 'Hyundai',
+              'merc': 'Mercedes-Benz', 'nisssan': 'Nissan'}
+# A model named without its make ("2008_focus_lock", "giulietta_open", "tundra19_lock"): make, model, and the year a
+# word carries. Only words that name one car; a recording whose name says less keeps what it says.
+MODEL_ONLY = {'focus': ('Ford', 'Focus'), 'giulietta': ('Alfa Romeo', 'Giulietta'), 'tundra19': ('Toyota', 'Tundra', '2019'),
+              'passat': ('VW', 'Passat'), 'passatb6': ('VW', 'Passat B6'), 'golf4': ('VW', 'Golf IV'),
+              'lambo': ('Lamborghini', None), 'rx8': ('Mazda', 'RX-8'), 'skyline': ('Nissan', 'Skyline'),
+              'kangoo': ('Renault', 'Kangoo'), 'hondacivic': ('Honda', 'Civic'), 'bmwe60': ('BMW', 'E60'),
+              'forte': ('Kia', 'Forte'), 'tucson2': ('Hyundai', 'Tucson'), 'panda': ('Fiat', 'Panda'),
+              'touareg': ('VW', 'Touareg'), 'touareglock': ('VW', 'Touareg'),
+              'pt': ('Chrysler', 'PT Cruiser', '2006')}   # pt_lck100 …: the 2006 PT Cruiser fob (docs/chrysler_v0.md)
 # Makes whose models are numbers (Peugeot 208).
 NUMBER_MODELS = {'Peugeot', 'BMW', 'Mazda'}
 # Words that end a model: what was pressed, how it was recorded, who made the remote.
@@ -67,7 +77,7 @@ MODEL_NAME = {'cr v': 'CR-V', 'crv': 'CR-V', 'hrv': 'HR-V', 'carnval': 'Carnival
               'lacross': 'LaCrosse', 'pasat': 'Passat', 'trail blazer': 'Trailblazer', 'pt cruiser': 'PT Cruiser',
               'nx200t': 'NX 200t', 'is300': 'IS 300', 'gle350': 'GLE 350', 'zafira sri': 'Zafira SRi',
               'wrx impreza': 'WRX Impreza', 'rav4': 'RAV4', 'g90': 'G90', 'gv80': 'GV80', 'ev6': 'EV6',
-              'c max': 'C-Max', 'ka': 'Ka'}
+              'c max': 'C-Max', 'ka': 'Ka', 'santafe': 'Santa Fe', 'santa fe': 'Santa Fe', 'cx50': 'CX-50', 'rx8': 'RX-8'}
 
 
 def car_makes():
@@ -89,6 +99,22 @@ def car_of(stem, makes):
     i, years = 0, []
     while i < len(toks) and len(years) < 2 and re.fullmatch(r'(19|20)\d\d', toks[i]):
         years.append(toks[i]); i += 1
+    # A two-digit year run into the make: "25mazda_cx50" is a 2025 Mazda.
+    m = re.fullmatch(r'([0-3]\d)([a-z]+)', toks[i]) if not years and i < len(toks) else None
+    if m and (m.group(2),) in makes:
+        years.append('20' + m.group(1)); toks[i] = m.group(2)
+    # A model named without its make, after nothing but words that say how the file was made ("raw_panda_open").
+    j = i
+    while j < len(toks) and toks[j] not in MODEL_ONLY and NOT_MODEL.match(toks[j]) and not (toks[j],) in makes:
+        j += 1
+    if j < len(toks) and toks[j] in MODEL_ONLY:
+        make, model, *year = MODEL_ONLY[toks[j]]
+        out = {'year': '–'.join(years or year)} if (years or year) else {}
+        out['make'] = make
+        if model:
+            nxt = toks[j + 1] if j + 1 < len(toks) else ''
+            out['model'] = f'{model} {nxt.upper()}' if re.fullmatch(r'b\d', nxt) and ' ' not in model else model   # Passat B5
+        return out
     found = []                                     # the makes named one after another
     j = i
     while j < len(toks) and len(found) < 3:
@@ -120,6 +146,11 @@ def car_of(stem, makes):
     if model:
         m = ' '.join(model)
         out['model'] = MODEL_NAME.get(m) or ' '.join(MODEL_NAME.get(w) or (w.upper() if len(w) <= 3 or re.search(r'\d', w) else w.capitalize()) for w in model)
+    else:
+        # A protocol's name first and the car after it ("audi_v1_touareg"): the car is the one the later word names.
+        later = next((MODEL_ONLY[t] for t in toks[j:] if t in MODEL_ONLY), None)
+        if later and later[1]:
+            out['make'], out['model'] = later[0], later[1]
     return out
 
 

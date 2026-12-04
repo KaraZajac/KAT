@@ -9,9 +9,9 @@ which signal, and how to tell on the spot whether a recording is worth keeping.
 
 ## Overview
 
-A decoder starts with a recording. KAT reads 461 of the library's 553 files. Of the other 92, seven hold
-nothing (empty files, and key files of zeros), eight hold a remote's signal from which no frame has been read yet,
-and 77 hold no data at all: a pass that looks for nothing but pulses of regular width finds stretches of carrier
+A decoder starts with a recording. KAT reads 496 of the library's 598 files. Of the other 102, six hold
+nothing (empty files, and key files with no real key in them), 16 hold a remote's signal from which no frame has
+been read yet, and 80 hold no data at all: a pass that looks for nothing but pulses of regular width finds stretches of carrier
 and noise in them, and no bits. Those remotes were recorded with a radio setting that could not hold their signal,
 or on the wrong frequency, and no decoder will ever read those files; [Unread recordings](unidentified_captures.md)
 goes through each. This page is about not making more of them.
@@ -112,7 +112,7 @@ signal as it was, and KAT demodulates it itself, OOK or FSK, with no loss measur
 - Hold one button down for two seconds in a separate recording. Many remotes send something else while a
   button is held, and some send a different frame when it is let go.
 - Name the file after what is in it. The library's names read year, make, model and the presses in order:
-  `22_chevy_trail_blazer_l2_u2_rs_p_t.sub` is lock twice, unlock twice, remote start, panic, trunk.
+  `2022_chevy_trail_blazer_l2_u2_rs_p_t.sub` is lock twice, unlock twice, remote start, panic, trunk.
 - Note the remote's FCC ID, from its back or from under its battery. It ties the recording to a filing and to
   the cars the remote fits, and it is the one thing that cannot be read from the signal.
 

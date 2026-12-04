@@ -41,8 +41,8 @@ Gate: `byte6` bit 7 set, `byte6 & 7 == 7`, bytes 7 and 8 both `0xFF`, and the bu
 equals the button duplicated in the counter field (`((byte9 << 8) | byte10) >> 3 & 3`).
 `counter = ((byte9 << 8) | byte10) >> 5`. No CRC.
 
-**Buttons:** 1 Unlock, 2 Lock, as the two LDV T80 recordings name them (`LDV-T80_lock.sub` sends 2 in every press,
-`LDV-T80_unlock.sub` 1). FoxFW names none, and KAT's generic names (1 Lock, 2 Unlock) are the other way round.
+**Buttons:** 1 Unlock, 2 Lock, as the two LDV T80 recordings name them (`ldv_t80_lock.sub` sends 2 in every press,
+`ldv_t80_unlock.sub` 1). FoxFW names none, and KAT's generic names (1 Lock, 2 Unlock) are the other way round.
 
 **KAT packing:** `data` = bytes 0..7, `extra` = bytes 8..15 (the hop is its low 40 bits), `data_count_bit` = 128.
 

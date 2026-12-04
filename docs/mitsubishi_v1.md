@@ -55,7 +55,7 @@ has no per-fob serial. IMPORTS has two fobs (`mitsubishi/`):
 | Captures | Id | Presses read | Buttons |
 |----------|----|--------------|---------|
 | `more/keyfob1_1.sub` … `keyfob1_6.sub` | `0x1E4C11A7` | 109 | Lock, Unlock, Trunk; three short-press and three held recordings |
-| `Mitsh_all_x1_fm476.sub`, `more/Mitsh_lock_x20_f3.sub`, `…unlock…`, `…btn3…` | `0x1260F206` | 60 | Lock, Unlock, Trunk |
+| `mitsh_all_x1_fm476.sub`, `more/mitsh_lock_x20_f3.sub`, `…unlock…`, `…btn3…` | `0x1260F206` | 60 | Lock, Unlock, Trunk |
 
 `keyfob1` is by its counts the fob FoxFW's decoder was written from ("6 captures / 111 presses" in the C's
 header). The second fob has the same fix byte, the same three button codes, and a counter that goes up by one
@@ -117,6 +117,6 @@ FoxFW v2.1.1 adds a `Data` line, the whole frame, which its replay sends; KAT wr
 - Unit tests: any id, the preamble in either phase, the fix byte, the closing 1, frames that do not end at the
   gap, a frame behind noise, the encoder's press against the fob's pulse layout, key files.
 
-Every Flipper reference also lists a **Kia V7** frame with key `4C00000000000000` in `Mitsh_btn3_x20_f3.sub`: the
+Every Flipper reference also lists a **Kia V7** frame with key `4C00000000000000` in `mitsh_btn3_x20_f3.sub`: the
 wake-up is a square wave of short pulses, which Kia V7 takes for its preamble. KAT's Kia V7 drops that key
 ([kia_v7.md](kia_v7.md)).

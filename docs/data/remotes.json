@@ -716,7 +716,7 @@
     }
    ],
    "recordings": [
-    "chrysler/more/fca_siemens_5wy72xx_"
+    "stellantis-us/more/fca_siemens_5wy72xx_"
    ],
    "protocols": [
     "Siemens-5WY72XX"
@@ -728,6 +728,37 @@
     }
    ],
    "note": "A tester's four-button key of this FCC ID was recorded: 301 presses over six files, the sequence up by one per press ([Siemens 5WY72XX](siemens_5wy72xx.md#validation))."
+  },
+  "KOBJTF10A": {
+   "photos": [
+    {
+     "src": "img/fobs/kobjtf10a/t-key.webp",
+     "thumb": "img/fobs/kobjtf10a/t-keyt.webp",
+     "w": 706,
+     "h": 1100,
+     "caption": "A Range Rover key of this design: lock, unlock, lights, tailgate and panic.",
+     "credit": "Sent in by research partner Tomasz Drewczynski."
+    },
+    {
+     "src": "img/fobs/kobjtf10a/t-board.webp",
+     "thumb": "img/fobs/kobjtf10a/t-boardt.webp",
+     "w": 558,
+     "h": 1100,
+     "caption": "Its board, button side: five switches (SW100 to SW104); the controller U1, marked `F7953PC1800` under the NXP logo (an NXP PCF7953); lower down a 16-pin chip whose marking the picture does not show clearly. The pads by R3 are marked `NA`, `EUR` and `JPN`, as on the board in the filing's photographs.",
+     "credit": "Sent in by research partner Tomasz Drewczynski."
+    }
+   ],
+   "chips": [
+    {
+     "chip": "pcf7953",
+     "note": "the key controller U1, marked `F7953PC1800` on a Range Rover key of this design (read from a picture)"
+    },
+    {
+     "chip": "pcf7900",
+     "note": "probably the 16-pin chip lower on the same board: its marking, unclear in the picture, looks like the `7900N` of NXP's PCF7900 transmitter, which TRW's PCF7953 key (`GQ4-54T`) names"
+    }
+   ],
+   "note": "The Range Rover key in the first two pictures is a research partner's. The filing's own photographs show the same board: the same switches and part numbers, and the pads marked `NA`, `EUR` and `JPN`. The filing says one board serves every 315 MHz version and another every 433.92 MHz European version. Whether this key's board is the 315 MHz or the 433.92 MHz one is not known."
   }
  }
 }

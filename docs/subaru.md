@@ -85,8 +85,8 @@ KAT reports exactly the union of the two C decoders' frames. The ProtoPirate upl
 pulse-for-pulse (2000/2000); the key differs from ProtoPirate's only in the eight bits above (identical
 whenever the counter's low byte is 0). The Impreza capture decodes as 5 frames (serial 0xCB715E,
 counters 0xC90A–0xC90E) in KAT and both references; the Outback capture is noise. Of the recordings added
-later, `Subaru WRX Impreza 2018 AU.sub` gives 3 frames (serial 0x2A90CE, button 1, counters 0x1904–0x1906), the
+later, `2018_subaru_wrx_impreza_au.sub` gives 3 frames (serial 0x2A90CE, button 1, counters 0x1904–0x1906), the
 same in KAT as in ProtoPirate's, doctor-firmware's and FoxFW's C, and nothing in Flipper-ARF's;
-`Subaru Forester 2012 AU.sub` has lost its header lines, and KAT reads one frame from its RAW data (serial
+`2012_subaru_forester_au.sub` has lost its header lines, and KAT reads one frame from its RAW data (serial
 0x324AFE, button 2), the frame those three references read once the header is put back (Flipper-ARF: none).
-`more/Subaru_impreza_full_fob.sub` is a key file with the Impreza fob's serial.
+`more/subaru_impreza_full_fob.sub` is a key file with the Impreza fob's serial.

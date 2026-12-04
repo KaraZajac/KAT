@@ -95,13 +95,13 @@
    "evidence": "recording",
    "kat": "Fiat V2",
    "key": "fca-fobik",
-   "note": "2019 Pacifica and 2022 Renegade recordings read as Fiat V2",
+   "note": "2019 Pacifica and 2022 Renegade recordings read as Fiat V2; also the Giulia, Stelvio and Ghibli recordings, whose keys (KR5ALFA434: \"ASK 2.4 kbps\", 46.8 ms bursts every 124.5 ms; M3N-7393490: Manchester 220 / 415 µs, five 46.9 ms frames) file the same signal (filings read 2026-12-04)",
    "protocols": [
     "Fiat V2"
    ],
    "signal": "433.92 MHz ASK, Manchester, 2.4 kbps, 112-bit packet every 125 to 135 ms",
    "status": "read",
-   "title": "Chrysler / Dodge / Jeep FOBIK (TRW, Continental)"
+   "title": "Chrysler / Dodge / Jeep / Alfa Romeo / Maserati FOBIK (TRW, Continental)"
   },
   {
    "evidence": "reference",
@@ -140,14 +140,40 @@
    "title": "Toyota remote-head key, on-off keyed (Denso 12BDP)"
   },
   {
-   "evidence": "assumed",
-   "kat": "",
-   "key": "toyota-2ch-assumed",
-   "note": "",
-   "protocols": [],
-   "signal": "assumed like the Denso keys above",
-   "status": "blind",
-   "title": "Toyota / Lexus two-channel keys, filings not read"
+   "evidence": "recording",
+   "kat": "Chevrolet V0 (120 µs Manchester, AM)",
+   "key": "gm-denso",
+   "note": "the filings' 0.12 ms unit is Chevrolet V0's half bit; recordings of the 2018 Malibu, 2020 Acadia, 2022 Trailblazer and 2024 Encore and Envista, cars the catalogues list with one of these keys alone, read as Chevrolet V0",
+   "protocols": [
+    "Chevrolet V0"
+   ],
+   "signal": "433.92 MHz, ASK or FSK (one or the other, never both), three bursts of 34.5 ms 101 ms apart a press; ASK pulses of one and two units of about 0.12 ms, opened by about 22 pulses 0.48 ms apart",
+   "status": "read",
+   "title": "GM smart keys and remotes (Denso 1EA, 4EA, 4ES; 2013 on)"
+  },
+  {
+   "evidence": "signal",
+   "kat": "Fiat V2 (210 µs Manchester, AM)",
+   "key": "fca-fobik-signal",
+   "note": "tie by timing only: the Fiat V2 frame (112 bits at 420 µs, 47 ms) of the FOBIK family above; IYZ-C01C is Marquardt's 2008 FOBIK, M3N32297100 Continental's Dodge key (with a 3.4 ms wake pulse); no recording of either",
+   "protocols": [
+    "Fiat V2"
+   ],
+   "signal": "433.92 MHz ASK at 2.4 kBaud (Manchester, half bits of about 205 µs), 47 to 48 ms frames 125 ms apart, five a press",
+   "status": "likely",
+   "title": "Chrysler / Dodge FOBIK and RKE keys with the FOBIK signal (Marquardt, Continental)"
+  },
+  {
+   "evidence": "signal",
+   "kat": "Ford V1 (JLR) (65/130 µs Manchester)",
+   "key": "jlr-lear-smart",
+   "note": "tie by timing and board: the ASK word's 129.6 µs pulses are two of Ford V1's 65 µs half bits; KAT reads Ford V1 (JLR) from 433.92 MHz keys of a 2017 Jaguar XJ, and a Range Rover key of this design carries the NXP PCF7953 of those keys; no 315 MHz recording. KOBJXF18A (2017, with UWB) files the same three channels, ASK pulses of 129.0 µs in 256.5 µs and 21.7 ms FSK frames",
+   "protocols": [
+    "Ford V1 (JLR)"
+   ],
+   "signal": "315 MHz (an own board for 433.92 MHz in Europe), three channels 314.682 / 315.000 / 315.318 MHz, ASK and FSK words in turn; ASK Manchester, pulses 129.6 µs in 255.6 µs; FSK words of 21.8 ms",
+   "status": "likely",
+   "title": "Jaguar / Land Rover smart keys (Lear: the 2009 Range Rover and Land Rover fobs, the 2017 UWB fob)"
   },
   {
    "evidence": "signal",
@@ -249,6 +275,18 @@
   },
   {
    "evidence": "recording",
+   "kat": "Ford V3 (240 µs Manchester)",
+   "key": "ford-conti-pk",
+   "note": "the 2022 Escape recording reads as Ford V3; the filing's 0.239 ms half bit is Ford V3's 240 µs",
+   "protocols": [
+    "Ford V3"
+   ],
+   "signal": "314.95 MHz, ASK Manchester for the buttons (half bit 0.24 ms, 51 ms frames every 100 ms, six a press), FSK for passive entry and start",
+   "status": "read",
+   "title": "Ford smart key, 315 MHz (Continental A2C931423, \"MY17 Ford PK\")"
+  },
+  {
+   "evidence": "recording",
    "kat": "Siemens-5WY72XX",
    "key": "fca-siemens-315",
    "note": "a four-button key recorded by its owner, 301 presses (IMPORTS/stellantis-us/more/fca_siemens_5wy72xx_*); its board is the one in the filing's internal photos. rtl_433 names the FCC ID too",
@@ -280,7 +318,7 @@
    ],
    "signal": "433.92 or 315 MHz ASK, Manchester, bit 430 to 440 µs, 48 to 49 ms word",
    "status": "filed",
-   "title": "Chrysler / Dodge / Jeep FOBIK (Siemens 5WY783x), Strattec key"
+   "title": "Chrysler / Dodge / Jeep FOBIK (Siemens 5WY783x), Strattec keys"
   },
   {
    "evidence": "signal",
@@ -553,6 +591,9 @@
    "models": "Hyundai Elantra, Hyundai Sonata",
    "product": "Smart Key FOB",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2017_hyundai_elantra_panic.sub"
+   ],
    "status": "filed",
    "years": "2015-2020"
   },
@@ -591,14 +632,17 @@
    "protocols": [
     "Kia Denso"
    ],
+   "recordings": [
+    "kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub"
+   ],
    "status": "likely",
    "years": "2020-2025"
   },
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-09-14",
    "id": "CQOFD00840",
    "maker": "DENSO Korea Corporation",
@@ -615,8 +659,8 @@
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-03-25",
    "id": "CQOFD01210",
    "maker": "DENSO Korea Corporation",
@@ -633,8 +677,8 @@
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-03-18",
    "id": "CQOFD01240",
    "maker": "DENSO Korea Corporation",
@@ -665,14 +709,17 @@
    "protocols": [
     "Kia Denso"
    ],
+   "recordings": [
+    "kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub"
+   ],
    "status": "likely",
    "years": "2022-2025"
   },
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "433 MHz",
+   "filing_read": true,
+   "frequency": "433.89 MHz",
    "granted": "2021-09-28",
    "id": "CQOFD01470",
    "maker": "DENSO Korea Corporation",
@@ -691,8 +738,8 @@
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "433 MHz",
+   "filing_read": true,
+   "frequency": "433.89 MHz",
    "granted": "2021-10-01",
    "id": "CQOFD01480",
    "maker": "DENSO Korea Corporation",
@@ -757,6 +804,9 @@
    "models": "Kia Forte, Kia SOUL",
    "product": "Smart Key FOB",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/more/2019_2022_kia_soul_433_92_fm.sub"
+   ],
    "status": "filed",
    "years": "2014-2019"
   },
@@ -777,14 +827,17 @@
    "protocols": [
     "Kia Denso"
    ],
+   "recordings": [
+    "kia-hyundai/more/2022_2026_kia_ev6_433_92mhz_fm476.sub"
+   ],
    "status": "read",
    "years": "2022-2024"
   },
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.96 MHz",
    "granted": "2021-03-17",
    "id": "CQOFN01060",
    "maker": "DENSO Korea Corporation",
@@ -801,8 +854,8 @@
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "434 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-03-25",
    "id": "CQOFN01200",
    "maker": "DENSO Korea Corporation",
@@ -821,8 +874,8 @@
   {
    "evidence": "signal",
    "family": "hk-denso-112",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-03-24",
    "id": "CQOFN01230",
    "maker": "DENSO Korea Corporation",
@@ -872,8 +925,8 @@
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "433 MHz, 434 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2015-08-25",
    "id": "CWTB1G077",
    "maker": "ALPS ALPINE CO., LTD.",
@@ -884,13 +937,16 @@
    "models": "Subaru Ascent, Subaru Crosstrek, Subaru Forester, Subaru Impreza, Subaru Legacy, Subaru Outback, Subaru WRX, Subaru XV",
    "product": "KEYLESS ENTRY SYSTEM (Hand Unit)",
    "protocols": [],
+   "recordings": [
+    "subaru/2020_subaru_outback_ll_tt_ulul_pp.sub"
+   ],
    "status": "unread",
    "years": "2017-2023"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "433 MHz, 434 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2013-03-26",
    "id": "CWTWB1G767",
    "maker": "ALPS ALPINE CO., LTD.",
@@ -901,6 +957,10 @@
    "models": "Nissan Rogue, Nissan Rogue Sport",
    "product": "Remote Keyless Entry (Hand Unit)",
    "protocols": [],
+   "recordings": [
+    "nissan/2018_nissan_rogue_rs2_l2_u2_t2_p2.sub",
+    "nissan/2018_nisssan_rogue_rs3_l3_u3_t3_p3.sub"
+   ],
    "status": "unread",
    "years": "2014-2022"
   },
@@ -925,7 +985,7 @@
   {
    "evidence": "signal",
    "family": "ford-ask-315",
-   "filing_read": false,
+   "filing_read": true,
    "frequency": "315 MHz",
    "granted": "2006-12-11",
    "id": "CWTWB1U345",
@@ -988,8 +1048,8 @@
   {
    "evidence": "reference",
    "family": "honda-omron",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
    "granted": "1999-04-06",
    "id": "E4EG8D-320A-A",
    "maker": "Omron Corporation",
@@ -1007,8 +1067,8 @@
   {
    "evidence": "reference",
    "family": "honda-omron",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "307.9 MHz",
    "granted": "2000-11-02",
    "id": "E4EG8D-443H-A",
    "maker": "Omron Corporation",
@@ -1081,8 +1141,8 @@
   {
    "evidence": "recording",
    "family": "fca-fobik",
-   "filing_read": false,
-   "frequency": "433 MHz, 434 MHz",
+   "filing_read": true,
+   "frequency": "433.9 MHz",
    "granted": "2012-07-27",
    "id": "GQ4-54T",
    "maker": "BCS Access Systems US LLC",
@@ -1113,6 +1173,9 @@
    "models": "Toyota RAV4",
    "product": "RKE Transmitter",
    "protocols": [],
+   "recordings": [
+    "toyota/2023_toyota_rav4_l2_ul2_t2_p2.sub"
+   ],
    "status": "blind",
    "years": "2019-2024"
   },
@@ -1171,6 +1234,10 @@
    "models": "Toyota Camry, Toyota Corolla, Toyota Prius, Toyota Prius C, Toyota RAV4",
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [],
+   "recordings": [
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub"
+   ],
    "status": "blind",
    "years": "2012-2019"
   },
@@ -1190,6 +1257,12 @@
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [
     "Lexus V0"
+   ],
+   "recordings": [
+    "toyota/2018_toyota_tacoma_l2_ul2_p2.sub",
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub",
+    "toyota/2021_toyota_tacoma_l_u.sub"
    ],
    "status": "likely",
    "years": "2013-2021"
@@ -1229,15 +1302,18 @@
    "models": "Scion IM, Toyota Camry, Toyota Corolla, Toyota Corolla iM",
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [],
+   "recordings": [
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub"
+   ],
    "status": "blind",
    "years": "2016-2023"
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "blind: assumed like the Denso keys above",
-   "family": "toyota-2ch-assumed",
-   "filing_read": false,
-   "frequency": "315 MHz",
+   "evidence": "recording",
+   "family": "toyota-2ch-denso",
+   "filing_read": true,
+   "frequency": "312.10 and 314.35 MHz",
    "granted": "2017-07-20",
    "id": "HYQ12BFW",
    "maker": "Denso Corporation",
@@ -1248,15 +1324,17 @@
    "models": "Toyota RAV4",
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [],
-   "status": "unread",
+   "recordings": [
+    "toyota/2023_toyota_rav4_l2_ul2_t2_p2.sub"
+   ],
+   "status": "blind",
    "years": "2019-2023"
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "blind: assumed like the Denso keys above",
-   "family": "toyota-2ch-assumed",
-   "filing_read": false,
-   "frequency": "314.35 MHz",
+   "evidence": "recording",
+   "family": "toyota-2ch-denso",
+   "filing_read": true,
+   "frequency": "312.10 and 314.35 MHz",
    "granted": "2021-01-13",
    "id": "HYQ12BGF",
    "maker": "Denso Corporation",
@@ -1267,15 +1345,18 @@
    "models": "Toyota Camry, Toyota Corolla",
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [],
-   "status": "unread",
+   "recordings": [
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub"
+   ],
+   "status": "blind",
    "years": "2018-2023"
   },
   {
-   "evidence": "recording of a car this ID is listed for",
-   "expect": "blind: assumed like the Denso keys above",
-   "family": "toyota-2ch-assumed",
-   "filing_read": false,
-   "frequency": "314 MHz, 315 MHz",
+   "evidence": "recording",
+   "family": "toyota-2ch-denso",
+   "filing_read": true,
+   "frequency": "312.10 and 314.35 MHz",
    "granted": "2021-01-14",
    "id": "HYQ12BGG",
    "maker": "Denso Corporation",
@@ -1286,13 +1367,16 @@
    "models": "Toyota Tacoma",
    "product": "Remote Keyless Entry System (Transmitter)",
    "protocols": [],
-   "status": "unread",
+   "recordings": [
+    "toyota/2021_toyota_tacoma_l_u.sub"
+   ],
+   "status": "blind",
    "years": "2020-2022"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "434 MHz, 433 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2015-06-18",
    "id": "HYQ14AHK",
    "maker": "Denso Corporation",
@@ -1304,6 +1388,9 @@
    "models": "Subaru Ascent, Subaru BRZ, Subaru Crosstrek, Subaru Forester, Subaru Impreza, Subaru Legacy, Subaru Outback, Subaru STI, Subaru WRX, Toyota GR86",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "subaru/2020_subaru_outback_ll_tt_ulul_pp.sub"
+   ],
    "status": "unread",
    "years": "2017-2025"
   },
@@ -1323,6 +1410,12 @@
    "models": "Lexus LX570, Lexus NX200T, Lexus NX300H, Toyota Camry, Toyota Highlander, Toyota Land Cruiser, Toyota Mirai, Toyota RAV4, Toyota Sequoia",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2017_lexus_nx200t_312.sub",
+    "toyota/2017_lexus_nx200t_314.sub",
+    "toyota/2017_toyota_lexus_nx200t_312.sub",
+    "toyota/2017_toyota_lexus_nx200t_314.sub"
+   ],
    "status": "blind",
    "years": "2012-2022"
   },
@@ -1335,14 +1428,22 @@
    "id": "HYQ14FBB",
    "maker": "Denso Corporation",
    "makes": [
-    "Land Rover",
     "Lexus",
     "Toyota"
    ],
-   "model_years": 49,
-   "models": "Land Rover Cruiser, Lexus LX570, Lexus RX350, Lexus RX350L, Lexus RX450H, Lexus RX450HL, Toyota 4RUNNER, Toyota Land Cruiser, Toyota Sequoia, Toyota Tacoma, Toyota Tundra",
+   "model_years": 47,
+   "models": "Lexus LX570, Lexus RX350, Lexus RX350L, Lexus RX450H, Lexus RX450HL, Toyota 4RUNNER, Toyota Land Cruiser, Toyota Sequoia, Toyota Tacoma, Toyota Tundra",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2018_toyota_tacoma_l2_ul2_p2.sub",
+    "toyota/2021_toyota_tacoma_l_u.sub",
+    "toyota/2023_toyota_tacoma_l2_u2_p2.sub",
+    "toyota/more/tundra19_lock.sub",
+    "toyota/more/tundra19_lock2.sub",
+    "toyota/more/tundra19_unlock.sub",
+    "toyota/more/tundra19_unlock2.sub"
+   ],
    "status": "blind",
    "years": "2015-2023"
   },
@@ -1361,6 +1462,11 @@
    "models": "Toyota Avalon, Toyota Camry, Toyota Highlander, Toyota Prius, Toyota RAV4",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub",
+    "toyota/2023_toyota_rav4_l2_ul2_t2_p2.sub"
+   ],
    "status": "blind",
    "years": "2016-2023"
   },
@@ -1398,6 +1504,9 @@
    "models": "Subaru Solterra, Toyota 4RUNNER, Toyota BZ4X, Toyota Crown, Toyota Grand Highlander, Toyota Highlander, Toyota Land Cruiser, Toyota Landcruiser, Toyota Mirai, Toyota Prius, Toyota Prius Prime, Toyota RAV4, Toyota RAV4 Prime, Toyota Runner, Toyota Sequoia, Toyota Sienna, Toyota Tacoma, Toyota Tundra,",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2023_toyota_tacoma_l2_u2_p2.sub"
+   ],
    "status": "blind",
    "years": "2021-2026"
   },
@@ -1416,6 +1525,11 @@
    "models": "Toyota 4RUNNER, Toyota Camry, Toyota Highlander, Toyota Mirai, Toyota Prius, Toyota Prius Prime, Toyota RAV4",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2019_toyota_camry_hv_ul2_l2_t2_p2.sub",
+    "toyota/2019_toyota_camry_l2_u2_t2_p2.sub",
+    "toyota/2023_toyota_rav4_l2_ul2_t2_p2.sub"
+   ],
    "status": "blind",
    "years": "2018-2025"
   },
@@ -1434,13 +1548,17 @@
    "models": "Lexus IS250, Lexus IS300, Lexus IS350, Lexus IS500, Lexus LX570, Lexus NX200T, Lexus NX300, Lexus NX300-NX300H, Lexus NX300H, Lexus RC300, Lexus RC350, Lexus RCF, Lexus RX, Lexus RX350, Lexus RX450, Lexus RX450H",
    "product": "Electronic Key",
    "protocols": [],
+   "recordings": [
+    "toyota/2021_lexus_is300_lluulluut.sub"
+   ],
    "status": "blind",
    "years": "2020-2024"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "433 MHz, 434 MHz, 315 MHz",
+   "evidence": "recording",
+   "family": "gm-denso",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2013-03-21",
    "id": "HYQ1EA",
    "maker": "Denso Corporation",
@@ -1454,13 +1572,17 @@
    "protocols": [
     "Chevrolet V0"
    ],
+   "recordings": [
+    "gm/2020_gmc_acadia_l2_u2_rs2_t2_p2.sub"
+   ],
    "status": "read",
    "years": "2015-2023"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "433 MHz, 315 MHz, 434 MHz",
+   "evidence": "recording",
+   "family": "gm-denso",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2013-11-01",
    "id": "HYQ4EA",
    "maker": "Denso Corporation",
@@ -1474,13 +1596,18 @@
    "protocols": [
     "Chevrolet V0"
    ],
+   "recordings": [
+    "gm/2018_chevy_malibu_l2_u2_rs2_t2_p2.sub",
+    "gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub"
+   ],
    "status": "read",
    "years": "2016-2023"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "434 MHz, 433 MHz",
+   "evidence": "recording",
+   "family": "gm-denso",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-05-30",
    "id": "HYQ4ES",
    "maker": "Denso Corporation",
@@ -1494,8 +1621,70 @@
    "protocols": [
     "Chevrolet V0"
    ],
+   "recordings": [
+    "gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub",
+    "gm/2024_buick_encore_ul2_t2_l2_rs2_p2.sub",
+    "gm/2024_buick_envista_ul2_l2_t2_rs2_p2.sub"
+   ],
    "status": "read",
    "years": "2020-2026"
+  },
+  {
+   "evidence": "signal",
+   "family": "fca-fobik-signal",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
+   "granted": "2009-01-12",
+   "id": "IYZ-C01C",
+   "maker": "Marquardt GmbH",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Remote Keyless Entry Device and Integrated Vehicular Receiver",
+   "protocols": [
+    "Fiat V2"
+   ],
+   "status": "likely",
+   "years": ""
+  },
+  {
+   "evidence": "signal",
+   "family": "jlr-lear-smart",
+   "filing_read": true,
+   "frequency": "314.682, 315.000 and 315.318 MHz",
+   "granted": "2009-02-23",
+   "id": "KOBJTF10A",
+   "maker": "Lear Corporation",
+   "makes": [
+    "Jaguar",
+    "Land Rover"
+   ],
+   "model_years": 32,
+   "models": "Jaguar XJ, Land Rover Discovery, Land Rover LR2, Land Rover LR4, Land Rover Range Rover",
+   "product": "Remote Keyless Entry Transmitter",
+   "protocols": [
+    "Ford V1 (JLR)"
+   ],
+   "status": "likely",
+   "years": "2011-2020"
+  },
+  {
+   "evidence": "signal",
+   "family": "jlr-lear-smart",
+   "filing_read": true,
+   "frequency": "314.682, 315.000 and 315.318 MHz",
+   "granted": "2017-07-20",
+   "id": "KOBJXF18A",
+   "maker": "Lear Corporation",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Keyfob UHF/UWB Transceiver",
+   "protocols": [
+    "Ford V1 (JLR)"
+   ],
+   "status": "likely",
+   "years": ""
   },
   {
    "evidence": "signal",
@@ -1549,6 +1738,12 @@
    "product": "Radio frequency transmitter",
    "protocols": [
     "Ford V1"
+   ],
+   "recordings": [
+    "ford/more/2017_ford_c_max_key_lock.sub",
+    "ford/more/2017_ford_c_max_lock.sub",
+    "ford/more/2017_ford_c_max_trunk.sub",
+    "ford/more/2017_ford_c_max_unlock.sub"
    ],
    "status": "likely",
    "years": "2011-2019"
@@ -1612,6 +1807,23 @@
    "years": "2004-2010"
   },
   {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "902.16 and 903.575 MHz",
+   "granted": "2006-02-01",
+   "id": "KR55WK49266",
+   "maker": "AUMOVIO Germany GmbH",
+   "makes": [
+    "Volvo"
+   ],
+   "model_years": 67,
+   "models": "Volvo S60, Volvo S80, Volvo SLOT, Volvo V40, Volvo V60, Volvo V70, Volvo XC60, Volvo XC70",
+   "product": "KEYLESS CAR ENTRY",
+   "protocols": [],
+   "status": "filed",
+   "years": "2007-2018"
+  },
+  {
    "evidence": "signal",
    "family": "honda-other",
    "filing_read": true,
@@ -1628,6 +1840,21 @@
    "protocols": [],
    "status": "filed",
    "years": "2008-2015"
+  },
+  {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "314.6 and 315.0 MHz",
+   "granted": "2008-07-02",
+   "id": "KR55WK49663",
+   "maker": "AUMOVIO Germany GmbH",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
   },
   {
    "evidence": "signal",
@@ -1648,14 +1875,17 @@
     "Chevrolet V0",
     "Opel V1"
    ],
+   "recordings": [
+    "gm/2015_buick_lacross_t2_rs2_p2_l2_u2.sub"
+   ],
    "status": "likely",
    "years": "2010-2019"
   },
   {
    "evidence": "signal",
    "family": "gm-global-a",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "314.9 MHz",
    "granted": "2011-04-07",
    "id": "KR55WK50077",
    "maker": "AUMOVIO Germany GmbH",
@@ -1673,8 +1903,8 @@
   {
    "evidence": "signal",
    "family": "gm-global-a",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2010-09-08",
    "id": "KR55WK50079",
    "maker": "AUMOVIO Germany GmbH",
@@ -1690,9 +1920,10 @@
    "years": ""
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "433 MHz",
+   "evidence": "recording",
+   "family": "fca-fobik",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2015-10-22",
    "id": "KR5ALFA434",
    "maker": "AUMOVIO Germany GmbH",
@@ -1705,13 +1936,21 @@
    "protocols": [
     "Fiat V2"
    ],
+   "recordings": [
+    "fiat/more/2016_2025_alfa_romeo_giulia_lock.sub",
+    "fiat/more/2016_2025_alfa_romeo_giulia_trunk.sub",
+    "fiat/more/2016_2025_alfa_romeo_giulia_unlock.sub",
+    "fiat/more/2016_2025_alfa_romeo_stelvio_lock.sub",
+    "fiat/more/2016_2025_alfa_romeo_stelvio_trunk.sub",
+    "fiat/more/2016_2025_alfa_romeo_stelvio_unlock.sub"
+   ],
    "status": "read",
    "years": "2017-2022"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "315 MHz",
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "434.42 MHz",
    "granted": "2014-12-05",
    "id": "KR5FS14",
    "maker": "AUMOVIO Germany GmbH",
@@ -1721,16 +1960,14 @@
    "model_years": 10,
    "models": "Volkswagen Arteon, Volkswagen Atlas, Volkswagen Jetta, Volkswagen Passat, Volkswagen Tiguan",
    "product": "radio transmitter",
-   "protocols": [
-    "VAG Polo"
-   ],
-   "status": "read",
+   "protocols": [],
+   "status": "filed",
    "years": "2017-2020"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "433 MHz, 434 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2012-12-19",
    "id": "KR5S180144106",
    "maker": "AUMOVIO Germany GmbH",
@@ -1741,6 +1978,10 @@
    "models": "Nissan Rogue, Nissan Rogue Sport, Nissan X-Trail",
    "product": "Transmitter",
    "protocols": [],
+   "recordings": [
+    "nissan/2018_nissan_rogue_rs2_l2_u2_t2_p2.sub",
+    "nissan/2018_nisssan_rogue_rs3_l3_u3_t3_p3.sub"
+   ],
    "status": "unread",
    "years": "2014-2021"
   },
@@ -1802,8 +2043,8 @@
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "434 MHz, 433 MHz, 433.92 MHz",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2016-01-29",
    "id": "KR5TXN1",
    "maker": "AUMOVIO Germany GmbH",
@@ -1815,13 +2056,16 @@
    "models": "Infiniti QX50, Infiniti QX55, Infiniti QX60, Nissan Altima, Nissan Kicks, Nissan Pathfinder, Nissan Rogue, Nissan Sentra, Nissan Versa",
    "product": "Remote control car key",
    "protocols": [],
+   "recordings": [
+    "nissan/2021_nissan_versa_l2_u2_t2_p2.sub"
+   ],
    "status": "unread",
    "years": "2018-2024"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2017-11-24",
    "id": "KR5TXN3",
    "maker": "AUMOVIO Germany GmbH",
@@ -1832,13 +2076,17 @@
    "models": "Nissan Kicks, Nissan Pathfinder, Nissan Rogue",
    "product": "Radio Frequency Transmitter",
    "protocols": [],
+   "recordings": [
+    "nissan/2018_nissan_rogue_rs2_l2_u2_t2_p2.sub",
+    "nissan/2018_nisssan_rogue_rs3_l3_u3_t3_p3.sub"
+   ],
    "status": "unread",
    "years": "2018-2023"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2018-04-19",
    "id": "KR5TXN4",
    "maker": "AUMOVIO Germany GmbH",
@@ -1850,13 +2098,16 @@
    "models": "Infiniti QX60, Nissan Altima, Nissan Pathfinder, Nissan Rogue, Nissan Sentra, Nissan Versa",
    "product": "Radio Frequency Transmitter",
    "protocols": [],
+   "recordings": [
+    "nissan/2021_nissan_versa_l2_u2_t2_p2.sub"
+   ],
    "status": "unread",
    "years": "2019-2025"
   },
   {
    "evidence": "recording of a car this ID is listed for",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2018-08-07",
    "id": "KR5TXN7",
    "maker": "AUMOVIO Germany GmbH",
@@ -1868,6 +2119,10 @@
    "models": "Infiniti Q50, Infiniti Q60, Infiniti QX60, Nissan Frontier, Nissan Maxima, Nissan Murano, Nissan Pathfinder",
    "product": "Radio Frequency Transmitter",
    "protocols": [],
+   "recordings": [
+    "nissan/2022_nissan_frontier_lock.sub",
+    "nissan/2022_nissan_frotier_unlock.sub"
+   ],
    "status": "unread",
    "years": "2016-2023"
   },
@@ -1912,6 +2167,11 @@
     "Continental-KR5V2X",
     "Honda-KR5V2X1X"
    ],
+   "recordings": [
+    "honda/2017_honda_pilot_lllluuuuaaattt.sub",
+    "honda/2018_honda_civic_ll_uu_rs_t_rs_t_pp.sub",
+    "honda/2019_honda_civic_ex_lock_x3_unlock_x2.sub"
+   ],
    "status": "read",
    "years": "2016-2022"
   },
@@ -1954,6 +2214,9 @@
     "Chevrolet V0",
     "Opel V1"
    ],
+   "recordings": [
+    "gm/2022_chevy_trail_blazer_l2_u2_rs_p_t.sub"
+   ],
    "status": "read",
    "years": "2016-2025"
   },
@@ -1980,9 +2243,10 @@
    "years": "2011-2023"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "433 MHz",
+   "evidence": "recording",
+   "family": "fca-fobik",
+   "filing_read": true,
+   "frequency": "433.9 MHz",
    "granted": "2013-05-28",
    "id": "M3N-7393490",
    "maker": "AUMOVIO Systems, Inc.",
@@ -1994,6 +2258,14 @@
    "product": "RF Hub FobIK",
    "protocols": [
     "Fiat V2"
+   ],
+   "recordings": [
+    "fiat/more/2016_2021_maserati_ghibli_lock.sub",
+    "fiat/more/2016_2021_maserati_ghibli_lock_2.sub",
+    "fiat/more/2016_2021_maserati_ghibli_trunk.sub",
+    "fiat/more/2016_2021_maserati_ghibli_trunk_2.sub",
+    "fiat/more/2016_2021_maserati_ghibli_unlock.sub",
+    "fiat/more/2016_2021_maserati_ghibli_unlock_2.sub"
    ],
    "status": "read",
    "years": "2014-2020"
@@ -2015,13 +2287,17 @@
    "protocols": [
     "Fiat V2"
    ],
+   "recordings": [
+    "stellantis-us/2019_chrysler_pacifica_ul2_l2_t2_rs2_sd2_sd2_p2_t2.sub"
+   ],
    "status": "read",
    "years": "2017-2025"
   },
   {
-   "evidence": "recording (the only remote listed for that car)",
-   "filing_read": false,
-   "frequency": "315 MHz, 434 MHz",
+   "evidence": "recording",
+   "family": "ford-conti-pk",
+   "filing_read": true,
+   "frequency": "314.95 MHz",
    "granted": "2015-12-08",
    "id": "M3N-A2C931423",
    "maker": "AUMOVIO Systems, Inc.",
@@ -2034,8 +2310,30 @@
    "protocols": [
     "Ford V3"
    ],
+   "recordings": [
+    "ford/2021_ford_escape.sub",
+    "ford/2022_ford_escape_u2_l2_t2_p2.sub"
+   ],
    "status": "read",
    "years": "2017-2026"
+  },
+  {
+   "evidence": "signal",
+   "family": "fca-fobik-signal",
+   "filing_read": true,
+   "frequency": "433.9 MHz",
+   "granted": "2012-03-29",
+   "id": "M3N32297100",
+   "maker": "AUMOVIO Systems, Inc.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Keyless Auto Entry/Security Transmitter",
+   "protocols": [
+    "Fiat V2"
+   ],
+   "status": "likely",
+   "years": ""
   },
   {
    "evidence": "recording",
@@ -2108,6 +2406,21 @@
    "protocols": [],
    "status": "filed",
    "years": "2008-2013"
+  },
+  {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
+   "granted": "2008-04-30",
+   "id": "M3N5WY8145",
+   "maker": "AUMOVIO Systems, Inc.",
+   "makes": [],
+   "model_years": 0,
+   "models": "",
+   "product": "Security/Remote Control Transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": ""
   },
   {
    "evidence": "signal",
@@ -2303,6 +2616,25 @@
    "protocols": [],
    "status": "filed",
    "years": "2004-2018"
+  },
+  {
+   "evidence": "signal",
+   "family": "fca-siemens-433",
+   "filing_read": true,
+   "frequency": "315 MHz",
+   "granted": "2007-04-10",
+   "id": "OHT692713AA",
+   "maker": "Strattec Security Corporation",
+   "makes": [
+    "Dodge",
+    "Jeep"
+   ],
+   "model_years": 59,
+   "models": "Dodge Nitro, Jeep Commander, Jeep Compass, Jeep Grand Cherokee, Jeep JR, Jeep Liberty, Jeep Patriot, Jeep Wrangler",
+   "product": "DCX KEYFOB",
+   "protocols": [],
+   "status": "filed",
+   "years": "2005-2018"
   },
   {
    "evidence": "signal",
@@ -2672,8 +3004,8 @@
   {
    "evidence": "reference",
    "family": "honda-omron",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "313.85 MHz",
    "granted": "2002-08-12",
    "id": "OUCG8D-387H-A",
    "maker": "NIDEC MOBILITY CORPORATION",
@@ -3038,8 +3370,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2020-03-09",
    "id": "SY5KA4FGE07",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3054,8 +3386,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2021-05-08",
    "id": "SY5KA4FGE09",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3150,6 +3482,9 @@
    "models": "Hyundai Elantra, Hyundai Hatchback, Hyundai Santa Fe",
    "product": "Smart Key Fob",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2017_hyundai_elantra_panic.sub"
+   ],
    "status": "filed",
    "years": "2013-2017"
   },
@@ -3168,6 +3503,12 @@
    "models": "Kia Carnival, Kia SOUL, Kia Sorento, Kia Sorrento, Kia Sportage",
    "product": "Smart Key Fob",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2023_kia_sorento_l2_ul2_t2_p2.sub",
+    "kia-hyundai/2023_kia_sportage_l2_u2_t2_p2.sub",
+    "kia-hyundai/more/2019_2022_kia_sportage_ql_433_92_fm.sub",
+    "kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2020-2024"
   },
@@ -3190,8 +3531,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2020-09-18",
    "id": "SY5MQ4FGE03",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3206,8 +3547,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-11-01",
    "id": "SY5MQ4FGE04",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3234,14 +3575,22 @@
    "models": "Kia Carnival, Kia SOUL, Kia Sorento, Kia Sportage",
    "product": "Smart Key Fob",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2023_kia_sorento_l2_ul2_t2_p2.sub",
+    "kia-hyundai/2023_kia_sportage_l2_u2_t2_p2.sub",
+    "kia-hyundai/2024_kia_sorento_l2_u2_rs2_p2.sub",
+    "kia-hyundai/more/2019_2022_kia_soul_433_92_fm.sub",
+    "kia-hyundai/more/2019_2022_kia_sportage_ql_433_92_fm.sub",
+    "kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2020-2025"
   },
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2020-03-09",
    "id": "SY5MQ4FGE06",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3268,6 +3617,10 @@
    "models": "Kia Sorento, Kia Sportage",
    "product": "Smart Key Fob",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2023_kia_sportage_l2_u2_t2_p2.sub",
+    "kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2020-2024"
   },
@@ -3290,8 +3643,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2022-09-02",
    "id": "SY5MQ4MFGE03A",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3306,8 +3659,8 @@
   {
    "evidence": "recording",
    "family": "hk-conti-sy5",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-08-09",
    "id": "SY5SKFGE03",
    "maker": "AUMOVIO Korea Ltd.",
@@ -3334,6 +3687,9 @@
    "models": "Kia SOUL",
    "product": "Smart Key Fob",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/more/2019_2022_kia_soul_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2019-2022"
   },
@@ -3352,6 +3708,11 @@
    "models": "Kia SOUL, Kia Sorento, Kia Sorrento, Kia Sportage",
    "product": "Remote Keyless Entry System(Transmitter)",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2023_kia_sorento_l2_ul2_t2_p2.sub",
+    "kia-hyundai/2023_kia_sportage_l2_u2_t2_p2.sub",
+    "kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2021-2024"
   },
@@ -3370,6 +3731,11 @@
    "models": "Kia NIRO, Kia SOUL, Kia Sorento",
    "product": "Remote Keyless Entry System(Transmitter)",
    "protocols": [],
+   "recordings": [
+    "kia-hyundai/2023_kia_sorento_l2_ul2_t2_p2.sub",
+    "kia-hyundai/more/2019_2022_kia_soul_433_92_fm.sub",
+    "kia-hyundai/more/2020_2022_kia_sorento_433_92_fm.sub"
+   ],
    "status": "blind",
    "years": "2018-2023"
   },
@@ -3463,8 +3829,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2016-12-29",
    "id": "TQ8-FOB-4F15",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3481,8 +3847,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2017-06-13",
    "id": "TQ8-FOB-4F16",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3517,8 +3883,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.96 MHz",
    "granted": "2017-03-09",
    "id": "TQ8-FOB-4F18",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3627,8 +3993,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2018-11-23",
    "id": "TQ8-FOB-4F27",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3645,8 +4011,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.88 MHz",
    "granted": "2018-12-03",
    "id": "TQ8-FOB-4F28",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3663,8 +4029,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2018-09-28",
    "id": "TQ8-FOB-4F29",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3681,8 +4047,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-02-27",
    "id": "TQ8-FOB-4F30",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3699,8 +4065,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-04-12",
    "id": "TQ8-FOB-4F31",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3717,8 +4083,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-04-12",
    "id": "TQ8-FOB-4F32",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3735,8 +4101,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-11-20",
    "id": "TQ8-FOB-4F33",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3753,8 +4119,8 @@
   {
    "evidence": "recording",
    "family": "hk-mobis-4f34",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2019-04-17",
    "id": "TQ8-FOB-4F34",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3788,8 +4154,8 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-6ac2",
-   "filing_read": false,
-   "frequency": "",
+   "filing_read": true,
+   "frequency": "433.92 MHz",
    "granted": "2020-03-12",
    "id": "TQ8-FOB-4F43",
    "maker": "HYUNDAI MOBIS CO., LTD.",
@@ -3824,7 +4190,7 @@
   {
    "evidence": "signal",
    "family": "hk-mobis-3f04",
-   "filing_read": false,
+   "filing_read": true,
    "frequency": "315 MHz",
    "granted": "2012-09-14",
    "id": "TQ8-RKE-3F05",
@@ -4331,6 +4697,23 @@
    "protocols": [],
    "status": "filed",
    "years": ""
+  },
+  {
+   "evidence": "",
+   "filing_read": true,
+   "frequency": "314.6 and 315.0 MHz",
+   "granted": "2010-09-27",
+   "id": "YGOHUF5662",
+   "maker": "Huf Huelsbeck & Fuerst GmbH & Co. KG",
+   "makes": [
+    "BMW"
+   ],
+   "model_years": 33,
+   "models": "BMW Series, BMW X3, BMW X4, BMW X5, BMW X6",
+   "product": "Vehicle remote keyless entry transmitter",
+   "protocols": [],
+   "status": "filed",
+   "years": "2009-2018"
   }
  ],
  "source": "FCC equipment authorizations (read through the fccid.io mirror) and US parts catalogues for the cars each remote fits"

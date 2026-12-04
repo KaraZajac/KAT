@@ -15,7 +15,7 @@ that changes with every frame, a 28-bit fob ID and the button in the clear. No c
 is not known: **decode and display only**.
 
 The decoder was worked out from two recordings of one remote (`IMPORTS/isuzu/isuzu_lock.sub` and
-`Isuzu_Unlock.sub`, 433.889 MHz, Flipper preset AM650, three presses each).
+`isuzu_unlock.sub`, 433.889 MHz, Flipper preset AM650, three presses each).
 
 ## Timing / modulation
 
@@ -62,7 +62,7 @@ false (shown as "-"), `encoder_capable` false. No key file.
 
 ## Validation
 
-- `Isuzu_Lock.sub`: 26 frames of 8 different ones: buttons 4 and 0. `Isuzu_Unlock.sub`: 25 frames of 7: buttons 2
+- `isuzu_lock.sub`: 26 frames of 8 different ones: buttons 4 and 0. `isuzu_unlock.sub`: 25 frames of 7: buttons 2
   and 0. One fob ID in both.
 - No other file in IMPORTS changes (a first version took the 250 µs lead of the two LDV T80 captures for frames
   of all ones; the speed check and the pause in front of the frame are there for that).

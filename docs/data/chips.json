@@ -18,6 +18,33 @@
    "datasheet": null
   },
   {
+   "key": "pcf7953",
+   "name": "PCF7953",
+   "maker": "NXP",
+   "kind": "Key controller with transponder",
+   "text": "A keyless-entry key controller with a transponder; its CPU is NXP's [MRK II](mrk2.html). It is the controller of the Jaguar Land Rover smart keys whose frames KAT reads as [Ford V1 (JLR)](ford_v1_jlr.md): on the board of a Range Rover key of the `KOBJTF10A` design it is marked `F7953PC1800` (read from a picture). Parts sellers list it as \"PCF7953P\" (Hitag-Pro, \"ID49\") for that key. TRW's Chrysler FOBIK (FCC ID `GQ4-54T`) uses it too: its filing says it \"is used for signal encoding and operational control\", with a [PCF7900](chip-pcf7900.html) transmitter. Two renewal files in the firmware library are of keys sold with it: Land Rover `5E0U40247` and a Chrysler file named `M3M-F7953MC2800`.",
+   "datasheet": null,
+   "pages": [
+    "ford_v1_jlr"
+   ]
+  },
+  {
+   "key": "pcf7952",
+   "name": "PCF7952",
+   "maker": "NXP",
+   "kind": "Key controller with transponder",
+   "text": "A keyless-entry key controller with a three-axis LF front end; its CPU is NXP's [MRK II](mrk2.html). The block diagram of the VW FS14 key (FCC ID `KR5FS14`) names it beside a \"Megacoder TX3D\" transmitter, with the X, Y and Z coils of the LF antenna.",
+   "datasheet": null
+  },
+  {
+   "key": "pcf7900",
+   "name": "PCF7900",
+   "maker": "NXP",
+   "kind": "Transmitter IC",
+   "text": "A UHF transmitter that a PCF79xx key controller switches on. In TRW's Chrysler FOBIK (FCC ID `GQ4-54T`) the [PCF7953](chip-pcf7953.html) enables it and it drives the 13.56 MHz crystal \"used for the PLL division factor and baud rate generation\" (the filing's operational description). Small chips marked `…7900N` sit on the boards of Denso's GM and Toyota keys (`HYQ1EA`, `HYQ14AHK`; readings from the filings' photographs), and a chip whose marking looks the same on a Range Rover key of the `KOBJTF10A` design. The block diagram of the 2009 Acura TL fob (`M3N5WY8145`) pairs a \"PCF7953ATT\" with a \"FraNTIC PCH7900\" and an 18.37 MHz crystal.",
+   "datasheet": null
+  },
+  {
    "key": "ncf29a1",
    "name": "NCF29A1",
    "maker": "NXP",

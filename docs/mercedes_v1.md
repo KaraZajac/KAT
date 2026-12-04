@@ -103,8 +103,8 @@ Record this key at 433.95 MHz.
 
 The two `IMPORTS/mercedes` files from a GLE 350 do not decode:
 
-- **`24_Merc_gle350_lulu.sub` (434.075 MHz):** noise only (159 pulses; longest run of chip-valid pulses: 3).
-- **`24_merc_gle350_luluttlulu.sub` (314.35 MHz):** recorded with the AM650 (OOK) preset. It contains 23
+- **`2024_merc_gle350_lulu.sub` (434.075 MHz):** noise only (159 pulses; longest run of chip-valid pulses: 3).
+- **`2024_merc_gle350_luluttlulu.sub` (314.35 MHz):** recorded with the AM650 (OOK) preset. It contains 23
   solid carrier bursts of 67.3–67.6 ms (mean 67.5 ms). That is within about 1% of a full V1 burst (683 bits ×
   100 µs = 68.3 ms), so these are most likely genuine Mercedes FSK transmissions. However, an OOK receiver captures only
   their envelope: the longest run of chip-valid pulses is 10, and no bits are recoverable. Re-capture with a

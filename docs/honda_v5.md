@@ -87,7 +87,7 @@ it was recorded with an on-off-keying preset (`Ook270`), and this signal is FSK.
 
 ## Evidence and deviation
 
-`IMPORTS/honda/lock_honda.sub` and `Unlock_honda.sub` (Honda1 custom preset, 433.657 MHz) decoded as Honda Static in
+`IMPORTS/honda/lock_honda.sub` and `unlock_honda.sub` (Honda1 custom preset, 433.657 MHz) decoded as Honda Static in
 ProtoPirate's and Flipper-ARF's C and in KAT up to 1.8.7 (see [honda_static.md](honda_static.md)). Compared on the same pulses:
 
 | | Honda Static (ProtoPirate C) | Honda V5 (FoxFW C and KAT) |

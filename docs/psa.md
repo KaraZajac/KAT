@@ -48,9 +48,9 @@ give the serial qDoctor found, in 0.02–0.5 s each.
 
 `IMPORTS/GROUPE PSA` holds four genuine remotes: an XOR fob (serial 0x99EB25, counters 0x39B/0x39C)
 and a TEA fob (serial 0x014590 recovered by the BF1 brute force, counters 0x9158E53/0x9158E55) in
-`PSA_523_536.sub` / `PSA_536_523.sub`; a Peugeot 307 key (TEA, serial 0x02F0AB) in `Peugeot 307
+`psa_523_536.sub` / `psa_536_523.sub`; a Peugeot 307 key (TEA, serial 0x02F0AB) in `Peugeot 307
 close.sub` / `open.sub`; and a three-button Delphi remote (XOR, serial 0x725335), ten presses of each
-button in `Delphi_remote_lock_x10.sub`, `_unlock_x10.sub` and `_button3_x10.sub`
+button in `delphi_remote_lock_x10.sub`, `_unlock_x10.sub` and `_button3_x10.sub`
 ([The Delphi remote](#the-delphi-remote)).
 
 ## Timing
@@ -93,7 +93,7 @@ it sends, by the type of the frame.
 
 | Code | mode 0x23 (XOR) | mode 0x36 (TEA) |
 |---|---|---|
-| 0 | not known (the code of the XOR fob in `PSA_523_536.sub`, pressed twice) | Lock |
+| 0 | not known (the code of the XOR fob in `psa_523_536.sub`, pressed twice) | Lock |
 | 1 | Lock | Unlock |
 | 2 | Unlock | Trunk |
 | 3 | the third button ("Button 3") | – |
@@ -101,7 +101,7 @@ it sends, by the type of the frame.
 What each column rests on:
 
 - **mode 0x36:** Flipper-ARF's names. A Peugeot 307 key sends 0 to close and 1 to open (five and six
-  presses in `Peugeot 307 close.sub` / `open.sub`); no recording has a 2.
+  presses in `peugeot_307_close.sub` / `open.sub`); no recording has a 2.
 - **mode 0x23:** the Delphi remote's 30 presses, ten of each button, in files its owner named
   after the button. The owner also reported what the old numbering did on the car: KAT's Unlock,
   which sent 1, locked it. What the third button does on that car is not known, so KAT calls
@@ -260,15 +260,15 @@ Deviations).
   decrypts neither by XOR nor by BF1/BF2 (the publish gate of doctor-firmware's first file hides that
   one; KAT does not use the gate, above). A frame ProtoPirate's end-pulse rule also takes is reported as
   before; the others are checked like AM-path frames. The IMPORTS decodes are unchanged without
-  `autobf`; with it, two all-ones frames 1.8.4 listed with no key (`Peugeot 307 open.sub`
-  `FF5A7C3F9F960FFF/FFFF`, `VW Polo 5 2017 unlock2.sub` `737AD61FFFFFFFFF/FFFF`, an end pulse after
+  `autobf`; with it, two all-ones frames 1.8.4 listed with no key (`peugeot_307_open.sub`
+  `FF5A7C3F9F960FFF/FFFF`, `2017_vw_polo_5_unlock2.sub` `737AD61FFFFFFFFF/FFFF`, an end pulse after
   a long gap) are no longer listed.
 - **Frames only doctor-firmware's current machine reads must decrypt (KAT gate).** Sixteen preamble
   LOWs and a clock taken from them are a weaker entry than ProtoPirate's 71 LOWs at 250 µs, and
   KAT's registry restarts the machine after every frame any decoder reports, so such a frame is
   checked like an AM-path frame: an XOR frame at once, a TEA frame through the key search
   (`autobf`; without it the frame is dropped). The real one found so far passes: the sixth press of
-  `Peugeot 307 open.sub`, recorded with 61 of its preamble's LOWs (`FF5A2D9518BC2522/F28A`, the
+  `peugeot_307_open.sub`, recorded with 61 of its preamble's LOWs (`FF5A2D9518BC2522/F28A`, the
   file's TEA fob, serial 0x02F0AB by BF1, its counter two on from the fifth press's). Up to 1.12.0
   KAT listed five of that file's presses.
 - **AM-path frames must decrypt (KAT gate).** ARF's AM completion is weak (8 preamble cells, then any
@@ -352,9 +352,9 @@ What KAT 1.15.0 made of the three files, and what it reads now:
 
 | File | 1.15.0 | now |
 |---|---|---|
-| `Delphi_remote_lock_x10.sub` | 9 presses, named "Unlock" | 10, "Lock" |
-| `Delphi_remote_unlock_x10.sub` | 5 presses, named "Trunk", and 2 Chevrolet V0 frames | 10, "Unlock" |
-| `Delphi_remote_button3_x10.sub` | 7 frames without a key | 10, "Button 3" |
+| `delphi_remote_lock_x10.sub` | 9 presses, named "Unlock" | 10, "Lock" |
+| `delphi_remote_unlock_x10.sub` | 5 presses, named "Trunk", and 2 Chevrolet V0 frames | 10, "Unlock" |
+| `delphi_remote_button3_x10.sub` | 7 frames without a key | 10, "Button 3" |
 
 The presses 1.15.0 missed had a sync LOW of 400 µs or less (7), or were taken by Chevrolet V0, to
 which a run of 218 µs pulses is a preamble and 96 bits ([Chevrolet V0](chevrolet_v0.md), 2).
@@ -521,7 +521,7 @@ for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions sw
   split and stretched pulses) and 262 real recordings (`IMPORTS`, the
   references' unit-test captures, rtl_433's test recordings). The same frames in every file: 170 in
   127 files. Through the whole registry the 262 real recordings give 15 PSA frames in KAT and 14 in
-  doctor-firmware's build: KAT also lists `FF5AA7401F1A5EF2` of `Peugeot 307 close.sub`, which the
+  doctor-firmware's build: KAT also lists `FF5AA7401F1A5EF2` of `peugeot_307_close.sub`, which the
   rewritten decoder does not read. Key files both ways: doctor-firmware's `Bit: 80` files (an XOR
   and a TEA frame; `Seed` holds key2's low 12 bits for mode 0x23) load in KAT with the same fields,
   and KAT's `Bit: 128` files (XOR, TEA, TEA with a recovered key) load in doctor-firmware's and

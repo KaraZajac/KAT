@@ -27,9 +27,9 @@ them first-match with and without Mazda Infinity on 300 random frames (both pola
 results are unchanged.
 Mazda Infinity also decodes KAT's own Mazda Siemens TX upload.
 
-**Experimental:** not registered (see above). `IMPORTS/mazda/more/mazda_f2.sub` and `Mazda_Visteon_TS.sub`
+**Experimental:** not registered (see above). `IMPORTS/mazda/more/mazda_f2.sub` and `mazda_visteon_ts.sub`
 (FM476) hold frames this decoder reads (sync, payload, `0x5A` trailer, valid checksum); KAT reads them as
-Mazda V0 (`Mazda_F2.sub` also as Mazda Siemens), and Mazda Infinity, flagged AM, would not be fed these files
+Mazda V0 (`mazda_f2.sub` also as Mazda Siemens), and Mazda Infinity, flagged AM, would not be fed these files
 if registered. No other recording in `IMPORTS` holds a frame it reads; the four RX-8 and the CX-50 recordings
 look like FSK fobs recorded with an OOK preset and decode as nothing.
 
@@ -100,7 +100,7 @@ Waveform: the C upload (one frame) played 4 times (the Flipper's default repeat)
 
 ## Validation
 
-Real captures: `Mazda_F2.sub` and `Mazda_Visteon_TS.sub` (see Overview) were checked with a script port of
+Real captures: `mazda_f2.sub` and `mazda_visteon_ts.sub` (see Overview) were checked with a script port of
 this decoder, as no unit test runs it on them. Unit tests cover: the C upload transcribed verbatim
 (unmerged) decoding for both whitening branches, whitening round trip, encode→decode (replay and button
 change with counter wrap), the encoder waveform pinned to the C layout, synthetic frames, rejection of bad checksum / sync /

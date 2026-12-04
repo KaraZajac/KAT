@@ -46,7 +46,7 @@ In the recordings, a press is:
 
 Of the 738 presses in the six recordings, 731 hold both copies, and in every one the two are the same; the rest
 are cut short. The decoder reads the copy behind the preamble; the second has none. Presses 0.88 to 0.92 s apart,
-one straight after another (57 in `PT_LCK100.sub`, 11 in `PT_LCK250.sub`), are each the next count: a held
+one straight after another (57 in `pt_lck100.sub`, 11 in `pt_lck250.sub`), are each the next count: a held
 button, it seems, sends press after press. Before the preamble the recordings show a HIGH of very different
 lengths (65 µs to 0.96 s, 21 ms in the middle), which the [Not known](#not-known) section takes up.
 
@@ -79,7 +79,7 @@ buttons: the open recording's last press (Unlock) has the count 3B86, the close 
 
 ### Two recorded frames by hand
 
-The first two presses of `Chrysler PT Cruiser 2006 close.sub`:
+The first two presses of `2006_chrysler_pt_cruiser_close.sub`:
 
 | Received | Sum | Order | `n` | `p1..p8` | Counter |
 |----------|-----|-------|-----|----------|---------|
@@ -177,9 +177,9 @@ plaintext of earlier frames, so one of its files may carry the other payload's `
 
 All of this rests on one fob, or two that send the same bytes:
 
-- **Whether `FD 3B A1 C3` identify the fob.** `PT_LCK250.sub` holds Lock presses at every count from 3BF8 to 3AE9
-  but one, with the same bytes: the counts of the open and close recordings among them, 27 of `PT_300xUNL.sub`'s
-  28 and 101 of `PT_LCK100.sub`'s 105. Their presses are spaced as a hand presses a button, not as a generated
+- **Whether `FD 3B A1 C3` identify the fob.** `pt_lck250.sub` holds Lock presses at every count from 3BF8 to 3AE9
+  but one, with the same bytes: the counts of the open and close recordings among them, 27 of `pt_300xunl.sub`'s
+  28 and 101 of `pt_lck100.sub`'s 105. Their presses are spaced as a hand presses a button, not as a generated
   sequence. One fob sends a count once, so either its counter went back between recordings, or a second fob sends
   the same fixed code with a counter in the same range. The 1999 [Volvo S40](volvo_s40.md) remote, whose frame
   follows the same rule, sends other bytes (`0A 8E CB B8`).

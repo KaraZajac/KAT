@@ -50,7 +50,7 @@ times.
 
 Over 900 presses of one fob (300 each of Lock, Unlock and Trunk) every one of the 64 bits is 1 about half of the
 time, and no two blocks are alike. The whole block is encrypted; the cipher is not known. A held button sends new
-frames (42 over the 20 holds of `HondaH1_OEM2_20lck_hold.sub`).
+frames (42 over the 20 holds of `hondah1_oem2_20lck_hold.sub`).
 
 ## Decoder Steps
 
@@ -98,7 +98,7 @@ match no block KAT reports.
 `honda_v6.c`, variant 2 ("313"): the pulse widths behind the preamble as trits (800 → 0, 1200 → 1, 1600 → 2), two
 bits each, at most 60, the first 32 in its `Key`; "serial" = the first 16. Its first trits are always 1, 2 (the
 `1 0 1` start). Because the widths depend on the block's bits, every frame has another "serial" and another length
-(44 to 56 trits): on `HondaH1_OEM2_300lck.sub` FoxFW's C lists 297 frames with 297 serials. The port
+(44 to 56 trits): on `hondah1_oem2_300lck.sub` FoxFW's C lists 297 frames with 297 serials. The port
 (`honda_v6_foxfw.rs`) gives the same frames as the C; its other two paths ("stock45", "pandora") read noise in the
 corpus (five frames with five serials in a capture that is Continental-KR5V2X), and the module is not registered.
 
@@ -113,11 +113,11 @@ frame:
 
 | Capture | Remote | Frames |
 |---------|--------|--------|
-| `HondaH1_OEM2_300lck.sub`, `…300ulk.sub`, `…300trk.sub` | OEM, 433.92 MHz | 300 each, all distinct |
-| `HondaH1_OEM2_20lck_hold.sub` | OEM, 20 held presses | 42 |
-| `Honda_313_lock_long_20.sub`, `Honda_313_unlock_long_20.sub` | OEM, 313.85 MHz | 40 each |
-| `Honda_V1_kd_5_5_5.sub` | KeyDIY clone | 30 |
-| `Honda_V1_Ferrari_10_10.sub` | aftermarket, three copies per frame | 11 |
+| `hondah1_oem2_300lck.sub`, `…300ulk.sub`, `…300trk.sub` | OEM, 433.92 MHz | 300 each, all distinct |
+| `hondah1_oem2_20lck_hold.sub` | OEM, 20 held presses | 42 |
+| `honda_313_lock_long_20.sub`, `honda_313_unlock_long_20.sub` | OEM, 313.85 MHz | 40 each |
+| `honda_v1_kd_5_5_5.sub` | KeyDIY clone | 30 |
+| `honda_v1_ferrari_10_10.sub` | aftermarket, three copies per frame | 11 |
 
 Unit tests: the encoder's frame against the fob's pulse layout, decode at either polarity and with skewed pulse
 widths, the report on the second copy's sync, rejection of damaged frames (differing copies, short preamble,

@@ -77,7 +77,7 @@ byte for Type 1, nibble otherwise), Panic → 8 (nibble types only); other comma
 button.
 
 **Deviation:** ProtoPirate and ARF convert a Type 1 frame with type byte 0x00 into Type 2 (XTEA, prefix
-0xAF1C) before sending. The real Type 1 captures `IMPORTS/vag/2015_passat.sub` and `Vw pasat B7.sub`
+0xAF1C) before sending. The real Type 1 captures `IMPORTS/vag/2015_passat.sub` and `vw_pasat_b7.sub`
 carry type byte 0x00 and decrypt as Type 1 with AUT64 key 1 (consistent serial, consecutive counters),
 so KAT keeps Type 1.
 
@@ -96,7 +96,7 @@ polarities (198 frames: Golf4 38, Test_55 69, VW_Skoda_Seat_2008 31, Vw_passat_b
 Passat_2015 8, VAG_2 8, Skoda Fabia 5) and on 4508 frames from 3000 C-encoded uploads (plain, ±70/±115 µs
 jitter, glitched); encoder upload identical pulse-for-pulse on 3000 random vectors (all types, key indices,
 buttons, counter wrap). `IMPORTS/vag/passat_b5_3bg.sub` (a decoded key file) is one of the
-`Vw_passat_b5_3bg.sub` frames. The VW Atlas captures decode in no reference (KAT reads the 2020 one as
+`vw_passat_b5_3bg.sub` frames. The VW Atlas captures decode in no reference (KAT reads the 2020 one as
 [VAG Polo](vag_polo.md)). Unit tests cover the captures, every type's encode→decode round trip, the legacy
 `extra` layout and AUT64 golden vectors.
 

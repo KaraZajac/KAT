@@ -60,7 +60,7 @@ differs.
 
 A Flipper running a reference's encoder therefore sends this fob's codes with nibbles the fob never sends:
 `IMPORTS/honda/more/fz_10l_10u_10t_10p.sub` holds such transmissions (46 of its 158 frames), next to
-`Orig_10l_10u_10t_10p.sub`, the same presses from the fob. KAT checks and sends the fob's nibbles. Only one
+`orig_10l_10u_10t_10p.sub`, the same presses from the fob. KAT checks and sends the fob's nibbles. Only one
 serial is in the corpus; the rule covers every nibble of the key, the serial's included, but a second fob has
 not confirmed that part.
 
@@ -89,8 +89,8 @@ nibble, KAT's two, in the fob's order) are emitted.
 ## Validation
 
 Captures (added 2026-11, `IMPORTS/honda/` and `honda/more/`): 15 recordings of one 433.92 MHz fob
-(`Honda_433AM_*`, `Honda_V1_orig_320_locks.sub`, `Orig_10l_10u_10t_10p.sub`, `Long.sub`, `Short.sub`,
-`0 (2).sub`, `single_click_Orig2.sub`): 3254 frames, every one with a check nibble that fits (table above).
+(`Honda_433AM_*`, `honda_v1_orig_320_locks.sub`, `orig_10l_10u_10t_10p.sub`, `long.sub`, `short.sub`,
+`0_2.sub`, `single_click_orig2.sub`): 3254 frames, every one with a check nibble that fits (table above).
 Frame for frame the keys are the ones ProtoPirate's, Flipper-ARF's, doctor-firmware's and FoxFW's C read from the
 same files; only the check verdict differs.
 

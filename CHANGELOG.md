@@ -2,6 +2,62 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+A pass over the whole library and the site. Every recording, firmware image and ECU file was already on the site;
+this ties them together: recordings to their cars and remotes, firmware to its remotes and makes, remotes to their
+filings and families.
+
+### Added
+
+- **The Range Rover smart key** (Lear, FCC ID `KOBJTF10A`, the [Ford V1 (JLR)](docs/ford_v1_jlr.md) fob): its filing
+  read (2009: a "Range Rover fob" and a "Land Rover fob" with five buttons; 315 MHz on three channels, ASK and FSK
+  words in turn; one board for every 315 MHz version, another for every 433.92 MHz European one) and its photographs,
+  with pictures of a research partner's key and its board, whose controller is an NXP PCF7953. Tied to Ford V1 (JLR)
+  as likely, by its timing; the firmware library's Land Rover `5E0U40247` renewal file is linked to it. New chip
+  pages: PCF7953, PCF7900 (its transmitter in TRW's Chrysler key), PCF7952.
+- **62 more FCC filings read**, with notes on their remote's page (173 remotes have them now, from 111): every
+  remote the site ties to a protocol now has its own filing read where one is online, and so do the remotes of KAT's
+  recordings and firmware. Continental's Kia, Nissan, GM, Alfa Romeo and VW keys, Denso's Hyundai, Kia, GM and Toyota
+  keys, Hyundai Mobis, Alps, Omron, TRW, Marquardt, Strattec, Huf and Siemens VDO keys. Nine are new on the site (223
+  FCC IDs, from 214); five of them were downloaded for this: the newer Lear JLR key and four of the firmware library's
+  fobs.
+- **Remote families:** GM's Denso keys (read as [Chevrolet V0](docs/chevrolet_v0.md)), Ford's 315 MHz Continental
+  smart key ([Ford V3](docs/ford_v3.md)), the Alfa Romeo and Maserati FOBIKs (with the Chrysler ones,
+  [Fiat V2](docs/fiat_v2.md)), two more Chrysler keys whose filings give the FOBIK's timing (likely Fiat V2), and
+  Jaguar Land Rover's Lear keys, the 2009 fob and the 2017 one with UWB, which files the same signal; three Toyota
+  remote-head keys join Denso's family and a Strattec key the Siemens FOBIK's.
+- **Firmware linked to its remotes:** 15 more key-fob renewal files link to their remote's page, where the file's
+  part number is the filing's product code (SVI-DMFNA04 is FCC ID `SY5DMFNA04`, 5WK49127 is `KR55WK49127`, …).
+- **Make pages list the make's firmware images and ECU tuning files**, beside its protocols, recordings and FCC IDs.
+- **A remote's page lists the recordings of the cars it is listed for** (46 remotes, 104 recordings), with the
+  caution that a car can have more than one remote.
+
+### Changed
+
+- **47 more recordings name their car** on the site (246 with a model, 394 with a make): file names that give the
+  model without the make (`2008_focus_lock`, `giulietta_open`, `tundra19_lock`, `25mazda_cx50…`, `pt_lck100`) or
+  a misspelt make.
+- **[Unread recordings](docs/unidentified_captures.md) covers every unread file again** (102 of the library's 598):
+  new sections for the Peugeot 208 Silca key (five recordings and an IQ capture: clean PSA frames that do not
+  decrypt), the Mazda ute and a Volvo key; counts brought up to date there and in [Recording a remote](docs/recording.md).
+- On the firmware page, Land Rover's renewal files are under "Jaguar / Land Rover" with the JLR modules.
+
+### Fixed
+
+- **`KR5FS14`** was shown as read (VAG Polo): its filing is a 434.42 MHz key, and the recording that tied it, a
+  2020 Atlas's, is at 315 MHz. The coverage map now checks a recording's band against the read filing's own
+  frequency, not only the parts catalogues'.
+- **The Siemens 5WY72XX remote's page showed none of its six recordings** since the library was reorganised (its
+  link still named the old folder). The site build now stops on such a link, on extra pictures for an FCC ID the site
+  does not have, and on a firmware link to a page that does not exist.
+- **109 recording names on 32 pages** still read as before the library's reorganisation in 1.35.0
+  (`PT_300xUNL.sub`, `HondaCivic2008.sub`, …); they now name the files as the library has them.
+- **`CQOFD01240`'s page showed photographs of a microwave oven** since 1.16.0: its filing's internal-photo exhibit is
+  the wrong document. Its pictures are gone; every other remote's first picture was checked by eye.
+- A parts catalogue's "Jaguar Range Rover" is a Land Rover, and its "Land Rover Cruiser" a Toyota Land Cruiser (it
+  had listed a Toyota key among the Land Rover remotes).
+
 ## [1.38.0] - 2026-12-04
 
 Twenty-one more FCC filings on the site: the Hyundai and Kia remotes of 1999-2009, read from their exhibits, with

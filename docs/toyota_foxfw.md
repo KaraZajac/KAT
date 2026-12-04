@@ -91,7 +91,7 @@ not fed there).
 ## Validation
 
 - No deviation from the C in the decoder (the key-file variant above is the only difference).
-- Real captures: `Toyota_Prius2006_lock.sub` / `_unlock.sub`, 8 frames each (68 bits, hop 0x3F2E5098 / 0x29CD45FF,
+- Real captures: `2006_toyota_prius_lock.sub` / `_unlock.sub`, 8 frames each (68 bits, hop 0x3F2E5098 / 0x29CD45FF,
   serial 0x7231804, button 0xB / 0xE, tail 0xF), identical to the host build of FoxFW's C frame for frame. No other
   file in IMPORTS or the Flipper-ARF, Momentum and RogueMaster unit-test captures changes.
 - Synthetic frames (made-up values): variant C at 66, 67 and 68 bits with each of its buttons and with 69 data HIGHs,

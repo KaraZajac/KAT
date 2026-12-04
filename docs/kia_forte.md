@@ -51,7 +51,7 @@ copies is listed twice.
 
 ## Validation
 
-- `Forte_315mhz_FM.sub`: 20 frames, two for each of the ten presses; button 1 in five presses, 2 in five; ten
+- `forte_315mhz_fm.sub`: 20 frames, two for each of the ten presses; button 1 in five presses, 2 in five; ten
   different codes.
 - No other file in IMPORTS changes.
 - Unit tests: four copies (three reported without a reset, two with), either polarity, the gate (one copy, frames

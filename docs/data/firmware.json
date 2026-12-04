@@ -8459,10 +8459,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "iyz-c01c"
+   ],
    "source": "transpondery",
    "archive": "1YZ-C01C-(567-737-061).rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the FCC ID IYZ-C01C key (Chrysler, Dodge, Jeep); the archive spells it 1YZ-C01C.",
    "files": [
     {
      "href": "firmware/chrysler-dodge-jeep/tp-1yz-c01c-567-737-061/eeprom.bin",
@@ -8493,10 +8495,13 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "iyz-c01c",
+    "m3n5wy783x"
+   ],
    "source": "transpondery",
    "archive": "1YZ-C01C-M3N5W783X.rar",
-   "note": "Virgin renewal template.",
+   "note": "An archive named for both the IYZ-C01C and the M3N5WY783X key (it spells them 1YZ-C01C and M3N5W783X).",
    "files": [
     {
      "href": "firmware/chrysler-dodge-jeep/tp-1yz-c01c-m3n5w783x/eeprom.bin",
@@ -9045,7 +9050,7 @@
    "slug": "tp-5e0u40247",
    "kind": "fob",
    "title": "Land Rover 5E0U40247",
-   "make": "Land Rover",
+   "make": "Jaguar / Land Rover",
    "part": "5E0U40247",
    "module": "key fob (renewal file)",
    "series": "",
@@ -9054,10 +9059,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "kobjtf10a"
+   ],
    "source": "transpondery",
    "archive": "5E0U40247.rar",
-   "note": "Virgin renewal template.",
+   "note": "Parts sellers list Land Rover part 5E0U40247 as the 433 MHz five-button smart key of the Range Rover, Range Rover Sport and Evoque from 2010, of the design filed as FCC ID KOBJTF10A, with an NXP PCF7953P.",
    "files": [
     {
      "href": "firmware/land-rover/tp-5e0u40247/eeprom.bin",
@@ -9122,10 +9129,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "kr55wk49127"
+   ],
    "source": "transpondery",
    "archive": "5WK49127.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the BMW key 5WK49127, FCC ID KR55WK49127 (E-series, 315 MHz).",
    "files": [
     {
      "href": "firmware/bmw/tp-5wk49127/eeprom.bin",
@@ -9190,10 +9199,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "kr55wk49147"
+   ],
    "source": "transpondery",
    "archive": "5WK49147-315MHz-Keyless.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the BMW keyless key 5WK49147, FCC ID KR55WK49147 (E-series, 315 MHz).",
    "files": [
     {
      "href": "firmware/bmw/tp-5wk49147-315mhz-keyless/eeprom.bin",
@@ -9224,10 +9235,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "kr55wk49266"
+   ],
    "source": "transpondery",
    "archive": "5WK49266-434MHz.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the Volvo keyless key 5WK49266, labelled 434 MHz. The FCC filing of type 5WK49266 (FCC ID KR55WK49266) is the US version: a two-way key on 902.16 and 903.575 MHz.",
    "files": [
     {
      "href": "firmware/volvo/tp-5wk49266-434mhz/eeprom.bin",
@@ -9360,10 +9373,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "kr55wk49663"
+   ],
    "source": "transpondery",
    "archive": "5WK49663.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the BMW key 5WK49663, FCC ID KR55WK49663 (F-series, 315 MHz).",
    "files": [
     {
      "href": "firmware/bmw/tp-5wk49663/eeprom.bin",
@@ -10178,10 +10193,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "ygohuf5662"
+   ],
    "source": "transpondery",
    "archive": "BMW-HUF5662-315MHz.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for Huf's BMW key HUF5662, FCC ID YGOHUF5662 (F-series, 315 MHz).",
    "files": [
     {
      "href": "firmware/bmw/tp-bmw-huf5662-315mhz/eeprom.bin",
@@ -10766,10 +10783,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "m3n32297100"
+   ],
    "source": "transpondery",
    "archive": "M3N32297100.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the key 32297100, FCC ID M3N32297100 (Dodge Dart fob).",
    "files": [
     {
      "href": "firmware/chrysler-dodge-jeep/tp-m3n32297100/eeprom.bin",
@@ -10874,10 +10893,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "m3n5wy8145"
+   ],
    "source": "transpondery",
    "archive": "M3N5WY8145.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the key 5WY8145, FCC ID M3N5WY8145 (Acura).",
    "files": [
     {
      "href": "firmware/acura/tp-m3n5wy8145/eeprom.bin",
@@ -10908,10 +10929,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "ouc644m-key-n"
+   ],
    "source": "transpondery",
    "archive": "MITSUBISHI-G8D-644M.rar",
-   "note": "Virgin renewal template.",
+   "note": "Omron's G8D-644M smart key for Mitsubishi, the 434 MHz version; the US version, model G8D-644M-KEY-N, is FCC ID OUC644M-KEY-N.",
    "files": [
     {
      "href": "firmware/mitsubishi/tp-mitsubishi-g8d-644m/eeprom.bin",
@@ -11074,10 +11097,12 @@
    "keyless": false,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "oht692713aa"
+   ],
    "source": "transpondery",
    "archive": "OHT692713AA.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for the FCC ID OHT692713AA key (Chrysler remote head key).",
    "files": [
     {
      "href": "firmware/chrysler-dodge-jeep/tp-oht692713aa/eeprom.bin",
@@ -11176,10 +11201,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "sy5dmfna04"
+   ],
    "source": "transpondery",
    "archive": "SVI-DMFNA04.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for Continental's smart key DMFNA04, FCC ID SY5DMFNA04 (Hyundai, Genesis).",
    "files": [
     {
      "href": "firmware/hyundai-kia/tp-svi-dmfna04/eeprom.bin",
@@ -11278,10 +11305,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "sy5hmfna04"
+   ],
    "source": "transpondery",
    "archive": "SVI-HMFNA04.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for Continental's smart key HMFNA04, FCC ID SY5HMFNA04 (Hyundai, Kia).",
    "files": [
     {
      "href": "firmware/hyundai-kia/tp-svi-hmfna04/eeprom.bin",
@@ -11346,10 +11375,12 @@
    "keyless": true,
    "pcb": "",
    "protocols": [],
-   "remotes": [],
+   "remotes": [
+    "sy5khfna433"
+   ],
    "source": "transpondery",
    "archive": "SVI-KHFNA433.rar",
-   "note": "Virgin renewal template.",
+   "note": "Renewal file for Continental's smart key KHFNA433, FCC ID SY5KHFNA433 (Kia).",
    "files": [
     {
      "href": "firmware/hyundai-kia/tp-svi-khfna433/eeprom.bin",
@@ -11439,7 +11470,7 @@
    "slug": "tp-ywx000061",
    "kind": "fob",
    "title": "Land Rover YWX000061",
-   "make": "Land Rover",
+   "make": "Jaguar / Land Rover",
    "part": "YWX000061",
    "module": "key fob (renewal file)",
    "series": "",
@@ -11473,7 +11504,7 @@
    "slug": "tp-ywx000071",
    "kind": "fob",
    "title": "Land Rover YWX000071",
-   "make": "Land Rover",
+   "make": "Jaguar / Land Rover",
    "part": "YWX000071",
    "module": "key fob (renewal file)",
    "series": "",

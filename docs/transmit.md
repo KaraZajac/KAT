@@ -124,7 +124,7 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Kia V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "V0 [FM476 315/433]", PP flag FM, catalog FM default; ARF flags AM + FM | IMPORTS `KIA/HYU V0` key files were received with FM476 |
 | Suzuki V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | Kia V0 frame type (PP `kia_v0.c`) | IMPORTS `suzuki/suzuki_v0_kd.sub` was recorded with FM476 |
 | Honda V0 | AM/FM | FM476 + AM650 | ±47.61 kHz | Kia V0 frame type (PP `kia_v0.c`) | |
-| Kia V2 | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "V2 [FM476 315/433]" and README (FM table); PP flag AM and catalog AM default; ARF flag AM; doctor "AM" | The references disagree; both IMPORTS Kia V2 key files (`HYU V2 N1.sub`, `HYU V2_random_habar.sub`) were received with FM476. KAT ≤ 1.4 said AM. |
+| Kia V2 | AM/FM | FM476 + AM650 | ±47.61 kHz | PP help "V2 [FM476 315/433]" and README (FM table); PP flag AM and catalog AM default; ARF flag AM; doctor "AM" | The references disagree; both IMPORTS Kia V2 key files (`hyu_v2_n1.sub`, `hyu_v2_random_habar.sub`) were received with FM476. KAT ≤ 1.4 said AM. |
 | Kia V3/V4 | FM | FM476 | ±47.61 kHz | PP help "V3/V4 [FM476]", PP flag FM; ARF flag FM | IMPORTS `Kia3_…`, `Kia4_…`, `KIA V3/V4 N1 RAW` recorded with FM476 |
 | Kia V5 | FM | FM476 | ±47.61 kHz | PP help "V5 [FM476]", PP flag FM; ARF flag FM | IMPORTS `KIA V5 N1/N2 RAW`, `KIA_V5_x20` recorded with FM476 |
 | Kia V6 | FM | FM476 | ±47.61 kHz | PP help "V6 [FM476]", PP flag FM; ARF flag FM | IMPORTS Kia V6 key files received with FM476 |
@@ -137,7 +137,7 @@ emulate scene falls back to AM650, then FM476). The first preset is the primary 
 | Ford V1 | FM | F4 | ±14.28 kHz | PP help "V1 [F4 315/433]", catalog FM F4; ARF flag FM | |
 | Ford V2 | FM | F4 | ±14.28 kHz | PP help "V2 [F4 434]", catalog FM F4; ARF flag FM | |
 | Ford V3 | AM/FM | F4 + AM650 | ±14.28 kHz | PP help "V3 [AM650+F4 434]", PP flags AM + FM, catalog FM F4; ARF flags AM + FM | F4 first: 6 of the 7 `ford/` recordings, the 2026 Amarok's IQ recording and the testers' are 2-FSK; the one OOK recording (a 2022 Escape at 315 MHz) keeps its own preset |
-| Honda V5 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW flag AM (decode only: no TX); `honda/lock_honda.sub` / `Unlock_honda.sub` were received with Honda1 | KAT declares AM/FM for the real FSK captures |
+| Honda V5 | AM/FM | Honda1 + AM650 | ±15.87 kHz | FoxFW flag AM (decode only: no TX); `honda/lock_honda.sub` / `unlock_honda.sub` were received with Honda1 | KAT declares AM/FM for the real FSK captures |
 | Mitsubishi V1 | AM/FM | FM476 + AM650 | ±47.61 kHz | FoxFW `mitsubishi_v1.c` flags AM + FM; both fobs in IMPORTS (`mitsubishi/`) are 2-FSK, received with FM476 and with a custom 2-FSK preset | KAT's own encoder (FoxFW has none): the captured frame again, in the fob's press |
 | Honda Static | FM | Honda1 | ±15.87 kHz | PP help "Static [Honda1 315/433]", catalog FM Honda1; ARF flag FM | IMPORTS `honda/*_honda.sub` were recorded with exactly Honda1's registers |
 | Honda V2 | FM | F4 | ±14.28 kHz | PP help "V2 [F4 315/433]", catalog FM F4; ARF flag FM | formerly "Land Rover V0" |

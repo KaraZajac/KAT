@@ -89,9 +89,9 @@ gate is a receive-side filter and does not apply to a loaded key.
 
 Verified with synthetic frames and encode→decode round trips; no decodable capture is available.
 `IMPORTS/mercedes/2024_merc_gle350_lulu.sub` (434.075 MHz) contains only noise (longest run of chip-valid
-pulses: 2). `24_merc_gle350_luluttlulu.sub` (314.35 MHz) is an AM650 (OOK) recording of FSK bursts, so only
+pulses: 2). `2024_merc_gle350_luluttlulu.sub` (314.35 MHz) is an AM650 (OOK) recording of FSK bursts, so only
 the carrier envelope survives and no decoder can recover data from it (see [Mercedes V1](mercedes_v1.md)).
-`Mercedes W220 S430 1999 315.sub` (315 MHz) holds noise only ([Unread recordings](unidentified_captures.md#1999-mercedes-benz-s-430-w220)).
+`1999_mercedes_w220_s430_315.sub` (315 MHz) holds noise only ([Unread recordings](unidentified_captures.md#1999-mercedes-benz-s-430-w220)).
 Unit tests cover:
 
 - the synthetic frame, in both polarities

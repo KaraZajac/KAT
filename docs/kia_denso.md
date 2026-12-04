@@ -61,8 +61,8 @@ a burst gives one frame however many copies it holds.
 
 ## Validation
 
-- `22-26_Kia_EV6_433.92mhz_FM476.sub`: 10 frames (one per press), fob `9AC9D77`, ten different codes.
-- `Random_late_model_KIA_remote_433.92mhz_FM476.sub`: 10 frames, fob `7B74E67`, ten different codes.
+- `2022_2026_kia_ev6_433_92mhz_fm476.sub`: 10 frames (one per press), fob `9AC9D77`, ten different codes.
+- `random_late_model_kia_remote_433_92mhz_fm476.sub`: 10 frames, fob `7B74E67`, ten different codes.
 - No other file in IMPORTS changes.
 - Unit tests: two and five copies at either polarity, the gate (one copy, copies that differ, another lead), the
   two recordings.

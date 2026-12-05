@@ -758,7 +758,17 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
                 .ok_or("no remote KAT can resend decoded from this RAW capture")?;
             let own: Vec<&DecodedSignal> =
                 decoded.iter().filter(|(n, d)| *n == name && d.serial == serial).map(|(_, d)| d).collect();
-            let d = (*own.last().expect("the first decode is its own")).clone();
+            let mut d = (*own.last().expect("the first decode is its own")).clone();
+            // A PSA TEA frame decodes undecrypted (no serial); with autobf on, recover its key in
+            // line — the brute force `--decode` runs in `decode_one` — so it is encoder-capable and
+            // its next code can be built. XOR/older/non-PSA come back `NotNeeded`, unchanged.
+            if reg.auto_key_search() {
+                if let crate::protocols::PsaAutoKeySearch::Recovered(found, _) =
+                    crate::protocols::psa_auto_key_search(&name, &d)
+                {
+                    d = found;
+                }
+            }
             let mut codes: Vec<(u64, Option<u64>)> = own.iter().map(|d| (d.data, d.extra)).collect();
             codes.dedup();
             if codes.len() > 1 {
@@ -855,6 +865,9 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             btn_label(&src.name, src.decoded.button),
         );
     }
+    // Whether to run the PSA key search on the decode-back (set in `emit_next` from the autobf
+    // config): a TEA frame reads back undecrypted, so without it the serial check below never fires.
+    let auto = reg.auto_key_search();
     let mut cur = src.decoded.clone();
     for i in 1..=count {
         // How far one press of this remote moves the counter (an A3-family VAG fob: 3, most others:
@@ -894,12 +907,23 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
                 .process_signal_stream(&up, src.frequency)
                 .into_iter()
                 .filter(|(n, _, _)| *n == src.name)
-                .map(|(_, d, _)| d)
-                .find(|d| {
-                    d.crc_valid
+                .find_map(|(n, d, _)| {
+                    // Recover a TEA frame's serial on the decode-back too (autobf), or it reads back
+                    // undecrypted and the serial check never fires. `find_map` stops at the first
+                    // match, so the search runs once, not once per repeated copy of the upload.
+                    let d = if auto {
+                        match crate::protocols::psa_auto_key_search(&n, &d) {
+                            crate::protocols::PsaAutoKeySearch::Recovered(found, _) => found,
+                            _ => d,
+                        }
+                    } else {
+                        d
+                    };
+                    (d.crc_valid
                         && d.serial == want_serial
                         && want_cnt.is_none_or(|w| d.counter == Some(w))
-                        && (opts.button.is_some() || d.button == cur.button)
+                        && (opts.button.is_some() || d.button == cur.button))
+                        .then_some(d)
                 });
             if let Some(back) = back {
                 chosen = Some((up, back));
@@ -938,7 +962,9 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
 pub fn emit_next(opts: &EmitNextOptions) -> i32 {
     load_keystores();
     let mut reg = ProtocolRegistry::new();
-    reg.set_auto_key_search(false);
+    // Recover a PSA TEA fob's serial in line (autobf, config, on by default), as `--decode` does: a
+    // TEA frame is undecrypted until its serial is brute-forced, and only then encoder-capable.
+    reg.set_auto_key_search(crate::storage::autobf_setting());
     let count = opts.count.max(1);
     let mut failed = false;
     for path in &opts.paths {
@@ -1227,6 +1253,43 @@ mod tests {
             assert_eq!(u32::from_str_radix(&field_val(&d.fields, "cnt"), 16).unwrap(), want & 0xFFFF, "code {i}: one press on from the last ({newest:X})");
             assert!(d.fields.contains("crc=1") && d.fields.contains("tx=1"), "code {i} re-sendable: {}", d.fields);
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `--emit-next` resyncs a PSA TEA fob too: its serial is not in the frame but comes from the
+    /// brute force (autobf, as `--decode` runs it), so KAT recovers it on both the input decode and
+    /// the verify decode-back, builds the next code, and writes consecutive codes with `--count`.
+    /// The 2016 Peugeot 307 fob is a TEA frame (serial `0x2F0AB`, found early in the sweep). Needs
+    /// the IMPORTS submodule.
+    #[test]
+    fn emit_next_resyncs_a_tea_psa_fob() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let src = Path::new("IMPORTS/psa/peugeot_307_open.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+            return;
+        }
+        let mut reg = ProtocolRegistry::new();
+        reg.set_auto_key_search(true); // recover the TEA serial, as `--decode`'s autobf does
+        let dir = std::env::temp_dir().join(format!("kat_emit_tea_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = dir.join("tea.sub");
+        let opts = EmitNextOptions { paths: vec![src.to_path_buf()], out: Some(out.clone()), button: None, count: 2, freq: None, rate: None };
+        emit_one(&mut reg, src, &opts, 2).expect("builds two consecutive TEA codes");
+        let mut counters = [0u32; 2];
+        for (i, slot) in counters.iter_mut().enumerate() {
+            let f = dir.join(format!("tea (cnt {}).sub", i + 1));
+            let back = decode_sub(&mut reg, &f).unwrap();
+            // A recovered TEA frame carries ` key=BF1`/` key=BF2` and its serial/counter.
+            let d = back
+                .decodes
+                .iter()
+                .find(|d| d.protocol == "PSA" && d.fields.contains("key=BF"))
+                .unwrap_or_else(|| panic!("code {}: no recovered TEA frame read back", i + 1));
+            assert!(d.fields.contains("tx=1"), "code {} re-sendable: {}", i + 1, d.fields);
+            *slot = u32::from_str_radix(&field_val(&d.fields, "cnt"), 16).unwrap();
+        }
+        assert_eq!(counters[1], (counters[0] + 1) & 0xFFFF, "two consecutive TEA codes: {:X} then {:X}", counters[0], counters[1]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

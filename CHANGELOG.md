@@ -2,6 +2,20 @@
 
 All notable changes to KAT are documented here.
 
+## [1.39.2] - 2026-12-05
+
+`kat --emit-next` now also builds the next rolling code for a PSA **TEA** fob — the mode whose serial
+is not in the frame but recovered by the brute force — completing PSA resync on the command line.
+
+### Fixed
+
+- **`--emit-next` for PSA TEA remotes.** A TEA frame (PSA mode `0x36`) carries no serial; KAT finds
+  it by a brute force (`autobf`), after which the frame is sendable. `--emit-next` did not run that
+  search, so a TEA fob reported `cannot resend it` though the app's "Send next code" handled it. KAT
+  now recovers the serial in line — on both the input decode and the verify decode-back, as
+  `--decode` does — so a TEA fob's next code, and with `--count` the consecutive resync codes, are
+  built too. XOR and older-code PSA already worked (v1.39.1).
+
 ## [1.39.1] - 2026-12-05
 
 `kat --emit-next` now builds the next rolling code for PSA (Peugeot/Citroën) remotes — including, with

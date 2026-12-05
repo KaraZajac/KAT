@@ -820,6 +820,20 @@ fn btn_label(protocol: &str, button: Option<u8>) -> String {
     }
 }
 
+/// Adjacent pulses of the same level coalesced into one, as a demodulator — and the transmitting
+/// hardware — sees them. KAT's encoders emit reference-faithful trains that can abut same-level
+/// cells, so this is the form to decode an upload back in (mirrors `app::tx`'s on-air merge).
+fn merge_levels(pulses: &[LevelDuration]) -> Vec<LevelDuration> {
+    let mut out: Vec<LevelDuration> = Vec::with_capacity(pulses.len());
+    for p in pulses {
+        match out.last_mut() {
+            Some(last) if last.level == p.level => last.duration_us = last.duration_us.saturating_add(p.duration_us),
+            _ => out.push(*p),
+        }
+    }
+    out
+}
+
 /// Emit `count` successive codes for one input file.
 fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, count: usize) -> Result<(), String> {
     let src = emit_source(reg, path)?;
@@ -848,6 +862,12 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
         // past the 16-bit edge wraps the same way).
         let step = reg.get(&src.name).map_or(1u16, |p| p.counter_step(&cur) as u16);
         // Build the candidate upload(s) first (drops the shared borrow of reg before decoding back).
+        // Each candidate as a receiver (and the transmitting hardware) sees it: adjacent same-level
+        // pulses coalesced. KAT's encoders emit reference-faithful trains that can abut two cells of
+        // the same level (PSA's Manchester bit cells, its preamble low meeting the sync low); a
+        // demodulator always merges these and `process_signal_stream` does not, so the raw upload
+        // would neither verify nor decode back though the on-air frame is valid — and the written
+        // `.sub` is the on-air form (what `app::tx` sends), so KAT reads its own output back.
         let candidates: Vec<Vec<LevelDuration>> = {
             let proto = reg.get(&src.name).expect("protocol present");
             match opts.button {
@@ -858,6 +878,7 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             }
             .into_iter()
             .flatten()
+            .map(|up| merge_levels(&up))
             .collect()
         };
         // Accept a candidate only when a decode-back is the *intended* frame: same protocol and
@@ -1161,6 +1182,50 @@ mod tests {
             let cnt = u32::from_str_radix(&field_val(&vag[0].fields, "cnt"), 16).unwrap();
             assert_eq!(cnt, (newest + step) & 0xFFFF, "{rel}: one press after the newest");
             assert!(vag[0].fields.contains("crc=1"), "{rel}: {}", vag[0].fields);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `--emit-next` resyncs a PSA fob: it writes the consecutive next codes a desynced receiver
+    /// needs (two in a row, via `--count`), and KAT reads its own output back. Regression: PSA's
+    /// encoder abuts same-level Manchester cells that a demodulator (and the transmitting hardware)
+    /// merge but `process_signal_stream` does not, so verifying and writing the raw train read
+    /// nothing back and every PSA `--emit-next` failed ("could not build a valid next PSA code").
+    /// Needs the IMPORTS submodule.
+    #[test]
+    fn emit_next_resyncs_a_psa_fob() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let src = Path::new("IMPORTS/psa/delphi_remote_lock_x10.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+            return;
+        }
+        let mut reg = ProtocolRegistry::new();
+        let cap = decode_sub(&mut reg, src).unwrap();
+        // The newest press of the fob in the capture — the counter the receiver saw last, the one
+        // `--emit-next` builds the next codes on.
+        let newest = cap
+            .decodes
+            .iter()
+            .filter(|d| d.protocol == "PSA")
+            .filter_map(|d| u32::from_str_radix(&field_val(&d.fields, "cnt"), 16).ok())
+            .last()
+            .expect("a PSA frame");
+        let dir = std::env::temp_dir().join(format!("kat_emit_psa_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = dir.join("psa.sub");
+        let opts = EmitNextOptions { paths: vec![src.to_path_buf()], out: Some(out.clone()), button: None, count: 2, freq: None, rate: None };
+        emit_one(&mut reg, src, &opts, 2).expect("emits two consecutive PSA codes");
+        for (i, want) in [(1u32, newest + 1), (2, newest + 2)] {
+            let f = dir.join(format!("psa (cnt {i}).sub"));
+            let back = decode_sub(&mut reg, &f).unwrap();
+            let d = back
+                .decodes
+                .iter()
+                .find(|d| d.protocol == "PSA")
+                .unwrap_or_else(|| panic!("code {i}: KAT did not read its own PSA output back"));
+            assert_eq!(u32::from_str_radix(&field_val(&d.fields, "cnt"), 16).unwrap(), want & 0xFFFF, "code {i}: one press on from the last ({newest:X})");
+            assert!(d.fields.contains("crc=1") && d.fields.contains("tx=1"), "code {i} re-sendable: {}", d.fields);
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }

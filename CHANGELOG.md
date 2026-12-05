@@ -2,6 +2,23 @@
 
 All notable changes to KAT are documented here.
 
+## [1.39.1] - 2026-12-05
+
+`kat --emit-next` now builds the next rolling code for PSA (Peugeot/Citroën) remotes — including, with
+`--count`, the consecutive codes a desynchronised car needs to resync (two in a row for the receivers
+that ask for it). Ford V0/V1 fobs, already re-sendable, resync the same way.
+
+### Fixed
+
+- **`--emit-next` for PSA (Peugeot/Citroën) remotes.** The command failed on every PSA capture with
+  `could not build a valid next PSA code`, though the decoder reported the frame transmittable
+  (`tx=1`). KAT verified — and wrote — the encoder's raw pulse train, whose Manchester cells abut
+  pulses of the same level that a demodulator and the transmitting hardware coalesce but KAT's own
+  decoder did not, so it read nothing back. KAT now verifies and writes the coalesced on-air form, so
+  it builds the next code and reads its own `.sub` back. Ford and VAG `--emit-next` are unchanged
+  (their uploads already read back). A TEA fob (serial from the brute force) still has its next code
+  built in the app's "Send next code", not yet on the command line.
+
 ## [1.39.0] - 2026-12-04
 
 KAT Mobile gains a Flipper tab with live USB pulse plots and Bluetooth monitoring (desktop KAT unchanged); plus a

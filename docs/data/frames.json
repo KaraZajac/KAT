@@ -819,7 +819,7 @@
    ],
    "fields": {
     "serial": {
-     "frames": 113,
+     "frames": 212,
      "how": "",
      "offset": 24,
      "values": 4,
@@ -827,8 +827,8 @@
      "word": "data"
     }
    },
-   "files": 7,
-   "frames": 113
+   "files": 10,
+   "frames": 212
   },
   "GM RFA": {
    "bits": 84,
@@ -1457,7 +1457,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 169,
+     "frames": 172,
      "how": "reversed",
      "offset": 0,
      "values": 8,
@@ -1465,16 +1465,16 @@
      "word": "data"
     },
     "serial": {
-     "frames": 169,
+     "frames": 172,
      "how": "reversed",
      "offset": 4,
-     "values": 25,
+     "values": 26,
      "width": 28,
      "word": "data"
     }
    },
-   "files": 41,
-   "frames": 169
+   "files": 44,
+   "frames": 172
   },
   "Kia Denso": {
    "bits": 112,
@@ -3757,8 +3757,8 @@
     }
    ],
    "fields": {},
-   "files": 64,
-   "frames": 1809
+   "files": 67,
+   "frames": 1894
   },
   "VAG Polo": {
    "bits": 80,

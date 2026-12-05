@@ -2,10 +2,28 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.38.3] - 2026-12-04
+
+A 2017 Ford C-Max key recorded on the channel it sends on: KAT reads all 50 presses, and now reads its Trunk button
+as Trunk.
+
+### Added
+
+- **A 2017 Ford C-Max's key, recorded cleanly**: 50 presses of one fob on 434.25 MHz, every one read, 49 of them
+  twice with both copies agreeing (`ford/more/2017_ford_c_max_l10_u4.sub`, `_u18.sub`, `_t18.sub`: 10 Lock,
+  22 Unlock, 18 Trunk). The first recordings of that key were made 334 kHz from the channel it was sending on and
+  are too noisy to read. Its rolling code is not HITAG2 (KAT's HITAG2 attack finds no key), so, as with the 2026
+  VW Amarok's, KAT reads every press but cannot compute the next one ([Ford V3](docs/ford_v3.md#validation)).
+- **An unidentified KeeLoq remote**: three captures of one remote, serial `2883E6`, buttons 2 and 4
+  (`misc/keeloq_btn2_key.sub`, `keeloq_btn4_key.sub`, `keeloq_btn4.sub`). No known manufacturer key decrypts it,
+  and the magic-serial searches (types 6, 7 and 8) find nothing; what it belongs to is not known yet.
 
 ### Fixed
 
+- **[Ford V3](docs/ford_v3.md) (EU): a Trunk press read as Lock.** The EU button byte is Ford's code inverted —
+  `0xFE` Lock, `0xFD` Unlock, `0xF8` Trunk — and the references read only its bit 0, so the C-Max's 18 Trunk
+  presses came out as Lock. KAT reads the inverted byte when it is one of Ford's codes (Lock, Unlock, Trunk,
+  Panic) and keeps the references' rule for any other byte.
 - **[Volvo S40](docs/volvo_s40.md)**: a wrapped line began with "255.", which the site's Markdown read as the start of
   a numbered list, so the page split the sentence "…passes from 0 to 255. Here it would make the counter `8DEC`…"
   into a list. The line is wrapped so that no line starts with the number.

@@ -42,7 +42,7 @@ capture).
 | raw[0]     | header                                     | `0xFF`                        |
 | raw[1..4]  | serial (32-bit, big-endian)                | serial (≠ 0, ≠ 0xFFFFFFFF)    |
 | raw[5]     | —                                          | flag (C: bit 7 must be set; KAT: not checked — real 2022 Escape frames carry 0x08) |
-| raw[6]     | button: bit 0 set → Unlock, else Lock      | button: 0x01 Lock, 0x02 Unlock, 0x07 Trunk, 0x06 Panic |
+| raw[6]     | button, inverted: `0xFE` Lock, `0xFD` Unlock, `0xF8` Trunk, `0xF9` Panic (any other byte: bit 0 set → Unlock, else Lock, as the C reads every byte) | button: 0x01 Lock, 0x02 Unlock, 0x07 Trunk, 0x06 Panic |
 | raw[7..8]  | counter, stored inverted (`~b7`, `~b8`)    | counter (not inverted)        |
 | raw[9..12] | hop (not parsed)                           | hop (not parsed)              |
 
@@ -125,6 +125,20 @@ own decoder reads them as another frame with another serial, and so does KAT's.
   32-bit hop. In the IQ files the middle copy of every press has a gap of 0.4 to 1.7 ms at a different place
   (most likely samples the recorder dropped); read straight from the IQ file, one such copy passes as a frame
   with another serial and counter, since the EU path checks nothing.
+- **EU path, a 2017 Ford C-Max key** (fob `B1D311B8`, the key whose Flipper key file a tester sent first):
+  `ford/more/2017_ford_c_max_l10_u4.sub`, `..._u18.sub` and `..._t18.sub`, recorded with a Flipper (FM20K) on
+  434.25 MHz, where the key was sending; its first recordings (`2017_ford_c_max_lock`, `_unlock`, `_trunk`),
+  made on 433.92 MHz, 334 kHz away, are too noisy to read (KAT reads them a bit out of place). 50 presses, every
+  one read, 49 of them twice with both copies agreeing (the Trunk recording's first press once), the counter one
+  up per press, `5A81` to `5AA0` and `5AA4` to `5AB5` (the three presses between the Unlock and Trunk
+  recordings are not on file): 10 Lock (`0xFE`), 22 Unlock (`0xFD`) and 18 Trunk. Trunk sends `0xF8`,
+  the US Trunk code inverted. **KAT deviation:** the C reads only bit 0 of the EU button byte, which makes
+  Trunk a Lock; KAT reads the inverted byte when it is one of Ford's codes and keeps the C's rule for any
+  other byte (the LDV T80's `0x68` / `0x70`). The 32-bit hop changes about half its bits from one press to the
+  next (15.4 of 32 on average, no bit stuck), as on the Amarok, and it is not HITAG2: KAT's HITAG2 attack
+  (the one that recovers Fiat V1 and Opel keys) finds no key in two consecutive presses of either key, under
+  30 readings of the counter and button as its nonce and four bit orders of the hop. A rolling code KAT cannot
+  compute; the next code would need the cipher, from a receiver module's firmware.
 - **Held back in a stream (KAT).** The EU path checks nothing, so it also reads other remotes' Manchester at
   250/500 µs. On an Xhorse Honda V0 remote's three recordings (`IMPORTS/honda/more/hondav0_xhorse_*`) it read 7
   noise frames inside the presses (all zeros, all ones, serial 0), and each of its hits reset every decoder,

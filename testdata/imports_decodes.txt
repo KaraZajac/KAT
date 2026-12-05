@@ -1308,6 +1308,9 @@ mazda/mazdav1f4_oem2_lu.sub | 433920000 | Mazda V2 | data=A6134EB9A91870E/63 sn=
 mercedes/1999_mercedes_w220_s430_315.sub | 315000000 | (none)
 mercedes/2024_merc_gle350_lulu.sub | 434075000 | (none)
 mercedes/2024_merc_gle350_luluttlulu.sub | 314350000 | (none)
+misc/keeloq_btn2_key.sub | 433920000 | KeeLoq (Unknown) | data=DF7BFFA867C11404/64 sn=2883E6 btn=2 cnt=- crc=0 tx=0
+misc/keeloq_btn4.sub | 433920000 | KeeLoq (Unknown) | data=CC92FDF167C11402/64 sn=2883E6 btn=4 cnt=- crc=0 tx=0
+misc/keeloq_btn4_key.sub | 433920000 | KeeLoq (Unknown) | data=8733BB167C11402/64 sn=2883E6 btn=4 cnt=- crc=0 tx=0
 mitsubishi/2011_mitsubishi_pajero.sub | 433920000 | Kia V0 | data=1F0007DF8ABA04B5/61 sn=DF8ABA0 btn=4 cnt=7 crc=1 tx=1
 mitsubishi/2011_mitsubishi_pajero.sub | 433920000 | Mitsubishi V0 | data=1F0007DF8ABA04B5/61 sn=DF8ABA0 btn=4 cnt=7 crc=1 tx=1
 mitsubishi/2011_mitsubishi_pajero.sub | 433920000 | Kia V0 | data=1F0008DF8ABA03B4/61 sn=DF8ABA0 btn=3 cnt=8 crc=1 tx=1

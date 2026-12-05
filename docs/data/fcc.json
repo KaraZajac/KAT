@@ -1741,8 +1741,11 @@
    ],
    "recordings": [
     "ford/more/2017_ford_c_max_key_lock.sub",
+    "ford/more/2017_ford_c_max_l10_u4.sub",
     "ford/more/2017_ford_c_max_lock.sub",
+    "ford/more/2017_ford_c_max_t18.sub",
     "ford/more/2017_ford_c_max_trunk.sub",
+    "ford/more/2017_ford_c_max_u18.sub",
     "ford/more/2017_ford_c_max_unlock.sub"
    ],
    "status": "likely",

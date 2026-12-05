@@ -65,8 +65,11 @@ ford/more/2010_ford_ka_open.sub | 433920000 | Fiat V1 | x52 | 20 distinct | fnv=
 ford/more/2010_ford_ka_open.sub | 433920000 | Renault/xHorse V4 | x1 | 1 distinct | fnv=7F96556959142A88
 ford/more/2011_ford_2015_f3.sub | 433920000 | Ford V1 | x3 | 3 distinct | fnv=C104EE500346D4EE
 ford/more/2017_ford_c_max_key_lock.sub | 434254000 | key | Ford V3 | data=B1D311B832FE97/104 extra=3CC6F36AD0 sn=B1D311B8 btn=1 cnt=68C3 crc=0 tx=0
+ford/more/2017_ford_c_max_l10_u4.sub | 434250000 | Ford V3 | x28 | 14 distinct | fnv=066E5480C555C083
 ford/more/2017_ford_c_max_lock.sub | 433920000 | Ford V3 | x3 | 3 distinct | fnv=6434515D6247A916
+ford/more/2017_ford_c_max_t18.sub | 434250000 | Ford V3 | x35 | 18 distinct | fnv=F4A089B4D07AB52E
 ford/more/2017_ford_c_max_trunk.sub | 433920000 | Ford V3 | x4 | 4 distinct | fnv=05D833E67104AE12
+ford/more/2017_ford_c_max_u18.sub | 434250000 | Ford V3 | x36 | 18 distinct | fnv=B8EF1C448A9D4D37
 ford/more/2017_ford_c_max_unlock.sub | 433920000 | Ford V3 | x5 | 5 distinct | fnv=C2C45DBFB3202098
 ford/more/2026_raw_02_23_20_14_50.sub | 433920000 | Ford V1 | x6 | 6 distinct | fnv=3638E8CF3C743FA8
 ford/more/2026_raw_03_16_14_55_14.sub | 434258000 | Ford V1 | x8 | 8 distinct | fnv=1CBE0331B2A13EA1

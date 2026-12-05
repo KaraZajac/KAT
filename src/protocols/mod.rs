@@ -2626,6 +2626,11 @@ mod tests {
             // (C106C04B in the second file).
             ("kia-hyundai/hyu_v6_test.sub", "Kia V6", "data=ED028AE751F0ECAE/144 extra=D2 sn=1AD9C3 btn=1 cnt=2012 crc=1 tx=1"),
             ("kia-hyundai/kia_v6_n2.sub", "Kia V6", "data=DA07827EFCA4EA82/144 extra=1C106A7 sn=109DA7 btn=B cnt=C04B crc=1 tx=1"),
+            // An unidentified KeeLoq remote (serial 2883E6; its Flipper files say "Manufacture:
+            // Unknown"): no known manufacturer key decrypts it, so the frame loads with its fixed
+            // fields only and cannot be resent.
+            ("misc/keeloq_btn2_key.sub", "KeeLoq (Unknown)", "data=DF7BFFA867C11404/64 sn=2883E6 btn=2 cnt=- crc=0 tx=0"),
+            ("misc/keeloq_btn4_key.sub", "KeeLoq (Unknown)", "data=8733BB167C11402/64 sn=2883E6 btn=4 cnt=- crc=0 tx=0"),
         ];
         let reg = ProtocolRegistry::new();
         let mut found = Vec::new();

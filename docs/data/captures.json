@@ -1854,6 +1854,28 @@
    "year": "2017"
   },
   {
+   "bytes": 322592,
+   "folder": "ford",
+   "frequency": 434250000,
+   "make": "Ford",
+   "model": "C-Max",
+   "more": true,
+   "path": "ford/more/2017_ford_c_max_l10_u4.sub",
+   "pinned": true,
+   "preset": "FM20K",
+   "pulses": 80121,
+   "reads": [
+    {
+     "distinct": 14,
+     "frames": 28,
+     "protocol": "Ford V3"
+    }
+   ],
+   "seconds": 11.97,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
    "bytes": 74425,
    "folder": "ford",
    "frequency": 433920000,
@@ -1876,6 +1898,28 @@
    "year": "2017"
   },
   {
+   "bytes": 311219,
+   "folder": "ford",
+   "frequency": 434250000,
+   "make": "Ford",
+   "model": "C-Max",
+   "more": true,
+   "path": "ford/more/2017_ford_c_max_t18.sub",
+   "pinned": true,
+   "preset": "FM20K",
+   "pulses": 76789,
+   "reads": [
+    {
+     "distinct": 18,
+     "frames": 35,
+     "protocol": "Ford V3"
+    }
+   ],
+   "seconds": 11.95,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
    "bytes": 101618,
    "folder": "ford",
    "frequency": 433920000,
@@ -1894,6 +1938,28 @@
     }
    ],
    "seconds": 5.14,
+   "type": "raw",
+   "year": "2017"
+  },
+  {
+   "bytes": 289326,
+   "folder": "ford",
+   "frequency": 434250000,
+   "make": "Ford",
+   "model": "C-Max",
+   "more": true,
+   "path": "ford/more/2017_ford_c_max_u18.sub",
+   "pinned": true,
+   "preset": "FM20K",
+   "pulses": 71357,
+   "reads": [
+    {
+     "distinct": 18,
+     "frames": 36,
+     "protocol": "Ford V3"
+    }
+   ],
+   "seconds": 11.4,
    "type": "raw",
    "year": "2017"
   },
@@ -7877,6 +7943,78 @@
    "sample_rate": 2000000,
    "seconds": 10.98,
    "type": "iq"
+  },
+  {
+   "bytes": 210,
+   "folder": "misc",
+   "frequency": 433920000,
+   "key_bits": "64",
+   "key_protocol": "KeeLoq",
+   "more": false,
+   "path": "misc/keeloq_btn2_key.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "KeeLoq (Unknown)",
+     "serial": "2883E6",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 2128,
+   "folder": "misc",
+   "frequency": 433920000,
+   "more": false,
+   "path": "misc/keeloq_btn4.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 443,
+   "reads": [
+    {
+     "buttons": [
+      "4"
+     ],
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "KeeLoq (Unknown)",
+     "serial": "2883E6",
+     "serials": 1
+    }
+   ],
+   "seconds": 0.29,
+   "type": "raw"
+  },
+  {
+   "bytes": 210,
+   "folder": "misc",
+   "frequency": 433920000,
+   "key_bits": "64",
+   "key_protocol": "KeeLoq",
+   "more": false,
+   "path": "misc/keeloq_btn4_key.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "4"
+     ],
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "KeeLoq (Unknown)",
+     "serial": "2883E6",
+     "serials": 1
+    }
+   ],
+   "type": "key"
   },
   {
    "bytes": 165,

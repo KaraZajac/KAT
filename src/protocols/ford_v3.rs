@@ -56,7 +56,15 @@
 //! the Giulia bursts carry 16 more cells (Fiat V2's last byte) and decode as Fiat V2.
 //!
 //! **Fields** (`ford_v3_parse_fields`): serial = raw[1..=4] (both variants).
-//! - EU: counter = `~raw[7] << 8 | ~raw[8]`, button = raw[6] bit 0 ? Unlock : Lock.
+//! - EU: counter = `~raw[7] << 8 | ~raw[8]`, button = `~raw[6]` when that is one of Ford's codes
+//!   (0x01 Lock, 0x02 Unlock, 0x07 Trunk, 0x06 Panic), else the C's raw[6] bit 0 ? Unlock : Lock.
+//!
+//! **KAT deviation (EU button), from real-capture evidence.** The C reads only bit 0 of the EU
+//! button byte. That byte is the US code sent inverted: `0xFE` Lock and `0xFD` Unlock (the 2026 VW
+//! Amarok and the 2017 Ford C-Max), and the C-Max's Trunk presses send `0xF8` = `~0x07`, the US
+//! Trunk code (`IMPORTS/ford/more/2017_ford_c_max_t18.sub`: 18 presses, every repeat agreeing),
+//! which the bit-0 rule read as Lock. KAT reads `~raw[6]` when it is one of Ford's codes; any other
+//! byte (the LDV T80's `0x68` / `0x70`) keeps the C's bit-0 reading.
 //! - US: flag = raw[5], counter = `raw[7] << 8 | raw[8]`, button = raw[6].
 //!
 //! raw[9..=12] is the hop (displayed by the C, not parsed).
@@ -109,7 +117,8 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     presets: &[&F4, &AM650],
 };
 
-/// US variant; the EU variant reports 0x01/0x02 (generic Lock/Unlock).
+/// Ford's button codes, both variants (the EU variant sends them inverted); 0x01/0x02 take the
+/// generic Lock/Unlock names.
 fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
     Some(match code {
         0x07 => "Trunk",
@@ -131,6 +140,16 @@ const CELL_MIN_BITS: usize = 100;
 
 const BTN_LOCK: u8 = 0x01;
 const BTN_UNLOCK: u8 = 0x02;
+
+/// The EU button: `~raw[6]` when it is one of Ford's codes (Lock, Unlock, Trunk 0x07, Panic 0x06),
+/// else the C's rule (bit 0 set → Unlock, else Lock); see the module doc.
+fn eu_button(b6: u8) -> u8 {
+    match !b6 {
+        code @ (BTN_LOCK | BTN_UNLOCK | 0x06 | 0x07) => code,
+        _ if b6 & 0x01 != 0 => BTN_UNLOCK,
+        _ => BTN_LOCK,
+    }
+}
 
 /// Flipper `ManchesterState` (lib/toolbox/manchester_decoder.h numbering).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -315,10 +334,7 @@ impl FordV3Decoder {
         let serial = u32::from_be_bytes([b[1], b[2], b[3], b[4]]);
         let (counter, button) = match variant {
             Variant::Us => (u16::from_be_bytes([b[7], b[8]]), b[6]),
-            Variant::Eu => (
-                u16::from_be_bytes([!b[7], !b[8]]),
-                if b[6] & 0x01 != 0 { BTN_UNLOCK } else { BTN_LOCK },
-            ),
+            Variant::Eu => (u16::from_be_bytes([!b[7], !b[8]]), eu_button(b[6])),
         };
         let mut data_bytes = [0u8; 8];
         data_bytes.copy_from_slice(&b[..8]);
@@ -894,5 +910,23 @@ mod tests {
             key.preset = crate::export::flipper::import_sub(&path).unwrap().preset.map(|p| p.name);
             super::super::ford_v0::write_oracle_vector(&format!("ford_v3_{}", n + 1), &seg, &key);
         }
+    }
+    /// A 2017 Ford C-Max's frames (`IMPORTS/ford/more/2017_ford_c_max_*`, fob B1D311B8): the EU button
+    /// byte is Ford's code inverted — Lock `0xFE`, Unlock `0xFD`, Trunk `0xF8` — and Trunk is read as
+    /// Trunk, not as the Lock the C's bit-0 rule makes of it; a byte that is no Ford code (the LDV
+    /// T80's) keeps that rule.
+    #[test]
+    fn eu_button_is_the_inverted_ford_code() {
+        // 00 | serial B1D311B8 | flag 4C | button | ~counter (5AA5) | hop
+        let frame = |button: u8| -> [u8; DATA_BYTES] {
+            [0x00, 0xB1, 0xD3, 0x11, 0xB8, 0x4C, button, 0xA5, 0x5A, 0xAE, 0xE0, 0xE6, 0x6B]
+        };
+        for (b6, want, name) in [(0xFEu8, BTN_LOCK, None), (0xFD, BTN_UNLOCK, None), (0xF8, 0x07, Some("Trunk")), (0xF9, 0x06, Some("Panic"))] {
+            let d = FordV3Decoder::build_signal(&frame(b6), Variant::Eu);
+            assert_eq!((d.serial, d.counter, d.button), (Some(0xB1D3_11B8), Some(0x5AA5), Some(want)), "raw[6] {b6:02X}");
+            assert_eq!(native_buttons("Ford V3", want), name);
+        }
+        assert_eq!(eu_button(0x68), BTN_LOCK);
+        assert_eq!(eu_button(0x69), BTN_UNLOCK);
     }
 }

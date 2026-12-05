@@ -593,7 +593,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 6201,
+     "frames": 6281,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -601,24 +601,24 @@
      "word": "data"
     },
     "counter": {
-     "frames": 6201,
+     "frames": 6281,
      "how": "",
      "offset": 2,
-     "values": 773,
+     "values": 783,
      "width": 10,
      "word": "data"
     },
     "serial": {
-     "frames": 6201,
+     "frames": 6281,
      "how": "",
      "offset": 16,
-     "values": 12,
+     "values": 13,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 50,
-   "frames": 6201
+   "files": 52,
+   "frames": 6281
   },
   "Fiat V2": {
    "bits": 112,

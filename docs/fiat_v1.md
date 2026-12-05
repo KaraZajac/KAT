@@ -114,6 +114,12 @@ transponder and send the **same frame on the air**. There is no separate "Marell
 key of either system as Fiat V1, and registers [MARELLI](fiat_marelli.md) only so that Flipper-ARF's saved key
 files still load and transmit. The difference is in how the BSI is coded, not in the radio.
 
+**Not only Fiat's.** The platform turns up across the VW group too: a tester's 2008 Porsche Cayenne (957) key
+(`vag/more/2008_porsche_cayenne_*`) sends Fiat V1 frames, and its remote is signed with the **default all-ones
+HITAG2 key** (`FF FF FF FF FF FF`), so KAT reads it, verifies the hop and rolls it forward with no key search at
+all — the remote's only barrier is its rolling counter. (That is the UHF remote key; the ID46 immobiliser secret
+is a separate per-car key and is not carried in the button frame.)
+
 ## The epoch, and the counter wrap
 
 The authenticator's IV is `epoch(18) ‖ control(10) ‖ button(4)`. Only the 10-bit `control` rides on the air

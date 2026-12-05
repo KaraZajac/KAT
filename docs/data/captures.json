@@ -11631,6 +11631,50 @@
    "year": "2008–2015"
   },
   {
+   "bytes": 120840,
+   "folder": "vag",
+   "frequency": 433920000,
+   "make": "Porsche",
+   "model": "Cayenne",
+   "more": true,
+   "path": "vag/more/2008_porsche_cayenne_close.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 26863,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 40,
+     "protocol": "Fiat V1"
+    }
+   ],
+   "seconds": 25.54,
+   "type": "raw",
+   "year": "2008"
+  },
+  {
+   "bytes": 129851,
+   "folder": "vag",
+   "frequency": 433920000,
+   "make": "Porsche",
+   "model": "Cayenne",
+   "more": true,
+   "path": "vag/more/2008_porsche_cayenne_unlock.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 29420,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 40,
+     "protocol": "Fiat V1"
+    }
+   ],
+   "seconds": 23.37,
+   "type": "raw",
+   "year": "2008"
+  },
+  {
    "bytes": 241,
    "folder": "vag",
    "frequency": 434420000,

@@ -373,6 +373,8 @@ vag/more/2.sub | 434420000 | key | VAG | data=C0D5C8CF0B83C733/80 extra=80000000
 vag/more/2008_2015_audi_a4_bcm2_lock.sub | 868350000 | Audi V3 | x21 | 21 distinct | fnv=3A733893DCA81959
 vag/more/2008_2015_audi_a4_bcm2_trunk.sub | 868350000 | Audi V3 | x20 | 20 distinct | fnv=778105AC9634C9FC
 vag/more/2008_2015_audi_a4_bcm2_unlock.sub | 868350000 | Audi V3 | x20 | 20 distinct | fnv=29A9BED57B825B4F
+vag/more/2008_porsche_cayenne_close.sub | 433920000 | Fiat V1 | x40 | 10 distinct | fnv=D8EB9955B3941195
+vag/more/2008_porsche_cayenne_unlock.sub | 433920000 | Fiat V1 | x40 | 10 distinct | fnv=DBA4F8436B0A893D
 vag/more/2010_audi_a3_full.sub | 434420000 | key | VAG | data=C15F5CB3B0CA3345/80 extra=800000060103372B sn=3C0E23BF btn=2 cnt=76CE crc=1 tx=1
 vag/more/2012_audi_a3_unlock_5times.sub | 434420000 | VAG | x7 | 5 distinct | fnv=6948695695ABEFCC
 vag/more/2018_audi_q3_lock_x10.sub | 434420000 | VAG | x37 | 10 distinct | fnv=D463415D25D2A686

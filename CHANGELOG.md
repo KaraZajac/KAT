@@ -2,6 +2,15 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **A 2008 Porsche Cayenne (957) key** (`vag/more/2008_porsche_cayenne_close.sub`, `_unlock.sub`): 10 Close then
+  10 Unlock presses, fob `996F314E`. KAT reads it as [Fiat V1](docs/fiat_v1.md) — the Cayenne of this era uses the
+  Delphi/Marelli HITAG2 remote platform — the counter running one up per press, `0x1D` to `0x30` without a gap.
+  A new make for Fiat V1, which KAT already decodes, keys and rolls forward.
+
 ## [1.38.3] - 2026-12-04
 
 A 2017 Ford C-Max key recorded on the channel it sends on: KAT reads all 50 presses, and now reads its Trunk button

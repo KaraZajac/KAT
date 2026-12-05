@@ -2,7 +2,10 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.39.0] - 2026-12-04
+
+KAT Mobile gains a Flipper tab with live USB pulse plots and Bluetooth monitoring (desktop KAT unchanged); plus a
+2008 Porsche Cayenne key in the library.
 
 ### Added
 

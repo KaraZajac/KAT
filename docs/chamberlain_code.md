@@ -55,6 +55,19 @@ DIP) or 40 (8 DIP) units, run-length coded at 1000 µs per unit
 
 `Protocol: Cham_Code`, `Bit` (≤ 10 to load, 7..=9 to transmit), `Key`.
 
+## Tri-state extension (`Cham_Tristate`, KAT's own decoder)
+
+390 MHz Chamberlain / LiftMaster remotes with a **3-position** DIP switch (the purple-button era)
+send the same 1 ms, 4-unit symbols, but use all three — including `(LOW 3, HIGH 1)`, the binary
+decoder's stop — as data, so no 7/8/9-DIP mask fits. KAT reads such a frame as **`Cham_Tristate`**:
+an 11-symbol frame (the leading sync stop, then 10 ternary digits), `data` the 10 digits in base 3
+(`(1,3)` → 0, `(2,2)` → 1, `(3,1)` → 2; the first digit most significant), `data_count_bit` 10. No
+firmware reference — reverse-engineered from a 390 MHz capture. The binary `Cham_Code` path above is
+tried first, so a genuine two-position DIP frame is never read as tri-state. Fixed code, no checksum.
+
+Key file: `Protocol: Cham_Tristate`, `Bit: 10`, `Key` (the base-3 value); the encoder rebuilds the
+same frame for replay (`encoder.repeat` = 3), as `Cham_Code` does.
+
 ## Validation
 
 There is no Flipper unit-test capture for this protocol. Garage C oracle (`decode --protocol Cham_Code`):

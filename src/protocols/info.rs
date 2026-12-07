@@ -173,6 +173,7 @@ pub static ALL: &[&ProtocolInfo] = &[
     &super::came_twee::INFO,
     &super::megacode::INFO,
     &super::chamberlain_code::INFO,
+    &super::chamberlain_code::INFO_TRISTATE,
     &super::gate_tx::INFO,
     &super::holtek_ht12x::INFO,
     &super::came::INFO,

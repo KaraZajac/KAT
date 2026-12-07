@@ -2,6 +2,21 @@
 
 All notable changes to KAT are documented here.
 
+## [1.40.0] - 2026-12-07
+
+KAT reads Chamberlain / LiftMaster garage remotes with a **three-position** DIP switch — the tri-state
+fixed code that the binary `Cham_Code` decoder could not, now decoded as `Cham_Tristate`.
+
+### Added
+
+- **Cham_Tristate — 3-position (tri-state) DIP-switch Chamberlain / LiftMaster.** These 390 MHz
+  remotes send a ternary fixed code that uses all three of `Cham_Code`'s 1 ms symbols, including the
+  one the binary decoder treats as a frame stop, so no 7/8/9-DIP layout matched and the frame decoded
+  as nothing. KAT now reads such a frame as `Cham_Tristate`: the leading sync stop then ten ternary
+  digits, carried as a base-3 value. Decode, replay and key files; the binary `Cham_Code` path is
+  tried first, so a two-position DIP frame is never read as tri-state. Reverse-engineered from a
+  capture, no firmware reference. ([Cham_Tristate](docs/chamberlain_code.md))
+
 ## [1.39.2] - 2026-12-05
 
 `kat --emit-next` now also builds the next rolling code for a PSA **TEA** fob — the mode whose serial

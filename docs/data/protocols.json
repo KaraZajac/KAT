@@ -9382,6 +9382,35 @@
   },
   {
    "aliases": [],
+   "bits": 10,
+   "buttons": [],
+   "category": "Gate",
+   "coding": "Pwm",
+   "decoder": "Cham_Code",
+   "encoder": true,
+   "encryption": "Fixed Code",
+   "frequencies": [
+    0
+   ],
+   "generic_buttons": true,
+   "make": "Chamberlain/LiftMaster",
+   "module": "chamberlain_code",
+   "name": "Cham_Tristate",
+   "order": 85,
+   "page": "chamberlain_code",
+   "prefix": null,
+   "presets": [
+    "AM650"
+   ],
+   "registered": true,
+   "rf": "AM",
+   "rtl433": false,
+   "te_delta": 200,
+   "te_long": 3000,
+   "te_short": 1000
+  },
+  {
+   "aliases": [],
    "bits": 24,
    "buttons": [
     [
@@ -21975,5 +22004,5 @@
    "te_short": null
   }
  ],
- "version": "1.39.2"
+ "version": "1.40.0"
 }

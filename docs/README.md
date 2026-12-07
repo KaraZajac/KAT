@@ -168,7 +168,7 @@ Ported from Flipper-ARF's garage app (`applications/system/subghz_garage/protoco
 | Holtek | `holtek.rs` | [holtek.md](holtek.md) |
 | CAME TWEE | `came_twee.rs` | [came_twee.md](came_twee.md) |
 | MegaCode | `megacode.rs` | [megacode.md](megacode.md) |
-| Chamberlain Code (Cham_Code) | `chamberlain_code.rs` | [chamberlain_code.md](chamberlain_code.md) |
+| Chamberlain Code (Cham_Code; Cham_Tristate — KAT's own 3-position DIP extension) | `chamberlain_code.rs` | [chamberlain_code.md](chamberlain_code.md) |
 | GateTX | `gate_tx.rs` | [gate_tx.md](gate_tx.md) |
 | Holtek HT12X | `holtek_ht12x.rs` | [holtek_ht12x.md](holtek_ht12x.md) |
 | CAME | `came.rs` | [came.md](came.md) |

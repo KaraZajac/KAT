@@ -13,6 +13,13 @@ All notable changes to KAT are documented here.
   validated against that project's own reference captures (one remote, id `0xEAA3A`), now carried as
   IQ captures in the recordings. ([HT680](docs/ht680.md))
 
+### Fixed
+
+- **BMW FZV captures no longer show "CRC FAIL".** The decoder never checks its frame (it is encrypted,
+  with no recoverable checksum), but BMW FZV was missing from the list of protocols without a check, so
+  every capture was flagged in red — and KAT Mobile, which hides failed checks, showed none at all.
+  Found while checking that KAT Mobile reads every protocol KAT does. ([BMW FZV](docs/bmw_fzv.md))
+
 ## [1.40.0] - 2026-12-07
 
 KAT reads Chamberlain / LiftMaster garage remotes with a **three-position** DIP switch — the tri-state

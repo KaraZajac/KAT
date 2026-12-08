@@ -2,7 +2,11 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.42.0] - 2026-12-08
+
+KAT recovers a FAAC SLH gate remote's 32-bit seed from a handful of captured presses, so it can read
+that remote's counter and roll fresh codes forward — for a scheme whose manufacturer key is public and
+whose only per-remote secret is that seed.
 
 ### Added
 

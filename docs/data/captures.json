@@ -2351,6 +2351,67 @@
    "type": "key"
   },
   {
+   "bytes": 10159,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/alutech_at_4n_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2214,
+   "reads": [
+    {
+     "distinct": 4,
+     "frames": 4,
+     "protocol": "Alutech AT-4N"
+    }
+   ],
+   "seconds": 2.55,
+   "type": "raw"
+  },
+  {
+   "bytes": 160,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "12",
+   "key_protocol": "Ansonic",
+   "more": true,
+   "path": "gates/more/ansonic.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Ansonic"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 13642,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/ansonic_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3072,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "Ansonic"
+    }
+   ],
+   "seconds": 1.45,
+   "type": "raw"
+  },
+  {
    "bytes": 36400,
    "folder": "gates",
    "frequency": 433920000,
@@ -2377,6 +2438,45 @@
     }
    ],
    "seconds": 6.75,
+   "type": "raw"
+  },
+  {
+   "bytes": 157,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "18",
+   "key_protocol": "BETT",
+   "more": true,
+   "path": "gates/more/bett.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "BETT"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 5913,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/bett_raw.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "pulses": 1148,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 14,
+     "protocol": "BETT"
+    }
+   ],
+   "seconds": 2.93,
    "type": "raw"
   },
   {
@@ -2457,6 +2557,25 @@
    "type": "raw"
   },
   {
+   "bytes": 8614,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/came_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1846,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 35,
+     "protocol": "CAME"
+    }
+   ],
+   "seconds": 2.58,
+   "type": "raw"
+  },
+  {
    "bytes": 162,
    "folder": "gates",
    "frequency": 433920000,
@@ -2480,6 +2599,25 @@
     }
    ],
    "type": "key"
+  },
+  {
+   "bytes": 10924,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/came_twee_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2339,
+   "reads": [
+    {
+     "distinct": 5,
+     "frames": 9,
+     "protocol": "CAME TWEE"
+    }
+   ],
+   "seconds": 2.86,
+   "type": "raw"
   },
   {
    "bytes": 181,
@@ -2506,6 +2644,50 @@
     }
    ],
    "type": "key"
+  },
+  {
+   "bytes": 159,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "18",
+   "key_protocol": "Clemsa",
+   "more": true,
+   "path": "gates/more/clemsa.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Clemsa",
+     "serial": "BF2A",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 21499,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/clemsa_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 4608,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 36,
+     "protocol": "Clemsa"
+    }
+   ],
+   "seconds": 5.79,
+   "type": "raw"
   },
   {
    "bytes": 157,
@@ -2546,6 +2728,87 @@
     }
    ],
    "type": "key"
+  },
+  {
+   "bytes": 165,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "36",
+   "key_protocol": "Dickert_MAHS",
+   "more": true,
+   "path": "gates/more/dickert_mahs.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Dickert_MAHS"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 3295,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/dickert_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 696,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 5,
+     "protocol": "Dickert_MAHS"
+    }
+   ],
+   "seconds": 1.11,
+   "type": "raw"
+  },
+  {
+   "bytes": 161,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "37",
+   "key_protocol": "Doitrand",
+   "more": true,
+   "path": "gates/more/doitrand.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Doitrand"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 24292,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/doitrand_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 5120,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 11,
+     "protocol": "Doitrand"
+    }
+   ],
+   "seconds": 5.74,
+   "type": "raw"
   },
   {
    "bytes": 159,
@@ -2609,6 +2872,108 @@
     }
    ],
    "seconds": 1.67,
+   "type": "raw"
+  },
+  {
+   "bytes": 158,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "40",
+   "key_protocol": "Dooya",
+   "more": true,
+   "path": "gates/more/dooya.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "11"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Dooya",
+     "serial": "E1DC03",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 4952,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/dooya_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1058,
+   "reads": [
+    {
+     "distinct": 2,
+     "frames": 5,
+     "protocol": "Dooya"
+    }
+   ],
+   "seconds": 1.04,
+   "type": "raw"
+  },
+  {
+   "bytes": 160,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "18",
+   "key_protocol": "Elplast",
+   "more": true,
+   "path": "gates/more/elplast.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Elplast"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 50803,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/elplast_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 10752,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 67,
+     "protocol": "Elplast"
+    }
+   ],
+   "seconds": 10.56,
+   "type": "raw"
+  },
+  {
+   "bytes": 12732,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/faac_slh_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2770,
+   "reads": [
+    {
+     "distinct": 3,
+     "frames": 8,
+     "protocol": "Faac SLH"
+    }
+   ],
+   "seconds": 1.54,
    "type": "raw"
   },
   {
@@ -2676,6 +3041,136 @@
    "type": "key"
   },
   {
+   "bytes": 158,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "32",
+   "key_protocol": "Feron",
+   "more": true,
+   "path": "gates/more/feron.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Feron",
+     "serial": "6338",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 59845,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/feron_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 13312,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 103,
+     "protocol": "Feron"
+    }
+   ],
+   "seconds": 9.14,
+   "type": "raw"
+  },
+  {
+   "bytes": 160,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Freezer",
+   "more": true,
+   "path": "gates/more/freezer.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "F"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Freezer",
+     "serial": "C31C1",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 3215,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/freezer_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 673,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 5,
+     "protocol": "Freezer"
+    }
+   ],
+   "seconds": 0.39,
+   "type": "raw"
+  },
+  {
+   "bytes": 159,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "34",
+   "key_protocol": "GangQi",
+   "more": true,
+   "path": "gates/more/gangqi.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "D"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "GangQi",
+     "serial": "29DDB",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 17412,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/gangqi_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3444,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 25,
+     "protocol": "GangQi"
+    }
+   ],
+   "seconds": 3.55,
+   "type": "raw"
+  },
+  {
    "bytes": 159,
    "folder": "gates",
    "frequency": 433920000,
@@ -2701,6 +3196,30 @@
    "type": "key"
   },
   {
+   "bytes": 13827,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/gate_tx_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3006,
+   "reads": [
+    {
+     "distinct": 4,
+     "frames": 26,
+     "protocol": "GateTX"
+    },
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Princeton"
+    }
+   ],
+   "seconds": 2.62,
+   "type": "raw"
+  },
+  {
    "bytes": 17390,
    "folder": "gates",
    "frequency": 433920000,
@@ -2717,6 +3236,70 @@
     }
    ],
    "seconds": 3.47,
+   "type": "raw"
+  },
+  {
+   "bytes": 10104,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/hay21_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2285,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 5,
+     "protocol": "Hay21"
+    }
+   ],
+   "seconds": 1.31,
+   "type": "raw"
+  },
+  {
+   "bytes": 160,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "42",
+   "key_protocol": "Hollarm",
+   "more": true,
+   "path": "gates/more/hollarm.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Hollarm",
+     "serial": "ED243C",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 10174,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/hollarm_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2068,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "Hollarm"
+    }
+   ],
+   "seconds": 1.57,
    "type": "raw"
   },
   {
@@ -2743,6 +3326,191 @@
     }
    ],
    "type": "key"
+  },
+  {
+   "bytes": 173,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "12",
+   "key_protocol": "Holtek_HT12X",
+   "more": true,
+   "path": "gates/more/holtek_ht12x.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "B"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Holtek_HT12X"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 11380,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/holtek_ht12x_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2560,
+   "reads": [
+    {
+     "distinct": 3,
+     "frames": 18,
+     "protocol": "Holtek_HT12X"
+    }
+   ],
+   "seconds": 1.49,
+   "type": "raw"
+  },
+  {
+   "bytes": 31238,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/holtek_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 6898,
+   "reads": [
+    {
+     "distinct": 3,
+     "frames": 4,
+     "protocol": "Holtek"
+    }
+   ],
+   "seconds": 5.16,
+   "type": "raw"
+  },
+  {
+   "bytes": 162,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "48",
+   "key_protocol": "Honeywell",
+   "more": true,
+   "path": "gates/more/honeywell_wdb.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Honeywell",
+     "serial": "EDB7",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 38415,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/honeywell_wdb_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 8623,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 49,
+     "protocol": "Honeywell"
+    }
+   ],
+   "seconds": 3.87,
+   "type": "raw"
+  },
+  {
+   "bytes": 15532,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/hormann_hsm_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 5,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 14,
+     "protocol": "Hormann HSM"
+    }
+   ],
+   "seconds": 0.0,
+   "type": "raw"
+  },
+  {
+   "bytes": 10637,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/ido_117_111_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2187,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "iDo 117/111"
+    }
+   ],
+   "seconds": 1.92,
+   "type": "raw"
+  },
+  {
+   "bytes": 167,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "32",
+   "key_protocol": "Intertechno_V3",
+   "more": true,
+   "path": "gates/more/intertechno_v3.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Intertechno_V3",
+     "serial": "FE1B16",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 18211,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/intertechno_v3_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3797,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "Intertechno_V3"
+    }
+   ],
+   "seconds": 4.13,
+   "type": "raw"
   },
   {
    "bytes": 185,
@@ -3235,6 +4003,103 @@
    "type": "key"
   },
   {
+   "bytes": 15133,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/kinggates_stylo4k_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3072,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "KingGates Stylo4k"
+    }
+   ],
+   "seconds": 2.42,
+   "type": "raw"
+  },
+  {
+   "bytes": 168,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "18",
+   "key_protocol": "Legrand",
+   "more": true,
+   "path": "gates/more/legrand.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Legrand"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 168,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "18",
+   "key_protocol": "Legrand",
+   "more": true,
+   "path": "gates/more/legrand_2e37f.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Legrand"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 42654,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/legrand_2e37f_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 8680,
+   "reads": [
+    {
+     "distinct": 3,
+     "frames": 175,
+     "protocol": "Legrand"
+    }
+   ],
+   "seconds": 10.07,
+   "type": "raw"
+  },
+  {
+   "bytes": 42654,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/legrand_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 8680,
+   "reads": [
+    {
+     "distinct": 3,
+     "frames": 175,
+     "protocol": "Legrand"
+    }
+   ],
+   "seconds": 10.07,
+   "type": "raw"
+  },
+  {
    "bytes": 3973,
    "folder": "gates",
    "frequency": 433920000,
@@ -3297,6 +4162,262 @@
    "type": "raw"
   },
   {
+   "bytes": 159,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "10",
+   "key_protocol": "Linear",
+   "more": true,
+   "path": "gates/more/linear.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Linear"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 164,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "8",
+   "key_protocol": "LinearDelta3",
+   "more": true,
+   "path": "gates/more/linear_delta3.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "LinearDelta3"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 7047,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/linear_delta3_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1292,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 62,
+     "protocol": "LinearDelta3"
+    }
+   ],
+   "seconds": 5.8,
+   "type": "raw"
+  },
+  {
+   "bytes": 14619,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/linear_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 2852,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 53,
+     "protocol": "Linear"
+    }
+   ],
+   "seconds": 12.09,
+   "type": "raw"
+  },
+  {
+   "bytes": 161,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "32",
+   "key_protocol": "Magellan",
+   "more": true,
+   "path": "gates/more/magellan.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "12"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Magellan",
+     "serial": "75EC",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 5808,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/magellan_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1244,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 8,
+     "protocol": "Magellan"
+    }
+   ],
+   "seconds": 3.15,
+   "type": "raw"
+  },
+  {
+   "bytes": 161,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "49",
+   "key_protocol": "Marantec",
+   "more": true,
+   "path": "gates/more/marantec.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "F"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Marantec",
+     "serial": "710D86",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 163,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Marantec24",
+   "more": true,
+   "path": "gates/more/marantec24.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "4"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Marantec24",
+     "serial": "AC05C",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 22677,
+   "folder": "gates",
+   "frequency": 868350000,
+   "more": true,
+   "path": "gates/more/marantec24_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 4216,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 36,
+     "protocol": "Marantec24"
+    }
+   ],
+   "seconds": 15.12,
+   "type": "raw"
+  },
+  {
+   "bytes": 21155,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/marantec_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 4608,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 6,
+     "protocol": "Marantec"
+    }
+   ],
+   "seconds": 4.57,
+   "type": "raw"
+  },
+  {
+   "bytes": 163,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "36",
+   "key_protocol": "Mastercode",
+   "more": true,
+   "path": "gates/more/mastercode.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mastercode",
+     "serial": "3C0",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 1890,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/mastercode_raw.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "pulses": 343,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 2,
+     "protocol": "Mastercode"
+    }
+   ],
+   "seconds": 1.94,
+   "type": "raw"
+  },
+  {
    "bytes": 161,
    "folder": "gates",
    "frequency": 318000000,
@@ -3322,6 +4443,63 @@
    "type": "key"
   },
   {
+   "bytes": 6205,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/megacode_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1129,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 10,
+     "protocol": "MegaCode"
+    }
+   ],
+   "seconds": 5.23,
+   "type": "raw"
+  },
+  {
+   "bytes": 18655,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/nero_radio_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 4096,
+   "reads": [
+    {
+     "distinct": 2,
+     "frames": 19,
+     "protocol": "Nero Radio"
+    }
+   ],
+   "seconds": 1.25,
+   "type": "raw"
+  },
+  {
+   "bytes": 26436,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/nero_sketch_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 5811,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 30,
+     "protocol": "Nero Sketch"
+    }
+   ],
+   "seconds": 2.58,
+   "type": "raw"
+  },
+  {
    "bytes": 161,
    "folder": "gates",
    "frequency": 433920000,
@@ -3342,6 +4520,44 @@
    "type": "key"
   },
   {
+   "bytes": 3375,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/nice_flo_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 645,
+   "reads": [
+    {
+     "distinct": 2,
+     "frames": 7,
+     "protocol": "Nice FLO"
+    }
+   ],
+   "seconds": 1.06,
+   "type": "raw"
+  },
+  {
+   "bytes": 8773,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/nice_flor_s_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1728,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 10,
+     "protocol": "Nice FloR-S"
+    }
+   ],
+   "seconds": 1.73,
+   "type": "raw"
+  },
+  {
    "bytes": 19151,
    "folder": "gates",
    "frequency": 433920000,
@@ -3358,6 +4574,25 @@
     }
    ],
    "seconds": 3.89,
+   "type": "raw"
+  },
+  {
+   "bytes": 15050,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/nice_one_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 3162,
+   "reads": [
+    {
+     "distinct": 13,
+     "frames": 13,
+     "protocol": "Nice One"
+    }
+   ],
+   "seconds": 3.49,
    "type": "raw"
   },
   {
@@ -3413,6 +4648,95 @@
    "type": "key"
   },
   {
+   "bytes": 163,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "52",
+   "key_protocol": "Phoenix_V2",
+   "more": true,
+   "path": "gates/more/phoenix_v2.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "E"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Phoenix_V2",
+     "serial": "7EBDF0F0",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 8548,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/phoenix_v2_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1895,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Phoenix_V2"
+    }
+   ],
+   "seconds": 1.55,
+   "type": "raw"
+  },
+  {
+   "bytes": 164,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "64",
+   "key_protocol": "Power Smart",
+   "more": true,
+   "path": "gates/more/power_smart.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Power Smart",
+     "serial": "209BAC",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 3648,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/power_smart_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 780,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 6,
+     "protocol": "Power Smart"
+    }
+   ],
+   "seconds": 1.03,
+   "type": "raw"
+  },
+  {
    "bytes": 180,
    "folder": "gates",
    "frequency": 433920000,
@@ -3460,6 +4784,148 @@
     }
    ],
    "type": "key"
+  },
+  {
+   "bytes": 7344,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/princeton_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1432,
+   "reads": [
+    {
+     "distinct": 9,
+     "frames": 12,
+     "protocol": "Princeton"
+    }
+   ],
+   "seconds": 2.1,
+   "type": "raw"
+  },
+  {
+   "bytes": 160,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Proteco",
+   "more": true,
+   "path": "gates/more/proteco.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Proteco",
+     "serial": "37C8E5",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 3338,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/proteco_b_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 710,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 11,
+     "protocol": "Proteco"
+    }
+   ],
+   "seconds": 0.67,
+   "type": "raw"
+  },
+  {
+   "bytes": 2897,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/proteco_c_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 610,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 9,
+     "protocol": "Proteco"
+    }
+   ],
+   "seconds": 0.61,
+   "type": "raw"
+  },
+  {
+   "bytes": 6968,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/proteco_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1536,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 4,
+     "protocol": "Proteco"
+    }
+   ],
+   "seconds": 1.57,
+   "type": "raw"
+  },
+  {
+   "bytes": 163,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "64",
+   "key_protocol": "Revers_RB2",
+   "more": true,
+   "path": "gates/more/revers_rb2.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Revers_RB2",
+     "serial": "FFCE7E42",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 27122,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/revers_rb2_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 5974,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 51,
+     "protocol": "Revers_RB2"
+    }
+   ],
+   "seconds": 1.65,
+   "type": "raw"
   },
   {
    "bytes": 240,
@@ -3582,6 +5048,178 @@
    "type": "key"
   },
   {
+   "bytes": 158,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "28",
+   "key_protocol": "Roger",
+   "more": true,
+   "path": "gates/more/roger.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Roger",
+     "serial": "5ABA",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 40181,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/roger_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 8805,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 72,
+     "protocol": "Roger"
+    }
+   ],
+   "seconds": 9.33,
+   "type": "raw"
+  },
+  {
+   "bytes": 166,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "42",
+   "key_protocol": "Security+ 1.0",
+   "more": true,
+   "path": "gates/more/security_pls_1_0.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "0"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Security+ 1.0",
+     "serial": "10BEB57",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 69413,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/security_pls_1_0_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 15185,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 20,
+     "protocol": "Security+ 1.0"
+    }
+   ],
+   "seconds": 14.66,
+   "type": "raw"
+  },
+  {
+   "bytes": 208,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "62",
+   "key_protocol": "Security+ 2.0",
+   "more": true,
+   "path": "gates/more/security_pls_2_0.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "68"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Security+ 2.0",
+     "serial": "4CB8D282",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 62287,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/security_pls_2_0_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 13824,
+   "reads": [
+    {
+     "distinct": 7,
+     "frames": 14,
+     "protocol": "Security+ 2.0"
+    }
+   ],
+   "seconds": 13.73,
+   "type": "raw"
+  },
+  {
+   "bytes": 168,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "25",
+   "key_protocol": "SMC5326",
+   "more": true,
+   "path": "gates/more/smc5326.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "SMC5326"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 4750,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/smc5326_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1019,
+   "reads": [
+    {
+     "distinct": 2,
+     "frames": 9,
+     "protocol": "SMC5326"
+    }
+   ],
+   "seconds": 1.06,
+   "type": "raw"
+  },
+  {
    "bytes": 4096,
    "folder": "gates",
    "frequency": 433920000,
@@ -3643,6 +5281,44 @@
     }
    ],
    "seconds": 3.36,
+   "type": "raw"
+  },
+  {
+   "bytes": 5587,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/telcoma_edge_ch_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 1024,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 14,
+     "protocol": "Telcoma/Cardin EDGE"
+    }
+   ],
+   "seconds": 1.64,
+   "type": "raw"
+  },
+  {
+   "bytes": 2681,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/telcoma_edge_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 464,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 8,
+     "protocol": "Telcoma/Cardin EDGE"
+    }
+   ],
+   "seconds": 0.7,
    "type": "raw"
   },
   {
@@ -8413,6 +10089,190 @@
    "type": "key"
   },
   {
+   "bytes": 432951,
+   "folder": "misc",
+   "frequency": 433920000,
+   "more": true,
+   "path": "misc/more/test_random_raw.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 94576,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 53,
+     "protocol": "LinearDelta3"
+    },
+    {
+     "distinct": 1,
+     "frames": 36,
+     "protocol": "Linear"
+    },
+    {
+     "distinct": 1,
+     "frames": 30,
+     "protocol": "Honeywell"
+    },
+    {
+     "distinct": 1,
+     "frames": 28,
+     "protocol": "BETT"
+    },
+    {
+     "distinct": 3,
+     "frames": 25,
+     "protocol": "Star Line [Cenmax_St-5]"
+    },
+    {
+     "distinct": 1,
+     "frames": 22,
+     "protocol": "Clemsa"
+    },
+    {
+     "distinct": 2,
+     "frames": 20,
+     "protocol": "GateTX"
+    },
+    {
+     "distinct": 3,
+     "frames": 20,
+     "protocol": "Holtek_HT12X"
+    },
+    {
+     "distinct": 5,
+     "frames": 17,
+     "protocol": "KeeLoq (DoorHan)"
+    },
+    {
+     "distinct": 13,
+     "frames": 13,
+     "protocol": "Nice One"
+    },
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "Intertechno_V3"
+    },
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "Ansonic"
+    },
+    {
+     "distinct": 1,
+     "frames": 12,
+     "protocol": "KingGates Stylo4k"
+    },
+    {
+     "distinct": 4,
+     "frames": 9,
+     "protocol": "Princeton"
+    },
+    {
+     "distinct": 1,
+     "frames": 9,
+     "protocol": "MegaCode"
+    },
+    {
+     "distinct": 2,
+     "frames": 9,
+     "protocol": "SMC5326"
+    },
+    {
+     "distinct": 1,
+     "frames": 8,
+     "protocol": "Magellan"
+    },
+    {
+     "distinct": 6,
+     "frames": 6,
+     "protocol": "CAME TWEE"
+    },
+    {
+     "distinct": 1,
+     "frames": 6,
+     "protocol": "CAME"
+    },
+    {
+     "distinct": 1,
+     "frames": 6,
+     "protocol": "Power Smart"
+    },
+    {
+     "distinct": 1,
+     "frames": 5,
+     "protocol": "KeeLoq (AN-Motors)"
+    },
+    {
+     "distinct": 1,
+     "frames": 5,
+     "protocol": "Doitrand"
+    },
+    {
+     "distinct": 2,
+     "frames": 5,
+     "protocol": "Dooya"
+    },
+    {
+     "distinct": 4,
+     "frames": 4,
+     "protocol": "CAME Atomo"
+    },
+    {
+     "distinct": 2,
+     "frames": 4,
+     "protocol": "Security+ 2.0"
+    },
+    {
+     "distinct": 3,
+     "frames": 4,
+     "protocol": "Holtek"
+    },
+    {
+     "distinct": 1,
+     "frames": 4,
+     "protocol": "Marantec"
+    },
+    {
+     "distinct": 4,
+     "frames": 4,
+     "protocol": "Alutech AT-4N"
+    },
+    {
+     "distinct": 1,
+     "frames": 3,
+     "protocol": "KeeLoq (Stilmatic)"
+    },
+    {
+     "distinct": 2,
+     "frames": 2,
+     "protocol": "Nice FloR-S"
+    },
+    {
+     "distinct": 2,
+     "frames": 2,
+     "protocol": "iDo 117/111"
+    },
+    {
+     "distinct": 2,
+     "frames": 2,
+     "protocol": "Security+ 1.0"
+    },
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Faac SLH"
+    },
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Phoenix_V2"
+    }
+   ],
+   "seconds": 97.61,
+   "type": "raw"
+  },
+  {
    "bytes": 170,
    "folder": "misc",
    "frequency": 433920000,
@@ -12825,11 +14685,6 @@
      "distinct": 37,
      "frames": 295,
      "protocol": "Fiat V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Holtek_HT12X"
     }
    ],
    "seconds": 61.95,

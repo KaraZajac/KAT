@@ -87,26 +87,64 @@ gates/more/893lm_7359_r_1_3.sub | 390000000 | Security+ 2.0 | x24 | 12 distinct 
 gates/more/893lm_7359_raw2.sub | 390000000 | Security+ 2.0 | x36 | 6 distinct | fnv=7A7099D02CD785BD
 gates/more/893max_7964_raw.sub | 390000000 | Security+ 2.0 | x30 | 15 distinct | fnv=99D930BCBF95D03B
 gates/more/aerf_motorgate.sub | 433920000 | key | KeeLoq (Cenmax_St-5) | data=A863EBBBA3CD4588/64 sn=1A2B3C5 btn=1 cnt=4386 crc=1 tx=1
+gates/more/alutech_at_4n_raw.sub | 433920000 | Alutech AT-4N | x4 | 4 distinct | fnv=179342067B32119A
+gates/more/ansonic.sub | 433920000 | key | Ansonic | data=55A/12 sn=- btn=1 cnt=55A crc=0 tx=1
+gates/more/ansonic_raw.sub | 433920000 | Ansonic | x12 | 1 distinct | fnv=47A2066F5D38689D
 gates/more/beninca.sub | 433920000 | KeeLoq (Beninca) | x27 | 4 distinct | fnv=CCE2D6F9A11A5AC7
 gates/more/beninca.sub | 433920000 | Feron | x1 | 1 distinct | fnv=5587757DC9944E52
 gates/more/beninca.sub | 433920000 | Microchip-HCS361 [KeeLoq (Unknown)] | x1 | 1 distinct | fnv=DF26BBF717DB9E45
+gates/more/bett.sub | 433920000 | key | BETT | data=B8B8/18 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/bett_raw.sub | 433920000 | BETT | x14 | 1 distinct | fnv=CB5DDEF9D7B81D61
 gates/more/bft.sub | 433920000 | KeeLoq (BFT) | x41 | 4 distinct | fnv=7DDD39072DFD9F50
 gates/more/bft_raw_3_sends.sub | 433920000 | KeeLoq (BFT) | x23 | 3 distinct | fnv=D5A069D419A76D79
 gates/more/came.sub | 433920000 | key | CAME | data=6AB234/24 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/came_atomo_raw.sub | 433920000 | CAME Atomo | x6 | 6 distinct | fnv=9FEE53F9B089A8F0
+gates/more/came_raw.sub | 433920000 | CAME | x35 | 1 distinct | fnv=0C53094A34F00E10
 gates/more/came_twee.sub | 433920000 | key | CAME TWEE | data=E71E052E/54 sn=7FEE5C0 btn=7 cnt=3FE crc=0 tx=1
+gates/more/came_twee_raw.sub | 433920000 | CAME TWEE | x9 | 5 distinct | fnv=9F6A6E3F9465CD50
 gates/more/cigarettemachine.sub | 433920000 | key | KeeLoq (JCM_Tech) | data=3B5DBD838C154684/64 sn=162A831 btn=2 cnt=7578 crc=1 tx=1
+gates/more/clemsa.sub | 433920000 | key | Clemsa | data=2FCAA/18 sn=BF2A btn=2 cnt=- crc=0 tx=1
+gates/more/clemsa_raw.sub | 433920000 | Clemsa | x36 | 1 distinct | fnv=4F82CAE4B68A2425
 gates/more/crosswalk_unknown_12.sub | 868350000 | key | CAME | data=1FFFFFFF/12 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/crosswalk_unknown_24.sub | 868350000 | key | CAME | data=1FFFFFFF/24 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/dickert_mahs.sub | 433920000 | key | Dickert_MAHS | data=155575515/36 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/dickert_raw.sub | 433920000 | Dickert_MAHS | x5 | 1 distinct | fnv=2566F9CEA63E5EB8
+gates/more/doitrand.sub | 433920000 | key | Doitrand | data=1E60082F5F/37 sn=- btn=2 cnt=1E60 crc=0 tx=1
+gates/more/doitrand_raw.sub | 433920000 | Doitrand | x11 | 1 distinct | fnv=C0F5C932E7B5A98B
 gates/more/doorhan.sub | 433920000 | key | KeeLoq (DoorHan) | data=4850F07233789514/64 sn=8A91ECC btn=2 cnt=4 crc=1 tx=1
 gates/more/doorhan_13.sub | 433920000 | KeeLoq (DoorHan) | x7 | 4 distinct | fnv=95AD2D06427EB467
 gates/more/doorhan_raw.sub | 433920000 | KeeLoq (DoorHan) | x13 | 3 distinct | fnv=1A51EEF15A203081
+gates/more/dooya.sub | 433920000 | key | Dooya | data=E1DC030511/40 sn=E1DC03 btn=11 cnt=FF crc=0 tx=1
+gates/more/dooya_raw.sub | 433920000 | Dooya | x5 | 2 distinct | fnv=E4B9D47581E86EF0
+gates/more/elplast.sub | 433920000 | key | Elplast | data=32C82/18 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/elplast_raw.sub | 433920000 | Elplast | x67 | 1 distinct | fnv=BC254F8C207EAA97
+gates/more/faac_slh_raw.sub | 433920000 | Faac SLH | x8 | 3 distinct | fnv=075BBC4EFB2B8C5B
 gates/more/fan_high.sub | 433920000 | KeeLoq (Unknown) | x2 | 1 distinct | fnv=004B5D9477905857
 gates/more/fan_medium.sub | 433920000 | KeeLoq (Faraon) | x2 | 1 distinct | fnv=DE5C12C9CF007535
 gates/more/federal.sub | 434176948 | key | KeeLoq (Stilmatic) | data=E6E4F939A5400001/64 sn=2A5 btn=8 cnt=A635 crc=1 tx=1
+gates/more/feron.sub | 433920000 | key | Feron | data=6338847B/32 sn=6338 btn=- cnt=- crc=0 tx=1
+gates/more/feron_raw.sub | 433920000 | Feron | x103 | 1 distinct | fnv=5B0769513457106F
+gates/more/freezer.sub | 433920000 | key | Freezer | data=C31C1F/24 sn=C31C1 btn=F cnt=- crc=0 tx=1
+gates/more/freezer_raw.sub | 433920000 | Freezer | x5 | 1 distinct | fnv=07D6764EA941E028
+gates/more/gangqi.sub | 433920000 | key | GangQi | data=29DDB7738/34 sn=29DDB btn=D cnt=- crc=1 tx=1
+gates/more/gangqi_raw.sub | 433920000 | GangQi | x25 | 1 distinct | fnv=DFA9A3F76D8124CF
 gates/more/gate_tx.sub | 433920000 | key | GateTX | data=28FF3/24 sn=40F1C btn=F cnt=- crc=0 tx=1
+gates/more/gate_tx_raw.sub | 433920000 | GateTX | x26 | 4 distinct | fnv=B5C55E788D3E4127
+gates/more/gate_tx_raw.sub | 433920000 | Princeton | x1 | 1 distinct | fnv=B203664239AE46A3
 gates/more/genius_bravo_2.sub | 433920000 | KeeLoq (Genius_Bravo) | x8 | 4 distinct | fnv=22D94B4FE7575D0A
+gates/more/hay21_raw.sub | 433920000 | Hay21 | x5 | 1 distinct | fnv=C51A012AD53D8720
+gates/more/hollarm.sub | 433920000 | key | Hollarm | data=ED243C226F/42 sn=ED243C btn=2 cnt=- crc=1 tx=1
+gates/more/hollarm_raw.sub | 433920000 | Hollarm | x12 | 1 distinct | fnv=253946BC90FABA75
 gates/more/holtek.sub | 418000000 | key | Holtek | data=500000AABA/40 sn=0 btn=2B cnt=- crc=0 tx=1
+gates/more/holtek_ht12x.sub | 433920000 | key | Holtek_HT12X | data=FFB/12 extra=CD sn=- btn=B cnt=FF crc=0 tx=1
+gates/more/holtek_ht12x_raw.sub | 433920000 | Holtek_HT12X | x18 | 3 distinct | fnv=CCA2B58D46535618
+gates/more/holtek_raw.sub | 433920000 | Holtek | x4 | 3 distinct | fnv=CF40316606E7D94D
+gates/more/honeywell_wdb.sub | 433920000 | key | Honeywell | data=EDB70200001/48 sn=EDB7 btn=- cnt=- crc=1 tx=1
+gates/more/honeywell_wdb_raw.sub | 433920000 | Honeywell | x49 | 1 distinct | fnv=AFAF21954F509AEA
+gates/more/hormann_hsm_raw.sub | 433920000 | Hormann HSM | x14 | 1 distinct | fnv=636A67A1279CF5FD
+gates/more/ido_117_111_raw.sub | 433920000 | iDo 117/111 | x10 | 10 distinct | fnv=B184BB4AC9BCAF75
+gates/more/intertechno_v3.sub | 433920000 | key | Intertechno_V3 | data=3F86C59F/32 sn=FE1B16 btn=1 cnt=0 crc=0 tx=1
+gates/more/intertechno_v3_raw.sub | 433920000 | Intertechno_V3 | x12 | 1 distinct | fnv=301A7E999333894D
 gates/more/jcm1g_norton.sub | 433920000 | key | KeeLoq (Unknown) | data=4F3286D85A30C484/64 sn=1230C5A btn=2 cnt=- crc=0 tx=0
 gates/more/k_dh_enc00_cnt3dc9.sub | 433920000 | key | KeeLoq (DoorHan) | data=C0000BD4AB977214/64 sn=84EE9D5 btn=2 cnt=3DC9 crc=1 tx=1
 gates/more/k_dh_enc00_cnt3dca.sub | 433920000 | key | KeeLoq (DoorHan) | data=C0028A33AB977214/64 sn=84EE9D5 btn=2 cnt=3DCA crc=1 tx=1
@@ -126,25 +164,69 @@ gates/more/k_dh_sn84ee9d5_cntec02.sub | 433920000 | key | KeeLoq (DoorHan) | dat
 gates/more/k_dh_sn84ee9d5_cntec03.sub | 433920000 | key | KeeLoq (DoorHan) | data=19A12AD9AB977214/64 sn=84EE9D5 btn=2 cnt=EC03 crc=1 tx=1
 gates/more/k_kgb_sn84e9d5_cntec0d.sub | 433920000 | key | KeeLoq (KGB/Subaru) | data=AD04587AAB977214/64 sn=84EE9D5 btn=2 cnt=EC0D crc=1 tx=1
 gates/more/keeloq_seed.sub | 433920000 | key | KeeLoq (Unknown) | data=33AE6CA610CAD004/64 sn=B5308 btn=2 cnt=- crc=0 tx=0
+gates/more/kinggates_stylo4k_raw.sub | 433920000 | KingGates Stylo4k | x12 | 1 distinct | fnv=CE166B40BAE95A2D
+gates/more/legrand.sub | 433920000 | key | Legrand | data=2E37F/18 extra=166 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/legrand_2e37f.sub | 433920000 | key | Legrand | data=2E37F/18 extra=166 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/legrand_2e37f_raw.sub | 433920000 | Legrand | x175 | 3 distinct | fnv=F328DB5DE41066CE
+gates/more/legrand_raw.sub | 433920000 | Legrand | x175 | 3 distinct | fnv=F328DB5DE41066CE
 gates/more/liftmaster_tristate_433.sub | 433920000 | Cham_Tristate | x3 | 1 distinct | fnv=C091D185A7A4DD7D
 gates/more/light_dn.sub | 433920000 | key | KeeLoq (Unknown) | data=3B0E8CCD5CF7B084/64 sn=10DEF3A btn=2 cnt=- crc=0 tx=0
 gates/more/light_toggle.sub | 433920000 | KeeLoq (Unknown) | x4 | 2 distinct | fnv=A8A1D0102CF699C5
+gates/more/linear.sub | 433920000 | key | Linear | data=1E4/10 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/linear_delta3.sub | 433920000 | key | LinearDelta3 | data=D0/8 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/linear_delta3_raw.sub | 433920000 | LinearDelta3 | x62 | 1 distinct | fnv=6B35AAE9D9B09D35
+gates/more/linear_raw.sub | 433920000 | Linear | x53 | 1 distinct | fnv=2CAD023792CC33B5
+gates/more/magellan.sub | 433920000 | key | Magellan | data=37AE4828/32 sn=75EC btn=12 cnt=- crc=1 tx=1
+gates/more/magellan_raw.sub | 433920000 | Magellan | x8 | 1 distinct | fnv=88BE986C44B805AD
+gates/more/marantec.sub | 433920000 | key | Marantec | data=1300710DF869F/49 sn=710D86 btn=F cnt=- crc=1 tx=1
+gates/more/marantec24.sub | 433920000 | key | Marantec24 | data=AC05C4/24 sn=AC05C btn=4 cnt=- crc=0 tx=1
+gates/more/marantec24_raw.sub | 868350000 | Marantec24 | x36 | 1 distinct | fnv=9AE13431168D2219
+gates/more/marantec_raw.sub | 433920000 | Marantec | x6 | 1 distinct | fnv=D065C09BC237E2A9
+gates/more/mastercode.sub | 433920000 | key | Mastercode | data=B7E003C08/36 sn=3C0 btn=2 cnt=- crc=0 tx=1
+gates/more/mastercode_raw.sub | 433920000 | Mastercode | x2 | 1 distinct | fnv=E8C2ACBCD4CD7331
 gates/more/megacode.sub | 318000000 | key | MegaCode | data=8AE2D2/24 sn=5C5A btn=2 cnt=1 crc=0 tx=1
+gates/more/megacode_raw.sub | 433920000 | MegaCode | x10 | 1 distinct | fnv=9505FA2FA416A0E5
+gates/more/nero_radio_raw.sub | 433920000 | Nero Radio | x19 | 2 distinct | fnv=F5A8648F08B3EDD7
+gates/more/nero_sketch_raw.sub | 433920000 | Nero Sketch | x30 | 1 distinct | fnv=487509482578DA0B
 gates/more/nice_flo.sub | 433920000 | key | Nice FLO | data=2FEC4/24 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/nice_flo_raw.sub | 433920000 | Nice FLO | x7 | 2 distinct | fnv=97D25A06C8E6DBA5
+gates/more/nice_flor_s_raw.sub | 433920000 | Nice FloR-S | x10 | 10 distinct | fnv=D38CE5EAAB633684
 gates/more/nice_mhouse.sub | 433920000 | KeeLoq (NICE_MHOUSE) | x11 | 4 distinct | fnv=AA7AB1D53921EB61
+gates/more/nice_one_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=6C75A286C06380A4
 gates/more/orlen_off.sub | 433920000 | key | KeeLoq (Elmes_Poland) | data=8D9518A73848ED42/64 sn=2B7121C btn=4 cnt=48 crc=1 tx=1
 gates/more/orlen_on.sub | 433920000 | key | KeeLoq (Elmes_Poland) | data=DA8FF0433848ED44/64 sn=2B7121C btn=2 cnt=50 crc=1 tx=1
+gates/more/phoenix_v2.sub | 433920000 | key | Phoenix_V2 | data=F0FBD7E7F10AE/52 sn=7EBDF0F0 btn=E cnt=42AA crc=0 tx=1
+gates/more/phoenix_v2_raw.sub | 433920000 | Phoenix_V2 | x1 | 1 distinct | fnv=4EC9D1B662B8C22A
+gates/more/power_smart.sub | 433920000 | key | Power Smart | data=FDC136ACAA3EC952/64 sn=209BAC btn=2 cnt=20 crc=1 tx=1
+gates/more/power_smart_raw.sub | 433920000 | Power Smart | x6 | 1 distinct | fnv=7FEE0C51F010FE5F
 gates/more/pp0.sub | 433920000 | key | KeeLoq (Unknown) | data=33AE6CA610CAD004/64 sn=B5308 btn=2 cnt=- crc=0 tx=0
 gates/more/princeton.sub | 433920000 | key | Princeton | data=95D5D4/24 extra=1E00000190 sn=95D5D btn=4 cnt=- crc=0 tx=1
+gates/more/princeton_raw.sub | 433920000 | Princeton | x12 | 9 distinct | fnv=EA070DD94E4C0F68
+gates/more/proteco.sub | 433920000 | key | Proteco | data=DF2396/24 sn=37C8E5 btn=1 cnt=- crc=0 tx=1
+gates/more/proteco_b_raw.sub | 433920000 | Proteco | x11 | 1 distinct | fnv=7628E575319C9009
+gates/more/proteco_c_raw.sub | 433920000 | Proteco | x9 | 1 distinct | fnv=96F7FEA16CF5917F
+gates/more/proteco_raw.sub | 433920000 | Proteco | x4 | 1 distinct | fnv=2A69A1D24C767CD5
+gates/more/revers_rb2.sub | 433920000 | key | Revers_RB2 | data=FFFFFFFF39F90A00/64 sn=FFCE7E42 btn=- cnt=- crc=0 tx=1
+gates/more/revers_rb2_raw.sub | 433920000 | Revers_RB2 | x51 | 1 distinct | fnv=598DC17DF56324FB
 gates/more/road_arm_am270_1.sub | 868350000 | key | CAME | data=1FFF/12 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/road_arm_am270_2.sub | 868350000 | key | CAME | data=1FFFF/24 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/road_arm_am270_3.sub | 868350000 | key | CAME | data=1FFFFFFF/24 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/road_arm_am270_4.sub | 868350000 | key | CAME | data=7FFFFFF/24 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/road_arm_am650_1.sub | 868350000 | key | CAME | data=FFFF/12 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/road_arm_am650_2.sub | 868350000 | key | CAME | data=1FFFFFFF/24 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/roger.sub | 433920000 | key | Roger | data=5ABA101/28 sn=5ABA btn=1 cnt=- crc=0 tx=1
+gates/more/roger_raw.sub | 433920000 | Roger | x72 | 1 distinct | fnv=B4309E9A34D79005
+gates/more/security_pls_1_0.sub | 433920000 | key | Security+ 1.0 | data=1C41D239E6A38BCC/42 sn=10BEB57 btn=0 cnt=8BCC crc=0 tx=1
+gates/more/security_pls_1_0_raw.sub | 433920000 | Security+ 1.0 | x20 | 10 distinct | fnv=244687D7A1CE2B17
+gates/more/security_pls_2_0.sub | 433920000 | key | Security+ 2.0 | data=3D290FB9BEEE/62 extra=3C016B19DD60 sn=4CB8D282 btn=68 cnt=1 crc=1 tx=1
+gates/more/security_pls_2_0_raw.sub | 433920000 | Security+ 2.0 | x14 | 7 distinct | fnv=07F340FA8625C18B
+gates/more/smc5326.sub | 433920000 | key | SMC5326 | data=17D5580/25 extra=D2 sn=- btn=- cnt=- crc=0 tx=1
+gates/more/smc5326_raw.sub | 433920000 | SMC5326 | x9 | 2 distinct | fnv=E47015F5E42D5C45
 gates/more/somfy_keytis_raw.sub | 433920000 | Somfy Keytis | x5 | 5 distinct | fnv=6FDE1CDE00768BCC
 gates/more/somfy_telis_electronic_shades.sub | 433500000 | key | Somfy Telis | data=8DC3D58AC2EACC/56 sn=482826 btn=4 cnt=165F crc=1 tx=1
 gates/more/somfy_telis_raw.sub | 433920000 | Somfy Telis | x20 | 8 distinct | fnv=E6C4477B0431FAB7
+gates/more/telcoma_edge_ch_raw.sub | 433920000 | Telcoma/Cardin EDGE | x14 | 1 distinct | fnv=E223F153C6ED9363
+gates/more/telcoma_edge_raw.sub | 433920000 | Telcoma/Cardin EDGE | x8 | 1 distinct | fnv=A9E05B10A56CE5DD
 gates/more/ultra_kit.sub | 433920000 | key | KeeLoq (Beninca) | data=D43590BC5CF9B302/64 sn=CD9F3A btn=4 cnt=2BAA crc=1 tx=1
 gates/more/wolsvagen_golf.sub | 433920000 | key | KeeLoq (Normstahl) | data=5DDC62C27129462/64 sn=62948E4 btn=4 cnt=45E crc=1 tx=1
 gm/more/2008_2012_cadilla_cts_315mhz_am650.sub | 315000000 | GM RFA | x25 | 15 distinct | fnv=12F7E2BAA100F656
@@ -290,6 +372,40 @@ mercedes/more/2015_mercedes_fbs3_unlock_2.sub | 433950000 | Mercedes V1 | x6 | 5
 misc/more/36_audiovox_pro.sub | 433920000 | key | refused: the Audiovox-PROOE3B decoder does not take this "Audiovox PRO" key file (25 bits): it holds no valid frame of the protocol
 misc/more/fox_ute_404_fm.sub | 433920000 | (none)
 misc/more/marvice_gp01_pager.sub | 433920000 | key | Princeton | data=FC0641/24 extra=1E000000D0 sn=FC064 btn=1 cnt=- crc=0 tx=1
+misc/more/test_random_raw.sub | 433920000 | Star Line [Cenmax_St-5] | x25 | 3 distinct | fnv=C360B4F3614AF6A5
+misc/more/test_random_raw.sub | 433920000 | CAME TWEE | x6 | 6 distinct | fnv=E845CAB84129F4D9
+misc/more/test_random_raw.sub | 433920000 | CAME Atomo | x4 | 4 distinct | fnv=ACCE4F3AE5B8DAA6
+misc/more/test_random_raw.sub | 433920000 | KeeLoq (DoorHan) | x17 | 5 distinct | fnv=73AEA42E9AD294F5
+misc/more/test_random_raw.sub | 433920000 | KeeLoq (Stilmatic) | x3 | 1 distinct | fnv=3B264E939E757A01
+misc/more/test_random_raw.sub | 433920000 | Princeton | x9 | 4 distinct | fnv=E2C96BFE204D8B07
+misc/more/test_random_raw.sub | 433920000 | Nice FloR-S | x2 | 2 distinct | fnv=5317F7DDD9D6EAFE
+misc/more/test_random_raw.sub | 433920000 | CAME | x6 | 1 distinct | fnv=068C146F63FFB509
+misc/more/test_random_raw.sub | 433920000 | KeeLoq (AN-Motors) | x5 | 1 distinct | fnv=3D4B7E727FC94EA9
+misc/more/test_random_raw.sub | 433920000 | GateTX | x20 | 2 distinct | fnv=A107A86468BFFEC1
+misc/more/test_random_raw.sub | 433920000 | Faac SLH | x1 | 1 distinct | fnv=BB10C67D73C48E9F
+misc/more/test_random_raw.sub | 433920000 | iDo 117/111 | x2 | 2 distinct | fnv=65377D68D628C284
+misc/more/test_random_raw.sub | 433920000 | Linear | x36 | 1 distinct | fnv=21C5EC377C51BB65
+misc/more/test_random_raw.sub | 433920000 | MegaCode | x9 | 1 distinct | fnv=8F10D9EC5F3E62E6
+misc/more/test_random_raw.sub | 433920000 | Security+ 1.0 | x2 | 2 distinct | fnv=1CA49640649E55A5
+misc/more/test_random_raw.sub | 433920000 | Security+ 2.0 | x4 | 2 distinct | fnv=0DA0C932F0022AC7
+misc/more/test_random_raw.sub | 433920000 | Holtek | x4 | 3 distinct | fnv=CF40316606E7D94D
+misc/more/test_random_raw.sub | 433920000 | Power Smart | x6 | 1 distinct | fnv=7FEE0C51F010FE5F
+misc/more/test_random_raw.sub | 433920000 | BETT | x28 | 1 distinct | fnv=3799C0D6DE7863AD
+misc/more/test_random_raw.sub | 433920000 | Doitrand | x5 | 1 distinct | fnv=4B04BA47DCC37723
+misc/more/test_random_raw.sub | 433920000 | Marantec | x4 | 1 distinct | fnv=715FAE7F275F959D
+misc/more/test_random_raw.sub | 433920000 | Phoenix_V2 | x1 | 1 distinct | fnv=4EC9D1B662B8C22A
+misc/more/test_random_raw.sub | 433920000 | Honeywell | x30 | 1 distinct | fnv=31817576F0D955FF
+misc/more/test_random_raw.sub | 433920000 | Intertechno_V3 | x12 | 1 distinct | fnv=301A7E999333894D
+misc/more/test_random_raw.sub | 433920000 | Magellan | x8 | 1 distinct | fnv=88BE986C44B805AD
+misc/more/test_random_raw.sub | 433920000 | Clemsa | x22 | 1 distinct | fnv=31462752A721DAA5
+misc/more/test_random_raw.sub | 433920000 | Ansonic | x12 | 1 distinct | fnv=47A2066F5D38689D
+misc/more/test_random_raw.sub | 433920000 | SMC5326 | x9 | 2 distinct | fnv=E47015F5E42D5C45
+misc/more/test_random_raw.sub | 433920000 | Holtek_HT12X | x20 | 3 distinct | fnv=AFA59FF22FDFC8C8
+misc/more/test_random_raw.sub | 433920000 | LinearDelta3 | x53 | 1 distinct | fnv=F10E4594A809C8F2
+misc/more/test_random_raw.sub | 433920000 | Dooya | x5 | 2 distinct | fnv=E4B9D47581E86EF0
+misc/more/test_random_raw.sub | 433920000 | Alutech AT-4N | x4 | 4 distinct | fnv=179342067B32119A
+misc/more/test_random_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=6C75A286C06380A4
+misc/more/test_random_raw.sub | 433920000 | KingGates Stylo4k | x12 | 1 distinct | fnv=CE166B40BAE95A2D
 misc/more/unknown_433_princeton.sub | 433920000 | key | Princeton | data=A77108/24 extra=1E000000C8 sn=A7710 btn=8 cnt=- crc=0 tx=1
 misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub | 434420000 | VAG | x4 | 4 distinct | fnv=DC1B61BA6C1B16FB
 misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub | 434420000 | Toyota (FoxFW) | x1 | 1 distinct | fnv=85DC58A3B1F9336A
@@ -430,7 +546,6 @@ vag/more/audi_v1.sub | 433920000 | key | refused: no decoder reads "Audi V1" key
 vag/more/audi_v1_100x_close.sub | 433920000 | Fiat V1 | x365 | 101 distinct | fnv=9B970426C30F04AC
 vag/more/audi_v1_100x_trunk.sub | 433920000 | Fiat V1 | x363 | 100 distinct | fnv=6562B0B2AC51FA12
 vag/more/audi_v1_105x_close.sub | 433920000 | Fiat V1 | x295 | 37 distinct | fnv=C9F0188736B2314B
-vag/more/audi_v1_105x_close.sub | 433920000 | Holtek_HT12X | x1 | 1 distinct | fnv=52DAEDAB3D694E69
 vag/more/audi_v1_19641x_unlock.sub | 433920000 | Fiat V1 | x198 | 48 distinct | fnv=3C63289C2DE844B1
 vag/more/audi_v1_2128x_unlock.sub | 433920000 | Fiat V1 | x178 | 53 distinct | fnv=B327596D09FB657A
 vag/more/audi_v1_299x_close.sub | 433920000 | Fiat V1 | x266 | 63 distinct | fnv=38C5F46B025E6743

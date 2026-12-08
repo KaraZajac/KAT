@@ -2418,6 +2418,26 @@
    "type": "raw"
   },
   {
+   "bytes": 157,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/came.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
    "bytes": 6877,
    "folder": "gates",
    "frequency": 433920000,
@@ -2435,6 +2455,31 @@
    ],
    "seconds": 2.29,
    "type": "raw"
+  },
+  {
+   "bytes": 162,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "54",
+   "key_protocol": "CAME TWEE",
+   "more": true,
+   "path": "gates/more/came_twee.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "7"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME TWEE",
+     "serial": "7FEE5C0",
+     "serials": 1
+    }
+   ],
+   "type": "key"
   },
   {
    "bytes": 181,
@@ -2458,6 +2503,46 @@
      "protocol": "KeeLoq (JCM_Tech)",
      "serial": "162A831",
      "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 157,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "12",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/crosswalk_unknown_12.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 157,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/crosswalk_unknown_24.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
     }
    ],
    "type": "key"
@@ -2591,6 +2676,31 @@
    "type": "key"
   },
   {
+   "bytes": 159,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "GateTX",
+   "more": true,
+   "path": "gates/more/gate_tx.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "F"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "GateTX",
+     "serial": "40F1C",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
    "bytes": 17390,
    "folder": "gates",
    "frequency": 433920000,
@@ -2608,6 +2718,31 @@
    ],
    "seconds": 3.47,
    "type": "raw"
+  },
+  {
+   "bytes": 159,
+   "folder": "gates",
+   "frequency": 418000000,
+   "key_bits": "40",
+   "key_protocol": "Holtek",
+   "more": true,
+   "path": "gates/more/holtek.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2B"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Holtek",
+     "serial": "0",
+     "serials": 1
+    }
+   ],
+   "type": "key"
   },
   {
    "bytes": 185,
@@ -3100,6 +3235,25 @@
    "type": "key"
   },
   {
+   "bytes": 3973,
+   "folder": "gates",
+   "frequency": 433920000,
+   "more": true,
+   "path": "gates/more/liftmaster_tristate_433.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 789,
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 3,
+     "protocol": "Cham_Tristate"
+    }
+   ],
+   "seconds": 2.53,
+   "type": "raw"
+  },
+  {
    "bytes": 180,
    "folder": "gates",
    "frequency": 433920000,
@@ -3141,6 +3295,51 @@
    ],
    "seconds": 2.65,
    "type": "raw"
+  },
+  {
+   "bytes": 161,
+   "folder": "gates",
+   "frequency": 318000000,
+   "key_bits": "24",
+   "key_protocol": "MegaCode",
+   "more": true,
+   "path": "gates/more/megacode.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "MegaCode",
+     "serial": "5C5A",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 161,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Nice FLO",
+   "more": true,
+   "path": "gates/more/nice_flo.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Nice FLO"
+    }
+   ],
+   "type": "key"
   },
   {
    "bytes": 19151,
@@ -3233,6 +3432,151 @@
      "protocol": "KeeLoq (Unknown)",
      "serial": "B5308",
      "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 170,
+   "folder": "gates",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Princeton",
+   "more": true,
+   "path": "gates/more/princeton.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "4"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Princeton",
+     "serial": "95D5D",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "12",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am270_1.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am270_2.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am270_3.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am270_4.sub",
+   "pinned": true,
+   "preset": "AM270",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "12",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am650_1.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 240,
+   "folder": "gates",
+   "frequency": 868350000,
+   "key_bits": "24",
+   "key_protocol": "CAME",
+   "more": true,
+   "path": "gates/more/road_arm_am650_2.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "CAME"
     }
    ],
    "type": "key"
@@ -8042,6 +8386,56 @@
    "reads": [],
    "seconds": 20.34,
    "type": "raw"
+  },
+  {
+   "bytes": 225,
+   "folder": "misc",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Princeton",
+   "more": true,
+   "path": "misc/more/marvice_gp01_pager.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Princeton",
+     "serial": "FC064",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 170,
+   "folder": "misc",
+   "frequency": 433920000,
+   "key_bits": "24",
+   "key_protocol": "Princeton",
+   "more": true,
+   "path": "misc/more/unknown_433_princeton.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "8"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Princeton",
+     "serial": "A7710",
+     "serials": 1
+    }
+   ],
+   "type": "key"
   },
   {
    "bytes": 17002,

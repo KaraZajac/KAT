@@ -11376,7 +11376,27 @@
    "path": "psa/iq/2016_peugeot_208_silca_hu83r21.zip",
    "pinned": true,
    "raw_bytes": 203948032,
-   "reads": [],
+   "reads": [
+    {
+     "buttons": [
+      "0",
+      "8",
+      "10",
+      "20",
+      "28",
+      "30",
+      "60",
+      "68"
+     ],
+     "crc_ok": 94,
+     "distinct": 45,
+     "encodable": true,
+     "frames": 94,
+     "protocol": "PSA",
+     "serial": "AE74FA",
+     "serials": 1
+    }
+   ],
    "sample_rate": 2000000,
    "seconds": 50.99,
    "type": "iq",

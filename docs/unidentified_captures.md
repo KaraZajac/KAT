@@ -24,10 +24,10 @@ the remote's filing. Of the 609 recordings in the library, KAT reads
 
 | What the files hold | Files | Section |
 |---|---|---|
-| The remote's signal, from which no frame has been read yet | 16 | [A signal, no frame yet](#a-signal-no-frame-yet) |
+| The remote's signal, from which no frame has been read yet | 10 | [A signal, no frame yet](#a-signal-no-frame-yet) |
 | No data: only the carrier, or noise | 80 | [Recordings that hold no data](#recordings-that-hold-no-data) |
 | Nothing: an empty file, or a key file with no real key in it | 6 | [Files with nothing in them](#files-with-nothing-in-them), [Key files](#key-files) |
-| Read since this page was last written (four files) | – | [Read now](#read-now) |
+| Read since this page was last written | – | [Read now](#read-now) |
 
 ## A signal, no frame yet
 
@@ -153,29 +153,6 @@ receiver's centre only for those few milliseconds: the key sends off frequency, 
   So the key sends about 30 kHz above 433.92 MHz, more than the preset's deviation, as the reading above
   supposed. These first two files stay unread.
 
-### Peugeot 208 2016, Silca HU83R21 key
-
-`psa/more/2016_peugeot_208_silca_hu83r21_1.sub` and `_2.sub`, and `2016_peugeot_208_k2.sub`, `_k3.sub` and
-`_ka1.sub` (the tester's names for three more presses' recordings), 433.92 MHz, made with doctor-firmware's 2-FSK
-preset "FM20K"; and `psa/iq/2016_peugeot_208_silca_hu83r21.zip`, an RTL-SDR IQ capture of 51 s at 2 MS/s centred
-on 433.92 MHz. Sent in by a tester: an aftermarket Silca HU83R21 three-button flip key, FSK, for a 2016 Peugeot
-208. doctor-firmware read a press of this key live (a [PSA](psa.md) frame of the TEA kind), and KAT read that
-firmware's re-sending of it; neither reads the files here.
-
-- **The .sub files.** They hold the signal: runs of 321 to 380 regular pulses on a unit of about 110 µs (pulses of
-  110 and 221 µs), inside FSK noise of 30 to 100 µs. KAT's PSA decoder takes them for PSA frames, with the
-  80 bits and the constant opening of a PSA frame, but none decrypts, where the press doctor-firmware read live
-  does. doctor-firmware's own decoder, compiled from its source and fed the same pulses, gives the same frames.
-- **The IQ capture.** It is clean: KAT's FM demodulator finds 18 presses at 433.9265 MHz, deviation about 20 kHz,
-  60 dB above the noise, Manchester at about 110 µs a half bit; 17 of them give whole 82-bit frames, the same
-  20 bits first in every frame and the rest changing. The PSA decoder completes 80-bit frames from them, but
-  not one decrypts with PSA's key search (the first or the second key table, 2^24 keys each), and KAT reports
-  a PSA frame of this kind only when it decrypts. Not the tester's live press either: none of these frames
-  decrypts under that press's serial.
-- **Open.** Either a PSA variant KAT's key search does not cover, or a frame that differs from PSA's 80 bits in
-  a way the decoder does not see. A recording of the key that doctor-firmware read, with its serial, would show
-  which.
-
 ### Mazda ute (model and year not known)
 
 `mazda/more/mazda_ute_am_1.sub`, `mazda_ute_ook_1.sub` and `mazda_ute.sub` (AM650) and `mazda_ute_fsk_dev476.sub`
@@ -197,6 +174,36 @@ year this one is, is not known.
 stretches of 120.0 ms and 21.3 ms, the same as in `mazda_ute.sub`: perhaps the same remote, or one of its kind.
 
 ## Read now
+
+### Peugeot 208 2016, Silca HU83R21 key
+
+> KAT reads these recordings since 1.42.1: [PSA](psa.md) frames of the TEA kind under its second key range
+> (BF2), all from one remote, serial AE74FA. They stood here because KAT's check of a BF2 frame took
+> ProtoPirate's order of the CRC's bytes, which no genuine BF2 frame passes; doctor-firmware, which reads
+> them, has the right order. The notes that stood here held for the signal and were wrong about the frames:
+> they decrypt. KAT finds them with PSA's key search, as `kat --decode` and the app (with the key search on)
+> run it; the library's table reads recordings without that search, so it lists the IQ capture as read and
+> not the .sub files.
+
+`psa/more/2016_peugeot_208_silca_hu83r21_1.sub` and `_2.sub`, and `2016_peugeot_208_k2.sub`, `_k3.sub` and
+`_ka1.sub` (the tester's names for more presses' recordings), 433.92 MHz, made with doctor-firmware's 2-FSK
+preset "FM20K"; and `psa/iq/2016_peugeot_208_silca_hu83r21.zip`, an RTL-SDR IQ capture of 51 s at 2 MS/s centred
+on 433.92 MHz. Sent in by a tester: an aftermarket Silca HU83R21 three-button flip key, FSK, for a 2016 Peugeot
+208.
+
+- **The signal.** Manchester at about 110 µs a half bit (pulses of 110 and 221 µs): in the .sub files inside FSK
+  noise of 30 to 100 µs; in the IQ capture clean, 18 presses at 433.9265 MHz, deviation about 20 kHz, 60 dB above
+  the noise.
+- **The frames.** 80 bits opening `571A`. Under BF2 the plaintext holds the serial, a 16-bit counter and a button
+  byte: `0x00` or `0x08`, with 0x10, 0x30, 0x70 (or 0x20, 0x60) in its high nibble while a button is held. The
+  counters run 1E2B–1E3E in the Silca files, 1E7F–1E9F in the IQ capture, 1EB6–1EBD in `ka1`, 1EC2–1EC7 in `k2`
+  and 1ECD–1ED7 in `k3`: one remote, recorded in that order.
+- **The press in the tester's screenshot** (key1 `571AFB1F81A28318`, "counter E2000D5") was doctor-firmware's
+  re-sending of this remote before its commit b30540ab2: it read the BF2 frame with BF1's layout and sent it again
+  under BF1's key, which is why KAT read that one and not the remote's own.
+- **Sending.** KAT's next code from a press is, bit for bit, the remote's own next frame (four pairs of
+  consecutive presses checked). KAT sends PSA at 250 µs a half bit, though, and this remote uses about 110, so a
+  code KAT sends is not yet at the remote's speed.
 
 ### Lexus UX 250 2021
 

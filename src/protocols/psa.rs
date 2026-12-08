@@ -95,9 +95,20 @@
 //!   end pulse at all: a fob that ends a frame without one, or with one of another length, reaches
 //!   KAT through that machine (since 1.8.5; such a frame must decrypt, see [`PsaDecoder`]). Its
 //!   current file takes any HIGH of 3.2 half-bits or more, with no upper limit.
-//! - BF2's CRC-16 comparison differs: PP/doctor compare with `dec_v1 & 0xFFFF`, ARF with
-//!   `(byte(dec_v1 >> 16) << 8) | byte(dec_v1)`. No genuine BF2 capture exists to settle it; KAT
-//!   accepts either (union), which cannot change a PP result except by a ~2^-40 coincidence.
+//! - BF2's CRC-16: the references differ in the byte order and in the comparison. ProtoPirate (and
+//!   Flipper-ARF's copy) feeds [b2, b4, b3, b5, b6, b7], doctor-firmware and FoxFW [b2, b3, b4, b5,
+//!   b6, b7]; PP/doctor compare with `dec_v1 & 0xFFFF`, ARF/FoxFW with
+//!   `(byte(dec_v1 >> 16) << 8) | byte(dec_v1)`. A genuine BF2 remote settles the order: a 2016
+//!   Peugeot 208's (serial AE74FA; five recordings in `IMPORTS/psa/more`), every frame of which
+//!   passes doctor's order with doctor's comparison and none ProtoPirate's order. KAT takes the
+//!   bytes in order and accepts either comparison (doctor's or FoxFW's), which cannot change a
+//!   doctor result except by a ~2^-40 coincidence. Until 2026-12-08 KAT used ProtoPirate's order
+//!   and recovered no BF2 frame.
+//! - BF2's plaintext is laid out differently from BF1's (doctor-firmware b30540ab2,
+//!   `psa_extract_fields_bf2`): v0 = serial << 8 | counter >> 8, v1 = (counter & 0xFF) << 24 |
+//!   button << 16 | CRC-16 — a 16-bit counter and a whole button byte ([tea_fields_bf2]). Read with
+//!   BF1's layout it gives a wrong counter (the 208's 0x1E20 reads `E2000D5`), and a next frame
+//!   built with BF1's key is not one the car knows; KAT builds it with BF2's ([build_buffer_bf2]).
 //! - The older code (KAT's own, from a reader's GitHub issue #6): a frame whose header is a known
 //!   type of the older two-button remotes ([OLDER_CODE_TYPES], header `XY AA`) is not given to the
 //!   XOR fast path and gets no key search ([kat_decrypt], [needs_key_search]). The references
@@ -116,10 +127,12 @@
 //! - mode 0x23 (XOR): checksum `(sum of nibbles of b2..b7) << 4` must match b8's high nibble; then
 //!   serial = b2..b4, counter = b5..b6 (16 bit), crc = b7, button = b8 & 0xF.
 //! - mode 0x36 (TEA): b2..b9 = TEA(v0, v1) under a key derived from 0x23000000 | serial (BF1) or
-//!   0xF3000000 | serial (BF2); v0 = serial << 8 | button << 4 | counter >> 24, v1 = counter << 8 |
-//!   crc8 (28-bit counter; `DecodedSignal.counter` shows its low 16 bits). The serial is unknown
-//!   until the 2^24-per-range brute force finds it; afterwards everything is O(1) from
-//!   (key1, key2, serial) ([`tea_decrypt_with_serial`]), which is all `encode()` needs.
+//!   0xF3000000 | serial (BF2). BF1: v0 = serial << 8 | button << 4 | counter >> 24, v1 = counter
+//!   << 8 | crc8 (28-bit counter; `DecodedSignal.counter` shows its low 16 bits). BF2: v0 = serial
+//!   << 8 | counter >> 8, v1 = (counter & 0xFF) << 24 | button << 16 | CRC-16 (16-bit counter, a
+//!   button byte). The serial is unknown until the 2^24-per-range brute force finds it; afterwards
+//!   everything is O(1) from (key1, key2, serial) ([`tea_decrypt_with_serial`], which also says
+//!   which range), which is all `encode()` needs: it rebuilds a frame in the captured frame's range.
 //! - the older code (two-button remotes of 2002 to the CAN cars, transponder PCF7936): b0 and b1's
 //!   high nibble are the remote's type (`0x0XYA`, so b1 = 0xAA), b2..b9 an 8-byte block enciphered
 //!   with the BSI's global 16-byte key table ([older_decrypt], [OLDER_CODE_TYPES], `docs/psa.md`).
@@ -395,8 +408,11 @@ fn bf1_accepts(counter: u32, v0: u32, v1: u32) -> bool {
     (counter & 0x00FF_FFFF) == (v0 >> 8) && tea_crc(v0, v1) == v1 as u8
 }
 
-/// BF2 acceptance: serial echo + CRC-16 over [b2, b4, b3, b5, b6, b7] (the references' byte
-/// order). PP/doctor compare with b8:b9, ARF with b7:b9; either is accepted (see module doc).
+/// BF2 acceptance: serial echo + CRC-16 over the plaintext's first six bytes in order,
+/// [b2, b3, b4, b5, b6, b7] (doctor-firmware's and FoxFW's order; ProtoPirate's swaps b3/b4, which
+/// no genuine frame passes). Doctor/PP compare with b8:b9, ARF/FoxFW with b7:b9; either is
+/// accepted (see module doc). Settled by a genuine BF2 remote, a 2016 Peugeot 208's (serial
+/// AE74FA): every frame of its five recordings passes this and only this.
 #[inline]
 fn bf2_accepts(counter: u32, v0: u32, v1: u32) -> bool {
     if (counter & 0x00FF_FFFF) != (v0 >> 8) {
@@ -404,8 +420,8 @@ fn bf2_accepts(counter: u32, v0: u32, v1: u32) -> bool {
     }
     let crc_buffer = [
         (v0 >> 24) as u8,
-        (v0 >> 8) as u8,
         (v0 >> 16) as u8,
+        (v0 >> 8) as u8,
         v0 as u8,
         (v1 >> 24) as u8,
         (v1 >> 16) as u8,
@@ -726,7 +742,7 @@ pub fn frame_hex(key1: u64, key2: u64) -> String {
     format!("{key1:016X}{:04X}", key2 & 0xFFFF)
 }
 
-/// `psa_extract_fields_mode36` on the TEA plaintext words.
+/// `psa_extract_fields_mode36` on the TEA plaintext words (a BF1 frame).
 fn tea_fields(v0: u32, v1: u32) -> PsaFields {
     let b = [v0.to_be_bytes(), v1.to_be_bytes()].concat(); // b2..b9
     PsaFields {
@@ -735,6 +751,21 @@ fn tea_fields(v0: u32, v1: u32) -> PsaFields {
         button: (b[3] >> 4) & 0xF,
         counter: ((b[5] as u32) << 8) | ((b[4] as u32) << 16) | b[6] as u32 | (((b[3] & 0xF) as u32) << 24),
         crc: b[7] as u16,
+    }
+}
+
+/// doctor-firmware's `psa_extract_fields_bf2` (since b30540ab2): a BF2 frame's plaintext is laid
+/// out differently from BF1's — v0 = serial << 8 | counter >> 8, v1 = (counter & 0xFF) << 24 |
+/// button << 16 | CRC-16 — a 16-bit counter and a whole button byte (the genuine 2016 Peugeot 208
+/// remote sends 0x00, 0x08, and 0x10 / 0x30 / 0x70 while a button is held), not BF1's 28-bit
+/// counter and 4-bit button. Reading a BF2 frame with [tea_fields] gives a wrong counter.
+fn tea_fields_bf2(v0: u32, v1: u32) -> PsaFields {
+    PsaFields {
+        mode: MODE_TEA,
+        serial: v0 >> 8,
+        button: (v1 >> 16) as u8,
+        counter: ((v0 & 0xFF) << 8) | (v1 >> 24),
+        crc: v1 as u16,
     }
 }
 
@@ -754,7 +785,7 @@ pub fn tea_decrypt_with_serial(key1: u64, key2_low: u32, serial: u32) -> Option<
     let (mut v0, mut v1) = (w0, w1);
     tea_decrypt(&mut v0, &mut v1, &bf2_working_key(c2));
     if bf2_accepts(c2, v0, v1) {
-        return Some((tea_fields(v0, v1), 2));
+        return Some((tea_fields_bf2(v0, v1), 2));
     }
     None
 }
@@ -941,7 +972,8 @@ pub fn brute_force(key1: u64, key2_low: u32, ctl: &BruteForceControl) -> BruteFo
                 let key = if range == 1 { bf1_working_key(&sched, key_counter) } else { bf2_working_key(key_counter) };
                 let (mut v0, mut v1) = (w0, w1);
                 tea_decrypt(&mut v0, &mut v1, &key);
-                return BruteForceOutcome::Found(BruteForceHit { range, key_counter, fields: tea_fields(v0, v1) });
+                let fields = if range == 1 { tea_fields(v0, v1) } else { tea_fields_bf2(v0, v1) };
+                return BruteForceOutcome::Found(BruteForceHit { range, key_counter, fields });
             }
         }
     }
@@ -2102,25 +2134,30 @@ impl ProtocolDecoder for PsaDecoder {
     /// Key (key1), Key_2 (key2, 8 bytes), ValidationField (key2's low 16 bits), and for a decrypted
     /// frame Serial, Btn, Cnt (16-bit XOR / 28-bit TEA counter), Type (35 = 0x23 XOR, 54 = 0x36
     /// TEA), CRC and Seed (= serial), decimal. A TEA frame is written decrypted once its serial is
-    /// known (after "Recover key"). None for captures without key2 (the retired PSA2 decoder's),
-    /// which a key file cannot carry.
+    /// known (after "Recover key"); a BF2 frame also gets doctor-firmware's `Bf: 2` (since
+    /// b30540ab2), without which its encoder rebuilds the next frame with BF1's key (it defaults to
+    /// 1, so BF1 files need no line and stay as they were). None for captures without key2 (the
+    /// retired PSA2 decoder's), which a key file cannot carry.
     fn to_flipper_key(&self, decoded: &DecodedSignal) -> Option<FlipperKey> {
         let key2 = decoded.extra?;
         let (key1, key2_low) = (decoded.data, key2 as u32);
-        let fields = kat_decrypt(key1, key2_low).or_else(|| {
-            decoded.serial.and_then(|s| tea_decrypt_with_serial(key1, key2_low, s).map(|(f, _)| f))
+        let fields = kat_decrypt(key1, key2_low).map(|f| (f, 0)).or_else(|| {
+            decoded.serial.and_then(|s| tea_decrypt_with_serial(key1, key2_low, s))
         });
         let mut key = FlipperKey::for_protocol("PSA", MIN_COUNT_BIT, key1);
         key.key_word = true;
         key.push("Key_2", format!("{key2:016X}"));
         key.push_u32("ValidationField", key2_low & 0xFFFF);
-        if let Some(f) = fields {
+        if let Some((f, range)) = fields {
             key.push_u32("Serial", f.serial);
             key.push_u32("Btn", f.button.into());
             key.push_u32("Cnt", f.counter);
             key.push_u32("Type", f.mode.into());
             key.push_u32("CRC", f.crc.into());
             key.push_u32("Seed", f.serial);
+            if range == 2 {
+                key.push_u32("Bf", 2);
+            }
         }
         Some(key)
     }
@@ -2224,6 +2261,24 @@ fn build_buffer_mode36(fields: &PsaFields) -> [u8; 16] {
     buf
 }
 
+/// doctor-firmware's `psa_build_buffer_bf2` (since b30540ab2): TEA-encrypt a BF2 plaintext
+/// ([tea_fields_bf2]'s layout: v0 = serial << 8 | counter >> 8, v1 = (counter & 0xFF) << 24 |
+/// button << 16 | CRC-16 of those six bytes) under the BF2 key of 0xF3000000 | serial. The counter
+/// is 16 bits and the whole button byte is sent.
+fn build_buffer_bf2(fields: &PsaFields) -> [u8; 16] {
+    let serial = fields.serial & 0x00FF_FFFF;
+    let counter = fields.counter & 0xFFFF;
+    let button = fields.button;
+    let crc = crc16_bf2(&[(serial >> 16) as u8, (serial >> 8) as u8, serial as u8, (counter >> 8) as u8, counter as u8, button]);
+    let mut v0 = (serial << 8) | (counter >> 8);
+    let mut v1 = ((counter & 0xFF) << 24) | (u32::from(button) << 16) | u32::from(crc);
+    tea_encrypt(&mut v0, &mut v1, &bf2_working_key(BF2_START | serial));
+    let mut buf = [0u8; 16];
+    buf[2..6].copy_from_slice(&v0.to_be_bytes());
+    buf[6..10].copy_from_slice(&v1.to_be_bytes());
+    buf
+}
+
 /// One upload copy of `psa_encoder_build_upload` (325 entries; the C yields it `repeat` times).
 /// The fields `encode` sends for a capture: the plaintext the references read from the saved
 /// file (Serial/Btn/Cnt/Type/CRC) — a TEA decrypt under the recovered serial's key (a 2^-32
@@ -2257,7 +2312,13 @@ fn next_fields(decoded: &DecodedSignal, button: u8) -> Option<PsaFields> {
 fn frame_words(key1: u64, key2_low: u32, fields: &PsaFields) -> (u64, u16) {
     let mut buf = match fields.mode {
         MODE_OLDER => older_build_buffer(key1, key2_low, fields).unwrap_or([0; 16]),
-        MODE_TEA => build_buffer_mode36(fields),
+        // The captured frame tells which key range the remote uses (a 2^-32 check): a BF2 remote's
+        // next frame takes BF2's key and plaintext layout, a BF1 remote's (or one built without a
+        // captured frame) BF1's.
+        MODE_TEA => match tea_decrypt_with_serial(key1, key2_low, fields.serial) {
+            Some((_, 2)) => build_buffer_bf2(fields),
+            _ => build_buffer_mode36(fields),
+        },
         _ => build_buffer_mode23(fields, key2_low),
     };
     if key1 != 0 {
@@ -3084,25 +3145,45 @@ mod tests {
         assert!(decode_all(&merged(&bad)).is_empty());
     }
 
+    /// Genuine BF2 frames: a 2016 Peugeot 208 remote (Silca HU83R21 key; serial AE74FA; te ≈ 110 µs
+    /// FSK), from its five recordings in `IMPORTS/psa/more/2016_peugeot_208_*`. Ground truth from
+    /// doctor-firmware's own decoder and `psa_brute_force_run` (origin/dev 305b896ef, compiled
+    /// verbatim): every frame is BF2. Until 2026-12-08 KAT recovered none of them — its BF2 CRC took
+    /// ProtoPirate's b3/b4-swapped byte order and it read BF2 plaintext with BF1's layout.
+    /// (key1, key2 = b8:b9, button byte, 16-bit counter, recording)
+    const PEUGEOT_208_BF2: [(u64, u32, u8, u32, &str); 10] = [
+        (0x571A_617E_FF9E_2F8F, 0xFE7D, 0x08, 0x1E2B, "silca_hu83r21_1"),
+        (0x571A_113E_BCD5_8D9E, 0x7D91, 0x08, 0x1E2C, "silca_hu83r21_1"),
+        (0x571A_6281_563F_33EC, 0x6627, 0x00, 0x1E35, "silca_hu83r21_2"),
+        (0x571A_6AC7_B837_7E8A, 0xDC2C, 0x00, 0x1EB9, "ka1"),
+        (0x571A_63F7_9F2F_2764, 0x5591, 0x00, 0x1EBA, "ka1"),
+        (0x571A_4261_2A67_5F9B, 0x7CCD, 0x30, 0x1EC2, "k2"),
+        (0x571A_FF99_5D6F_2A1B, 0xCE2F, 0x10, 0x1EC6, "k2"),
+        (0x571A_83AC_185D_AA86, 0x6430, 0x10, 0x1EC7, "k2"),
+        (0x571A_9736_950F_1A58, 0xACB3, 0x08, 0x1ECF, "k3"),
+        (0x571A_7A17_BABB_9D98, 0xC91D, 0x08, 0x1ED0, "k3"),
+    ];
+    const PEUGEOT_208_SERIAL: u32 = 0xAE_74FA;
+
     #[test]
-    fn bf2_frames_are_recovered() {
-        // A BF2 frame built from the reference crypto (no reference encoder emits one): plaintext
-        // whose CRC-16 sits in b8..b9 (PP's comparison), encrypted under the BF2 key of serial S.
-        let serial = 0x00_0102;
-        let mut v0 = (serial << 8) | (1 << 4) | 0x9;
-        let v1_hi = 0x1234u32;
-        let crc = crc16_bf2(&[(v0 >> 24) as u8, (v0 >> 8) as u8, (v0 >> 16) as u8, v0 as u8, (v1_hi >> 8) as u8, v1_hi as u8]);
-        let mut v1 = (v1_hi << 16) | crc as u32;
-        let (p0, p1) = (v0, v1);
-        tea_encrypt(&mut v0, &mut v1, &bf2_working_key(BF2_START | serial));
-        let key1 = (0xF47Au64 << 48) | ((v0 as u64) << 16) | (v1 >> 16) as u64;
-        let key2 = v1 & 0xFFFF;
-        assert_eq!(fast_decrypt(key1, key2), None);
-        let (fields, range) = tea_decrypt_with_serial(key1, key2, serial).unwrap();
-        assert_eq!((fields, range), (tea_fields(p0, p1), 2));
-        // The BF2 search finds it (the BF1 range is covered by `brute_force_full_miss_is_not_found`).
-        let ctl = BruteForceControl::default();
+    fn genuine_bf2_frames_decrypt_with_the_bf2_layout() {
+        for &(key1, key2, button, counter, rec) in &PEUGEOT_208_BF2 {
+            assert_eq!(fast_decrypt(key1, key2), None, "{rec} {key1:016X}: not an XOR frame");
+            let (f, range) = tea_decrypt_with_serial(key1, key2, PEUGEOT_208_SERIAL).expect(rec);
+            assert_eq!(
+                (range, f.mode, f.serial, f.button, f.counter),
+                (2, MODE_TEA, PEUGEOT_208_SERIAL, button, counter),
+                "{rec} {key1:016X}"
+            );
+        }
+    }
+
+    #[test]
+    fn bf2_search_finds_a_genuine_frame() {
+        // The BF2 range alone (the BF1 range is covered by `brute_force_full_miss_is_not_found`).
+        let (key1, key2, ..) = PEUGEOT_208_BF2[0];
         let (w0, w1) = prepare_tea_data(&setup_byte_buffer(key1, key2));
+        let ctl = BruteForceControl::default();
         let hit = search_range(
             |off| {
                 let c = BF2_START + off;
@@ -3112,7 +3193,58 @@ mod tests {
             },
             &ctl,
         );
-        assert_eq!(hit, Ok(Some(serial)));
+        assert_eq!(hit, Ok(Some(PEUGEOT_208_SERIAL)));
+    }
+
+    #[test]
+    fn bf2_next_code_is_the_remotes_own_next_frame() {
+        // For each pair of consecutive presses of the genuine remote, KAT's next code from the
+        // first (same button, counter + 1) must be, bit for bit, the frame the remote sent next —
+        // BF2 key, BF2 layout, CRC-16, the whole button byte (k2's held-button 0x10 included) and
+        // the captured 571A header.
+        let pairs = PEUGEOT_208_BF2.windows(2).filter(|w| w[0].4 == w[1].4 && w[1].3 == w[0].3 + 1 && w[0].2 == w[1].2);
+        let mut checked = 0;
+        for w in pairs {
+            let (key1, key2, _, counter, rec) = w[0];
+            let (next_key1, next_key2, ..) = w[1];
+            // 0x08 is not one of KAT's Lock/Unlock/Trunk commands: the captured button is kept.
+            let fields = next_fields(&psa_from(key1, u64::from(key2), Some(PEUGEOT_208_SERIAL)), 0x08).unwrap();
+            assert_eq!(fields.counter, counter + 1, "{rec}");
+            assert_eq!(frame_words(key1, key2, &fields), (next_key1, next_key2 as u16), "{rec} {counter:04X} -> next");
+            checked += 1;
+        }
+        assert_eq!(checked, 4, "silca_hu83r21_1, ka1, k2 and k3 each have a consecutive pair");
+    }
+
+    #[test]
+    fn bf1_remotes_still_encode_with_bf1() {
+        // The encoder picks BF2 only when the captured frame is BF2: a BF1 remote's (the 2016-era
+        // Peugeot 307 in IMPORTS/psa, serial 02F0AB) next frame still decrypts under BF1.
+        let (key1, key2): (u64, u32) = (0xFF5A_ACD4_B81D_8ECA, 0x4A8A);
+        assert_eq!(tea_decrypt_with_serial(key1, key2, 0x02_F0AB).map(|(_, r)| r), Some(1));
+        let fields = next_fields(&psa_from(key1, u64::from(key2), Some(0x02_F0AB)), 0x08).unwrap();
+        let (k1, v) = frame_words(key1, key2, &fields);
+        let (f, range) = tea_decrypt_with_serial(k1, u32::from(v), 0x02_F0AB).unwrap();
+        assert_eq!((range, f.counter), (1, fields.counter));
+    }
+
+    #[test]
+    fn bf2_key_file_says_bf2_and_loads_back() {
+        // doctor-firmware rebuilds a BF2 remote's next frame with BF2 only when the file says
+        // `Bf: 2`; KAT writes it for a BF2 frame (and only then) and reads its own file back.
+        let dec = PsaDecoder::new();
+        let (key1, key2, button, counter, _) = PEUGEOT_208_BF2[0];
+        let d = psa_from(key1, u64::from(key2), Some(PEUGEOT_208_SERIAL));
+        let text = dec.to_flipper_key(&d).unwrap().to_text();
+        assert!(text.contains("\nType: 54\n") && text.ends_with("\nBf: 2\n"), "{text}");
+        let back = dec.from_flipper_key(&FlipperKey::parse(&text).unwrap()).unwrap();
+        assert_eq!(
+            (back.serial, back.button, back.counter, back.encoder_capable),
+            (Some(PEUGEOT_208_SERIAL), Some(button), Some(counter as u16), true)
+        );
+        // A BF1 remote's file has no `Bf` line (doctor defaults to 1).
+        let bf1 = dec.to_flipper_key(&psa_from(0xFF5A_ACD4_B81D_8ECA, 0x4A8A, Some(0x02_F0AB))).unwrap().to_text();
+        assert!(bf1.contains("\nType: 54\n") && !bf1.contains("Bf:"), "{bf1}");
     }
 
     #[test]

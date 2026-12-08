@@ -75,8 +75,10 @@ encrypted; the low nibble of `b1` is the **0xA sync** every genuine frame carrie
   XOR stage then gives serial = `b2..b4`, counter = `b5..b6` (16 bit), CRC byte = `b7`, button =
   `b8 & 0xF`. The fast path runs only when `b8`'s low nibble is in {0,1,2,4,5,6}
   (`psa_direct_xor_allowed_by_key2`); any other frame is a TEA frame.
-- **mode 0x36:** `b2..b9` = TEA(v0, v1); v0 = serial << 8 | button << 4 | counter >> 24, v1 =
-  counter << 8 | byte-sum CRC (28-bit counter). BF2 frames carry a CRC-16 (poly 0x8005) instead.
+- **mode 0x36:** `b2..b9` = TEA(v0, v1). Under the first key range (BF1): v0 = serial << 8 |
+  button << 4 | counter >> 24, v1 = counter << 8 | byte-sum CRC (28-bit counter). Under the second
+  (BF2) the plaintext is laid out differently: v0 = serial << 8 | counter >> 8, v1 = (counter & 0xFF)
+  << 24 | button << 16 | CRC-16 (poly 0x8005) — a 16-bit counter and a whole button byte.
 - **the older code:** `b0` and `b1`'s high nibble are the remote's type, so `b1` is `0xAA`; `b2..b9`
   are an 8-byte block enciphered with the BSI's key table, holding the ID, a 16-bit counter and the
   button flags ([the older code](#a-third-kind-of-block-the-older-code)).
@@ -196,7 +198,8 @@ Deviations).
 
 `psa_brute_force_run`: BF1 tries key counters 0x23000000..0x23FFFFFF (working key = two TEA
 encryptions under the BF1 schedule; accept when the decrypted serial echoes the counter and the
-byte-sum CRC matches), then BF2 0xF3000000..0xF3FFFFFF (schedule XOR counter; serial echo + CRC-16).
+byte-sum CRC matches), then BF2 0xF3000000..0xF3FFFFFF (schedule XOR counter; serial echo + CRC-16 of
+the plaintext's first six bytes, in order).
 KAT splits each range into 32768-candidate units over all cores and returns the lowest hit, i.e. the
 same result as the C's sequential loop; `brute_force()` takes a cancel flag and a progress counter.
 
@@ -223,8 +226,12 @@ captured frame's, as in the references.
 
 - **mode 0x23:** XOR-encrypt `b2..b7`, keeping the captured `b9` (if key2 ≠ 0) and searching `b8`'s
   high nibble (and `b9` when there is no key2) for a checksum fixed point; fallback `b9` = 0x23.
-- **mode 0x36:** TEA-encrypt under the BF1 key of `0x23000000 | serial` (all references use the BF1
-  key, also for a BF2-recovered frame).
+- **mode 0x36:** TEA-encrypt in the captured frame's key range: under the BF1 key of
+  `0x23000000 | serial` for a BF1 remote, and with BF2's key (`0xF3000000 | serial`) and plaintext
+  layout for a BF2 remote, as doctor-firmware does since its commit b30540ab2 (2026-12-03).
+  ProtoPirate and Flipper-ARF use the BF1 key for both, so their next frame for a BF2 remote is not
+  one the car knows. For the one BF2 remote KAT has recordings of, KAT's next code is, bit for bit,
+  the frame the remote sends next.
 - **the older code (KAT's own; needs the key table):** decipher the captured block, write the new
   counter into bytes 2–3 and the button flags into byte 6, set byte 7's low nibble so the check holds,
   and encipher again. The remote's constant (byte 1) and the bytes that change from press to press are
@@ -323,9 +330,14 @@ Deviations).
   Lock capture would differ from the remote's own in that bit. KAT sets it. Whether a car checks
   the bit is not known: for Lock and Unlock it is the same, and those are what has been tried on
   a car.
-- **BF2 CRC comparison: either variant.** PP/doctor compare the CRC-16 with `b8:b9`, ARF with
-  `b7:b9`; no genuine BF2 frame exists to settle it, so both are accepted (a spurious hit would need
-  a ~2^-40 coincidence).
+- **BF2's CRC: the bytes in order, either comparison.** The references disagree twice. ProtoPirate
+  (and Flipper-ARF's copy of it) takes the CRC-16 over `b2, b4, b3, b5, b6, b7`, doctor-firmware and
+  FoxFW over `b2, b3, b4, b5, b6, b7`; PP and doctor compare it with `b8:b9`, ARF and FoxFW with
+  `b7:b9`. A genuine BF2 remote settles the order: every frame of a 2016 Peugeot 208's (serial
+  AE74FA; five recordings and an IQ capture in the library) passes doctor's order with doctor's
+  comparison, and none passes ProtoPirate's order. KAT takes the bytes in order and accepts either
+  comparison (a spurious hit would need a ~2^-40 coincidence). Until 1.42.1 KAT took ProtoPirate's
+  order and so recovered no BF2 frame; it also read a BF2 frame with BF1's layout.
 - **A frame of the older code gets neither the XOR check nor the key search.** A frame whose
   header is a listed type of the older code ([below](#a-third-kind-of-block-the-older-code)) is
   deciphered with the BSI's key table when one is loaded, and is otherwise left undecoded. The
@@ -479,9 +491,18 @@ for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions sw
   from 1 and sets the CRC byte's last bit for another button, such an upload differs from the C's in
   the button code and that bit, as meant; TEA uploads are unchanged.)
 - **Brute force:** 2 × 38 frames (each: 24 BF1 from the C encoder, 5 + 5 BF2 in the PP and ARF CRC
-  variants, 4 misses) give the C's result (ARF's `decrypt_file` for the ARF variant).
+  variants, 4 misses) give the C's result (ARF's `decrypt_file` for the ARF variant). Those BF2
+  frames were built in ProtoPirate's byte order, which no genuine BF2 frame passes (see
+  [Deviations](#deviations-from-the-references-with-evidence)); the genuine remote below replaced
+  them.
 - **Real captures:** both GROUPE PSA files decode to exactly ProtoPirate's key1/key2/fields and
   brute-force results; the encoder reproduces the fobs' genuine frames.
+- **A genuine BF2 remote:** the 2016 Peugeot 208 (Silca HU83R21 key, serial AE74FA, about 110 µs a
+  half bit, FSK): every frame of `psa/more/2016_peugeot_208_*.sub` and of
+  `psa/iq/2016_peugeot_208_silca_hu83r21.zip` recovers under BF2, with the counters of one remote
+  in order across the files, as doctor-firmware's own decoder and key search (compiled from its
+  source) recover them. For each of four pairs of consecutive presses, KAT's next code from the first
+  is the second, bit for bit.
 - **The older code (1.25.0):** what the cipher was checked against is
   [above](#a-third-kind-of-block-the-older-code). Its tests (`older_cipher_matches_the_reference`,
   `older_cipher_inverts`, `older_decodes_and_encodes_the_next_press`,

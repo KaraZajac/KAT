@@ -2,6 +2,33 @@
 
 All notable changes to KAT are documented here.
 
+## [1.42.1] - 2026-12-08
+
+KAT recovers PSA remotes of the second key range (BF2), which it never had, and builds their next code the
+way the remote does. A 2016 Peugeot 208's recordings, which doctor-firmware reads and KAT did not, now read
+as their remote.
+
+### Fixed
+
+- **PSA: BF2 frames are recovered.** A PSA remote of the TEA kind uses one of two key ranges. KAT's check
+  of a frame in the second (BF2) took ProtoPirate's order of the CRC's bytes, with the third and fourth
+  swapped, which no genuine frame passes, so KAT never recovered a BF2 remote; doctor-firmware has the
+  right order, and reads them. The library's 2016 Peugeot 208 recordings (a Silca HU83R21 key: five .sub
+  files and an IQ capture), which KAT had listed as unread, now read as one remote, serial AE74FA, its
+  counter running on across the files. ([PSA](docs/psa.md),
+  [Unread recordings](docs/unidentified_captures.md#peugeot-208-2016-silca-hu83r21-key))
+- **PSA: a BF2 frame's fields and its next code.** BF2 lays out its plaintext differently from BF1 — a
+  16-bit counter and a whole button byte — and is encrypted under its own key. KAT read BF2 with BF1's
+  layout and built a next code under BF1's key, one the car would not know. It now reads and builds BF2 as
+  BF2: for four pairs of the Peugeot's consecutive presses, KAT's next code from the first is, bit for
+  bit, the second. A BF2 remote's key file gains doctor-firmware's `Bf: 2`, so that firmware sends it
+  right too.
+
+### Known issues
+
+- KAT sends PSA at 250 µs a half bit, and this Peugeot uses about 110 µs (FSK): a next code sent to it is
+  not yet at its speed.
+
 ## [1.42.0] - 2026-12-08
 
 KAT recovers a FAAC SLH gate remote's 32-bit seed from a handful of captured presses, so it can read

@@ -2,7 +2,12 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.41.0] - 2026-12-07
+
+KAT reads Holtek HT680 tri-state remotes, BMW FZV captures no longer show a false checksum failure, and the
+recording library grows by 102 reference captures. KAT Mobile 1.41.0 is released alongside with this release's
+receive core, so the Android app reads every protocol KAT reads; and the site gains an About page and an Android
+download.
 
 ### Added
 
@@ -12,6 +17,18 @@ All notable changes to KAT are documented here.
   did not read its 41-symbol frame, so it returned nothing. Ported from rtl_433's `ht680.c` and
   validated against that project's own reference captures (one remote, id `0xEAA3A`), now carried as
   IQ captures in the recordings. ([HT680](docs/ht680.md))
+- **102 reference recordings** in the library: the Flipper firmware's own Sub-GHz test captures (the Unleashed
+  unit-test corpus, 82 files), 18 public gate, garage, barrier and pager captures (UberGuidoZ's Flipper collection)
+  and HT680's two IQ captures from rtl_433's test set, each kept byte for byte with its source named. Among them is a
+  second Chamberlain / LiftMaster tri-state remote, at 433.92 MHz, which reads as Cham_Tristate: an independent
+  check of 1.40.0's decoder. The library now holds 711 files, and 138 protocols have an example recording (90
+  before). ([Recordings](https://kat.karazajac.io/captures.html))
+- **KAT Mobile 1.41.0** for Android, released together with this version: its receive core is this release's, so it
+  reads all 170 of KAT's decoders. Checked by running that core over every RAW recording in the library against
+  KAT's own results. ([KAT Mobile 1.41.0](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v1.41.0))
+- **An About page** on the site: the team — Kara Zajac (KAT), AcidCooKie (KAT Mobile) and research partner Tomasz
+  Drewczynski — with thanks to contributors and testers. The home page now offers KAT Mobile as the Android
+  download. ([About KAT](docs/team.md))
 
 ### Fixed
 

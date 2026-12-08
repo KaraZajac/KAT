@@ -171,6 +171,7 @@ Ported from Flipper-ARF's garage app (`applications/system/subghz_garage/protoco
 | Chamberlain Code (Cham_Code; Cham_Tristate — KAT's own 3-position DIP extension) | `chamberlain_code.rs` | [chamberlain_code.md](chamberlain_code.md) |
 | GateTX | `gate_tx.rs` | [gate_tx.md](gate_tx.md) |
 | Holtek HT12X | `holtek_ht12x.rs` | [holtek_ht12x.md](holtek_ht12x.md) |
+| HT680 (KAT's own decoder, decode only) | `ht680.rs` | [ht680.md](ht680.md) |
 | CAME | `came.rs` | [came.md](came.md) |
 | Prastel | `prastel.rs` | [prastel.md](prastel.md) |
 | Nice FLO | `nice_flo.rs` | [nice_flo.md](nice_flo.md) |

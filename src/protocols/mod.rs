@@ -192,6 +192,7 @@ mod megacode;
 mod chamberlain_code;
 mod gate_tx;
 mod holtek_ht12x;
+mod ht680;
 mod came;
 mod nice_flo;
 mod linear;
@@ -1095,6 +1096,10 @@ impl ProtocolRegistry {
             // the same in two bursts.
             Box::new(isuzu_rolling::IsuzuRollingDecoder::new()),
             Box::new(isuzu_static::IsuzuStaticDecoder::new()),
+            // HT680 (KAT's own, decode-only; rtl_433's ht680.c): Holtek HT680 PWM OOK fixed code —
+            // 41 symbols = 5-bit sync (10101) + 18 tri-state positions. Strict sync + fixed-open
+            // bits, so its order is not load-bearing; no stock fixed code reads its 41-symbol frame.
+            Box::new(ht680::Ht680Decoder::new()),
             // KAT's own decoders with a check, and encoders. Suzuki TS002: 257 µs OOK pulse width behind
             // a 1028/1028 µs sync, 72 bits and 72 ones; the code repeats the counter and the ID.
             // Opel Rolling: OOK periods of 600 or 900 µs behind a 300/600/600 µs sync, 60 bits with a
@@ -2750,7 +2755,7 @@ mod tests {
             // pulse widths, less than the frame's block.
             let foxfw = ["LDV V0", "Lexus V0", "Mazda V1", "Nissan V0", "Honda V6"].contains(&name);
             // KAT's own decoders from recordings write none either: no firmware has a key format for them.
-            let own = ["Kia Mobis", "Kia Denso", "Kia Forte", "GM RFA", "Isuzu Rolling", "Isuzu Static", "Suzuki TS002", "Opel Rolling", "Renault 1-Button", "Volvo S40", "Lexus UX", "PSA 2-Button", "VW-1", "BMW FZV", "Subaru V2"].contains(&name);
+            let own = ["Kia Mobis", "Kia Denso", "Kia Forte", "GM RFA", "Isuzu Rolling", "Isuzu Static", "Suzuki TS002", "Opel Rolling", "Renault 1-Button", "Volvo S40", "Lexus UX", "PSA 2-Button", "VW-1", "BMW FZV", "Subaru V2", "HT680"].contains(&name);
             let listed = written.iter().any(|&(_, dec)| dec == name) || name == "Renault V1 (ARF)" || name == "Toyota (FoxFW)" || name == "HondaV2&V3" || foxfw || own;
             assert!(listed, "{name}: no key-file name listed");
         }

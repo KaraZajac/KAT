@@ -1,5 +1,5 @@
 {
- "decoders": 169,
+ "decoders": 170,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
   "Ansonic": "Ansonic",
@@ -3582,7 +3582,7 @@
    "make": "BMW",
    "module": "bmw_fzv",
    "name": "BMW FZV",
-   "order": 145,
+   "order": 146,
    "page": "bmw_fzv",
    "prefix": null,
    "presets": [
@@ -9683,6 +9683,35 @@
   },
   {
    "aliases": [],
+   "bits": 36,
+   "buttons": [],
+   "category": "Gate",
+   "coding": "Pwm",
+   "decoder": "HT680",
+   "encoder": false,
+   "encryption": "Fixed Code",
+   "frequencies": [
+    0
+   ],
+   "generic_buttons": true,
+   "make": "Holtek",
+   "module": "ht680",
+   "name": "HT680",
+   "order": 135,
+   "page": "ht680",
+   "prefix": null,
+   "presets": [
+    "AM650"
+   ],
+   "registered": true,
+   "rf": "AM",
+   "rtl433": false,
+   "te_delta": 200,
+   "te_long": 600,
+   "te_short": 200
+  },
+  {
+   "aliases": [],
    "bits": 12,
    "buttons": [],
    "category": "Gate",
@@ -14498,7 +14527,7 @@
    "make": "Suzuki",
    "module": "suzuki_ts002",
    "name": "Suzuki TS002",
-   "order": 135,
+   "order": 136,
    "page": "suzuki_ts002",
    "prefix": null,
    "presets": [
@@ -14540,7 +14569,7 @@
    "make": "Opel",
    "module": "opel_rolling",
    "name": "Opel Rolling",
-   "order": 136,
+   "order": 137,
    "page": "opel_rolling",
    "prefix": null,
    "presets": [
@@ -14569,7 +14598,7 @@
    "make": "Renault",
    "module": "renault_one_button",
    "name": "Renault 1-Button",
-   "order": 137,
+   "order": 138,
    "page": "renault_one_button",
    "prefix": null,
    "presets": [
@@ -14598,7 +14627,7 @@
    "make": "Volvo",
    "module": "volvo_s40",
    "name": "Volvo S40",
-   "order": 138,
+   "order": 139,
    "page": "volvo_s40",
    "prefix": null,
    "presets": [
@@ -14636,7 +14665,7 @@
    "make": "Lexus",
    "module": "lexus_ux",
    "name": "Lexus UX",
-   "order": 139,
+   "order": 140,
    "page": "lexus_ux",
    "prefix": null,
    "presets": [
@@ -14674,7 +14703,7 @@
    "make": "Peugeot/Citroen",
    "module": "psa_two_button",
    "name": "PSA 2-Button",
-   "order": 140,
+   "order": 141,
    "page": "psa_two_button",
    "prefix": null,
    "presets": [
@@ -14712,7 +14741,7 @@
    "make": "Volkswagen",
    "module": "vw_1",
    "name": "VW-1",
-   "order": 141,
+   "order": 142,
    "page": "vw_1",
    "prefix": null,
    "presets": [
@@ -15135,7 +15164,7 @@
    "make": "LDV",
    "module": "ldv_v0",
    "name": "LDV V0",
-   "order": 142,
+   "order": 143,
    "page": "ldv_v0",
    "prefix": null,
    "presets": [
@@ -15165,7 +15194,7 @@
    "make": "Lexus",
    "module": "lexus_v0",
    "name": "Lexus V0",
-   "order": 143,
+   "order": 144,
    "page": "lexus_v0",
    "prefix": null,
    "presets": [
@@ -15195,7 +15224,7 @@
    "make": "Mazda",
    "module": "mazda_v1",
    "name": "Mazda V1",
-   "order": 144,
+   "order": 145,
    "page": "mazda_v1",
    "prefix": null,
    "presets": [
@@ -15226,7 +15255,7 @@
    "make": "Nissan",
    "module": "nissan_v0",
    "name": "Nissan V0",
-   "order": 146,
+   "order": 147,
    "page": "nissan_v0",
    "prefix": null,
    "presets": [
@@ -15281,7 +15310,7 @@
    "make": "Toyota",
    "module": "toyota_foxfw",
    "name": "Toyota (FoxFW)",
-   "order": 147,
+   "order": 148,
    "page": "toyota_foxfw",
    "prefix": null,
    "presets": [
@@ -15337,7 +15366,7 @@
    "make": "BMW",
    "module": "bmw_v2",
    "name": "BMW V2",
-   "order": 148,
+   "order": 149,
    "page": "bmw_v2",
    "prefix": null,
    "presets": [
@@ -15366,7 +15395,7 @@
    "make": "BMW / Mini",
    "module": "bmw_v3",
    "name": "BMW/Mini V3",
-   "order": 149,
+   "order": 150,
    "page": "bmw_v3",
    "prefix": null,
    "presets": [
@@ -15421,7 +15450,7 @@
    "make": "Audi",
    "module": "audi_v3",
    "name": "Audi V3",
-   "order": 150,
+   "order": 151,
    "page": "audi_v3",
    "prefix": null,
    "presets": [
@@ -15451,7 +15480,7 @@
    "make": "BMW",
    "module": "bmw_cas3",
    "name": "BMW CAS3",
-   "order": 151,
+   "order": 152,
    "page": "bmw_cas3",
    "prefix": null,
    "presets": [
@@ -15579,7 +15608,7 @@
    "make": "Chrysler/Dodge",
    "module": "siemens_5wy72xx",
    "name": "Siemens-5WY72XX",
-   "order": 162,
+   "order": 163,
    "page": "siemens_5wy72xx",
    "prefix": null,
    "presets": [
@@ -16636,7 +16665,7 @@
    "make": "Honda",
    "module": "alps_fwb1u545",
    "name": "Alps-FWB1U545",
-   "order": 163,
+   "order": 164,
    "page": "alps_fwb1u545",
    "prefix": null,
    "presets": [
@@ -17684,7 +17713,7 @@
    "make": "Code Alarm",
    "module": "code_alarm_frdpc2002",
    "name": "CodeAlarm-FRDPC2002",
-   "order": 164,
+   "order": 165,
    "page": "code_alarm_frdpc2002",
    "prefix": null,
    "presets": [
@@ -18681,7 +18710,7 @@
    "make": "Astroflex",
    "module": "astrostart_2000",
    "name": "Astrostart-2000",
-   "order": 165,
+   "order": 166,
    "page": "astrostart_2000",
    "prefix": null,
    "presets": [
@@ -19097,7 +19126,7 @@
    "make": "Chrysler/Dodge/Jeep",
    "module": "chrysler_car_remote",
    "name": "Chrysler-CarRemote",
-   "order": 166,
+   "order": 167,
    "page": "chrysler_car_remote",
    "prefix": null,
    "presets": [
@@ -19942,7 +19971,7 @@
    "make": "Compustar",
    "module": "compustar_1wg3r",
    "name": "Compustar-1WG3R",
-   "order": 167,
+   "order": 168,
    "page": "compustar_1wg3r",
    "prefix": null,
    "presets": [
@@ -20231,7 +20260,7 @@
    "make": "Audiovox",
    "module": "audiovox_pro_oe3b",
    "name": "Audiovox-PROOE3B",
-   "order": 168,
+   "order": 169,
    "page": "audiovox_pro_oe3b",
    "prefix": null,
    "presets": [
@@ -20283,7 +20312,7 @@
    "make": "Honda/Acura",
    "module": "honda_kr5v2x1x",
    "name": "Honda-KR5V2X1X",
-   "order": 158,
+   "order": 159,
    "page": "honda_kr5v2x1x",
    "prefix": null,
    "presets": [
@@ -20336,7 +20365,7 @@
    "make": "Honda/Acura",
    "module": "continental_kr5v2x",
    "name": "Continental-KR5V2X",
-   "order": 159,
+   "order": 160,
    "page": "continental_kr5v2x",
    "prefix": null,
    "presets": [
@@ -20384,7 +20413,7 @@
    "make": "MIC",
    "module": "mic6sc2",
    "name": "MIC6SC2-CarRemote",
-   "order": 160,
+   "order": 161,
    "page": "mic6sc2",
    "prefix": null,
    "presets": [
@@ -20424,7 +20453,7 @@
    "make": "Opel",
    "module": "opel_mokka",
    "name": "Opel-Mokka",
-   "order": 161,
+   "order": 162,
    "page": "opel_mokka",
    "prefix": null,
    "presets": [
@@ -20468,7 +20497,7 @@
    "make": "Elero",
    "module": "elero",
    "name": "Elero",
-   "order": 152,
+   "order": 153,
    "page": "elero",
    "prefix": null,
    "presets": [
@@ -20499,7 +20528,7 @@
    "make": "Somfy",
    "module": "somfy_iohc",
    "name": "Somfy-IOHC",
-   "order": 153,
+   "order": 154,
    "page": "somfy_iohc",
    "prefix": null,
    "presets": [
@@ -21558,7 +21587,7 @@
    "make": "RojaFlex",
    "module": "rojaflex",
    "name": "RojaFlex-Remote",
-   "order": 154,
+   "order": 155,
    "page": "rojaflex",
    "prefix": null,
    "presets": [
@@ -21590,7 +21619,7 @@
    "make": "KeeLoq",
    "module": "microchip_hcs362",
    "name": "Microchip-HCS362",
-   "order": 155,
+   "order": 156,
    "page": "microchip_hcs362",
    "prefix": null,
    "presets": [
@@ -21626,7 +21655,7 @@
    "make": "KeeLoq",
    "module": "microchip_hcs361",
    "name": "Microchip-HCS361",
-   "order": 156,
+   "order": 157,
    "page": "microchip_hcs361",
    "prefix": null,
    "presets": [
@@ -21674,7 +21703,7 @@
    "make": "Cardin",
    "module": "cardin_s466",
    "name": "Cardin-S466",
-   "order": 157,
+   "order": 158,
    "page": "cardin_s466",
    "prefix": null,
    "presets": [

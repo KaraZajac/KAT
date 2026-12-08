@@ -2,6 +2,17 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **HT680 — Holtek HT680 tri-state remotes (KAT's own decoder, decode-only).** A PT2262 / x1527-family
+  OOK remote with 18 tri-state positions behind a 5-bit `10101` sync, used in cheap garage, gate and
+  generic remotes at 433.92 / 315 MHz. KAT's stock `Holtek`, `Holtek_HT12X` and `Princeton` decoders
+  did not read its 41-symbol frame, so it returned nothing. Ported from rtl_433's `ht680.c` and
+  validated against that project's own reference captures (one remote, id `0xEAA3A`), now carried as
+  IQ captures in the recordings. ([HT680](docs/ht680.md))
+
 ## [1.40.0] - 2026-12-07
 
 KAT reads Chamberlain / LiftMaster garage remotes with a **three-position** DIP switch — the tri-state

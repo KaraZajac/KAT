@@ -2192,6 +2192,58 @@
    "type": "raw"
   },
   {
+   "bytes": 343134,
+   "folder": "gates",
+   "format": "cu8",
+   "frequency": 433920000,
+   "inner": "ht680_remote_b1_b3_433920000Hz_250000sps.cu8",
+   "more": false,
+   "path": "gates/iq/ht680_remote_b1_b3.zip",
+   "pinned": true,
+   "raw_bytes": 393216,
+   "reads": [
+    {
+     "buttons": [
+      "5"
+     ],
+     "distinct": 1,
+     "frames": 9,
+     "protocol": "HT680",
+     "serial": "EAA3A",
+     "serials": 1
+    }
+   ],
+   "sample_rate": 250000,
+   "seconds": 0.79,
+   "type": "iq"
+  },
+  {
+   "bytes": 349457,
+   "folder": "gates",
+   "format": "cu8",
+   "frequency": 433920000,
+   "inner": "ht680_remote_b2_b3_433920000Hz_250000sps.cu8",
+   "more": false,
+   "path": "gates/iq/ht680_remote_b2_b3.zip",
+   "pinned": true,
+   "raw_bytes": 393216,
+   "reads": [
+    {
+     "buttons": [
+      "6"
+     ],
+     "distinct": 1,
+     "frames": 6,
+     "protocol": "HT680",
+     "serial": "EAA3A",
+     "serials": 1
+    }
+   ],
+   "sample_rate": 250000,
+   "seconds": 0.79,
+   "type": "iq"
+  },
+  {
    "bytes": 36875,
    "folder": "gates",
    "frequency": 315000000,

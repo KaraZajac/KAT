@@ -1,3 +1,18 @@
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b1_b3.zip | 433920000 | HT680 | data=EAA3A8EBA/36 sn=EAA3A btn=5 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
+gates/iq/ht680_remote_b2_b3.zip | 433920000 | HT680 | data=EAA3A8EEA/36 sn=EAA3A btn=6 cnt=- crc=0 tx=0
 honda/iq/2019_honda_civic_ex_lock_x3_unlock_x2.zip | 433920000 | Honda V5 | data=6C0F6208B5A87246/135 extra=21004648F67A1917 sn=B5A87246 btn=21 cnt=4648 crc=1 tx=0
 honda/iq/2019_honda_civic_ex_lock_x3_unlock_x2.zip | 433920000 | Honda V5 | data=6C0F620AB5A87246/135 extra=21004648F67A1917 sn=B5A87246 btn=21 cnt=4648 crc=1 tx=0
 honda/iq/2019_honda_civic_ex_lock_x3_unlock_x2.zip | 433920000 | Honda V5 | data=6C0F6208B5A87246/135 extra=21004649A2A60E86 sn=B5A87246 btn=21 cnt=4649 crc=1 tx=0

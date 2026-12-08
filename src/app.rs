@@ -1178,7 +1178,7 @@ impl App {
 
         // Generate the signal with the new button: the reference's copies, or the key file's `Repeat`
         let button_code = command.code();
-        let signal = match crate::protocols::transmission(protocol, &decoded, Some(button_code), capture.key_repeat, capture.tx_clock_te()) {
+        let signal = match crate::protocols::transmission(protocol, &decoded, Some(button_code), capture.key_repeat, capture.tx_clock(protocol, &decoded)) {
             Some(s) => s,
             None => {
                 self.last_error = Some(tx_failure(capture.key_repeat, "Failed to encode signal"));
@@ -1188,7 +1188,7 @@ impl App {
 
         let (preset, modulation) = capture.tx_preset();
         // A rolling code's capture advances to the frame sent once it went out (app/tx.rs).
-        let advance = self.tx_advance(id, protocol_name, &decoded, button_code, &signal);
+        let advance = self.tx_advance(id, protocol_name, &decoded, Some(button_code), &signal);
         self.queue_transmit_advancing(signal, capture.heard_frequency(), modulation, advance);
         self.status_message = Some(format!(
             "Transmitted {:?} for #{:02} ({}, {}){}",
@@ -1300,7 +1300,7 @@ impl App {
 
         // "Send next code" (no native button chosen): the encoder's own next code of the captured
         // button, which it can tell from a generic command (`encode_next`).
-        let signal = match crate::protocols::transmission(protocol, &decoded, native_button, capture.key_repeat, capture.tx_clock_te()) {
+        let signal = match crate::protocols::transmission(protocol, &decoded, native_button, capture.key_repeat, capture.tx_clock(protocol, &decoded)) {
             Some(s) => s,
             None => {
                 self.last_error = Some(tx_failure(capture.key_repeat, "Failed to encode next code"));
@@ -1309,7 +1309,8 @@ impl App {
         };
 
         let (preset, modulation) = capture.tx_preset();
-        let advance = self.tx_advance(id, protocol_name, &decoded, button, &signal);
+        // "Send next code" (no button chosen) records the frame `encode_next` built.
+        let advance = self.tx_advance(id, protocol_name, &decoded, native_button, &signal);
         self.queue_transmit_advancing(signal, capture.heard_frequency(), modulation, advance);
         let what = if native_button.is_some() { "Sent" } else { "Sent next code," };
         self.status_message = Some(format!(

@@ -73,19 +73,25 @@ fn on_air(upload: &[LevelDuration], merge: bool) -> Vec<LevelDuration> {
 }
 
 /// The frame `upload` carries, the encoder's output for a capture decoded as `from`, sent with
-/// `button`: what the encoder reports building ([crate::protocols::ProtocolDecoder::sent_signal],
-/// PSA), else the last frame `protocol`'s own decoder reads from it with the capture's serial (the
-/// pulses merged as on air, then as they are), completed with the encoder state the air does not
-/// carry ([with_context]). None when it does not decode (a fixed code such as Revers RB2 or
-/// Marantec24 whose decoder rejects its own upload, as in the references).
+/// `button` (None: "Send next code", the captured button through `encode_next`): what the encoder
+/// reports building ([crate::protocols::ProtocolDecoder::sent_signal] /
+/// [crate::protocols::ProtocolDecoder::sent_signal_next], PSA), else the last frame `protocol`'s
+/// own decoder reads from it with the capture's serial (the pulses merged as on air, then as they
+/// are), completed with the encoder state the air does not carry ([with_context]). None when it
+/// does not decode (a fixed code such as Revers RB2 or Marantec24 whose decoder rejects its own
+/// upload, as in the references).
 pub(super) fn sent_frame(
     registry: &mut ProtocolRegistry,
     protocol: &str,
     from: &DecodedSignal,
-    button: u8,
+    button: Option<u8>,
     upload: &[LevelDuration],
 ) -> Option<DecodedSignal> {
-    if let Some(sent) = registry.get(protocol).and_then(|p| p.sent_signal(from, button)) {
+    let reported = registry.get(protocol).and_then(|p| match button {
+        Some(b) => p.sent_signal(from, b),
+        None => p.sent_signal_next(from),
+    });
+    if let Some(sent) = reported {
         return Some(sent);
     }
     let sent = [true, false].into_iter().find_map(|merge| {
@@ -209,14 +215,15 @@ impl App {
     }
 
     /// The update an encoder's transmission of `signal` for capture `id` (encoded from `from`
-    /// with `protocol` and `button`) brings once it went out: the frame sent, when it is the
-    /// rolling code's next one (see the module docs), so the next press sends the one after.
+    /// with `protocol` and `button`; None: "Send next code") brings once it went out: the frame
+    /// sent, when it is the rolling code's next one (see the module docs), so the next press sends
+    /// the one after.
     pub(super) fn tx_advance(
         &mut self,
         id: u32,
         protocol: &str,
         from: &DecodedSignal,
-        button: u8,
+        button: Option<u8>,
         signal: &[LevelDuration],
     ) -> Option<(u32, DecodedSignal)> {
         match sent_frame(&mut self.protocols, protocol, from, button, signal) {
@@ -484,7 +491,6 @@ mod tests {
                 Some(b) => reg.get(&protocol)?.encode(&from, b)?,
                 None => reg.get(&protocol)?.encode_next(&from)?,
             };
-            let button = button.or(from.button).unwrap_or(0);
             let sent = sent_frame(reg, &protocol, &from, button, &upload).filter(|s| advances(reg, &protocol, &from, s))?;
             assert_eq!(sent.serial, from.serial, "{protocol}");
             store_sent_frame(c, &sent);
@@ -574,7 +580,7 @@ mod tests {
         for _ in 0..3 {
             let from = DecodedSignal { encoder_capable: true, ..capture_as_queued(&queue, &c).decoded_signal() };
             let upload = reg.get(&protocol).unwrap().encode(&from, lock).unwrap();
-            let sent = sent_frame(&mut reg, &protocol, &from, lock, &upload).filter(|s| advances(&reg, &protocol, &from, s)).unwrap();
+            let sent = sent_frame(&mut reg, &protocol, &from, Some(lock), &upload).filter(|s| advances(&reg, &protocol, &from, s)).unwrap();
             counters.push(sent.counter.unwrap());
             let advance = Some((c.id, sent));
             queue.push_back(PendingTransmit { signal: upload, frequency: c.frequency, modulation: TxModulation::Ook, advance });
@@ -607,7 +613,7 @@ mod tests {
         for button in [ButtonCommand::Lock, ButtonCommand::Lock, ButtonCommand::Unlock] {
             let from = DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
             let upload = reg.get("VW-1").unwrap().encode(&from, button.code()).unwrap();
-            let sent = sent_frame(&mut reg, "VW-1", &from, button.code(), &upload).unwrap();
+            let sent = sent_frame(&mut reg, "VW-1", &from, Some(button.code()), &upload).unwrap();
             assert!(advances(&reg, "VW-1", &from, &sent), "{button:?}");
             assert_eq!(sent.serial, Some(0x2AA9_3AC5));
             store_sent_frame(&mut c, &sent);

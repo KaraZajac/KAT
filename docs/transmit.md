@@ -47,12 +47,19 @@ the remote's clock, not the preset's. So for a fresh, key-signed frame KAT **sca
 of the capture it came from**, re-emitting at the remote's timing rather than the encoder's nominal
 (`protocols::tx_copies::transmission`):
 
-- The capture's TE is the mean of the smallest well-populated cluster of its pulse widths (`Capture::tx_clock_te`
-  → `base_te`) — a Manchester half-bit, a PWM frame's short pulse. The upload's own TE is measured the same way,
-  so any method bias cancels in their ratio, and the whole upload (lead, bits, gap) scales by that one factor —
-  identical copies stay identical.
+- The capture's TE is, by default, the mean of the smallest well-populated cluster of its pulse widths
+  (`Capture::tx_clock` → the protocol's `tx_clock` → `base_te`) — a Manchester half-bit, a PWM frame's short pulse.
+  The upload's own TE is measured the same way, so any method bias cancels in their ratio, and the whole upload
+  (lead, bits, gap) scales by that one factor — identical copies stay identical.
+- **PSA measures its clock off the frame's own preamble** instead, as its decoder does (doctor-firmware's
+  `timing_short`): in an FSK recording the smallest well-populated pulses can be noise — 36 µs in the 2016 Peugeot
+  208's Flipper recordings, whose half bit is 110 µs.
 - The scale is clamped to **0.80–1.25**. A real remote's clock is well inside this; a ratio outside it means the
   capture was too noisy to measure (or a harmonic was mis-picked), so the upload goes out at nominal instead.
+- **Timing families too far apart to scale.** PSA remotes come with a half bit of 250 µs or of about 125 (the
+  Peugeot 208's 110, FSK). An encoder may build the whole transmission itself at the measured clock
+  (`encode_at_clock`), and PSA does for a clock of 76–174 µs: each code twice, back to back, after 54 preamble pairs
+  and then 14, as the genuine 208 sends it ([PSA](psa.md)). `kat --emit-next` writes that transmission too.
 - A key file loaded with no recording (a `.fob` without raw pairs) has no clock to read, so it, too, transmits at
   nominal. Replay already sends the capture's own pairs, so it is unaffected.
 

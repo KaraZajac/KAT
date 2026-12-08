@@ -175,8 +175,11 @@ fn scale_to_clock(upload: &mut [LevelDuration], measured_te: f32) {
 /// [ProtocolDecoder::encode_next]): the encoder's upload sent [TxCopies::default] times, or `repeat`
 /// times (a key file's `Repeat` line) where the reference reads that line. None when the encoder has
 /// nothing to send, or for `Repeat: 0`, with which a Flipper sends nothing. `measured_te_us` is the
-/// capture's own bit clock ([`base_te`]); the upload is scaled to it when it stays within a few
-/// percent of nominal ([`scale_to_clock`]), so KAT re-emits at the remote's timing, not the preset's.
+/// capture's own bit clock ([`ProtocolDecoder::tx_clock`]). An encoder that builds its own
+/// transmission at that clock ([`ProtocolDecoder::encode_at_clock`]: PSA's fast remotes, at about
+/// half its nominal half bit) sends that, whole; otherwise the nominal upload is scaled to the clock
+/// when it stays within a few percent of nominal ([`scale_to_clock`]), so KAT re-emits at the
+/// remote's timing, not the preset's.
 pub fn transmission(
     p: &dyn ProtocolDecoder,
     decoded: &DecodedSignal,
@@ -184,6 +187,9 @@ pub fn transmission(
     repeat: Option<u32>,
     measured_te_us: Option<f32>,
 ) -> Option<Vec<LevelDuration>> {
+    if let Some(out) = measured_te_us.and_then(|te| p.encode_at_clock(decoded, button, te)) {
+        return Some(out);
+    }
     let mut out = match button {
         Some(b) => p.encode(decoded, b)?,
         None => p.encode_next(decoded)?,

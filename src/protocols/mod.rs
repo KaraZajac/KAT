@@ -451,6 +451,32 @@ pub trait ProtocolDecoder: Send + Sync {
         None
     }
 
+    /// [ProtocolDecoder::sent_signal] for "Send next code" ([ProtocolDecoder::encode_next]): by
+    /// default `sent_signal` with the captured button. An encoder that overrides `encode_next`
+    /// because its button codes overlap KAT's generic ones overrides this the same way, or the
+    /// frame recorded as sent is another button's.
+    fn sent_signal_next(&self, decoded: &DecodedSignal) -> Option<DecodedSignal> {
+        self.sent_signal(decoded, decoded.button.unwrap_or(0))
+    }
+
+    /// The bit clock (TE, µs) to transmit `decoded` at, measured from the pulses of the capture it
+    /// was decoded from: by default that capture's fundamental pulse width ([base_te]). PSA
+    /// measures it off the frame's own preamble, as its decoder does — in a noisy FSK capture the
+    /// smallest well-populated pulses are noise.
+    fn tx_clock(&self, _decoded: &DecodedSignal, pulses: &[LevelDuration]) -> Option<f32> {
+        base_te(pulses.iter().map(|p| p.duration_us))
+    }
+
+    /// The whole transmission for `decoded` at the bit clock `te_us` ([ProtocolDecoder::tx_clock]),
+    /// for an encoder whose remotes come in timing families too far apart to re-time (the
+    /// transmit step re-times an upload by a few percent at most): PSA's ~125 and 250 µs half
+    /// bits. `button`: None for the next code of the captured button
+    /// ([ProtocolDecoder::encode_next]), else a command as for [ProtocolDecoder::encode]. None
+    /// (the default): `encode` / `encode_next` at the nominal timing, which the caller re-times.
+    fn encode_at_clock(&self, _decoded: &DecodedSignal, _button: Option<u8>, _te_us: f32) -> Option<Vec<LevelDuration>> {
+        None
+    }
+
     /// Whether `sent`, the frame this protocol's encoder made from `from`, is the remote's next
     /// press, which the app then keeps on the capture so that the press after sends the code after
     /// (`app/tx.rs`). By default a rolling code counts its presses in `counter` ([counter_moved]);

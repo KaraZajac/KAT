@@ -451,7 +451,7 @@ mod tests {
         for _ in 0..3 {
             let from = DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
             let upload = reg.get(&protocol).unwrap().encode_next(&from).unwrap();
-            let sent = sent_frame(&mut reg, &protocol, &from, from.button.unwrap_or(0), &upload).unwrap();
+            let sent = sent_frame(&mut reg, &protocol, &from, None, &upload).unwrap();
             assert!(advances(&reg, &protocol, &from, &sent));
             store_sent_frame(&mut c, &sent);
         }

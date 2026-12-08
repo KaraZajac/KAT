@@ -2074,6 +2074,33 @@ impl ProtocolDecoder for PsaDecoder {
         Some(signal)
     }
 
+    /// "Send next code": the captured button again. PSA's own codes (TEA: 0 Lock, 1 Unlock,
+    /// 2 Trunk) overlap KAT's generic commands (0x01 Lock, 0x02 Unlock), so the trait's default —
+    /// `encode` with the captured code — sent a captured Unlock as Lock and a Trunk as Unlock. Code
+    /// 0 is no command: [map_button] keeps the captured button.
+    fn encode_next(&self, decoded: &DecodedSignal) -> Option<Vec<LevelDuration>> {
+        self.encode(decoded, 0)
+    }
+
+    /// The half bit measured off the frame's own preamble ([frame_clock]), not the capture's
+    /// smallest pulses, which in an FSK recording are noise (36 µs in the Peugeot 208's Flipper
+    /// recordings, whose half bit is 110).
+    fn tx_clock(&self, decoded: &DecodedSignal, pulses: &[LevelDuration]) -> Option<f32> {
+        frame_clock(decoded.data, pulses).or_else(|| super::base_te(pulses.iter().map(|p| p.duration_us)))
+    }
+
+    /// A fast-family remote (half bit 76..174 µs) is sent at its own half bit with the genuine
+    /// remote's framing ([fast_upload]); None for the 250 µs family, whose nominal upload the
+    /// transmit step re-times. The frame is the one `encode` / `encode_next` would build.
+    fn encode_at_clock(&self, decoded: &DecodedSignal, button: Option<u8>, te_us: f32) -> Option<Vec<LevelDuration>> {
+        if !(FAST_TE_MIN..=FAST_TE_MAX).contains(&te_us) {
+            return None;
+        }
+        let fields = next_fields(decoded, button.unwrap_or(0))?;
+        let (key1, validation) = frame_words(decoded.data, decoded.extra.unwrap_or(0) as u32, &fields);
+        Some(fast_upload(key1, validation, te_us.round() as u32))
+    }
+
     /// The frame `encode` sends, as the decoder reports it (Flipper-ARF writes the same `Key` /
     /// `Key_2` back after building the upload). Needed because a TEA frame only decrypts under the
     /// capture's recovered serial: its fields are the ones encoded.
@@ -2093,6 +2120,11 @@ impl ProtocolDecoder for PsaDecoder {
                 ..d
             }
         })
+    }
+
+    /// The frame "Send next code" sends ([PsaDecoder::encode_next]: the captured button kept).
+    fn sent_signal_next(&self, decoded: &DecodedSignal) -> Option<DecodedSignal> {
+        self.sent_signal(decoded, 0)
     }
 
     /// Key files: ProtoPirate `subghz_protocol_decoder_psa_deserialize` (Key + Key_2, then
@@ -2352,6 +2384,62 @@ fn build_upload(key1: u64, key2_low: u32, fields: &PsaFields) -> Vec<LevelDurati
     up.push(LevelDuration::new(true, ENC_END_HIGH));
     up.push(LevelDuration::new(false, TE_END_1000));
     up
+}
+
+/// PSA's fast timing family (doctor-firmware's `psa_te_sanitize`: 125 µs ± 49): a remote whose
+/// measured half bit is in this range is sent at that half bit with [fast_upload]; any other goes
+/// out as [build_upload]'s 250 µs upload, re-timed by a few percent at most.
+const FAST_TE_MIN: f32 = 76.0;
+const FAST_TE_MAX: f32 = 174.0;
+/// The genuine 2016 Peugeot 208 (BF2, te ≈ 110 µs, FSK) sends each code twice, back to back: after
+/// 54 preamble pairs and again after 14 (all 48 long frames and 46 of the 47 short ones of its
+/// 18-press IQ recording). doctor-firmware's b30540ab2 sends 80 and 14.
+const FAST_PREAMBLE_PAIRS: usize = 54;
+const FAST_REPEAT_PAIRS: usize = 14;
+
+/// One transmission of a fast-family remote at half bit `te` (µs), as the genuine 2016 Peugeot 208
+/// sends it: the frame after [FAST_PREAMBLE_PAIRS] preamble pairs, then again after
+/// [FAST_REPEAT_PAIRS]. Each frame: preamble pairs (HIGH te, LOW te), sync LOW te / HIGH 2·te /
+/// LOW te, the 80 Manchester bits (1 = HIGH then LOW), end HIGH 4·te / LOW 4·te — the remote's
+/// envelope and doctor-firmware's `psa_emit_frame`.
+fn fast_upload(key1: u64, validation: u16, te: u32) -> Vec<LevelDuration> {
+    let mut up = Vec::new();
+    for pairs in [FAST_PREAMBLE_PAIRS, FAST_REPEAT_PAIRS] {
+        for _ in 0..pairs {
+            up.push(LevelDuration::new(true, te));
+            up.push(LevelDuration::new(false, te));
+        }
+        up.push(LevelDuration::new(false, te));
+        up.push(LevelDuration::new(true, 2 * te));
+        up.push(LevelDuration::new(false, te));
+        let bits = (0..64).rev().map(|i| (key1 >> i) & 1 == 1).chain((0..16).rev().map(|i| (validation >> i) & 1 == 1));
+        for bit in bits {
+            up.push(LevelDuration::new(bit, te));
+            up.push(LevelDuration::new(!bit, te));
+        }
+        up.push(LevelDuration::new(true, 4 * te));
+        up.push(LevelDuration::new(false, 4 * te));
+    }
+    up
+}
+
+/// The half bit (µs) KAT's adaptive machine — doctor-firmware's decoder — measured off the preamble
+/// of the frame `key1` in `pulses` (its `timing_short`), else the median over every frame it
+/// completed there (a capture holds one remote); None when it completes none. Unlike the smallest
+/// pulse width, a preamble's timing is not thrown off by the noise of an FSK capture.
+fn frame_clock(key1: u64, pulses: &[LevelDuration]) -> Option<f32> {
+    let mut m = AdaptiveMachine::new();
+    let mut seen = Vec::new();
+    for p in pulses {
+        if let Some(frame) = m.feed(p.level, p.duration_us) {
+            if frame.key1 == key1 {
+                return Some(f32::from(m.timing_short));
+            }
+            seen.push(m.timing_short);
+        }
+    }
+    seen.sort_unstable();
+    seen.get(seen.len() / 2).map(|&te| f32::from(te))
 }
 
 #[cfg(test)]
@@ -3245,6 +3333,89 @@ mod tests {
         // A BF1 remote's file has no `Bf` line (doctor defaults to 1).
         let bf1 = dec.to_flipper_key(&psa_from(0xFF5A_ACD4_B81D_8ECA, 0x4A8A, Some(0x02_F0AB))).unwrap().to_text();
         assert!(bf1.contains("\nType: 54\n") && !bf1.contains("Bf:"), "{bf1}");
+    }
+
+    /// The frames of a [fast_upload] at half bit `te`, read cell by cell (it is not merged: one
+    /// entry per half bit): (preamble pairs, key1, validation word).
+    fn parse_fast(up: &[LevelDuration], te: u32) -> Vec<(usize, u64, u16)> {
+        let cell = |level, n: u32| LevelDuration::new(level, n * te);
+        let mut frames = Vec::new();
+        let mut i = 0;
+        while i < up.len() {
+            let mut pairs = 0;
+            while up.get(i) == Some(&cell(true, 1)) && up.get(i + 1) == Some(&cell(false, 1)) {
+                pairs += 1;
+                i += 2;
+            }
+            assert_eq!(&up[i..i + 3], &[cell(false, 1), cell(true, 2), cell(false, 1)], "sync after {pairs} pairs");
+            i += 3;
+            let mut bits = 0u128;
+            for _ in 0..80 {
+                let (a, b) = (up[i], up[i + 1]);
+                assert!(a.duration_us == te && b.duration_us == te && a.level != b.level, "bit cell at {i}");
+                bits = (bits << 1) | u128::from(a.level);
+                i += 2;
+            }
+            assert_eq!(&up[i..i + 2], &[cell(true, 4), cell(false, 4)], "end");
+            i += 2;
+            frames.push((pairs, (bits >> 16) as u64, bits as u16));
+        }
+        frames
+    }
+
+    #[test]
+    fn fast_remotes_are_sent_at_their_own_half_bit() {
+        // The genuine 208's press 1E2B at its measured 110 µs: KAT sends the remote's own next frame
+        // (1E2C), twice, after 54 and after 14 preamble pairs, as the remote sends each code.
+        let (key1, key2, ..) = PEUGEOT_208_BF2[0];
+        let (next1, next2, ..) = PEUGEOT_208_BF2[1];
+        let d = psa_from(key1, u64::from(key2), Some(PEUGEOT_208_SERIAL));
+        let dec = PsaDecoder::new();
+        let up = dec.encode_at_clock(&d, None, 110.0).expect("fast family");
+        assert_eq!(parse_fast(&up, 110), vec![(54, next1, next2 as u16), (14, next1, next2 as u16)]);
+        // Rounded to the microsecond; the 250 µs family and an implausible clock are not its.
+        assert_eq!(parse_fast(&dec.encode_at_clock(&d, None, 109.6).unwrap(), 110).len(), 2);
+        assert_eq!(dec.encode_at_clock(&d, None, 250.0), None);
+        assert_eq!(dec.encode_at_clock(&d, None, 36.0), None);
+        // The transmit step sends it whole at that clock, and the nominal upload without one.
+        assert_eq!(crate::protocols::transmission(&dec, &d, None, None, Some(110.0)), Some(up));
+        assert_eq!(crate::protocols::transmission(&dec, &d, None, None, None), dec.encode_next(&d));
+        // A BF1 remote of the 250 µs family is not sent fast, whatever it measures.
+        let bf1 = psa_from(0xFF5A_ACD4_B81D_8ECA, 0x4A8A, Some(0x02_F0AB));
+        assert_eq!(dec.encode_at_clock(&bf1, None, 227.0), None);
+    }
+
+    #[test]
+    fn tx_clock_is_the_preamble_not_the_fsk_noise() {
+        // The 208's Flipper recordings carry FSK noise of 30–100 µs: their smallest busy pulse width
+        // is ~36 µs, the frames' preamble 110 — the clock KAT must send at.
+        let path = Path::new("IMPORTS/psa/more/2016_peugeot_208_silca_hu83r21_1.sub");
+        if !path.exists() {
+            eprintln!("Skip: {path:?} not found");
+            return;
+        }
+        let (_, raw) = import_sub_raw(path).unwrap();
+        let pulses: Vec<LevelDuration> = raw.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+        let (key1, key2, ..) = PEUGEOT_208_BF2[0];
+        let d = psa_from(key1, u64::from(key2), Some(PEUGEOT_208_SERIAL));
+        let noise = crate::protocols::base_te(pulses.iter().map(|p| p.duration_us)).unwrap();
+        let clock = PsaDecoder::new().tx_clock(&d, &pulses).unwrap();
+        assert!(noise < 50.0, "smallest pulses {noise}");
+        assert!((100.0..=120.0).contains(&clock), "preamble clock {clock}");
+    }
+
+    #[test]
+    fn send_next_code_keeps_the_captured_button() {
+        // "Send next code" on a captured Unlock (BF1 button 1, the Peugeot 307) sent Lock: the
+        // trait's default `encode_next` passed PSA's code 1 on as KAT's generic 0x01 Lock.
+        let dec = PsaDecoder::new();
+        let unlock = psa_from(0xFF5A_ACD4_B81D_8ECA, 0x4A8A, Some(0x02_F0AB));
+        let next = dec.sent_signal_next(&unlock).unwrap();
+        assert_eq!((next.button, next.counter), (Some(1), Some(0xD387)));
+        assert_eq!(dec.encode_next(&unlock), dec.encode(&unlock, 0), "the frame sent is the one recorded");
+        // An explicit command still maps: Lock is button 0, Unlock 1.
+        assert_eq!(dec.sent_signal(&unlock, 0x01).unwrap().button, Some(0));
+        assert_eq!(dec.sent_signal(&unlock, 0x02).unwrap().button, Some(1));
     }
 
     #[test]

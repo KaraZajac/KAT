@@ -2,6 +2,29 @@
 
 All notable changes to KAT are documented here.
 
+## [1.42.2] - 2026-12-08
+
+KAT sends a fast PSA remote's next code as the remote does — at its own half bit, framed as it sends each code — so
+the 2016 Peugeot 208 that 1.42.1 learned to read is answered at its own speed; and "Send next code" on a PSA remote
+keeps the button it captured.
+
+### Fixed
+
+- **PSA: fast remotes are sent at their own speed.** PSA remotes come with a half bit of 250 µs or of about 125,
+  like the 2016 Peugeot 208's 110 µs (FSK), and KAT sent every PSA code at 250. A remote of the fast family is now
+  sent at its measured half bit, each code twice back to back — after 54 preamble pairs and again after 14 — as the
+  genuine 208 sends it (all 18 presses of its IQ recording), with the remote's own next frame inside, bit for bit.
+  `kat --emit-next` writes that transmission too. ([PSA](docs/psa.md#encoder),
+  [The bit clock](docs/transmit.md#the-bit-clock))
+- **PSA: the transmit clock comes from the frame's preamble.** KAT re-times an upload to the remote's own clock,
+  measured as the recording's smallest well-populated pulse width — in an FSK recording that can be noise (36 µs in
+  the 208's Flipper recordings). PSA now measures it off the frame's preamble, as its decoder does. That also
+  re-times a slow remote whose recording is noisy: the 2016-era Peugeot 307's Lock recording now goes out at its
+  227 µs, where its noise (146 µs) had sent it at the nominal 250.
+- **PSA: "Send next code" keeps the captured button.** PSA's own button codes overlap KAT's generic commands, and
+  the next code of a captured button went through that mapping, so a captured Unlock was sent as Lock and a third
+  button as Unlock. The app now builds, and records as sent, the captured button's next code.
+
 ## [1.42.1] - 2026-12-08
 
 KAT recovers PSA remotes of the second key range (BF2), which it never had, and builds their next code the

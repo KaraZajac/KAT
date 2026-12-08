@@ -854,12 +854,15 @@ pub fn parse_button(s: &str) -> Result<u8, String> {
 }
 
 /// A capture decoded for `--emit-next`: the protocol, its decoded signal, the frequency it was
-/// heard on and the preset it was recorded with (the output's channel, see [emit_preset]).
+/// heard on, the preset it was recorded with (the output's channel, see [emit_preset]) and the
+/// remote's bit clock as the protocol measures it from the recording (None for a key file), so the
+/// written code goes out at the remote's own timing, as "Send next code" sends it.
 struct EmitSource {
     name: String,
     decoded: DecodedSignal,
     frequency: u32,
     preset: Option<RfPreset>,
+    clock: Option<f32>,
 }
 
 /// The preset the output `.sub` carries: the capture's own, as `.sub` export writes it (verbatim,
@@ -922,11 +925,12 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
                     d.counter.map_or(String::new(), |c| format!(" (cnt={c:X})")),
                 );
             }
-            Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset: sub.preset })
+            let clock = reg.get(&name).and_then(|p| p.tx_clock(&d, &pairs));
+            Ok(EmitSource { name, decoded: d, frequency: sub.frequency, preset: sub.preset, clock })
         }
         crate::export::flipper::SubContent::Key(key) => {
             let (name, d) = reg.decode_key(&key).ok_or_else(|| reg.key_refusal(&key))?;
-            Ok(EmitSource { name, decoded: d, frequency: key.frequency, preset: key.rf_preset() })
+            Ok(EmitSource { name, decoded: d, frequency: key.frequency, preset: key.rf_preset(), clock: None })
         }
     }
 }
@@ -1026,16 +1030,17 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
         // `.sub` is the on-air form (what `app::tx` sends), so KAT reads its own output back.
         let candidates: Vec<Vec<LevelDuration>> = {
             let proto = reg.get(&src.name).expect("protocol present");
-            match opts.button {
+            // First the transmission the encoder builds at the remote's own clock, as "Send next
+            // code" sends it (PSA's fast remotes); then the nominal uploads. Each must still read
+            // back as the intended frame below.
+            let at_clock = src.clock.and_then(|te| proto.encode_at_clock(&cur, opts.button, te));
+            let nominal = match opts.button {
                 Some(b) => vec![proto.encode(&cur, b)],
                 // Keep the captured button: encode(…, 0) hits the "keep" arm for KAT's encoders;
                 // encode_next is the fallback for a protocol whose button code is not 0-based.
                 None => vec![proto.encode(&cur, 0), proto.encode_next(&cur)],
-            }
-            .into_iter()
-            .flatten()
-            .map(|up| merge_levels(&up))
-            .collect()
+            };
+            std::iter::once(at_clock).chain(nominal).flatten().map(|up| merge_levels(&up)).collect()
         };
         // Accept a candidate only when a decode-back is the *intended* frame: same protocol and
         // serial, checksum valid, and the counter advanced by one press (`step`). VAG (and any
@@ -1433,6 +1438,50 @@ mod tests {
             *slot = u32::from_str_radix(&field_val(&d.fields, "cnt"), 16).unwrap();
         }
         assert_eq!(counters[1], (counters[0] + 1) & 0xFFFF, "two consecutive TEA codes: {:X} then {:X}", counters[0], counters[1]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `--emit-next` writes a fast PSA remote's next code at the remote's own half bit, framed as the
+    /// remote sends each code (54 preamble pairs, then 14): the 2016 Peugeot 208 (BF2, te ≈ 110 µs,
+    /// FSK), whose Flipper recording's smallest pulses are noise (36 µs). Ignored for its two BF2
+    /// key searches (source and decode-back), minutes in a debug build; run it in a release build
+    /// before a release: `cargo test --release --bin kat emit_next_sends_a_fast_psa -- --ignored`.
+    /// Needs the IMPORTS submodule.
+    #[test]
+    #[ignore]
+    fn emit_next_sends_a_fast_psa_remote_at_its_own_half_bit() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let src = Path::new("IMPORTS/psa/more/2016_peugeot_208_silca_hu83r21_1.sub");
+        if !src.exists() {
+            eprintln!("Skip: {src:?} not found (check out the IMPORTS submodule)");
+            return;
+        }
+        let mut reg = ProtocolRegistry::new();
+        reg.set_auto_key_search(true);
+        let dir = std::env::temp_dir().join(format!("kat_emit_fast_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let out = dir.join("fast.sub");
+        let opts = EmitNextOptions { paths: vec![src.to_path_buf()], out: Some(out.clone()), button: None, count: 1, freq: None, rate: None };
+        emit_one(&mut reg, src, &opts, 1).expect("builds the next code");
+        // Half bits of 110 µs (220 where two meet, 440 / 550 at a frame's end), not PSA's nominal 250.
+        let text = std::fs::read_to_string(&out).unwrap();
+        let widths: std::collections::BTreeSet<u64> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("RAW_Data:"))
+            .flat_map(|l| l.split_whitespace())
+            .filter_map(|t| t.parse::<i64>().ok())
+            .map(i64::unsigned_abs)
+            .collect();
+        assert!(widths.contains(&110) && widths.iter().all(|w| [110, 220, 440, 550].contains(w)), "{widths:?}");
+        // ... and it reads back as the remote's next code (its newest press in the file is 1E33).
+        let back = decode_sub(&mut reg, &out).unwrap();
+        let d = back
+            .decodes
+            .iter()
+            .find(|d| d.protocol == "PSA" && d.fields.contains("key=BF2"))
+            .expect("the next code read back");
+        assert!(d.fields.contains("sn=AE74FA") && d.fields.contains("tx=1"), "{}", d.fields);
+        assert_eq!(field_val(&d.fields, "cnt"), "1E34");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

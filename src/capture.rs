@@ -505,12 +505,22 @@ impl Capture {
         !self.raw_pairs.is_empty()
     }
 
-    /// This capture's own bit clock (base TE, µs), measured from its recorded pulses, for
-    /// transmitting at the remote's timing rather than the encoder's nominal preset
-    /// ([crate::protocols::transmission]). None for a capture with no stored pulses (a key file
-    /// loaded without a recording), so the upload then goes out at nominal.
-    pub fn tx_clock_te(&self) -> Option<f32> {
-        crate::protocols::base_te(self.raw_pairs.iter().map(|p| p.duration_us))
+    /// This capture's own bit clock (TE, µs) as `protocol` measures it from the recorded pulses
+    /// ([crate::protocols::ProtocolDecoder::tx_clock]: the fundamental pulse width, or PSA's
+    /// preamble timing), for transmitting `decoded` at the remote's timing rather than the
+    /// encoder's nominal preset ([crate::protocols::transmission]). None for a capture with no
+    /// stored pulses (a key file loaded without a recording), so the upload then goes out at
+    /// nominal.
+    pub fn tx_clock(&self, protocol: &dyn crate::protocols::ProtocolDecoder, decoded: &crate::protocols::DecodedSignal) -> Option<f32> {
+        if self.raw_pairs.is_empty() {
+            return None;
+        }
+        let pulses: Vec<crate::radio::demodulator::LevelDuration> = self
+            .raw_pairs
+            .iter()
+            .map(|p| crate::radio::demodulator::LevelDuration::new(p.level, p.duration_us))
+            .collect();
+        protocol.tx_clock(decoded, &pulses)
     }
 
     /// The decode this capture holds, as the protocols take it (`encode`, `to_flipper_key`): the

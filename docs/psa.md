@@ -239,7 +239,19 @@ captured frame's, as in the references.
 - `b0..b1` (the sync) are kept from the captured key1.
 - Upload (325 entries): 80 × (HIGH 250, LOW 250), LOW 250 + HIGH 500 + LOW 250, 64 + 16 bits
   MSB first (1 = HIGH/LOW, 0 = LOW/HIGH, 250 µs halves), HIGH 900 + LOW 1000 (the references: HIGH
-  1000, see Deviations); **10 copies** (PP/ARF; doctor sends 3).
+  1000, see Deviations); **10 copies** (PP/ARF; doctor sends 3). On transmit it is re-timed to the
+  remote's clock, measured off the frame's preamble ([The bit clock](transmit.md#the-bit-clock)).
+- **A fast remote** — a half bit of 76–174 µs, the ~125 µs family, such as the 2016 Peugeot 208 at
+  110 µs (FSK) — is sent at its own half bit `te`, framed as that remote sends each code: the frame
+  after 54 preamble pairs and again after 14, back to back. Each frame: (HIGH te, LOW te) × the
+  pairs, LOW te + HIGH 2·te + LOW te, the 80 bits, HIGH 4·te + LOW 4·te (the 208's IQ recording:
+  all 48 long frames 54 pairs, 46 of 47 repeats 14). doctor-firmware sends 80 and 14 since
+  b30540ab2; ProtoPirate and Flipper-ARF send every remote at 250 µs. `kat --emit-next` writes this
+  transmission for such a remote's recording.
+- **Send next code keeps the captured button.** PSA's own button codes (mode 0x36: 0 Lock,
+  1 Unlock, 2 Trunk) overlap KAT's generic commands (Lock 0x01, Unlock 0x02), so KAT's next code of
+  a captured button does not go through the command mapping: until 1.42.2 a captured Unlock went out
+  as Lock, and a third button as Unlock.
 
 Re-encoding the TEA fob's first frame with counter 0x9158E55 reproduces its later genuine frame bit
 for bit, and the XOR fob's 0x39C frame is reproduced from its 0x39B frame with `b9` = 0x23.

@@ -202,8 +202,9 @@ on 433.92 MHz. Sent in by a tester: an aftermarket Silca HU83R21 three-button fl
   re-sending of this remote before its commit b30540ab2: it read the BF2 frame with BF1's layout and sent it again
   under BF1's key, which is why KAT read that one and not the remote's own.
 - **Sending.** KAT's next code from a press is, bit for bit, the remote's own next frame (four pairs of
-  consecutive presses checked). KAT sends PSA at 250 µs a half bit, though, and this remote uses about 110, so a
-  code KAT sends is not yet at the remote's speed.
+  consecutive presses checked). Since 1.42.2 KAT also sends it as the remote does: at its own half bit, measured
+  off the frame's preamble (110 µs; the recordings' smallest pulses are FSK noise of 36 µs), the frame after 54
+  preamble pairs and again after 14. `kat --emit-next` writes that transmission.
 
 ### Lexus UX 250 2021
 

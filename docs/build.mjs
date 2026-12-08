@@ -58,7 +58,7 @@ const SKIP = new Set(['build.mjs', 'package.json', 'package-lock.json', 'node_mo
 const GUIDES = ['install', 'recording', 'radio', 'flipper_radio', 'transmit', 'session', 'analyze', 'timing_analysis', 'compare',
   'add_manually', 'flipper_key_files', 'hitag2_hell', 'unidentified_captures'];
 // Pages about the reference work itself.
-const REFERENCE = ['glossary', 'about', 'reports'];
+const REFERENCE = ['glossary', 'about', 'reports', 'team'];
 // Research reports (PDFs under ../reports/): `page` is the doc page the report is attached to;
 // `protocolPage` is the page of its row in the protocol table (Ford V1 (JLR) is an alias of Ford V1).
 const REPORTS = [
@@ -1081,7 +1081,7 @@ const html = new Map(); // file name -> page
 const search = [];      // what site.js searches
 
 const guideSide = (here) => sideList('Guides', GUIDES.filter((p) => rendered.has(p)).map((p) => [`${p}.html`, titles.get(p)]), here)
-  + sideList('Reference', [['reports.html', 'Reports'], ['glossary.html', 'Glossary'], ['about.html', 'About this site'], ...(made.includes('changelog') ? [['changelog.html', 'Changelog']] : [])], here);
+  + sideList('Reference', [['reports.html', 'Reports'], ['glossary.html', 'Glossary'], ['about.html', 'About this site'], ['team.html', 'About KAT'], ...(made.includes('changelog') ? [['changelog.html', 'Changelog']] : [])], here);
 const ecuSide = (here) => sideList('ECUs', ECU.filter((p) => rendered.has(p)).map((p) => [`${p}.html`, titles.get(p)]), here);
 const indexSide = (here) => sideList('Browse', [['protocols.html', 'Protocols'], ['makes.html', 'Makes'], ['remotes.html', 'Remotes'], ['chips.html', 'Chips'],
   ['ecu.html', 'ECUs'], ['captures.html', 'Recordings'], ['firmware.html', 'Firmware'], ['fcc.html', 'FCC IDs'], ['coverage.html', 'Coverage'], ['guides.html', 'Guides'], ['reports.html', 'Reports'], ['glossary.html', 'Glossary']], here);

@@ -48,6 +48,7 @@
       <a href="captures.html">Recordings</a>
       <a href="guides.html">Guides</a>
       <a href="install.html">Install</a>
+      <a href="team.html">About</a>
       <a href="https://github.com/KaraZajac/KAT">GitHub</a>
     </div>
     <div class="nav-search" role="search">
@@ -65,9 +66,10 @@
       <p class="kicker">Software and reference work</p>
       <h1>KAT: Keyfob Analysis Toolkit</h1>
       <p class="subtitle">A terminal application for capturing, decoding and retransmitting the signals of car key fobs and of garage, gate and barrier remotes.</p>
-      <p class="meta">Version {{version}} · BSD-3-Clause, release builds GPL-3.0 · Linux, macOS and Windows · <a href="changelog.html">Changelog</a></p>
+      <p class="meta">Version {{version}} · BSD-3-Clause, release builds GPL-3.0 · Linux, macOS and Windows · <a href="https://github.com/KaraZajac/KAT-Mobile/releases">Android: KAT Mobile</a> · <a href="changelog.html">Changelog</a></p>
       <p class="actions">
         <a class="btn btn-primary" href="https://github.com/KaraZajac/KAT/releases/latest">Download {{version}}</a>
+        <a class="btn" href="https://github.com/KaraZajac/KAT-Mobile/releases">Download for Android</a>
         <a class="btn" href="install.html">Install and run</a>
         <a class="btn" href="protocols.html">Browse the protocols</a>
       </p>
@@ -187,6 +189,13 @@ kat --iq fob.cs8 --freq 433.92 --rate 2M   # open an IQ recording</code></pre>
         library, checking the download, the Windows driver, building from source
         and the first keys to press.
       </p>
+      <p>
+        On Android, <a href="https://github.com/KaraZajac/KAT-Mobile">KAT Mobile</a>, KAT's official
+        Android app, runs KAT's receive core on a phone: a HackRF, an RTL-SDR or a Flipper Zero on USB
+        OTG, or a Flipper Zero over Bluetooth, and it transmits through a HackRF or a Flipper Zero. Each
+        <a href="https://github.com/KaraZajac/KAT-Mobile/releases">KAT Mobile release</a> has the APK
+        with its checksum.
+      </p>
 
     </div>
 
@@ -236,6 +245,7 @@ kat --iq fob.cs8 --freq 433.92 --rate 2M   # open an IQ recording</code></pre>
         <li><a href="changelog.html">Changelog</a></li>
         <li><a href="https://karazajac.io/blog/keyfob-analysis-toolkit-kat/">The write-up</a></li>
         <li><a href="https://karazajac.io/projects/">karazajac.io</a></li>
+        <li><a href="team.html">The team</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -245,7 +255,7 @@ kat --iq fob.cs8 --freq 433.92 --rate 2M   # open an IQ recording</code></pre>
         <li><a href="remotes.html">Remotes</a> · <a href="chips.html">Chips</a></li>
         <li><a href="captures.html">Recordings</a> · <a href="fcc.html">FCC IDs</a></li>
         <li><a href="coverage.html">Coverage</a> · <a href="glossary.html">Glossary</a></li>
-        <li><a href="guides.html">Guides</a> · <a href="reports.html">Reports</a> · <a href="about.html">About</a></li>
+        <li><a href="guides.html">Guides</a> · <a href="reports.html">Reports</a> · <a href="about.html">About this site</a></li>
       </ul>
     </div>
     <div class="footer-col">

@@ -13,7 +13,7 @@ All notable changes to KAT are documented here.
   decodes with its counter and rolls forward, with no repeat search. The signal menu offers
   **Recover seed (FAAC SLH)** once a remote has three distinct frames; on the command line it is
   `kat --faac-seed-bf <files>… [--save] [--show]`. A captured programming frame carries the seed in
-  the clear, with no search at all. Based on a patch contributed by a KAT user. The recovered seed
+  the clear, with no search at all. Based on a patch contributed by [@eubine](https://github.com/eubine). The recovered seed
   is never printed or written unless you ask for it (`--show` / `--save`); three frames leave a ~6%
   chance of a seed that fits by accident, so KAT asks for three at a minimum and notes that four or
   more makes the result certain. ([FAAC SLH](docs/faac_slh.md))

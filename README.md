@@ -164,6 +164,7 @@ kat                                         # start the TUI
 kat --iq fob.cs8 --freq 433.92 --rate 2M    # also decode an IQ recording at startup
 kat --decode IMPORTS/ fob.cu8 --rate 250k   # decode files and folders without the TUI
 kat --keeloq-bf captures/ --save            # recover a magic-serial KeeLoq key (--type auto|6|7|8)
+kat --faac-seed-bf captures/ --save         # recover a FAAC SLH gate remote's seed (3+ frames)
 kat --help                                  # all options; --version prints the version
 ```
 

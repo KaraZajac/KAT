@@ -2,6 +2,22 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **Recover seed (FAAC SLH).** A FAAC SLH gate remote derives its KeeLoq key from a 32-bit
+  per-remote seed through the public FAAC_SLH manufacturer key, so the seed is the only secret it
+  carries — and a 2³² search recovers it from three or more captured presses of one remote. Once
+  found, the seed is saved by serial in `faac_slh_seeds` and every later press of that remote then
+  decodes with its counter and rolls forward, with no repeat search. The signal menu offers
+  **Recover seed (FAAC SLH)** once a remote has three distinct frames; on the command line it is
+  `kat --faac-seed-bf <files>… [--save] [--show]`. A captured programming frame carries the seed in
+  the clear, with no search at all. Based on a patch contributed by a KAT user. The recovered seed
+  is never printed or written unless you ask for it (`--show` / `--save`); three frames leave a ~6%
+  chance of a seed that fits by accident, so KAT asks for three at a minimum and notes that four or
+  more makes the result certain. ([FAAC SLH](docs/faac_slh.md))
+
 ## [1.41.0] - 2026-12-07
 
 KAT reads Holtek HT680 tri-state remotes, BMW FZV captures no longer show a false checksum failure, and the

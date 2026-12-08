@@ -76,6 +76,11 @@ pub struct KeyStore {
     /// KAT ships none and cannot derive them from the air. The counter is updated (resynced) as the
     /// fob's frames decode. Empty unless a `bmw_cas3_keys` file was loaded.
     pub bmw_cas3_fobs: std::collections::HashMap<u16, BmwCas3Fob>,
+    /// FAAC SLH per-remote **seeds** the user recovered (serial -> 32-bit seed), stored in the
+    /// `faac_slh_seeds` file. A captured frame of a known serial then decodes with its counter and
+    /// becomes encoder-capable (replayable, re-encodable) without re-running the 2^32 search. KAT
+    /// ships none; each is recovered from >=3 captures (`kat --faac-seed-bf ... --save`).
+    pub faac_slh_seeds: std::collections::HashMap<u32, u32>,
 }
 
 /// One learned BMW/Mini **CAS3** fob's secrets, needed to verify and forge its HITAG2 rolling code
@@ -304,6 +309,21 @@ impl KeyStore {
     /// The car key, last counter and last button learned for a fob ID, if any.
     pub fn jlr_fob(&self, id: u32) -> Option<([u8; 16], u32, u8)> {
         self.jlr_fobs.get(&id).copied()
+    }
+
+    /// Replace the FAAC SLH seed table (serial -> seed) with the user's loaded seeds.
+    pub fn load_faac_slh_seeds(&mut self, seeds: Vec<(u32, u32)>) {
+        self.faac_slh_seeds = seeds.into_iter().collect();
+    }
+
+    /// The recovered seed for a FAAC SLH serial, if known.
+    pub fn faac_slh_seed(&self, serial: u32) -> Option<u32> {
+        self.faac_slh_seeds.get(&serial).copied()
+    }
+
+    /// Remember a recovered seed for a serial in memory (persistence is the `faac_slh_seeds` file).
+    pub fn remember_faac_slh_seed(&mut self, serial: u32, seed: u32) {
+        self.faac_slh_seeds.insert(serial, seed);
     }
 }
 

@@ -83,6 +83,25 @@ Flipper-ARF's garage TX plugin (`tx_faac_slh`) is built without `SUBGHZ_GARAGE_H
 takes the "OFEX" counter path (the counter jumps to 0, or 0xFFFFF from 0), and without custom buttons (no programming
 frames). KAT follows the source's standard path, which is doctor-firmware's behaviour.
 
+## Recovering the seed
+
+A received frame never carries the seed, so without it KAT shows only the serial and button and cannot roll the
+counter forward. But the key is FAAC learning (`keeloq_faac_learning`) of the 32-bit seed with the **public** FAAC_SLH
+manufacturer key, which is already in the keystore — so the seed is the only secret, and a 2³² sweep finds it. For each
+candidate KAT derives the key, decrypts the hop and keeps the seed when the plaintext's 12 fix bits match the frame
+(the same test as a seeded decode); the real seed also makes the captured frames' counters line up in sequence.
+
+Capture one remote three or more times and run the sweep — the signal menu's **Recover seed (FAAC SLH)** (offered once
+a remote has three distinct frames), or `kat --faac-seed-bf <files>… [--save] [--show]` on the command line. It takes a
+few minutes on a desktop CPU (parallel across cores, stopping as soon as the seed is found). A captured **programming
+frame** (a master remote in learn mode) carries the seed in the clear, so KAT reads it with no sweep.
+
+Once found, the seed is saved by serial in `faac_slh_seeds` (like `jlr_keys`): every later press of that remote then
+decodes with its counter and becomes replayable, with no repeat sweep. The seed is a per-remote secret — KAT prints it
+only with `--show` and writes a key file only with `--save`. Three frames leave about a 6% chance of a seed that fits
+by accident (two leave ~256, which is why two is refused); four or more make it certain. If the recovered counters do
+not run in sequence, capture another press and sweep again.
+
 ## Key file
 
 `Protocol: Faac SLH`, `Bit: 64` (required), `Key`, `Seed` (4 hex bytes, required), optional `AllowZeroSeed` (any

@@ -122,6 +122,8 @@ enum CliAction {
     EmitNext(headless::EmitNextOptions),
     /// `--jlr-recover <path>...`: recover a Ford V1 (JLR) fob's 32-bit car key from captured presses.
     JlrRecover(headless::JlrRecoverOptions),
+    /// `--faac-seed-bf <path>...`: recover a FAAC SLH remote's 32-bit seed from captured frames.
+    FaacSeed(headless::FaacSeedOptions),
     Help,
     Version,
 }
@@ -130,6 +132,7 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
        kat --decode <file|dir>... [--freq <MHz|Hz>] [--rate <S/s>] [--all] [--verbose]
        kat --keeloq-bf <file|dir>... [--type auto|6|7|8] [--save] [--freq <MHz|Hz>] [--rate <S/s>]
        kat --jlr-recover <file|dir>... [--save] [--show] [--freq <MHz|Hz>] [--rate <S/s>]
+       kat --faac-seed-bf <file|dir>... [--save] [--show] [--freq <MHz|Hz>] [--rate <S/s>]
        kat --emit-next <file.sub>... [--button lock|unlock|trunk|panic] [--count <n>] [-o <out.sub>]
 
   --iq <file>     Decode an IQ recording at startup, with or without a radio attached:
@@ -151,6 +154,12 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
                   more different button presses of it (.sub or IQ files). The key is 32-bit effective,
                   so the search takes about a minute. --save adds the key to jlr_keys; --show prints
                   it (off by default: it is a vehicle secret).
+  --faac-seed-bf <p>...
+                  Recover the 32-bit seed of a FAAC SLH gate remote from two or more captured frames
+                  of it (.sub or IQ files), by brute force over 2^32 using the keystore's FAAC_SLH
+                  key. A captured programming frame gives the seed outright, with no search. --save
+                  writes faac_<serial>.sub (a key file with the seed) for use with --emit-next;
+                  --show prints the seed (off by default: it clones the remote).
   --emit-next <p>...
                   Write a decoded remote's NEXT rolling code as a transmittable RAW .sub: KAT
                   decodes the capture, advances the counter and re-encrypts with the fob's own
@@ -206,6 +215,7 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
     let mut keeloq_bf: Option<Vec<std::path::PathBuf>> = None;
     let mut emit_next: Option<Vec<std::path::PathBuf>> = None;
     let mut jlr_recover: Option<Vec<std::path::PathBuf>> = None;
+    let mut faac_seed: Option<Vec<std::path::PathBuf>> = None;
     let mut bf_types: Option<Vec<u32>> = None;
     let mut emit_out: Option<std::path::PathBuf> = None;
     let mut emit_button: Option<u8> = None;
@@ -218,7 +228,7 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
     while let Some(raw) = it.next() {
         let arg: String = match raw.into_string() {
             Ok(arg) => arg,
-            Err(raw) => match decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()) {
+            Err(raw) => match decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()).or(faac_seed.as_mut()) {
                 Some(paths) => {
                     paths.push(std::path::PathBuf::from(raw));
                     continue;
@@ -227,7 +237,7 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
             },
         };
         // Paths after --decode / --keeloq-bf / --emit-next / --jlr-recover (up to the next flag).
-        if let Some(paths) = decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()) {
+        if let Some(paths) = decode.as_mut().or(keeloq_bf.as_mut()).or(emit_next.as_mut()).or(jlr_recover.as_mut()).or(faac_seed.as_mut()) {
             if !arg.starts_with('-') {
                 paths.push(std::path::PathBuf::from(arg));
                 continue;
@@ -275,6 +285,12 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
             }
             "--jlr-recover" => {
                 let paths = jlr_recover.get_or_insert_with(Vec::new);
+                if let Some(v) = inline {
+                    paths.push(std::path::PathBuf::from(v));
+                }
+            }
+            "--faac-seed-bf" => {
+                let paths = faac_seed.get_or_insert_with(Vec::new);
                 if let Some(v) = inline {
                     paths.push(std::path::PathBuf::from(v));
                 }
@@ -337,6 +353,15 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
     }
     if emit_out.is_some() || emit_button.is_some() || emit_count.is_some() {
         return Err("--out, --button and --count are --emit-next options".to_string());
+    }
+    if let Some(paths) = faac_seed {
+        if paths.is_empty() {
+            return Err("--faac-seed-bf needs at least one file or directory".to_string());
+        }
+        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose || bf_types.is_some() {
+            return Err("--faac-seed-bf cannot be combined with --decode, --jlr-recover, --iq, --all, --verbose or --type".to_string());
+        }
+        return Ok(CliAction::FaacSeed(headless::FaacSeedOptions { paths, freq: opts.freq, rate: opts.rate, save, show }));
     }
     if let Some(paths) = jlr_recover {
         if paths.is_empty() {
@@ -410,6 +435,13 @@ fn main() -> Result<()> {
                 std::process::exit(2);
             }
             std::process::exit(headless::jlr_recover(&opts))
+        }
+        Ok(CliAction::FaacSeed(opts)) => {
+            if let Some(path) = opts.paths.iter().find(|p| !p.exists()) {
+                eprintln!("kat: --faac-seed-bf {}: no such file or directory", path.display());
+                std::process::exit(2);
+            }
+            std::process::exit(headless::faac_seed(&opts))
         }
         Ok(CliAction::Help) => {
             println!("KAT v{VERSION} - Keyfob Analysis Toolkit\n\n{USAGE}");

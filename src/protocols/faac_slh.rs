@@ -180,6 +180,18 @@ fn decrypt(hop: u32, seed: u32) -> u32 {
 }
 
 /// A decode of `data` with what is known about the seed.
+/// Live RF decode: like [`signal`] with no key, but fills the seed from the user's `faac_slh_seeds`
+/// store (by serial) when known, so a received frame of a learned remote decodes with its counter
+/// and becomes encoder-capable (replayable / re-encodable) with no key file and no 2^32 search.
+fn signal_live(data: u64) -> DecodedSignal {
+    if is_prog(data) {
+        return signal(data, None);
+    }
+    let serial = split(data).0 >> 4;
+    let extra = crate::protocols::keys::get_keystore().faac_slh_seed(serial).map(u64::from);
+    signal(data, extra)
+}
+
 fn signal(data: u64, extra: Option<u64>) -> DecodedSignal {
     let base = DecodedSignal {
         serial: None,
@@ -310,6 +322,167 @@ pub(super) fn create_data(
     Some(k)
 }
 
+/// Size of the seed search space (32-bit seed), for a progress bar.
+pub const RECOVER_TOTAL: u64 = 1 << 32;
+
+/// Progress and cancellation for a background seed recovery ([`recover_seed_with`]).
+#[derive(Default)]
+pub struct RecoverControl {
+    /// Seeds tried so far (out of [`RECOVER_TOTAL`]), for a progress bar.
+    pub tested: std::sync::atomic::AtomicU64,
+    /// Set to ask the sweep to stop early.
+    pub cancel: std::sync::atomic::AtomicBool,
+}
+
+/// [`recover_seed_with`] with a throw-away control (no progress / no cancel).
+pub fn recover_seed(frames: &[u64], min_match: usize) -> Option<(u32, usize)> {
+    recover_seed_with(frames, min_match, &RecoverControl::default())
+}
+
+/// Brute-force the 32-bit seed from captured frames of one remote, with progress and cancellation
+/// (the TUI's "Recover seed (FAAC SLH)"). Uses KAT's own FAAC learning and the keystore's FAAC_SLH
+/// key. A seed is scored by how many frames it decrypts correctly (12-bit check); `min_match` must
+/// be reached. Programming frames are skipped. Returns (seed, frames_matched) for the best seed, or
+/// None (no key, < 2 frames, cancelled before a hit, or nothing reaches `min_match`).
+pub fn recover_seed_with(frames: &[u64], min_match: usize, ctl: &RecoverControl) -> Option<(u32, usize)> {
+    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+    let key = faac_key()?;
+    let fh: Vec<(u32, u32)> = frames.iter().copied().filter(|&d| !is_prog(d)).map(split).collect();
+    let total = fh.len();
+    if total < 2 || min_match < 2 || min_match > total {
+        return None;
+    }
+    // Pigeonhole: a seed matching >= min_match of `total` frames misses at most total-min_match, so
+    // it matches at least one of the first (total - min_match + 1) frames. Anchoring on those keeps
+    // the fast filter while tolerating up to (total - min_match) corrupted captures.
+    let nanchor = total - min_match + 1;
+    // Early-exit threshold: the fewest matched frames that make a random coincidence over 2^32
+    // effectively impossible. Once any seed reaches it, it IS the seed — stop every thread rather
+    // than scan the rest (so the run ends at the seed's position, not at 2^32). With only 3 frames
+    // this is 3 (a ~6% coincidence remains; the counter sequence confirms it — give 4+ to be sure).
+    let conclusive = conclusive_match(total, min_match);
+    // Dynamic front-to-back dispatch: threads pull ~1M-seed chunks from a shared cursor, so an
+    // early exit stops after roughly (seed position / 2^32) of the work — not at a fixed split.
+    const STEP: u64 = 1 << 20;
+    let nchunks = RECOVER_TOTAL.div_ceil(STEP);
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let next = AtomicU64::new(0);
+    let best = std::sync::Mutex::new((0usize, 0u32)); // (frames matched, seed)
+    let stop = AtomicBool::new(false); // a conclusive seed was found: unwind every thread
+    // Precompute enc(lsb). In keeloq_faac_learning, lsb = (seed>>16<<16)|0x544D depends only on the
+    // seed's high 16 bits, so there are just 2^16 distinct values. Tabulating them removes one of
+    // the two KeeLoq encryptions per seed (~1.5x): device_key = enc(seed) << 32 | loww[seed>>16].
+    let loww: Vec<u32> = (0u32..=0xFFFF).map(|hs| keeloq_encrypt((hs << 16) | 0x544D, key)).collect();
+    let (fh, best_ref, stop_ref, next_ref, loww) = (&fh, &best, &stop, &next, &loww);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(move || {
+                let (mut lc, mut ls) = (0usize, 0u32);
+                loop {
+                    if ctl.cancel.load(Ordering::Relaxed) || stop_ref.load(Ordering::Relaxed) {
+                        break;
+                    }
+                    let c = next_ref.fetch_add(1, Ordering::Relaxed);
+                    if c >= nchunks {
+                        break;
+                    }
+                    let lo = c * STEP;
+                    let hi = (lo + STEP).min(RECOVER_TOTAL);
+                    for v in lo..hi {
+                        // Notice a sibling's conclusive hit (or a cancel) without finishing the
+                        // whole 1M-seed chunk first — so the search ends near the seed's position
+                        // and a TUI cancel lands promptly.
+                        if v & 0x3FFF == 0
+                            && (stop_ref.load(Ordering::Relaxed) || ctl.cancel.load(Ordering::Relaxed))
+                        {
+                            break;
+                        }
+                        let seed = v as u32;
+                        // Derive the device key with the tabulated low word (one encryption, not two).
+                        let dk = (u64::from(keeloq_encrypt(seed, key)) << 32) | u64::from(loww[(seed >> 16) as usize]);
+                        let ok = |fix: u32, hop: u32| {
+                            let p = keeloq_decrypt(hop, dk);
+                            p >> 20 == fix_nibbles(fix, p & 0xF_FFFF)
+                        };
+                        if !fh[..nanchor].iter().any(|&(fix, hop)| ok(fix, hop)) {
+                            continue;
+                        }
+                        let sc = fh.iter().filter(|&&(fix, hop)| ok(fix, hop)).count();
+                        if sc > lc {
+                            lc = sc;
+                            ls = seed;
+                            if sc >= conclusive {
+                                stop_ref.store(true, Ordering::Relaxed); // found it: stop the rest
+                                break;
+                            }
+                        }
+                    }
+                    ctl.tested.fetch_add(hi - lo, Ordering::Relaxed);
+                }
+                let mut g = best_ref.lock().unwrap();
+                if lc > g.0 {
+                    *g = (lc, ls);
+                }
+            });
+        }
+    });
+    let (matched, seed) = best.into_inner().unwrap();
+    (matched >= min_match).then_some((seed, matched))
+}
+
+/// The fewest matched frames (out of `total`) for which a coincidence over the whole 2^32 seed
+/// space is effectively impossible — the point at which the search can stop early. Never below
+/// `min_match`, never above `total`. Each frame contributes a 12-bit check, so the expected number
+/// of random seeds matching >= m of `total` frames is about 2^32 * C(total, m) * 2^-12m.
+fn conclusive_match(total: usize, min_match: usize) -> usize {
+    let mut m = min_match.max(2);
+    while m < total {
+        let mut comb = 1.0f64;
+        for a in 0..m {
+            comb = comb * (total - a) as f64 / (a + 1) as f64;
+        }
+        let expected = 2f64.powi(32) * comb * 4096f64.powi(-(m as i32));
+        if expected < 1e-6 {
+            break;
+        }
+        m += 1;
+    }
+    m.min(total)
+}
+
+/// Decode `frame` under a recovered `seed` (for the TUI after a search, or re-deciphering stored
+/// captures): serial, button, counter, crc and encoder-capability as [`signal`] gives them.
+pub fn decode_with_seed(frame: u64, seed: u32) -> DecodedSignal {
+    signal(frame, Some(u64::from(seed)))
+}
+
+/// Whether `frame` decrypts correctly (12-bit check) under `seed` — used to flag corrupted captures.
+pub fn frame_ok(frame: u64, seed: u32) -> bool {
+    signal(frame, Some(u64::from(seed))).crc_valid
+}
+
+/// The seed carried in the clear by a programming frame (`fix[31:16] == 0x520F`), with its mCnt;
+/// None when `data` is a normal frame. No search needed — see [`prog_seed`].
+pub fn programming_seed(data: u64) -> Option<(u32, u8)> {
+    is_prog(data).then(|| prog_seed(data))
+}
+
+/// The counter a frame decrypts to under a recovered `seed` (None when the seed does not fit / is
+/// unknown). Used to pick the newest capture before rolling the counter forward.
+pub fn frame_counter(frame: u64, seed: u32) -> Option<u16> {
+    signal(frame, Some(u64::from(seed))).counter
+}
+
+/// A Flipper key file for `frame` under a recovered `seed`, so `kat --emit-next` can advance the
+/// counter and transmit a fresh code. None if the frame is not encoder-capable under the seed.
+pub fn seeded_key(frame: u64, seed: u32) -> Option<FlipperKey> {
+    let d = signal(frame, Some(u64::from(seed)));
+    if !d.encoder_capable {
+        return None;
+    }
+    FaacSlhDecoder::new().to_flipper_key(&d)
+}
+
 /// One copy of `subghz_protocol_encoder_faac_slh_get_upload`.
 fn upload_once(data: u64, out: &mut Vec<LevelDuration>) {
     push(out, true, TE_LONG * 2);
@@ -397,7 +570,7 @@ impl ProtocolDecoder for FaacSlhDecoder {
                     if duration >= TE_SHORT * 3 + TE_DELTA {
                         self.step = Step::FoundPreambula;
                         let result = (self.decode_count_bit == MIN_COUNT_BIT)
-                            .then(|| signal(self.decode_data, None));
+                            .then(|| signal_live(self.decode_data));
                         self.decode_data = 0;
                         self.decode_count_bit = 0;
                         return result;
@@ -659,6 +832,29 @@ mod tests {
         let d0 = signal(data0, Some(ALLOW_ZERO_SEED));
         assert_eq!((d0.counter, d0.crc_valid), (Some(7), true));
         assert_eq!(signal(data0, Some(0)).counter, None);
+    }
+
+    /// End-to-end seed recovery: the 2^32 search returns the remote's real seed from its frames,
+    /// and every frame then decrypts under it. A *small* seed keeps the test fast — the sweep runs
+    /// 0.. and early-exits on the first conclusive hit — while still exercising the real device-key
+    /// derivation (the inlined `loww` table) and the per-seed 12-bit check against `keeloq_faac_learning`.
+    #[test]
+    fn recover_seed_finds_the_real_seed() {
+        let (seed, serial) = (0x0000_1234u32, 0x0A0_CF56u32);
+        // Four presses of one remote with consecutive counters.
+        let frames: Vec<u64> = (0x1_0000u32..0x1_0004)
+            .map(|cnt| frame(seed, serial, 0x2, cnt))
+            .collect();
+        let (found, matched) = recover_seed(&frames, 4).expect("the seed is recovered");
+        assert_eq!((found, matched), (seed, 4));
+        assert!(frames.iter().all(|&f| frame_ok(f, found)));
+        // The recovered seed deciphers each frame to its real counter.
+        for (i, &f) in frames.iter().enumerate() {
+            assert_eq!(frame_counter(f, found), Some(i as u16));
+        }
+        // Fewer frames than `min_match`, or an impossible threshold, find nothing.
+        assert!(recover_seed(&frames[..1], 2).is_none());
+        assert!(recover_seed(&frames, 5).is_none());
     }
 
     #[test]

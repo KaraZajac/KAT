@@ -142,7 +142,7 @@ mod belkorn;
 mod beninca_arc;
 mod kinggates_stylo_4k;
 mod jarolift;
-mod faac_slh;
+pub mod faac_slh;
 // [gate-mods: G4 Security+ / Somfy]
 mod g4_common;
 mod secplus_v2;

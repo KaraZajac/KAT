@@ -170,6 +170,7 @@ impl App {
             || self.keeloq_bf_job.is_some()
             || self.hitag2_bf_job.is_some()
             || self.jlr_bf_job.is_some()
+            || self.faac_bf_job.is_some()
     }
 
     /// Start the search for the remote of capture `id`, paired with another capture of it.

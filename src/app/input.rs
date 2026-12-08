@@ -514,6 +514,7 @@ impl App {
             self.keeloq_key_recovery_progress(),
             self.hitag2_key_recovery_progress(),
             self.jlr_key_recovery_progress(),
+            self.faac_seed_recovery_progress(),
             self.psa_key_recovery_progress(),
             self.tx_progress(),
         ]

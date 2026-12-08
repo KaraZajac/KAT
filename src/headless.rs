@@ -400,6 +400,7 @@ fn load_keystores() {
     if let Some(dir) = crate::storage::resolve_config_dir() {
         for msg in [
             crate::keystore::load_user_keystore(&dir),
+            crate::keystore::load_faac_slh_seeds(&dir),
             crate::keystore::load_jlr_keys(&dir),
             crate::keystore::load_audi_bcm2_keys(&dir),
             crate::keystore::load_bmw_cas3_keys(&dir),
@@ -672,6 +673,148 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
             1
         }
     }
+}
+
+/// `kat --faac-seed-bf`: recover a FAAC SLH remote's 32-bit seed from captured frames, then (with
+/// `--save`) write a Flipper key file carrying the seed so `--emit-next` can roll the counter.
+#[derive(Debug, Default, PartialEq)]
+pub struct FaacSeedOptions {
+    pub paths: Vec<PathBuf>,
+    pub freq: Option<u32>,
+    pub rate: Option<u32>,
+    /// Write a key file (with the recovered Seed) to `faac_<serial>.sub` in the current directory.
+    pub save: bool,
+    /// Print the recovered seed (off by default: it clones the remote).
+    pub show: bool,
+}
+
+/// The distinct Faac SLH frames in the files: (64-bit data, source path).
+fn faac_frames(opts: &FaacSeedOptions) -> Vec<(u64, String)> {
+    let mut reg = ProtocolRegistry::new();
+    let mut out: Vec<(u64, String)> = Vec::new();
+    for root in &opts.paths {
+        for path in collect_files(root) {
+            match decode_file(&mut reg, &path, opts.freq, opts.rate, false) {
+                Ok(r) => {
+                    for d in r.decodes.iter().filter(|d| d.protocol == "Faac SLH") {
+                        if !out.iter().any(|(x, _)| *x == d.data) {
+                            out.push((d.data, path.display().to_string()));
+                        }
+                    }
+                }
+                Err(e) => eprintln!("{}: {e}", path.display()),
+            }
+        }
+    }
+    out
+}
+
+/// Run `kat --faac-seed-bf`; exit status 0 when a unique seed was recovered (or a programming
+/// frame gave it outright).
+pub fn faac_seed(opts: &FaacSeedOptions) -> i32 {
+    use crate::protocols::faac_slh;
+    load_keystores();
+    let all = faac_frames(opts);
+    if all.is_empty() {
+        eprintln!("No Faac SLH frames in the given files");
+        return 1;
+    }
+    // A programming frame carries the seed in the clear — no search needed.
+    if let Some((data, from)) = all.iter().find(|(d, _)| faac_slh::programming_seed(*d).is_some()) {
+        let (seed, m) = faac_slh::programming_seed(*data).unwrap();
+        println!("Programming frame in {from}: the seed is in the clear (mCnt {m:#04X}).");
+        if opts.show {
+            println!("seed {seed:08X}");
+        } else {
+            println!("(seed not shown — it clones the remote; re-run with --show)");
+        }
+        return 0;
+    }
+    // Group normal frames by serial; take the fob with the most distinct frames.
+    let serial = |d: u64| ((d >> 32) as u32) >> 4;
+    let target = all
+        .iter()
+        .map(|(d, _)| serial(*d))
+        .max_by_key(|&s| all.iter().filter(|(d, _)| serial(*d) == s).count())
+        .unwrap();
+    let group: Vec<(u64, &str)> = all.iter().filter(|(d, _)| serial(*d) == target).map(|(d, s)| (*d, s.as_str())).collect();
+    let frames: Vec<u64> = group.iter().map(|(d, _)| *d).collect();
+    println!("Fob (serial {target:07X}): {} distinct frame{}", frames.len(), plural(frames.len()));
+    for (_, from) in &group {
+        println!("  {from}");
+    }
+    let others = all.len() - group.len();
+    if others > 0 {
+        println!("  ({others} frame{} of other fobs left out)", plural(others));
+    }
+    if frames.len() < 3 {
+        // Two frames leave about 256 seeds that pass the 12-bit check by chance over 2^32, so a
+        // two-frame search cannot pin the seed; three bring that to ~6%, four to ~1e-5.
+        println!("Need at least three different frames of one fob to pin the seed (four or more to be sure).");
+        return 1;
+    }
+    let total = frames.len();
+    let min_match = ((total * 80 + 99) / 100).max(2); // threshold 80%, at least 2 frames
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    eprintln!("Searching 2^32 seeds on {threads} thread{} (need {min_match}/{total} frames)…", plural(threads));
+    let start = std::time::Instant::now();
+    let found = faac_slh::recover_seed(&frames, min_match);
+    eprintln!("swept 2^32 in {:.0} s", start.elapsed().as_secs_f64());
+    let Some((seed, matched)) = found else {
+        println!("No seed found: the best candidate matched fewer than {min_match}/{total} frames. The frames may be from more than one fob, the FAAC_SLH key may not be in the keystore, or the captures are not genuine SLH frames.");
+        return 1;
+    };
+    // Per-frame report: a 'BAD' frame is a corrupted capture (the search tolerated it).
+    for (i, (d, _)) in group.iter().enumerate() {
+        let cnt = faac_slh::frame_counter(*d, seed).unwrap_or(0);
+        let tag = if faac_slh::frame_ok(*d, seed) { "OK " } else { "BAD" };
+        println!("  frame #{i:<2} {tag}  cnt={cnt}");
+    }
+    // Newest *valid* frame drives the next code (never build on a corrupted one).
+    let newest = group
+        .iter()
+        .filter(|(d, _)| faac_slh::frame_ok(*d, seed))
+        .max_by_key(|(d, _)| faac_slh::frame_counter(*d, seed).unwrap_or(0))
+        .map(|(d, _)| *d)
+        .unwrap_or(frames[0]);
+    let cnt = faac_slh::frame_counter(newest, seed).unwrap_or(0);
+    println!("Recovered the seed for serial {target:07X}: {matched}/{total} frames match (newest counter {cnt:#X}).");
+    if total < 4 {
+        println!("  Note: with {total} frames a wrong seed can fit by chance (~6% at 3). Confirm the counters above run in sequence, or capture another press and re-run to be sure.");
+    }
+    if opts.show {
+        println!("seed {seed:08X}");
+    } else {
+        println!("(seed not shown — it clones the remote; re-run with --show, or --save to store a key file)");
+    }
+    if opts.save {
+        // Persist the seed BY SERIAL so KAT auto-decodes and replays this remote's future presses
+        // without re-running the search (loaded at startup; see keystore::load_faac_slh_seeds).
+        match crate::storage::resolve_config_dir()
+            .ok_or_else(|| "no config directory".to_string())
+            .and_then(|d| crate::keystore::append_faac_slh_seed(&d, target, seed, "").map_err(|e| e.to_string()))
+        {
+            Ok(p) => println!("Saved seed for serial {target:07X} to {} — future presses of this remote become replayable in KAT (restart KAT to load).", p.display()),
+            Err(e) => {
+                eprintln!("Could not save the seed: {e}");
+                return 1;
+            }
+        }
+        // Also drop a Flipper key file for immediate use with --emit-next.
+        let Some(k) = faac_slh::seeded_key(newest, seed) else {
+            eprintln!("Could not build a key file for the recovered seed.");
+            return 1;
+        };
+        let out = PathBuf::from(format!("faac_{target:07X}.sub"));
+        match std::fs::write(&out, k.to_text()) {
+            Ok(()) => println!("Saved {} — roll it forward with: kat --emit-next {}", out.display(), out.display()),
+            Err(e) => {
+                eprintln!("Could not save the key file: {e}");
+                return 1;
+            }
+        }
+    }
+    0
 }
 
 /// `kat --emit-next`: write the next rolling code of a decoded remote as a transmittable RAW `.sub`.

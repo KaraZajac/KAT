@@ -409,6 +409,10 @@
     [
      4,
      "Panic"
+    ],
+    [
+     9,
+     "Trunk"
     ]
    ],
    "category": "Vehicle",
@@ -507,7 +511,15 @@
      "Unlock"
     ],
     [
+     3,
+     "Trunk"
+    ],
+    [
      4,
+     "Trunk"
+    ],
+    [
+     5,
      "Trunk"
     ],
     [
@@ -22116,5 +22128,5 @@
    "te_short": null
   }
  ],
- "version": "1.44.0"
+ "version": "1.44.1"
 }

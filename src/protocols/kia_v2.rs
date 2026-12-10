@@ -11,7 +11,7 @@
 //! crc4`, where `raw_cnt = cnt_lo8 << 4 | cnt_hi4` (counter 12 bits) and the CRC-4 is the XOR of
 //! every nibble of bits 4..51 plus 1. The C only displays it ("CRC BAD") and emits regardless; KAT
 //! reports only CRC-valid frames: both real Kia V2 keys in IMPORTS (`kia-hyundai/hyu_v2_n1.sub`,
-//! `HYU V2_random_habar.sub`) carry a valid CRC, while real EV1527 garage-remote and Hyundai
+//! `hyu_v2_random_habar.sub`) carry a valid CRC, while real EV1527 garage-remote and Hyundai
 //! recordings from rtl_433_tests (`EV1527-Universal-Remote/g021`, `g027`,
 //! `hyundai_remote/02/gfile003`) produced CRC-invalid Kia V2 "frames" without the gate.
 //!
@@ -35,8 +35,10 @@
 //! CRC recomputed; 2 bursts, each 252 × (LOW 1000, HIGH 1000), LOW 500, then bits 51..0 as
 //! Manchester (1 → HIGH 500 + LOW 500, 0 → LOW 500 + HIGH 500); adjacent equal levels merged.
 //! One upload per call. Like the emulate scene, each press sends counter + 1 (12 bits); KAT's
-//! generic button maps to ProtoPirate's / ARF's D-pad codes: Lock → 1, Unlock → 2, Trunk → 3,
-//! Panic → 4; anything else keeps the captured button.
+//! generic button maps to ProtoPirate's / ARF's D-pad codes Lock → 1, Unlock → 2, Panic → 4, and
+//! Trunk → the captured trunk code (0x9 or 3) or else 0x9, the code Hyundai's remotes send for the
+//! trunk (GitHub issue #12; up to 1.44.0 it sent the D-pad's 3); anything else keeps the captured
+//! button. Buttons are named the same way: 0x9 and 3 Trunk.
 
 use super::common::{ManchesterEvent, ManchesterState};
 use super::{DecodedSignal, ProtocolDecoder, ProtocolTiming};
@@ -47,7 +49,7 @@ use super::info::prelude::*;
 
 /// Metadata (see `info.rs`). The references disagree: ProtoPirate's flags and catalog route say
 /// AM (as do Flipper-ARF and doctor-firmware), its help text and README "FM476" — and the two real
-/// Kia V2 key files in IMPORTS (`kia-hyundai/hyu_v2_n1.sub`, `HYU V2_random_habar.sub`, saved by
+/// Kia V2 key files in IMPORTS (`kia-hyundai/hyu_v2_n1.sub`, `hyu_v2_random_habar.sub`, saved by
 /// Flipper-ARF) were received with FM476. KAT takes the union: AM/FM, transmitting FM476 unless
 /// the capture says otherwise.
 pub(super) const INFO: ProtocolInfo = ProtocolInfo {
@@ -60,9 +62,29 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     encryption: "Rolling Code",
     make: "Kia/Hyundai",
     category: Category::Vehicle,
-    buttons: Some(super::kia_v1::native_buttons),
+    buttons: Some(native_buttons),
     presets: &[&FM476, &AM650],
 };
+
+/// Lock 1, Unlock 2 and Panic 4 as ProtoPirate's and Flipper-ARF's D-pad codes; the trunk as
+/// Hyundai's remotes send it ([`TRUNK`]) and as the D-pad's 3 (doctor-firmware's "Boot").
+fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
+    Some(match code {
+        0x1 => "Lock",
+        0x2 => "Unlock",
+        c if TRUNK_CODES.contains(&c) => "Trunk",
+        0x4 => "Panic",
+        _ => "Other",
+    })
+}
+
+/// The trunk's codes ([`native_buttons`]): a remote's own is kept by TX Trunk.
+const TRUNK_CODES: [u8; 2] = [0x9, 0x3];
+/// TX Trunk from a capture of another button: the code Hyundai's remotes send for the trunk. Five
+/// Hyundai i30 remotes (95430-A5100 / -A5101, board "GD", RKE-4F04; GitHub issue #12) send it for
+/// their boot button, and the library's own Hyundai key file (`kia-hyundai/hyu_v2_n1.sub`, another
+/// remote) carries it.
+const TRUNK: u8 = 0x9;
 
 const TE_SHORT: u32 = 500;
 const TE_LONG: u32 = 1000;
@@ -242,7 +264,9 @@ impl ProtocolDecoder for KiaV2Decoder {
         let button = match button {
             0x01 => 0x1,
             0x02 => 0x2,
-            0x04 => 0x3,
+            // The remote's own trunk code when the capture is a trunk press.
+            0x04 if TRUNK_CODES.contains(&captured) => captured,
+            0x04 => TRUNK,
             0x08 => 0x4,
             _ => captured,
         };
@@ -356,10 +380,11 @@ mod tests {
         }
     }
 
-    /// encode(): counter + 1 (12 bits) and KAT's generic button mapped to the D-pad codes.
+    /// encode(): counter + 1 (12 bits) and KAT's generic button mapped to the D-pad codes; the
+    /// capture is a trunk press (0x9), so Trunk keeps it.
     #[test]
     fn encode_bumps_counter_and_maps_buttons() {
-        for (generic, want) in [(0x01u8, 0x1u8), (0x02, 0x2), (0x04, 0x3), (0x08, 0x4), (0x40, 0x9)] {
+        for (generic, want) in [(0x01u8, 0x1u8), (0x02, 0x2), (0x04, 0x9), (0x08, 0x4), (0x40, 0x9)] {
             let src = parse_frame(build_frame(0x8123_4567, 0x9, 0xFFF));
             let got = feed_all(&KiaV2Decoder::new().encode(&src, generic).unwrap());
             let d = &got[0];
@@ -368,7 +393,23 @@ mod tests {
         }
     }
 
-    /// Real fob data: the IMPORTS key files `kia-hyundai/hyu_v2_n1.sub` and `HYU V2_random_habar.sub`
+    /// The trunk: 0x9 as Hyundai's remotes send it (GitHub issue #12; it showed as "Other"), 3 as
+    /// the D-pad's. TX Trunk keeps a remote's own trunk code, and from a capture of another button
+    /// sends 0x9.
+    #[test]
+    fn the_trunk_is_named_and_sent_as_the_remote_sends_it() {
+        assert_eq!((native_buttons("Kia V2", 0x9), native_buttons("Kia V2", 0x3)), (Some("Trunk"), Some("Trunk")));
+        assert_eq!(native_buttons("Kia V2", 0x5), Some("Other"));
+        // Kia V1 and V6 keep their own names (they shared this table).
+        assert_eq!(super::super::kia_v1::native_buttons("Kia V1", 0x9), Some("Other"));
+        for (captured, want) in [(0x1u8, 0x9u8), (0x2, 0x9), (0x4, 0x9), (0x9, 0x9), (0x3, 0x3)] {
+            let src = parse_frame(build_frame(0x8123_4567, captured, 0x123));
+            let got = feed_all(&KiaV2Decoder::new().encode(&src, 0x04).unwrap());
+            assert_eq!((got[0].button, got[0].crc_valid), (Some(want), true), "captured {captured:#x}");
+        }
+    }
+
+    /// Real fob data: the IMPORTS key files `kia-hyundai/hyu_v2_n1.sub` and `hyu_v2_random_habar.sub`
     /// (Flipper-ARF "KIA/HYU V2", decoder form without the start bit): CRC valid, and the encoder
     /// rebuilds each frame from its fields.
     #[test]
@@ -403,7 +444,7 @@ mod tests {
             ),
             "{text}"
         );
-        // IMPORTS/kia-hyundai/hyu_v2_n1.sub and HYU V2_random_habar.sub.
+        // IMPORTS/kia-hyundai/hyu_v2_n1.sub and hyu_v2_random_habar.sub.
         for (k, button, counter, crc_valid) in [
             ("00 0E 18 CC 14 29 A2 CE", 0x9, 0xCA2, true),
             ("00 0E 18 CC 14 22 E6 B2", 0x2, 0xBE6, true),

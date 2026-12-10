@@ -572,7 +572,12 @@ mod tests {
         ("Kia V7", "buttons", "0=Other,1=Lock,2=Unlock,3=Trunk,4-7=Other,8=Trunk,9-255=Other"),
         // 2026-11: Kia V5's 1 is Lock and 2 is Unlock, as doctor-firmware's `kia_v5.c` ("Close",
         // "Open"); KAT 1.4 had Flipper-ARF's names, the two the other way round (kia_v5.rs).
-        ("Kia V5", "buttons", "0=Other,1=Lock,2=Unlock,3=Other,4=Trunk,5-7=Other,8=Horn,9-255=Other"),
+        // 2026-12 (GitHub issue #11): a Hyundai i40's remote sends 5 for its trunk; doctor-firmware
+        // names 3 "Boot", Flipper-ARF 4 "Trunk".
+        ("Kia V5", "buttons", "0=Other,1=Lock,2=Unlock,3-5=Trunk,6-7=Other,8=Horn,9-255=Other"),
+        // 2026-12 (GitHub issue #12): Hyundai's Kia V2 remotes send 9 for the trunk (five i30 "GD"
+        // remotes, and the library's own Hyundai key), as Hyundai's below does (kia_v2.rs).
+        ("Kia V2", "buttons", "0=Other,1=Lock,2=Unlock,3=Trunk,4=Panic,5-8=Other,9=Trunk,10-255=Other"),
         ("Fiat V1", "rf", "AM/FM"),
         // Flipper-ARF and FoxFW flag Subaru AM + FM (ProtoPirate AM; November 2026).
         ("Subaru", "rf", "AM/FM"),

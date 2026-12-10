@@ -2,6 +2,27 @@
 
 All notable changes to KAT are documented here.
 
+## [1.44.1] - 2026-12-10
+
+Two Hyundai remotes' boot buttons, as users read them from their own remotes: named Trunk, and TX Trunk sends
+what the remotes send.
+
+### Fixed
+
+- **Kia V5: a Hyundai i40 remote's boot button is named Trunk, and TX Trunk sends what it sends**
+  ([#11](https://github.com/KaraZajac/KAT/issues/11)). The remote (95430-3Z522) sends 0x5 for its boot button,
+  which KAT showed as "Other"; its Lock and Unlock (0x1, 0x2) were already right. 0x5 is named Trunk, as are
+  0x3 (doctor-firmware's "Boot") and 0x4 (Flipper-ARF's "Trunk"). TX Trunk sends the remote's own trunk code
+  when the capture is a trunk press, and 0x5 otherwise, where it sent 0x4, a code no remote was seen sending.
+  The frame is laid out like Microchip's HCS360 code word, whose four button bits are four inputs: the boot
+  button sets two of them (docs/kia_v5.md).
+- **Kia V2: Hyundai's trunk code 0x9 is named Trunk, and TX Trunk sends it**
+  ([#12](https://github.com/KaraZajac/KAT/issues/12)). Five Hyundai i30 remotes (95430-A5100 / -A5101) send
+  0x9 for their boot button, as does the library's own Hyundai key file and as Hyundai's other protocol in KAT
+  does; KAT showed it as "Other". TX Trunk sends the remote's own trunk code when the capture is a trunk press,
+  and 0x9 otherwise, where it sent 3, ProtoPirate's D-pad code. Kia V2 has its own button names now (it shared
+  Kia V1's).
+
 ## [1.44.0] - 2026-12-09
 
 KAT updates itself from its GitHub releases (`:update`), a key search whose GPU stops answering goes on on the CPU

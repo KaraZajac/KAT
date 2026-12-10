@@ -36,6 +36,29 @@ V2 in 9 of 60 trials (3 with ±150). No IMPORTS capture changes.
 The start bit (52) is not sent; the sync stands for bit 51 (the serial's MSB). CRC-4 = XOR of every nibble
 of bits 4–51, plus 1.
 
+## Buttons
+
+| Code | Name | From |
+|------|------|------|
+| 0x1 | Lock | ProtoPirate's and Flipper-ARF's D-pad codes; doctor-firmware "Close" |
+| 0x2 | Unlock | the same; doctor-firmware "Open" |
+| 0x9 | Trunk | Hyundai's remotes: five i30 remotes' boot button ([issue #12](https://github.com/KaraZajac/KAT/issues/12)), and the library's own Hyundai key |
+| 0x3 | Trunk | the D-pad codes; doctor-firmware "Boot" |
+| 0x4 | Panic | the D-pad codes |
+
+Hyundai's remotes send 0x9 for the trunk, as Hyundai's other protocol in KAT does
+([Hyundai](hyundai.md)): five Hyundai i30 remotes (95430-A5100 and -A5101), read with KAT, and the key file
+`IMPORTS/kia-hyundai/hyu_v2_n1.sub`, another Hyundai remote's. Up to 1.44.0 KAT showed it as "Other".
+**TX Trunk** sends the captured remote's own trunk code when the capture is a trunk press (0x9 or 3), and 0x9
+from a capture of another button; up to 1.44.0 it sent 3, a code no remote was seen sending.
+
+### Remotes
+
+- Hyundai i30 ("GD"): 95430-A5100 and 95430-A5101, board marked `GD`, label `RKE-4F04`, `MP12F-31`; 0x9 for the
+  boot button (issue #12). The five remotes' serials all begin `D7`; the library's other Kia V2 remote's begins
+  `E1`. Whether the first digits tell a family of remotes apart is not known: it would take serials from other
+  models' remotes.
+
 ## RF
 
 - **Encoding:** Manchester, common.rs port with `pp_manchester_event` (`level ? ShortLow : ShortHigh`)
@@ -60,9 +83,12 @@ the C's frames.
 Supported (`kia_protocol_encoder_v2_deserialize` + `get_upload`): frame rebuilt from the fields, CRC
 recomputed; 2 bursts, each 252 × (LOW 1000, HIGH 1000), LOW 500, bits 51..0 as Manchester (1 → HIGH, LOW;
 0 → LOW, HIGH; 500 µs halves); adjacent equal levels merged. Counter + 1 (12 bits); KAT's generic button
-maps to Lock 1, Unlock 2, Trunk 3, Panic 4 (ProtoPirate / ARF D-pad), anything else keeps the captured one.
+maps to Lock 1, Unlock 2, Panic 4 (ProtoPirate / ARF D-pad), Trunk the captured trunk code or else 0x9 (see
+Buttons); anything else keeps the captured one.
 
 ## Validation
 
 C oracle: 600 random frames × 2 bursts — uploads identical, the decoder reports the C's 743 frames exactly.
-No IMPORTS capture contains Kia V2 (0 decodes, C and KAT, both polarities).
+The library holds two Kia V2 key files of one Hyundai remote (`kia-hyundai/hyu_v2_n1.sub`, button 0x9, and
+`kia-hyundai/hyu_v2_random_habar.sub`, button 0x2): both CRC-valid, and the encoder rebuilds each frame from its
+fields. No RAW recording in it contains Kia V2.

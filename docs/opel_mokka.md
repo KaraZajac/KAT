@@ -14,6 +14,19 @@ Opel Mokka car key, FSK; rtl_433 presumes a HITAG AES (4A, NCF29A1M) transponder
 decode too. It reads the key ID and the event type; the 64-bit payload is encrypted. Not KAT's
 [Opel V1](opel_v1.md) (Flipper-ARF, AM, 93 bits). Receive only, as rtl_433.
 
+**The packet is a PSA frame.** The 80 bits between the start and end bits are a [PSA](psa.md) frame. The key
+ID and event are PSA's unenciphered 16-bit header, whose low nibble is PSA's `0xA` sync, which is why the event
+of a lock or unlock press reads 26 (`x1010`) or 10. The "encrypted payload" is the frame's other 64 bits. The
+268-bit message is how a fast PSA remote (half bit about 100–150 µs) sends one code when its first preamble is
+88 pairs: the frame, then the frame again after 14 more pairs. A tester's Citroën key (BF2, TEA) was listed twice
+for one press, as PSA and as Opel-Mokka with the header's first 11 bits as its key ID. With `autobf`, PSA's
+decoder reads the same frame as one that waits for its key search; when the key is found, the Opel-Mokka capture
+of that frame becomes the PSA one. The 2016 Peugeot 208 sends 54 preamble pairs and never made this row.
+rtl_433's documented packet (header `0x865A`) decrypts under neither PSA key range, so whatever the Mokka's own
+fob enciphers with is not known: a real Mokka key's frame finds no PSA key, and its capture stays Opel-Mokka.
+Without `autobf` KAT does not search, and a fast PSA remote's message in this layout is listed as Opel-Mokka
+only.
+
 ## Timing / modulation
 
 | Parameter | Value | Notes |

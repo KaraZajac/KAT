@@ -967,10 +967,11 @@ fn emit_out_path(input: &Path, out: &Option<PathBuf>, i: usize, count: usize) ->
 }
 
 /// The remote's own name for a button code ("Lock", "Unlock", …), or a hex fallback, for the
-/// human-readable `--emit-next` lines.
-fn btn_label(protocol: &str, button: Option<u8>) -> String {
+/// human-readable `--emit-next` lines: as the frame type of the remote's capture `frame` numbers it
+/// (`capture_button_name`: PSA's XOR, BF1 and BF2 frames each their own way).
+fn btn_label(protocol: &str, frame: &DecodedSignal, button: Option<u8>) -> String {
     match button {
-        Some(b) => crate::protocols::native_button_name(protocol, b)
+        Some(b) => crate::protocols::capture_button_name(protocol, b, frame.data, frame.extra, frame.serial)
             .map(|s| s.to_string())
             .unwrap_or_else(|| format!("button 0x{b:02X}")),
         None => "no button".to_string(),
@@ -1002,14 +1003,14 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
     if src.decoded.counter.is_none() {
         eprintln!("kat: {}: {} has no rolling counter; the \"next\" code is the same code", path.display(), src.name);
     }
-    println!("{} | {} | captured {} | {}", path.display(), src.name, btn_label(&src.name, src.decoded.button), fields(&src.decoded));
+    println!("{} | {} | captured {} | {}", path.display(), src.name, btn_label(&src.name, &src.decoded, src.decoded.button), fields(&src.decoded));
     // The captured button is kept unless --button overrides it; name it and point at the option, so
     // a next code built from a Lock capture isn't sent as Lock when the intent was to open the car.
     if opts.button.is_none() {
         eprintln!(
             "kat: {}: no --button given — keeping the captured button ({}); pass --button lock|unlock|trunk|panic to send a different action",
             path.display(),
-            btn_label(&src.name, src.decoded.button),
+            btn_label(&src.name, &src.decoded, src.decoded.button),
         );
     }
     // Whether to run the PSA key search on the decode-back (set in `emit_next` from the autobf
@@ -1100,7 +1101,7 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
         // once, where the remote itself repeats it five times.
         let tx = crate::protocols::repeated(&src.name, up.clone(), None).unwrap_or(up);
         write_raw_sub(&out, src.frequency, &emit_preset(&src), &tx)?;
-        println!("  -> {} | next {} | {}", out.display(), btn_label(&src.name, back.button), fields(&back));
+        println!("  -> {} | next {} | {}", out.display(), btn_label(&src.name, &src.decoded, back.button), fields(&back));
         cur = back;
     }
     Ok(())

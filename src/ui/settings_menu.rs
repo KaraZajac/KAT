@@ -40,6 +40,7 @@ fn tabs(app: &App) -> Vec<(&'static str, String)> {
                 SettingsField::Amp => on_off(tuning.amp),
                 SettingsField::TxPower => tx_power_label(app.tx_vga_gain, app.tx_amp),
                 SettingsField::FlipperRadio => app.flipper_radio_label(),
+                SettingsField::FlipperPreset => app.flipper_preset_label(),
             };
             (field.label(), value)
         })

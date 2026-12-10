@@ -40,10 +40,48 @@ impl Context {
 
 static CONTEXT: OnceLock<Option<Context>> = OnceLock::new();
 
+/// Set once a search gave up on the GPU because it stopped answering (a driver or shader compiler
+/// that never returned, a dispatch that never finished, a lost device): every search then runs on
+/// the CPU until KAT exits, without calling the driver again: a call that hung once would hang the
+/// next search too, and [CONTEXT] may still be initialising on the abandoned thread.
+static GAVE_UP: AtomicBool = AtomicBool::new(false);
+
+/// Name of the thread a GPU search runs on (`gpu::hitag2`): the panic hook leaves the terminal
+/// alone for it, since wgpu turns a lost device into a panic there and the search goes on on the
+/// CPU.
+pub const THREAD_NAME: &str = "kat-gpu";
+
+thread_local! {
+    /// Set on a GPU search's own thread ([THREAD_NAME]), for the panic hook ([on_gpu_thread]).
+    static ON_GPU_THREAD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Mark this thread as a GPU search's ([on_gpu_thread]).
+pub(crate) fn mark_gpu_thread() {
+    let _ = ON_GPU_THREAD.try_with(|on| on.set(true));
+}
+
+/// Whether this thread is a GPU search's, for the panic hook. False where the thread's local data
+/// is gone (a panic in a thread-local destructor), where `std::thread::current()` would itself
+/// panic and abort before the terminal is restored.
+pub fn on_gpu_thread() -> bool {
+    ON_GPU_THREAD.try_with(|on| on.get()).unwrap_or(false)
+}
+
 /// The shared GPU context, initialised once. `None` when no adapter could be opened (no GPU, no
-/// driver, a headless CI machine) or after a device error: callers then use the CPU path.
+/// driver, a headless CI machine), after a device error or after a search gave up on the GPU
+/// ([give_up]): callers then use the CPU path.
 pub fn context() -> Option<&'static Context> {
+    if GAVE_UP.load(Ordering::SeqCst) {
+        return None;
+    }
     CONTEXT.get_or_init(|| pollster::block_on(init())).as_ref().filter(|c| !c.has_failed())
+}
+
+/// Stop using the GPU for the rest of the session ([GAVE_UP]); `why` goes to the log.
+pub fn give_up(why: &str) {
+    tracing::warn!("GPU {why}; key searches use the CPU until KAT exits");
+    GAVE_UP.store(true, Ordering::SeqCst);
 }
 
 async fn init() -> Option<Context> {
@@ -93,7 +131,7 @@ pub fn available() -> bool {
 /// Whether the GPU is up already, without starting it: for the UI thread, which must not wait
 /// for a driver (a search brings the GPU up on its own thread, the first time one runs).
 pub fn is_up() -> bool {
-    CONTEXT.get().is_some_and(|c| c.as_ref().is_some_and(|ctx| !ctx.has_failed()))
+    !GAVE_UP.load(Ordering::SeqCst) && CONTEXT.get().is_some_and(|c| c.as_ref().is_some_and(|ctx| !ctx.has_failed()))
 }
 
 /// A short description of the GPU KAT would use, e.g. for a startup line or `--help`.

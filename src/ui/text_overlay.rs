@@ -99,6 +99,8 @@ COMMANDS   (ID: 4  #4  1,3,5  1 3 5  1-5)
                        radios offer (external CC1101)
   :flipper ext|int     Ask for its external CC1101
                        (if fitted) or the built-in one
+  :flipper preset <p>  Its receive preset: F4 for Ford
+                       and JLR keys (doctor-firmware)
   :freq <MHz>          Receive frequency
   :hop on|off          Frequency hopping
   :hop <MHz> …         Hop list (:hop default resets)

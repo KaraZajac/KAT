@@ -449,6 +449,7 @@ psa/more/citroen_two_button_valeo_key_unlock_x350.sub | 433910000 | PSA 2-Button
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault V1 | x437 | 299 distinct | fnv=D759FC733C8B1703
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault/xHorse V4 | x56 | 55 distinct | fnv=F185A7E15336D7B6
 renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Hitag2 | x1 | 1 distinct | fnv=0E03DB533624568B
+renault/more/2010_renault_symbol_thalia_lock_x10.sub | 433920000 | Renault V1 | x15 | 10 distinct | fnv=52E78D65884CBF43
 renault/more/kangoo_1.sub | 434176948 | Renault V1 | x14 | 7 distinct | fnv=7F92044712084F09
 renault/more/kangoo_1.sub | 434176948 | Renault V0 | x4 | 3 distinct | fnv=77BA8144EDC25A58
 renault/more/kangoo_2.sub | 433920000 | Renault V1 | x24 | 14 distinct | fnv=4E0310BEA3B36023

@@ -77,7 +77,8 @@ MODEL_NAME = {'cr v': 'CR-V', 'crv': 'CR-V', 'hrv': 'HR-V', 'carnval': 'Carnival
               'lacross': 'LaCrosse', 'pasat': 'Passat', 'trail blazer': 'Trailblazer', 'pt cruiser': 'PT Cruiser',
               'nx200t': 'NX 200t', 'is300': 'IS 300', 'gle350': 'GLE 350', 'zafira sri': 'Zafira SRi',
               'wrx impreza': 'WRX Impreza', 'rav4': 'RAV4', 'g90': 'G90', 'gv80': 'GV80', 'ev6': 'EV6',
-              'c max': 'C-Max', 'ka': 'Ka', 'santafe': 'Santa Fe', 'santa fe': 'Santa Fe', 'cx50': 'CX-50', 'rx8': 'RX-8'}
+              'c max': 'C-Max', 'ka': 'Ka', 'santafe': 'Santa Fe', 'santa fe': 'Santa Fe', 'cx50': 'CX-50', 'rx8': 'RX-8',
+              'symbol thalia': 'Symbol (Thalia)'}
 
 
 def car_makes():

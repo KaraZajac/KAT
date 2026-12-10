@@ -473,6 +473,14 @@ fn main() -> Result<()> {
     // Set up panic hook to restore terminal on panic
     let default_panic = panic::take_hook();
     panic::set_hook(Box::new(move |panic_info| {
+        // A GPU search's own thread (wgpu panics there when the device is lost): the search goes
+        // on on the CPU and the TUI keeps running, so the terminal stays as it is and the panic
+        // goes to the log, not over the screen.
+        #[cfg(feature = "gpu")]
+        if crate::gpu::on_gpu_thread() {
+            tracing::error!("GPU search thread: {panic_info}");
+            return;
+        }
         restore_terminal();
         default_panic(panic_info);
     }));

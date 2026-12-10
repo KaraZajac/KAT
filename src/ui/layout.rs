@@ -440,7 +440,7 @@ struct RadioColumns {
 }
 
 /// The columns of every radio: `selected` is marked, `tx` transmits.
-fn radio_columns(radios: &[Radio], selected: Option<usize>, tx: Option<usize>, flipper_preset: Option<&str>) -> Vec<RadioColumns> {
+fn radio_columns(radios: &[Radio], selected: Option<usize>, tx: Option<usize>) -> Vec<RadioColumns> {
     radios
         .iter()
         .enumerate()
@@ -453,7 +453,7 @@ fn radio_columns(radios: &[Radio], selected: Option<usize>, tx: Option<usize>, f
                 rec: rec_text(Some(r)),
                 name: if tx == Some(i) { format!("{} TX", r.name) } else { r.name.clone() },
                 freq: freq_text(Some(r), r.tuning.frequency),
-                settings: r.settings_label(flipper_preset),
+                settings: r.settings_label(),
             }
         })
         .collect()
@@ -465,8 +465,7 @@ fn radio_columns(radios: &[Radio], selected: Option<usize>, tx: Option<usize>, f
 /// for all radios ([radios_compact_line]).
 fn render_radios_header(frame: &mut Frame, area: Rect, app: &App) {
     let inner = area.width.saturating_sub(2) as usize;
-    let preset = app.storage.config.flipper_preset.as_deref();
-    let cols = radio_columns(app.radios(), app.selected_radio(), app.tx_radio(), preset);
+    let cols = radio_columns(app.radios(), app.selected_radio(), app.tx_radio());
     let lines = if area.height < cols.len() as u16 + 2 {
         vec![radios_compact_line(&cols, inner)]
     } else {
@@ -1158,7 +1157,7 @@ mod tests {
     #[test]
     fn several_radios_get_a_header_line_each() {
         let radios = three_radios();
-        let cols = radio_columns(&radios, Some(1), Some(0), None);
+        let cols = radio_columns(&radios, Some(1), Some(0));
         let lines: Vec<String> = radios_header_lines(&cols, 118).iter().map(strings).collect();
         assert_eq!(lines.len(), 3);
         assert!(lines[0].starts_with(" Keyfob Analysis Toolkit v"), "{lines:#?}");

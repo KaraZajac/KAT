@@ -113,10 +113,9 @@ impl App {
         let rate = done as f64 / job.started.elapsed().as_secs_f64().max(0.001);
         let left = if done > 0 { duration_label((RECOVER_TOTAL - done) as f64 / rate) } else { "?".to_string() };
         Some(format!(
-            "Recovering the JLR car key of fob {:04X}… {}%, at most {left} left{}",
+            "Recovering the JLR car key of fob {:04X}… {}%, at most {left} left",
             job.folded,
             (done * 100 / RECOVER_TOTAL).min(99),
-            super::keeloq_bf::gpu_note()
         ))
     }
 

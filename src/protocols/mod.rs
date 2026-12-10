@@ -587,6 +587,16 @@ fn decodes_any<T>(frames: &[(String, DecodedSignal, T)]) -> bool {
     frames.iter().any(|(name, _, _)| name != PSA_UNCHECKED_NAME)
 }
 
+/// The PSA frame (key1, 16-bit validation word) an Opel-Mokka capture carries: rtl_433's Opel-Mokka
+/// row is a fast PSA remote's message when its first preamble is 88 pairs (`opel_mokka` module
+/// doc). With `autobf` PSA's decoder reads the same frame as an unchecked one, which waits for its
+/// key search; when the key is found, the app makes the Opel-Mokka capture of the same frame that
+/// PSA capture (`app/auto_bf.rs`), else it stays: a real Opel Mokka fob's frame decrypts under no
+/// PSA key. None: not an Opel-Mokka decode.
+pub fn opel_mokka_psa_frame(protocol: &str, data: u64, extra: Option<u64>, bits: usize) -> Option<(u64, u16)> {
+    opel_mokka::psa_frame(protocol, data, extra, bits)
+}
+
 /// A stream decode with where its pulses lie in the input (`start..end`; segments can overlap:
 /// an `autobf` unchecked PSA frame lies inside the next frame's segment).
 pub type LocatedDecode = (String, DecodedSignal, std::ops::Range<usize>);
@@ -1817,12 +1827,13 @@ pub fn native_button_name(protocol: &str, code: u8) -> Option<&'static str> {
 }
 
 /// The label of a capture's button code: [native_button_name], but for PSA, whose two frame types
-/// number their buttons differently (`psa::button_name`), so its label is read with the frame; and
-/// for an Audi V3 frame of the BCM2 key's layout, whose button byte also says which key sent it
-/// (`audi_v3::capture_button_name`).
-pub fn capture_button_name(protocol: &str, code: u8, data: u64, extra: Option<u64>) -> Option<&'static str> {
+/// number their buttons differently (`psa::button_name`), and so does a TEA remote of the second
+/// key range (`psa::bf2_button_name`, told by the frame and its recovered `serial`), so its label is
+/// read with the frame; and for an Audi V3 frame of the BCM2 key's layout, whose button byte also
+/// says which key sent it (`audi_v3::capture_button_name`).
+pub fn capture_button_name(protocol: &str, code: u8, data: u64, extra: Option<u64>, serial: Option<u32>) -> Option<&'static str> {
     if info::lookup(protocol).is_some_and(|i| i.decoder == "PSA") {
-        return Some(psa::capture_button_name(data, extra, code));
+        return Some(psa::capture_button_name(data, extra, serial, code));
     }
     if info::lookup(protocol).is_some_and(|i| i.decoder == "Audi V3") {
         if let Some(name) = audi_v3::capture_button_name(code, extra) {
@@ -1918,7 +1929,7 @@ mod tests {
                 let (name, again) = reg.process_signal(segment, freq).expect("a stored frame decodes again");
                 assert_eq!((name.as_str(), again.data, again.extra), ("LDV V0", d.data, d.extra), "{file}");
                 // The button names follow the recordings' names (ldv_v0.rs `buttons`).
-                assert_eq!(capture_button_name("LDV V0", d.button.unwrap(), d.data, d.extra), Some(button), "{file}");
+                assert_eq!(capture_button_name("LDV V0", d.button.unwrap(), d.data, d.extra, d.serial), Some(button), "{file}");
             }
             // Ford V3 on its own still reads the frames (its EU path is unchanged).
             let mut ford = ford_v3::FordV3Decoder::new();

@@ -169,8 +169,8 @@
 //! Vectra capture's first two presses in about 17 min.
 
 use std::ops::{BitAnd, BitOr, BitXor, Not, Range};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
+use std::sync::{Arc, Mutex};
 
 use super::hitag2;
 use super::DecodedSignal;
@@ -947,7 +947,8 @@ enum Width {
 
 /// The per-hop kernel inputs: candidates and the keystream for each word type.
 struct Kernel {
-    candidates: Vec<u64>,
+    /// Shared with the GPU search's thread, which may outlive a search that gave up on it.
+    candidates: Arc<[u64]>,
     ks32: [u32; 32],
     ks64: [u64; 32],
     ks256: [X4; 32],
@@ -963,7 +964,7 @@ impl Kernel {
     /// A kernel for `hop` with its precomputed [`layer0`] candidates.
     fn with_candidates(hop: u32, width: Width, candidates: Vec<u64>) -> Self {
         Self {
-            candidates,
+            candidates: candidates.into(),
             ks32: bitslice_keystream(hop),
             ks64: bitslice_keystream(hop),
             ks256: bitslice_keystream(hop),
@@ -999,7 +1000,22 @@ impl Kernel {
 pub struct BruteForceControl {
     pub cancel: AtomicBool,
     pub progress: AtomicU32,
+    /// What the search runs on, for its progress line: [`ENGINE_CPU`], [`ENGINE_GPU_STARTING`],
+    /// [`ENGINE_GPU`], [`ENGINE_CPU_GPU_STALLED`] or [`ENGINE_CPU_GPU_FAILED`].
+    pub engine: AtomicU8,
 }
+
+/// [`BruteForceControl::engine`]: the CPU (no GPU, or after a GPU error).
+pub const ENGINE_CPU: u8 = 0;
+/// [`BruteForceControl::engine`]: the GPU is coming up (adapter, kernel compile, first dispatch).
+pub const ENGINE_GPU_STARTING: u8 = 1;
+/// [`BruteForceControl::engine`]: the GPU.
+pub const ENGINE_GPU: u8 = 2;
+/// [`BruteForceControl::engine`]: the CPU, after the GPU stopped answering (given up until KAT exits).
+pub const ENGINE_CPU_GPU_STALLED: u8 = 3;
+/// [`BruteForceControl::engine`]: the CPU, after the GPU failed partway (a device error, or a hit the
+/// CPU did not confirm); the CPU starts the range over.
+pub const ENGINE_CPU_GPU_FAILED: u8 = 4;
 
 /// Result of a search (qDoctor rc 1 / 0 / -1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1081,13 +1097,14 @@ fn recover_with(kernel: &Kernel, reqs: &[Hitag2Request], range: Range<u32>, ctl:
         })
     };
     // With a GPU, the kernel finds the lowest candidate with a verifying state; the CPU `check`
-    // above finalises that one candidate, so the result equals the CPU-only search. Any error or
-    // missing GPU falls through to the CPU path below.
+    // above finalises that one candidate, so the result equals the CPU-only search. Any error, a
+    // missing GPU or one that stops answering falls through to the CPU path below.
     #[cfg(feature = "gpu")]
     {
-        let gpu_reqs: Vec<crate::gpu::hitag2::GpuReq> = reqs
+        use crate::gpu::hitag2::{lowest_hit, GpuReq, GpuSearch};
+        let gpu_reqs: Vec<GpuReq> = reqs
             .iter()
-            .map(|r| crate::gpu::hitag2::GpuReq {
+            .map(|r| GpuReq {
                 uid: r.uid,
                 cnt: r.cnt,
                 btn: r.btn as u32,
@@ -1099,8 +1116,17 @@ fn recover_with(kernel: &Kernel, reqs: &[Hitag2Request], range: Range<u32>, ctl:
             })
             .collect();
         let progress_before = ctl.progress.load(Ordering::Relaxed);
-        match crate::gpu::hitag2::lowest_hit(first.hop, &gpu_reqs, &kernel.candidates, range.clone(), &ctl.cancel, &ctl.progress) {
-            crate::gpu::hitag2::GpuSearch::Hit(cidx) => {
+        ctl.engine.store(ENGINE_GPU_STARTING, Ordering::Relaxed);
+        let running = || ctl.engine.store(ENGINE_GPU, Ordering::Relaxed);
+        let gpu = lowest_hit(first.hop, gpu_reqs, Arc::clone(&kernel.candidates), range.clone(), &ctl.cancel, &ctl.progress, &running);
+        // Every way to the CPU scan below redoes the whole range: reset the bar so the part the
+        // GPU already counted is not counted twice.
+        let to_cpu = |engine: u8| {
+            ctl.progress.store(progress_before, Ordering::Relaxed);
+            ctl.engine.store(engine, Ordering::Relaxed);
+        };
+        match gpu {
+            GpuSearch::Hit(cidx) => {
                 let mut out = Vec::new();
                 kernel.states(cidx, &mut out);
                 if let Some(found) = check(cidx, &out) {
@@ -1109,13 +1135,18 @@ fn recover_with(kernel: &Kernel, reqs: &[Hitag2Request], range: Range<u32>, ctl:
                 // The GPU's lowest hit did not verify on the CPU (a driver/CPU divergence; none is
                 // known). Fall back to the authoritative CPU scan of the whole range rather than
                 // reporting no key — it cannot miss the real key, wherever it lies.
-                ctl.progress.store(progress_before, Ordering::Relaxed);
+                to_cpu(ENGINE_CPU_GPU_FAILED);
             }
-            crate::gpu::hitag2::GpuSearch::NoHit => return BruteForceOutcome::NotFound,
-            crate::gpu::hitag2::GpuSearch::Cancelled => return BruteForceOutcome::Cancelled,
-            // No GPU, or a device error mid-run that already counted part of the range: reset the
-            // bar so the CPU scan below, which redoes the whole range, does not count it twice.
-            crate::gpu::hitag2::GpuSearch::Unavailable => ctl.progress.store(progress_before, Ordering::Relaxed),
+            GpuSearch::NoHit => return BruteForceOutcome::NotFound,
+            GpuSearch::Cancelled => return BruteForceOutcome::Cancelled,
+            // No GPU (nothing counted yet), or a device error mid-run: the CPU starts over, and
+            // the progress line says why the bar went back.
+            GpuSearch::Unavailable => {
+                let counted = ctl.progress.load(Ordering::Relaxed) > progress_before;
+                to_cpu(if counted { ENGINE_CPU_GPU_FAILED } else { ENGINE_CPU })
+            }
+            // The GPU stopped answering (given up until KAT exits): the CPU search starts over.
+            GpuSearch::Stalled => to_cpu(ENGINE_CPU_GPU_STALLED),
         }
     }
     match search(range, ctl, |c, out| kernel.states(c, out), check) {
@@ -1424,6 +1455,10 @@ mod tests {
                 other => panic!("GPU did not recover known frame at {cand}: {other:?}"),
             }
         }
+        // A window without the key: no hit over the whole range, an answer trusted only once the
+        // GPU is seen to be still there after its last dispatch.
+        let (.., cand) = KNOWN[0];
+        assert_eq!(recover_range(&[known_request(&KNOWN[0])], cand + 1..cand + 129, Width::W256), BruteForceOutcome::NotFound);
     }
 
     /// The scalar cipher is qDoctor's (`hitag2hell_authenticator` vectors from the C) and is

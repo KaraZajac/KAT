@@ -133,9 +133,18 @@ CPU exactly as in the CPU search, so the key is the same.
 Measured on the same laptop's graphics card (AMD Navi 14, a Radeon Pro 5300M / 5500M): about 1200
 candidates/s, a full search in about 7 minutes, against 429/s and 20 minutes on its CPU.
 
-While a search runs on the card, the app's progress line says "(GPU)". KAT falls back to the CPU search
-above when there is no usable card (none, or only a software renderer) and in a build made with
-`--no-default-features`, which leaves the graphics code out.
+While the card comes up (its driver, the compile of the search's kernel, the first dispatch) the progress
+line says "(starting the GPU)", then "(GPU)". KAT falls back to the CPU search above when there is no usable
+card (none, or only a software renderer) and in a build made with `--no-default-features`, which leaves the
+graphics code out.
+
+The card's work runs on a thread of its own that the search watches. A card that finishes no dispatch within
+60 s of the start (a driver or shader compile that never returns) or within 15 s of the last one, whose
+device is lost, or that does not stop within 2 s of a Cancel, is set aside until KAT exits, for KeeLoq
+searches too: the search starts over on the CPU from 0 %, and the progress line says "(CPU from the start:
+…)" with why. Each dispatch is sized to take about 150 ms, far below the 2 s after which Windows resets a
+busy card. An integrated card can be slower than the CPU: Mesa on an Intel UHD 630 took 0.7–1.2 s for 128
+candidates (about 67 minutes for a whole search, against about 20 on 16 CPU threads).
 
 ## The key file
 

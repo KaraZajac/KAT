@@ -758,7 +758,7 @@ mod tests {
                         assert_eq!((d.button, d.crc_valid), (Some(b0), true), "{b0:#04x} {case}");
                         assert_eq!(d.data, u64::from_be_bytes(bytes[..8].try_into().unwrap()), "{b0:#04x} {case}");
                         assert_eq!(d.extra, Some((1 << BCM2_FLAG) | (u64::from(counter & 0xFF_FFFF) << 8) | u64::from(bytes[11])));
-                        assert_eq!(crate::protocols::capture_button_name(NAME, b0, d.data, d.extra), Some(label.as_str()));
+                        assert_eq!(crate::protocols::capture_button_name(NAME, b0, d.data, d.extra, d.serial), Some(label.as_str()));
                     }
                     n += 1;
                 }
@@ -806,7 +806,7 @@ mod tests {
             let got = decode_all(&mut AudiV3Decoder::new(), &wire);
             assert_eq!(got.len(), 1, "{label}");
             assert!(got[0].crc_valid, "{label}");
-            assert_eq!(crate::protocols::capture_button_name(NAME, b0, got[0].data, got[0].extra), Some(label));
+            assert_eq!(crate::protocols::capture_button_name(NAME, b0, got[0].data, got[0].extra, got[0].serial), Some(label));
         }
     }
 
@@ -819,12 +819,12 @@ mod tests {
         let d = decode_all(&mut AudiV3Decoder::new(), &testing::bcm2_frame(bytes, 274)).remove(0);
         let back = dec.from_flipper_key(&dec.to_flipper_key(&d).unwrap()).unwrap();
         assert_eq!((back.data, back.extra, back.button, back.crc_valid), (d.data, d.extra, Some(0x2A), true));
-        assert_eq!(crate::protocols::capture_button_name(NAME, 0x2A, back.data, back.extra), Some("Lock, key 3"));
+        assert_eq!(crate::protocols::capture_button_name(NAME, 0x2A, back.data, back.extra, back.serial), Some("Lock, key 3"));
         let mut c = pack(0x0C11_2233_4455_6677, 0x00AB_CDEF, 0);
         c[11] = c[..11].iter().fold(0u8, |s, &x| s.wrapping_add(x));
         let back = dec.from_flipper_key(&dec.to_flipper_key(&signal(0x0C11_2233_4455_6677, 0x00AB_CDEF, c[11], false)).unwrap()).unwrap();
         assert!(!back.crc_valid && back.extra.is_some_and(|e| (e >> BCM2_FLAG) & 1 == 0));
-        assert_eq!(crate::protocols::capture_button_name(NAME, 0x0C, back.data, back.extra), Some("Unlock"));
+        assert_eq!(crate::protocols::capture_button_name(NAME, 0x0C, back.data, back.extra, back.serial), Some("Unlock"));
     }
 
     /// The key specialist's 2008–2015 Audi A4 (BCM2) recordings: every press reads with the button
@@ -897,7 +897,7 @@ mod tests {
         let d = decode_all(&mut AudiV3Decoder::new(), &testing::bcm2_frame(capture, 274)).remove(0);
         assert_eq!(d.button, Some(0x1A));
         assert!(d.encoder_capable, "a loaded car key makes the capture encodable");
-        assert_eq!(crate::protocols::capture_button_name(NAME, 0x1A, d.data, d.extra), Some("Lock, key 2"));
+        assert_eq!(crate::protocols::capture_button_name(NAME, 0x1A, d.data, d.extra, d.serial), Some("Lock, key 2"));
 
         // "Send next code": same key and button, counter + 3, and the car key reproduces its MAC.
         let next = decode_all(&mut AudiV3Decoder::new(), &AudiV3Decoder::new().encode_next(&d).expect("next press")).remove(0);
@@ -910,7 +910,7 @@ mod tests {
         // A chosen button (Unlock = KAT 0x02) re-aims the same key: byte 0 0x18.
         let unlock = decode_all(&mut AudiV3Decoder::new(), &AudiV3Decoder::new().encode(&d, 0x02).expect("unlock")).remove(0);
         assert_eq!(unlock.button, Some(0x18));
-        assert_eq!(crate::protocols::capture_button_name(NAME, 0x18, unlock.data, unlock.extra), Some("Unlock, key 2"));
+        assert_eq!(crate::protocols::capture_button_name(NAME, 0x18, unlock.data, unlock.extra, unlock.serial), Some("Unlock, key 2"));
 
         crate::protocols::keys::get_keystore_mut().load_audi_bcm2_keys(Vec::new());
     }

@@ -171,6 +171,9 @@ enum Request {
     Probe { done: Sender<Result<FlipperProbe>> },
     /// Ask for another radio ([Console::use_radio]).
     UseRadio { choice: RadioChoice, done: Sender<Result<Option<FlipperProbe>>> },
+    /// Receive with another preset (None: the firmware's own AM); a running `rx_raw` restarts with
+    /// it. The answer is the preset in use.
+    UsePreset { preset: Option<String>, done: Sender<Result<Option<String>>> },
 }
 
 /// What the worker needs besides the port.
@@ -203,7 +206,7 @@ impl WorkerSetup {
 
 /// The thread that owns the port: streams `rx_raw` while receiving, and answers requests between
 /// reads. Ends when the controller is dropped or when the serial console disconnects.
-fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSetup) {
+fn run_worker(mut console: Console, requests: Receiver<Request>, mut setup: WorkerSetup) {
     let mut rx: Option<Receiving> = None;
     loop {
         let request = match rx.as_mut() {
@@ -283,6 +286,16 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSe
                     break;
                 }
             }
+            Request::UsePreset { preset, done } => {
+                let result = use_preset(&mut console, &mut rx, &mut setup, preset);
+                if console.broken {
+                    setup.connected.store(false, Ordering::SeqCst);
+                }
+                let _ = done.send(result);
+                if console.broken {
+                    break;
+                }
+            }
             Request::Transmit { file, air_us, done } => {
                 let resume = rx.take().map(|r| {
                     let f = r.frequency;
@@ -301,7 +314,7 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSe
                             Err(e) => setup.fail(&e),
                         }
                     } else {
-                        setup.receiving.store(false, Ordering::SeqCst);
+                        setup.fail(&anyhow!("the Flipper's console closed"));
                     }
                 }
                 if console.broken {
@@ -322,6 +335,55 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, setup: WorkerSe
     drop(console);
     setup.receiving.store(false, Ordering::SeqCst);
     setup.connected.store(false, Ordering::SeqCst);
+}
+
+/// Receive with `preset` from now on (None: the firmware's own AM). A firmware whose `rx_raw` takes
+/// no preset refuses one, and a running `rx_raw` that does not start again with it (a name the
+/// firmware lacks: doctor-firmware knows F3 only from its SD card's `setting_user`) goes back to
+/// the preset it had: the Flipper's refusal is the error. Ok: the preset in use.
+fn use_preset(console: &mut Console, rx: &mut Option<Receiving>, setup: &mut WorkerSetup, preset: Option<String>) -> Result<Option<String>> {
+    let resume = rx.take().map(|r| {
+        let f = r.frequency;
+        let _ = r.stop(console);
+        f
+    });
+    let checked = match (&preset, console.broken) {
+        (_, true) => Err(anyhow!("the Flipper's console is closed")),
+        (Some(p), false) => match console.rx_presets_supported() {
+            // Not receiving: tried now, so a name the Flipper lacks is refused here and not at the
+            // next start (receiving, the restart below tries it).
+            Ok(true) if resume.is_none() => try_preset(console, p),
+            Ok(true) => Ok(()),
+            Ok(false) => Err(anyhow!("{p}: this firmware's rx_raw takes no preset (doctor-firmware's does); it receives with its own AM")),
+            Err(e) => Err(e),
+        },
+        (None, false) => Ok(()),
+    };
+    let before = (setup.preset.clone(), setup.rf);
+    let mut result = checked.map(|()| {
+        setup.rf = preset.as_deref().map_or(RfModulation::AM, |p| preset_rf_on(console, p));
+        setup.preset = preset;
+        setup.preset.clone()
+    });
+    if let Some(f) = resume {
+        if console.broken {
+            setup.fail(&anyhow!("the Flipper's console closed"));
+            return result;
+        }
+        match setup.receive(console, f) {
+            Ok(r) => *rx = Some(r),
+            Err(e) if result.is_ok() && !console.broken => {
+                (setup.preset, setup.rf) = before;
+                match setup.receive(console, f) {
+                    Ok(r) => *rx = Some(r),
+                    Err(again) => setup.fail(&again),
+                }
+                result = Err(e);
+            }
+            Err(e) => setup.fail(&e),
+        }
+    }
+    result
 }
 
 /// Run `f` on the console with `rx_raw` stopped (it holds the console), then receive again where it
@@ -345,10 +407,51 @@ fn with_rx_paused<T>(
                 Err(e) => setup.fail(&e),
             }
         } else {
-            setup.receiving.store(false, Ordering::SeqCst);
+            setup.fail(&anyhow!("the Flipper's console closed"));
         }
     }
     result
+}
+
+/// Whether the Flipper receives with `preset`: `rx_raw` started with it at 433.92 MHz, on the radio
+/// in use, and stopped at once. doctor-firmware takes its own presets and those of its SD card's
+/// `subghz/assets/setting_user`, which only the Flipper knows. Err: its refusal, in words.
+fn try_preset(console: &mut Console, preset: &str) -> Result<()> {
+    console.start_rx(433_920_000, Some(preset))?;
+    console.stop_rx().map(|_| ())
+}
+
+/// The modulation `name` demodulates on this Flipper: KAT's table and doctor-firmware's own
+/// presets by name, else the preset's registers in the SD card's `setting_user` (any name there
+/// is the user's: doctor-firmware's example has OOK "A3" beside 2-FSK ones), else by the name.
+fn preset_rf_on(console: &mut Console, name: &str) -> RfModulation {
+    if let Some(rf) = known_preset_rf(name) {
+        return rf;
+    }
+    let file = console.command(&format!("storage read {SETTING_USER}"), Duration::from_secs(5)).unwrap_or_default();
+    setting_user_rf(&file, name).unwrap_or_else(|| preset_rf(name))
+}
+
+/// doctor-firmware's file of the user's receive presets.
+const SETTING_USER: &str = "/ext/subghz/assets/setting_user";
+
+/// The modulation of preset `name` in a `setting_user` file's text (`Custom_preset_name:` then its
+/// `Custom_preset_data:` registers; `#` lines are comments). None: not there, or its registers do
+/// not say.
+fn setting_user_rf(file: &str, name: &str) -> Option<RfModulation> {
+    let mut current = None;
+    for line in file.lines().map(str::trim) {
+        if let Some(n) = line.strip_prefix("Custom_preset_name:") {
+            current = Some(n.trim());
+        } else if let (Some(n), Some(data)) = (current, line.strip_prefix("Custom_preset_data:")) {
+            if n.eq_ignore_ascii_case(name) {
+                let regs = preset::parse_hex_bytes(data.trim())?;
+                return preset::modulation_from_registers(&regs)
+                    .map(|m| if m.is_fsk() { RfModulation::FM } else { RfModulation::AM });
+            }
+        }
+    }
+    None
 }
 
 // ---- the controller ---------------------------------------------------------------------------------
@@ -461,13 +564,18 @@ impl FlipperController {
 
     /// Start the worker on an open console session.
     fn run_on(&mut self, mut console: Console) -> Result<()> {
-        let (preset, rf) = match self.preset.as_deref() {
-            None => (None, RfModulation::AM),
+        // A preset this firmware's rx_raw cannot take: its own AM, and the app is told why (sending
+        // does not depend on it, so the Flipper stays usable). Whether the Flipper has the preset
+        // is tried below, on the radio it receives with.
+        let takes_preset = match &self.preset {
+            None => false,
+            Some(_) if console.rx_presets_supported()? => true,
             Some(p) => {
-                if !console.rx_presets_supported()? {
-                    bail!("flipper_preset = {p}: this firmware's rx_raw takes no preset (doctor-firmware's does); remove it from config.ini");
-                }
-                (Some(p.to_string()), preset_rf(p))
+                let _ = self.events.send(RadioEvent::Notice(format!(
+                    "Flipper: receiving with the firmware's own AM, not {p}: its rx_raw takes no preset (doctor-firmware's does)"
+                )));
+                self.preset = None;
+                false
             }
         };
         // The external radio, when asked for: the Flipper's answer, or the built-in radio and why.
@@ -487,6 +595,24 @@ impl FlipperController {
             }
         }
         *self.devices.lock().unwrap_or_else(|e| e.into_inner()) = console.devices();
+        // A name the Flipper lacks (F3 without doctor-firmware's setting_user): its own AM too.
+        let (preset, rf) = match self.preset.clone() {
+            Some(p) if takes_preset => match try_preset(&mut console, &p) {
+                Ok(()) => {
+                    let rf = preset_rf_on(&mut console, &p);
+                    (Some(p), rf)
+                }
+                Err(e) => {
+                    if console.broken {
+                        return Err(e);
+                    }
+                    let _ = self.events.send(RadioEvent::Notice(format!("Flipper: receiving with the firmware's own AM: {e:#}")));
+                    self.preset = None;
+                    (None, RfModulation::AM)
+                }
+            },
+            _ => (None, RfModulation::AM),
+        };
         let (requests, inbox) = mpsc::channel();
         self.connected.store(true, Ordering::SeqCst);
         let setup = WorkerSetup {
@@ -645,6 +771,41 @@ impl FlipperController {
         self.radio
     }
 
+    /// The receive preset (doctor-firmware's `rx_raw`: "F4", "FM476", …); None: the firmware's own AM.
+    pub fn preset(&self) -> Option<&str> {
+        self.preset.as_deref()
+    }
+
+    /// Receive with `preset` (None: the firmware's own AM): at once when KAT has the console open (a
+    /// running `rx_raw` restarts with it), else from KAT's first use of the Flipper. Err, and the
+    /// preset stays: this firmware's `rx_raw` takes none, or the Flipper refused the name.
+    pub fn set_preset(&mut self, preset: Option<String>) -> Result<String> {
+        if !self.is_connected() {
+            self.preset = preset;
+            return Ok(match &self.preset {
+                Some(p) => format!("receive preset {p}, from KAT's first use of the Flipper"),
+                None => "receiving with the firmware's own AM".to_string(),
+            });
+        }
+        // At most a stop, the check, a start and a start again with the preset before: 20 s.
+        match self.ask(|done| Request::UsePreset { preset: preset.clone(), done }, Duration::from_secs(20)).and_then(|a| a) {
+            Ok(answer) => self.preset = answer,
+            // The console closed meanwhile: the choice waits for the next connection, as above.
+            Err(_) if !self.is_connected() => {
+                self.preset = preset;
+                return Ok(match &self.preset {
+                    Some(p) => format!("receive preset {p}, from KAT's next use of the Flipper"),
+                    None => "receiving with the firmware's own AM".to_string(),
+                });
+            }
+            Err(e) => return Err(e),
+        }
+        Ok(match &self.preset {
+            Some(p) => format!("receive preset {p}"),
+            None => "receiving with the firmware's own AM".to_string(),
+        })
+    }
+
     /// The radios in use (receive, transmit; 0 built-in, 1 external), once connected.
     pub fn devices(&self) -> (u8, u8) {
         *self.devices.lock().unwrap_or_else(|e| e.into_inner())
@@ -699,12 +860,21 @@ impl Drop for FlipperController {
 /// The modulation a receive preset demodulates: KAT's table for the names it knows, else by the
 /// name (doctor-firmware's `AM…` presets are OOK, the rest 2-FSK).
 fn preset_rf(name: &str) -> RfModulation {
-    match preset::ALL_PRESETS.iter().find(|d| d.name.eq_ignore_ascii_case(name)) {
-        Some(def) if def.modulation().is_fsk() => RfModulation::FM,
-        Some(_) => RfModulation::AM,
-        None if name.to_ascii_uppercase().starts_with("AM") => RfModulation::AM,
-        None => RfModulation::FM,
+    known_preset_rf(name).unwrap_or(if name.to_ascii_uppercase().starts_with("AM") { RfModulation::AM } else { RfModulation::FM })
+}
+
+/// doctor-firmware's own `rx_raw` presets (`SUBGHZ_CLI_PRESET_NAMES`): the AM ones OOK, the rest 2-FSK.
+const DOCTOR_PRESETS: [&str; 10] = ["AM270", "AM650", "AM101", "FM238", "FM12K", "FM20K", "FM20KR", "FM14K", "FM476", "F4"];
+
+/// The modulation of a preset KAT knows by name (its table, doctor-firmware's own); None: another name.
+fn known_preset_rf(name: &str) -> Option<RfModulation> {
+    if let Some(def) = preset::ALL_PRESETS.iter().find(|d| d.name.eq_ignore_ascii_case(name)) {
+        return Some(if def.modulation().is_fsk() { RfModulation::FM } else { RfModulation::AM });
     }
+    DOCTOR_PRESETS
+        .iter()
+        .find(|p| p.eq_ignore_ascii_case(name))
+        .map(|p| if p.starts_with("AM") { RfModulation::AM } else { RfModulation::FM })
 }
 
 #[cfg(test)]
@@ -1162,7 +1332,7 @@ mod tests {
                     .into_bytes(),
                     ["subghz"] => {
                         let (rx_raw, device) = if self.presets {
-                            ("rx_raw <frequency:in Hz> [device: 0 - internal, 1 - external] [preset: AM270|AM650|FM238|FM476]", "0 - internal, 1 - external")
+                            ("rx_raw <frequency:in Hz> [device: 0 - internal, 1 - external] [preset: AM270|AM650|AM101|FM238|FM12K|FM20K|FM20KR|FM14K|FM476|F4|<setting_user name>]", "0 - internal, 1 - external")
                         } else {
                             ("rx_raw <frequency:in Hz>", "0 - CC1101_INT, 1 - CC1101_EXT")
                         };
@@ -1207,13 +1377,22 @@ mod tests {
                             self.log.lock().unwrap().crashed = true;
                             return false;
                         }
-                        if f.parse::<u32>().is_err() || (!rest.is_empty() && !self.presets) {
-                            let usage: &[u8] = if self.presets {
-                                b"Usage: subghz rx_raw <Frequency: in Hz> [Device: 0 - internal, 1 - external] [Preset: AM270|AM650|FM238|FM476]\r\n"
+                        // doctor-firmware's own presets; no setting_user on this SD card.
+                        const KNOWN: [&str; 10] = ["AM270", "AM650", "AM101", "FM238", "FM12K", "FM20K", "FM20KR", "FM14K", "FM476", "F4"];
+                        let unknown = rest.get(1).is_some_and(|p| !KNOWN.contains(p));
+                        if f.parse::<u32>().is_err() || (!rest.is_empty() && !self.presets) || unknown {
+                            if self.presets {
+                                // doctor-firmware's `cli_print_usage` (lib/toolbox/cli/cli_command.c).
+                                let args = std::iter::once(*f).chain(rest.iter().copied()).collect::<Vec<_>>().join(" ");
+                                format!(
+                                    "subghz rx_raw: illegal option -- {args}\r\nusage: subghz rx_raw <Frequency: in Hz> \
+                                     [Device: 0 - internal, 1 - external] \
+                                     [Preset: AM270|AM650|AM101|FM238|FM12K|FM20K|FM20KR|FM14K|FM476|F4|<setting_user name>]"
+                                )
+                                .into_bytes()
                             } else {
-                                b"Usage: subghz rx <Frequency: in Hz>\r\n"
-                            };
-                            usage.to_vec()
+                                b"Usage: subghz rx <Frequency: in Hz>\r\n".to_vec()
+                            }
                         } else {
                             if !self.out(format!("Listening at {f}. Press CTRL+C to stop\r\n").as_bytes()) {
                                 return false;
@@ -1430,15 +1609,23 @@ mod tests {
         assert!(gone.start_receiving(433_920_000).is_err(), "tried again, still not there");
     }
 
-    /// `flipper_preset` needs a firmware whose rx_raw takes one (doctor-firmware's); with one, rx_raw
-    /// gets it, and an FM preset receives FSK.
+    /// `flipper_preset` goes to a firmware whose rx_raw takes one (doctor-firmware's), and an FM
+    /// preset receives FSK; another firmware receives with its own AM, and the app is told why (the
+    /// Flipper stays usable: it was refused outright).
     #[cfg(unix)]
     #[test]
     fn receive_presets() {
-        let (port, _log, _fake) = fake::start(Vec::new(), false, false);
-        let (tx, _events) = mpsc::channel();
-        let err = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, Some("FM476"), true).err().unwrap();
-        assert!(err.to_string().contains("doctor-firmware"), "{err}");
+        let (port, log, _fake) = fake::start(Vec::new(), false, false);
+        let (tx, events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, Some("FM476"), true).unwrap();
+        assert_eq!(flipper.preset(), None);
+        assert!(
+            events.try_iter().any(|e| matches!(&e, RadioEvent::Notice(n) if n.contains("FM476") && n.contains("doctor-firmware"))),
+            "told why"
+        );
+        flipper.start_receiving(433_920_000).unwrap();
+        flipper.stop_receiving().unwrap();
+        assert!(log.lock().unwrap().commands.iter().any(|c| c == "subghz rx_raw 433920000"));
 
         let (port, log, _fake) = fake::start(Vec::new(), false, true);
         let (tx, _events) = mpsc::channel();
@@ -1446,6 +1633,93 @@ mod tests {
         flipper.start_receiving(868_350_000).unwrap();
         flipper.stop_receiving().unwrap();
         assert!(log.lock().unwrap().commands.iter().any(|c| c == "subghz rx_raw 868350000 0 FM476"));
+    }
+
+    /// The Preset tab, `:flipper preset`: a running rx_raw restarts with the new preset; a name the
+    /// firmware does not know (F3 lives in doctor-firmware's setting_user) is refused in its words
+    /// and the preset before receives again; a firmware without presets refuses any.
+    #[cfg(unix)]
+    #[test]
+    fn the_receive_preset_changes_while_receiving() {
+        let (port, log, _fake) = fake::start(Vec::new(), false, true);
+        let (tx, _events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, None, true).unwrap();
+        flipper.start_receiving(433_920_000).unwrap();
+        assert_eq!(flipper.set_preset(Some("F4".to_string())).unwrap(), "receive preset F4");
+        assert_eq!(flipper.preset(), Some("F4"));
+        let e = flipper.set_preset(Some("F3".to_string())).unwrap_err().to_string();
+        assert!(e.contains("no receive preset F3") && e.contains("setting_user"), "{e}");
+        assert_eq!(flipper.preset(), Some("F4"), "F4 receives again");
+        assert!(flipper.receiving.load(Ordering::SeqCst));
+        assert_eq!(flipper.set_preset(None).unwrap(), "receiving with the firmware's own AM");
+        flipper.stop_receiving().unwrap();
+        let commands = log.lock().unwrap().commands.clone();
+        let rx: Vec<&str> = commands.iter().map(String::as_str).filter(|c| c.starts_with("subghz rx_raw 4")).collect();
+        assert_eq!(
+            rx,
+            [
+                "subghz rx_raw 433920000",
+                "subghz rx_raw 433920000 0 F4",
+                "subghz rx_raw 433920000 0 F3",
+                "subghz rx_raw 433920000 0 F4",
+                "subghz rx_raw 433920000"
+            ]
+        );
+
+        let (port, _log, _fake) = fake::start(Vec::new(), false, false);
+        let (tx, _events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, None, true).unwrap();
+        let e = flipper.set_preset(Some("F4".to_string())).unwrap_err().to_string();
+        assert!(e.contains("doctor-firmware"), "{e}");
+        assert_eq!(flipper.preset(), None);
+    }
+
+    /// Not receiving, a preset is tried at once (rx_raw started and stopped): one the Flipper lacks
+    /// is refused then, not at the next start; connecting with one falls back to its own AM.
+    #[cfg(unix)]
+    #[test]
+    fn a_preset_the_flipper_lacks_is_refused_while_idle_too() {
+        let (port, log, _fake) = fake::start(Vec::new(), false, true);
+        let (tx, _events) = mpsc::channel();
+        let mut flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, None, true).unwrap();
+        let e = flipper.set_preset(Some("F3".to_string())).unwrap_err().to_string();
+        assert!(e.contains("no receive preset F3"), "{e}");
+        assert_eq!(flipper.preset(), None);
+        assert_eq!(flipper.set_preset(Some("F4".to_string())).unwrap(), "receive preset F4");
+        assert!(!flipper.receiving.load(Ordering::SeqCst), "only tried");
+        flipper.start_receiving(433_920_000).unwrap();
+        flipper.stop_receiving().unwrap();
+        let commands = log.lock().unwrap().commands.clone();
+        let rx: Vec<&str> = commands.iter().map(String::as_str).filter(|c| c.starts_with("subghz rx_raw 4")).collect();
+        assert_eq!(rx, ["subghz rx_raw 433920000 0 F3", "subghz rx_raw 433920000 0 F4", "subghz rx_raw 433920000 0 F4"]);
+
+        let (port, _log, _fake) = fake::start(Vec::new(), false, true);
+        let (tx, events) = mpsc::channel();
+        let flipper = FlipperController::start(Console::with_port(Box::new(port)).unwrap(), tx, Some("F3"), true).unwrap();
+        assert_eq!(flipper.preset(), None);
+        assert!(
+            events.try_iter().any(|e| matches!(&e, RadioEvent::Notice(n) if n.contains("own AM") && n.contains("no receive preset F3"))),
+            "told why"
+        );
+    }
+
+    /// A `setting_user` preset's modulation comes from its registers, not its name (doctor-firmware's
+    /// example has OOK "A3" and 2-FSK "FU").
+    #[test]
+    fn setting_user_presets_by_their_registers() {
+        let file = "Filetype: Flipper SubGhz Setting File\nVersion: 1\n\
+                    #Custom_preset_name: AM_1\n#Custom_preset_data: 02 0D 12 30 00 00 00 C0 00 00 00 00 00 00\n\
+                    Custom_preset_name: A3\nCustom_preset_module: CC1101\n\
+                    Custom_preset_data: 02 0D 03 47 08 32 12 30 15 15 00 00 00 C0 00 00 00 00 00 00\n\
+                    Custom_preset_name: FU\nCustom_preset_module: CC1101\n\
+                    Custom_preset_data: 02 0D 12 80 15 50 00 00 12 0E 1D 34 60 84 C8 C0\n";
+        assert_eq!(setting_user_rf(file, "A3"), Some(RfModulation::AM));
+        assert_eq!(setting_user_rf(file, "fu"), Some(RfModulation::FM));
+        assert_eq!(setting_user_rf(file, "AM_1"), None, "commented out");
+        assert_eq!(setting_user_rf("", "A3"), None);
+        assert_eq!(known_preset_rf("FM20KR"), Some(RfModulation::FM));
+        assert_eq!(known_preset_rf("am101"), Some(RfModulation::AM));
+        assert_eq!(known_preset_rf("A3"), None);
     }
 
     /// Unplugging a connected Flipper (during RX or while idle) closes the dead console session so

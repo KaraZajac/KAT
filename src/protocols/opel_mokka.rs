@@ -43,6 +43,20 @@
 //! the decode depend on how the package starts: rtl_433 counts a lower-tone lead-in longer than
 //! 150 µs as one more `0` (its FSK package then starts with `pulse[0] = 0`), which KAT's FM path
 //! merges into the idle LOW (see `rtl433`); unverified on a real fob.
+//!
+//! **The packet is a PSA frame** (KAT, 2026-12-09). The 80 bits between the start and end bits are
+//! PSA's frame (see [super::psa]): rtl_433's key ID and event are its unenciphered 16-bit header,
+//! whose low nibble is PSA's 0xA sync (so the event of every lock and unlock press is 26, `x1010`,
+//! or 10), the "encrypted payload" its 64 other bits. The message is how the fast PSA remotes
+//! (half bit ~100–150 µs, e.g. the 2016 Peugeot 208's ~110) send a code: preamble pairs, the
+//! frame, and the frame again after 14 more pairs (KAT's `psa::fast_upload`); a remote whose first
+//! preamble is 88 pairs makes exactly this 268-bit row. A Citroën remote of a tester's (BF2, TEA)
+//! was read as both: PSA (its key recovered) and Opel-Mokka, key ID = its header's first 11 bits.
+//! rtl_433's documented packet (header 0x865A) decrypts under neither PSA key range: what the Mokka's
+//! fob enciphers with is not known, so this decode stays: with `autobf`, PSA's unchecked frame of
+//! the same bits ([psa_frame]) waits for its key search, and only if its key is found does the
+//! Opel-Mokka capture become that PSA capture (desktop `app/auto_bf.rs`); a real Mokka fob, whose
+//! frame no PSA key decrypts, stays Opel-Mokka.
 
 use super::rtl433::{frame_signal, BitBuffer, Decode, Device, Ends, Gaps, Modulation, Receiver};
 use super::{DecodedSignal, ProtocolDecoder, ProtocolTiming};
@@ -127,6 +141,18 @@ fn decode_row(bits: &BitBuffer, i: usize) -> Option<DecodedSignal> {
     d.serial = Some(u32::from(key_id));
     d.button = Some(event);
     Some(d)
+}
+
+/// The PSA frame an Opel-Mokka decode (`data`, `extra`, `bits`) carries (module doc): key1 and the
+/// 16-bit validation word, the 80 bits between the packet's start and end bits. None for another
+/// protocol's decode.
+pub(super) fn psa_frame(name: &str, data: u64, extra: Option<u64>, bits: usize) -> Option<(u64, u16)> {
+    if name != NAME || bits != FRAME_BITS {
+        return None;
+    }
+    let packet = u128::from(data) << 18 | u128::from(extra? & 0x3FFFF);
+    let frame = packet >> 1 & ((1u128 << 80) - 1);
+    Some(((frame >> 16) as u64, frame as u16))
 }
 
 /// Opel Mokka decoder: rtl_433's zero-bit slicer + `opel_mokka_decode`.

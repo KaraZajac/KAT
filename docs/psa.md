@@ -112,6 +112,25 @@ What each column rests on:
 Both columns rest on one remote each. A mode 0x23 remote that numbers from 0, or a TEA remote that
 numbers from 1, would be named wrongly: a recording of one, with the buttons named, would show it.
 
+A TEA remote of the second key range (BF2, like the 2016 Peugeot 208's) sends a whole button byte,
+and KAT names it so once the key search has found the remote's serial and range:
+
+| Button byte | BF2 remote |
+|---|---|
+| `0x00` | Lock |
+| `0x08` | Unlock |
+| `0x10` | Trunk |
+| `+0x20`, `+0x60` | the same button, held |
+
+Bits 3–4 are the button, and bits 5–6 count how long it is held. Within one press (one counter) the
+208's frames go `0x08` → `0x28` → `0x68`, and likewise from `0x10` and `0x00`. Which button is which
+follows doctor-firmware's commit b30540ab2 (`0x08` "Unlock3", `0x10` "Trunk3") and TEA's order
+(0, 1, 2 = Lock, Unlock, Trunk). The 208's recordings do not say which button was pressed. Up to
+1.42.2 KAT named this byte with BF1's numbers, so a Citroën key's Unlock showed as "Other (0x08)".
+KAT's Lock, Unlock and Trunk also sent BF1's 0, 1 and 2, codes a BF2 remote never sends. KAT now
+sends `0x00`, `0x08` and `0x10` (a press's first frame, not held), and "Send next code" from a held
+frame (`0x28`, `0x68`, …) sends that button as a new press does, without the held bits.
+
 The older code's button byte is a set of flags, not a number: `0x20` is Lock and `0x10` Unlock (by
 50 lock and 50 unlock presses of the C3 XTR key from [issue #6](https://github.com/KaraZajac/KAT/issues/6)),
 `0x40` is another flag, and the low nibble changes from press to press. KAT names such a frame Lock or
@@ -218,7 +237,8 @@ Once the serial is known, decryption is O(1) (`tea_decrypt_with_serial`), so `en
 ProtoPirate `psa_encoder_build_upload` (identical in ARF and doctor-firmware): the plaintext fields
 are re-derived from the captured key1/key2 (+ the brute-forced serial for TEA frames), then sent with
 counter + 1 (PP emulate plugin `current_counter++`, ARF/doctor `+ mult`) and the requested button:
-KAT Lock/Unlock/Trunk → 1/2/3 in mode 0x23 and 0/1/2 in mode 0x36, and Lock/Unlock → the flag `0x20`
+KAT Lock/Unlock/Trunk → 1/2/3 in mode 0x23, 0/1/2 in mode 0x36 (BF1), `0x00`/`0x08`/`0x10` in mode
+0x36 for a BF2 remote, and Lock/Unlock → the flag `0x20`
 / `0x10` in the older code ([Buttons](#buttons)); Panic and others (and Trunk in the older code) keep
 the captured button. In mode 0x23 a frame for another button than the captured one also
 gets the CRC byte's last bit as a remote sends it with that button; the rest of that byte is the

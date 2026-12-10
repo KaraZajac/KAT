@@ -53,10 +53,21 @@ Momentum's come from the official firmware. A firmware with a region lock refuse
 outside its bands, and KAT shows its message.
 
 `rx_raw` receives with the firmware's own AM preset. Only doctor-firmware's takes a preset
-(`subghz rx_raw <Hz> <device> <preset>`), so FM (2-FSK) remotes can only be received there:
-set `flipper_preset = FM476` (or `FM238`, `AM270`, `AM650`, …, as doctor-firmware names them).
-KAT checks the firmware's usage text when it connects and refuses a preset the firmware would
-ignore.
+(`subghz rx_raw <Hz> <device> <preset>`), so FM (2-FSK) remotes can only be received there. A
+remote is read only with a preset near its own modulation: Ford and Jaguar Land Rover keys need
+F4 (2-FSK ±14.3 kHz), Kia keys FM476, PSA keys F3. Choose the preset with the settings bar's
+**Preset** tab (Tab, with the Flipper selected) or `:flipper preset F4` while KAT runs: a running
+`rx_raw` starts again with it. `flipper_preset = F4` in config.ini sets it at every start; the
+tab and the command last for the session. doctor-firmware 006 knows AM270, AM650, AM101, FM238,
+FM12K, FM20K, FM20KR, FM14K, FM476 and F4, and the names in `subghz/assets/setting_user` on its SD
+card: F3, F2 and Honda1 are in the `setting_user.example` it ships, once copied to
+`setting_user`. KAT tries a preset before it takes it (`rx_raw` started and stopped at once when
+the Flipper is not receiving): a name the Flipper does not know is refused, saying where F3, F2 and
+Honda1 come from, and the preset before stays. A preset from `setting_user` is AM or FM as its
+registers say, which KAT reads from the SD card. `flipper_preset = off` is the firmware's own AM.
+With another firmware KAT receives with the firmware's own AM and says why the preset is not in
+use (sending works the same). KAT Mobile receives with any of these presets over Bluetooth, on
+Unleashed too, through KAT Pocket Remote 0.14.
 
 ## Receiving
 
@@ -158,7 +169,8 @@ KAT says so in words (see Troubleshooting).
 | `… is busy: qFlipper or another program has the Flipper's console` | Close qFlipper, a terminal or `scripts/flipper_replay.py`. |
 | `… is not accessible` | Linux: the `dialout` group (above). |
 | `no answer from its console` | Not a Flipper's console, or it hangs: unplug it and plug it in again. |
-| `flipper_preset = …: this firmware's rx_raw takes no preset` | Remove the key, or use doctor-firmware. |
+| `Flipper: receiving with the firmware's own AM, not …: its rx_raw takes no preset` | FM over USB needs doctor-firmware. KAT Mobile with KAT Pocket Remote 0.14 receives every preset over Bluetooth on Unleashed too. |
+| `the Flipper refused subghz rx_raw … F3: it has no receive preset F3. …` | doctor-firmware knows F3, F2 and Honda1 only from `subghz/assets/setting_user` on its SD card: copy `setting_user.example` there to `setting_user`, or choose a preset it has built in (F4, FM476, …). |
 | `the Flipper did not transmit: …` | The Flipper's own reason (region, frequency, SD card, one of the two below), or `it did not start sending` when it gave no sign of sending. |
 | `… an app is open on the Flipper; close it …` | Leave the app on the Flipper's screen: its console runs no Sub-GHz command while an app is open. |
 | `… its subghz command did not load from the SD card …` | Current firmwares load `subghz` from `/ext/apps_data/cli/plugins` on the SD card, and refuse files built for another firmware version (after flashing the firmware alone, for instance). Install the firmware together with its SD card files: qFlipper, the firmware's web updater or its update package. |

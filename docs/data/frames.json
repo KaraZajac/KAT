@@ -1,5 +1,80 @@
 {
  "protocols": {
+  "Alutech AT-4N": {
+   "bits": 72,
+   "examples": [
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "ED65BE24B253C334",
+     "extra": "F7",
+     "file": "gates/more/alutech_at_4n_raw.sub",
+     "name": "Alutech AT-4N",
+     "serial": null
+    },
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "10E3AA491E60F778",
+     "extra": "BD",
+     "file": "gates/more/alutech_at_4n_raw.sub",
+     "name": "Alutech AT-4N",
+     "serial": null
+    },
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "CF607ADF1C9C76DE",
+     "extra": "5F",
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Alutech AT-4N",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 8
+  },
+  "Ansonic": {
+   "bits": 12,
+   "examples": [
+    {
+     "bits": 12,
+     "button": 1,
+     "counter": "55A",
+     "data": "55A",
+     "extra": null,
+     "file": "gates/more/ansonic.sub",
+     "name": "Ansonic",
+     "serial": null
+    },
+    {
+     "bits": 12,
+     "button": 1,
+     "counter": "AA3",
+     "data": "AA3",
+     "extra": null,
+     "file": "gates/more/ansonic_raw.sub",
+     "name": "Ansonic",
+     "serial": null
+    }
+   ],
+   "fields": {
+    "counter": {
+     "frames": 25,
+     "how": "",
+     "offset": 0,
+     "values": 2,
+     "width": 12,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 25
+  },
   "Audi V3": {
    "bits": 96,
    "examples": [
@@ -64,6 +139,34 @@
    },
    "files": 7,
    "frames": 101
+  },
+  "BETT": {
+   "bits": 18,
+   "examples": [
+    {
+     "bits": 18,
+     "button": null,
+     "counter": null,
+     "data": "B8B8",
+     "extra": null,
+     "file": "gates/more/bett.sub",
+     "name": "BETT",
+     "serial": null
+    },
+    {
+     "bits": 18,
+     "button": null,
+     "counter": null,
+     "data": "CCCC",
+     "extra": null,
+     "file": "gates/more/bett_raw.sub",
+     "name": "BETT",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 43
   },
   "BMW": {
    "bits": 128,
@@ -258,6 +361,54 @@
    "files": 7,
    "frames": 1107
   },
+  "CAME": {
+   "bits": 12,
+   "examples": [
+    {
+     "bits": 12,
+     "button": null,
+     "counter": null,
+     "data": "216",
+     "extra": null,
+     "file": "gates/more/came_raw.sub",
+     "name": "CAME",
+     "serial": null
+    },
+    {
+     "bits": 12,
+     "button": null,
+     "counter": null,
+     "data": "1FFFFFFF",
+     "extra": null,
+     "file": "gates/more/crosswalk_unknown_12.sub",
+     "name": "CAME",
+     "serial": null
+    },
+    {
+     "bits": 12,
+     "button": null,
+     "counter": null,
+     "data": "1FFF",
+     "extra": null,
+     "file": "gates/more/road_arm_am270_1.sub",
+     "name": "CAME",
+     "serial": null
+    },
+    {
+     "bits": 12,
+     "button": null,
+     "counter": null,
+     "data": "FFFF",
+     "extra": null,
+     "file": "gates/more/road_arm_am650_1.sub",
+     "name": "CAME",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 11,
+   "frames": 50
+  },
   "CAME Atomo": {
    "bits": 62,
    "examples": [
@@ -273,6 +424,16 @@
     },
     {
      "bits": 62,
+     "button": 4,
+     "counter": "344",
+     "data": "1FAFCBBED15B6679",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "CAME Atomo",
+     "serial": "12EA4998"
+    },
+    {
+     "bits": 62,
      "button": 1,
      "counter": "341",
      "data": "184F8DB91369D86F",
@@ -280,11 +441,87 @@
      "file": "gates/more/came_atomo_raw.sub",
      "name": "CAME Atomo",
      "serial": "12EA4998"
+    },
+    {
+     "bits": 62,
+     "button": 1,
+     "counter": "343",
+     "data": "1FAFCBCED15B667F",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "CAME Atomo",
+     "serial": "12EA4998"
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 10
+  },
+  "CAME TWEE": {
+   "bits": 54,
+   "examples": [
+    {
+     "bits": 54,
+     "button": 7,
+     "counter": "3FE",
+     "data": "E71E052E",
+     "extra": null,
+     "file": "gates/more/came_twee.sub",
+     "name": "CAME TWEE",
+     "serial": "7FEE5C0"
+    },
+    {
+     "bits": 54,
+     "button": 6,
+     "counter": "17D",
+     "data": "3FFF72EB0BBD4E",
+     "extra": null,
+     "file": "gates/more/came_twee_raw.sub",
+     "name": "CAME TWEE",
+     "serial": "BEB5DA0"
+    },
+    {
+     "bits": 54,
+     "button": 6,
+     "counter": "17D",
+     "data": "3FFF72C9299F6C",
+     "extra": null,
+     "file": "gates/more/came_twee_raw.sub",
+     "name": "CAME TWEE",
+     "serial": "BEB5DA0"
+    },
+    {
+     "bits": 54,
+     "button": 6,
+     "counter": "17D",
+     "data": "3FFF72AF4FF90A",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "CAME TWEE",
+     "serial": "BEB5DA0"
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 16
+  },
+  "Cham_Tristate": {
+   "bits": 10,
+   "examples": [
+    {
+     "bits": 10,
+     "button": null,
+     "counter": null,
+     "data": "4D28",
+     "extra": null,
+     "file": "gates/more/liftmaster_tristate_433.sub",
+     "name": "Cham_Tristate",
+     "serial": null
     }
    ],
    "fields": {},
    "files": 1,
-   "frames": 6
+   "frames": 3
   },
   "Chevrolet V0": {
    "bits": 96,
@@ -399,6 +636,33 @@
    "files": 6,
    "frames": 732
   },
+  "Clemsa": {
+   "bits": 18,
+   "examples": [
+    {
+     "bits": 18,
+     "button": 2,
+     "counter": null,
+     "data": "2FCAA",
+     "extra": null,
+     "file": "gates/more/clemsa.sub",
+     "name": "Clemsa",
+     "serial": "BF2A"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 59,
+     "how": "",
+     "offset": 2,
+     "values": 1,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 59
+  },
   "Continental-KR5V2X": {
    "bits": 112,
    "examples": [
@@ -464,6 +728,189 @@
    "files": 15,
    "frames": 473
   },
+  "Dickert_MAHS": {
+   "bits": 36,
+   "examples": [
+    {
+     "bits": 36,
+     "button": null,
+     "counter": null,
+     "data": "155575515",
+     "extra": null,
+     "file": "gates/more/dickert_mahs.sub",
+     "name": "Dickert_MAHS",
+     "serial": null
+    },
+    {
+     "bits": 36,
+     "button": null,
+     "counter": null,
+     "data": "155577515",
+     "extra": null,
+     "file": "gates/more/dickert_raw.sub",
+     "name": "Dickert_MAHS",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 6
+  },
+  "Doitrand": {
+   "bits": 37,
+   "examples": [
+    {
+     "bits": 37,
+     "button": 2,
+     "counter": "1E60",
+     "data": "1E60082F5F",
+     "extra": null,
+     "file": "gates/more/doitrand.sub",
+     "name": "Doitrand",
+     "serial": null
+    }
+   ],
+   "fields": {
+    "counter": {
+     "frames": 17,
+     "how": "",
+     "offset": 24,
+     "values": 1,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 17
+  },
+  "Dooya": {
+   "bits": 40,
+   "examples": [
+    {
+     "bits": 40,
+     "button": 17,
+     "counter": "FF",
+     "data": "E1DC030511",
+     "extra": null,
+     "file": "gates/more/dooya.sub",
+     "name": "Dooya",
+     "serial": "E1DC03"
+    },
+    {
+     "bits": 40,
+     "button": 30,
+     "counter": "FF",
+     "data": "E1DC03051E",
+     "extra": null,
+     "file": "gates/more/dooya_raw.sub",
+     "name": "Dooya",
+     "serial": "E1DC03"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 11,
+     "how": "",
+     "offset": 0,
+     "values": 2,
+     "width": 8,
+     "word": "data"
+    },
+    "serial": {
+     "frames": 11,
+     "how": "",
+     "offset": 16,
+     "values": 1,
+     "width": 24,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 11
+  },
+  "Elplast": {
+   "bits": 18,
+   "examples": [
+    {
+     "bits": 18,
+     "button": null,
+     "counter": null,
+     "data": "32C82",
+     "extra": null,
+     "file": "gates/more/elplast.sub",
+     "name": "Elplast",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 68
+  },
+  "Faac SLH": {
+   "bits": 64,
+   "examples": [
+    {
+     "bits": 64,
+     "button": 8,
+     "counter": null,
+     "data": "A03A05283CFAA63B",
+     "extra": null,
+     "file": "gates/more/faac_slh_raw.sub",
+     "name": "Faac SLH",
+     "serial": "A03A052"
+    },
+    {
+     "bits": 64,
+     "button": 9,
+     "counter": null,
+     "data": "A03A0529CDD23073",
+     "extra": null,
+     "file": "gates/more/faac_slh_raw.sub",
+     "name": "Faac SLH",
+     "serial": "A03A052"
+    },
+    {
+     "bits": 64,
+     "button": 8,
+     "counter": null,
+     "data": "A03A0528F3E6BA9B",
+     "extra": null,
+     "file": "gates/more/faac_slh_raw.sub",
+     "name": "Faac SLH",
+     "serial": "A03A052"
+    },
+    {
+     "bits": 64,
+     "button": 9,
+     "counter": null,
+     "data": "A03A05298F553CC3",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Faac SLH",
+     "serial": "A03A052"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 9,
+     "how": "",
+     "offset": 32,
+     "values": 2,
+     "width": 4,
+     "word": "data"
+    },
+    "serial": {
+     "frames": 9,
+     "how": "",
+     "offset": 36,
+     "values": 1,
+     "width": 28,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 9
+  },
   "Feron": {
    "bits": 32,
    "examples": [
@@ -476,11 +923,30 @@
      "file": "gates/more/beninca.sub",
      "name": "Feron",
      "serial": "1527"
+    },
+    {
+     "bits": 32,
+     "button": null,
+     "counter": null,
+     "data": "6338847B",
+     "extra": null,
+     "file": "gates/more/feron.sub",
+     "name": "Feron",
+     "serial": "6338"
     }
    ],
-   "fields": {},
-   "files": 1,
-   "frames": 1
+   "fields": {
+    "serial": {
+     "frames": 105,
+     "how": "",
+     "offset": 16,
+     "values": 2,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 105
   },
   "Fiat V0": {
    "bits": 71,
@@ -830,6 +1296,33 @@
    "files": 10,
    "frames": 212
   },
+  "Freezer": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 15,
+     "counter": null,
+     "data": "C31C1F",
+     "extra": null,
+     "file": "gates/more/freezer.sub",
+     "name": "Freezer",
+     "serial": "C31C1"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 6,
+     "how": "",
+     "offset": 4,
+     "values": 1,
+     "width": 20,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 6
+  },
   "GM RFA": {
    "bits": 84,
    "examples": [
@@ -876,6 +1369,108 @@
    },
    "files": 2,
    "frames": 63
+  },
+  "GangQi": {
+   "bits": 34,
+   "examples": [
+    {
+     "bits": 34,
+     "button": 13,
+     "counter": null,
+     "data": "29DDB7738",
+     "extra": null,
+     "file": "gates/more/gangqi.sub",
+     "name": "GangQi",
+     "serial": "29DDB"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 26,
+     "how": "",
+     "offset": 16,
+     "values": 1,
+     "width": 20,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 26
+  },
+  "GateTX": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 15,
+     "counter": null,
+     "data": "28FF3",
+     "extra": null,
+     "file": "gates/more/gate_tx.sub",
+     "name": "GateTX",
+     "serial": "40F1C"
+    },
+    {
+     "bits": 24,
+     "button": 3,
+     "counter": null,
+     "data": "2EDCD",
+     "extra": null,
+     "file": "gates/more/gate_tx_raw.sub",
+     "name": "GateTX",
+     "serial": "40B7B"
+    },
+    {
+     "bits": 24,
+     "button": 5,
+     "counter": null,
+     "data": "2EDAD",
+     "extra": null,
+     "file": "gates/more/gate_tx_raw.sub",
+     "name": "GateTX",
+     "serial": "40B7B"
+    },
+    {
+     "bits": 24,
+     "button": 9,
+     "counter": null,
+     "data": "2ED9D",
+     "extra": null,
+     "file": "gates/more/gate_tx_raw.sub",
+     "name": "GateTX",
+     "serial": "40B7B"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 47,
+     "how": "reversed",
+     "offset": 4,
+     "values": 6,
+     "width": 4,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 47
+  },
+  "Hay21": {
+   "bits": 21,
+   "examples": [
+    {
+     "bits": 21,
+     "button": 195,
+     "counter": "B",
+     "data": "1877B7",
+     "extra": null,
+     "file": "gates/more/hay21_raw.sub",
+     "name": "Hay21",
+     "serial": "BD"
+    }
+   ],
+   "fields": {},
+   "files": 1,
+   "frames": 5
   },
   "Hitag2": {
    "bits": 103,
@@ -932,6 +1527,71 @@
    "files": 2,
    "frames": 3
   },
+  "Hollarm": {
+   "bits": 42,
+   "examples": [
+    {
+     "bits": 42,
+     "button": 2,
+     "counter": null,
+     "data": "ED243C226F",
+     "extra": null,
+     "file": "gates/more/hollarm.sub",
+     "name": "Hollarm",
+     "serial": "ED243C"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 13,
+     "how": "",
+     "offset": 16,
+     "values": 1,
+     "width": 24,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 13
+  },
+  "Holtek": {
+   "bits": 40,
+   "examples": [
+    {
+     "bits": 40,
+     "button": 43,
+     "counter": null,
+     "data": "500000AABA",
+     "extra": null,
+     "file": "gates/more/holtek.sub",
+     "name": "Holtek",
+     "serial": "0"
+    },
+    {
+     "bits": 40,
+     "button": 46,
+     "counter": null,
+     "data": "500000AAEA",
+     "extra": null,
+     "file": "gates/more/holtek_raw.sub",
+     "name": "Holtek",
+     "serial": "0"
+    },
+    {
+     "bits": 40,
+     "button": 27,
+     "counter": null,
+     "data": "500000AAAB",
+     "extra": null,
+     "file": "gates/more/holtek_raw.sub",
+     "name": "Holtek",
+     "serial": "0"
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 9
+  },
   "Holtek_HT12X": {
    "bits": 12,
    "examples": [
@@ -944,11 +1604,30 @@
      "file": "fiat/more/fiatv1_100_trunk.sub",
      "name": "Holtek_HT12X",
      "serial": null
+    },
+    {
+     "bits": 12,
+     "button": 11,
+     "counter": "FF",
+     "data": "FFB",
+     "extra": "CD",
+     "file": "gates/more/holtek_ht12x.sub",
+     "name": "Holtek_HT12X",
+     "serial": null
     }
    ],
-   "fields": {},
-   "files": 2,
-   "frames": 9
+   "fields": {
+    "button": {
+     "frames": 47,
+     "how": "",
+     "offset": 0,
+     "values": 2,
+     "width": 4,
+     "word": "data"
+    }
+   },
+   "files": 4,
+   "frames": 47
   },
   "Honda V0": {
    "bits": 72,
@@ -1306,6 +1985,88 @@
    "files": 1,
    "frames": 20
   },
+  "Honeywell": {
+   "bits": 48,
+   "examples": [
+    {
+     "bits": 48,
+     "button": null,
+     "counter": null,
+     "data": "EDB70200001",
+     "extra": null,
+     "file": "gates/more/honeywell_wdb.sub",
+     "name": "Honeywell",
+     "serial": "EDB7"
+    },
+    {
+     "bits": 48,
+     "button": null,
+     "counter": null,
+     "data": "56A370200000",
+     "extra": null,
+     "file": "gates/more/honeywell_wdb_raw.sub",
+     "name": "Honeywell",
+     "serial": "56A37"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 80,
+     "how": "",
+     "offset": 28,
+     "values": 2,
+     "width": 20,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 80
+  },
+  "Hormann HSM": {
+   "bits": 44,
+   "examples": [
+    {
+     "bits": 44,
+     "button": 15,
+     "counter": null,
+     "data": "FF2947CAF13",
+     "extra": null,
+     "file": "gates/more/hormann_hsm_raw.sub",
+     "name": "Hormann HSM",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 1,
+   "frames": 14
+  },
+  "Intertechno_V3": {
+   "bits": 32,
+   "examples": [
+    {
+     "bits": 32,
+     "button": 1,
+     "counter": "0",
+     "data": "3F86C59F",
+     "extra": null,
+     "file": "gates/more/intertechno_v3.sub",
+     "name": "Intertechno_V3",
+     "serial": "FE1B16"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 25,
+     "how": "",
+     "offset": 6,
+     "values": 1,
+     "width": 24,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 25
+  },
   "Isuzu Rolling": {
    "bits": 105,
    "examples": [
@@ -1457,7 +2218,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 172,
+     "frames": 197,
      "how": "reversed",
      "offset": 0,
      "values": 8,
@@ -1465,16 +2226,16 @@
      "word": "data"
     },
     "serial": {
-     "frames": 172,
+     "frames": 197,
      "how": "reversed",
      "offset": 4,
-     "values": 26,
+     "values": 29,
      "width": 28,
      "word": "data"
     }
    },
-   "files": 44,
-   "frames": 172
+   "files": 45,
+   "frames": 197
   },
   "Kia Denso": {
    "bits": 112,
@@ -2059,6 +2820,24 @@
    "files": 1,
    "frames": 20
   },
+  "KingGates Stylo4k": {
+   "bits": 89,
+   "examples": [
+    {
+     "bits": 89,
+     "button": 14,
+     "counter": "B9D",
+     "data": "E481BF86400001B7",
+     "extra": "1250780",
+     "file": "gates/more/kinggates_stylo4k_raw.sub",
+     "name": "KingGates Stylo4k",
+     "serial": "130F8127"
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 24
+  },
   "LDV V0": {
    "bits": 128,
    "examples": [
@@ -2112,6 +2891,24 @@
    "files": 2,
    "frames": 7
   },
+  "Legrand": {
+   "bits": 18,
+   "examples": [
+    {
+     "bits": 18,
+     "button": null,
+     "counter": null,
+     "data": "2E37F",
+     "extra": "166",
+     "file": "gates/more/legrand.sub",
+     "name": "Legrand",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 4,
+   "frames": 352
+  },
   "Lexus UX": {
    "bits": 256,
    "examples": [
@@ -2159,6 +2956,179 @@
    "fields": {},
    "files": 2,
    "frames": 10
+  },
+  "Linear": {
+   "bits": 10,
+   "examples": [
+    {
+     "bits": 10,
+     "button": null,
+     "counter": null,
+     "data": "1E4",
+     "extra": null,
+     "file": "gates/more/linear.sub",
+     "name": "Linear",
+     "serial": null
+    },
+    {
+     "bits": 10,
+     "button": null,
+     "counter": null,
+     "data": "316",
+     "extra": null,
+     "file": "gates/more/linear_raw.sub",
+     "name": "Linear",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 90
+  },
+  "LinearDelta3": {
+   "bits": 8,
+   "examples": [
+    {
+     "bits": 8,
+     "button": null,
+     "counter": null,
+     "data": "D0",
+     "extra": null,
+     "file": "gates/more/linear_delta3.sub",
+     "name": "LinearDelta3",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 116
+  },
+  "Magellan": {
+   "bits": 32,
+   "examples": [
+    {
+     "bits": 32,
+     "button": 18,
+     "counter": null,
+     "data": "37AE4828",
+     "extra": null,
+     "file": "gates/more/magellan.sub",
+     "name": "Magellan",
+     "serial": "75EC"
+    },
+    {
+     "bits": 32,
+     "button": 19,
+     "counter": null,
+     "data": "37AEC852",
+     "extra": null,
+     "file": "gates/more/magellan_raw.sub",
+     "name": "Magellan",
+     "serial": "75EC"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 17,
+     "how": "reversed",
+     "offset": 11,
+     "values": 2,
+     "width": 5,
+     "word": "data"
+    },
+    "serial": {
+     "frames": 17,
+     "how": "reversed",
+     "offset": 16,
+     "values": 1,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 17
+  },
+  "Marantec": {
+   "bits": 49,
+   "examples": [
+    {
+     "bits": 49,
+     "button": 15,
+     "counter": null,
+     "data": "1300710DF869F",
+     "extra": null,
+     "file": "gates/more/marantec.sub",
+     "name": "Marantec",
+     "serial": "710D86"
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 11
+  },
+  "Marantec24": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 4,
+     "counter": null,
+     "data": "AC05C4",
+     "extra": null,
+     "file": "gates/more/marantec24.sub",
+     "name": "Marantec24",
+     "serial": "AC05C"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 37,
+     "how": "",
+     "offset": 4,
+     "values": 1,
+     "width": 20,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 37
+  },
+  "Mastercode": {
+   "bits": 36,
+   "examples": [
+    {
+     "bits": 36,
+     "button": 2,
+     "counter": null,
+     "data": "B7E003C08",
+     "extra": null,
+     "file": "gates/more/mastercode.sub",
+     "name": "Mastercode",
+     "serial": "3C0"
+    },
+    {
+     "bits": 36,
+     "button": 1,
+     "counter": null,
+     "data": "B7E003C04",
+     "extra": null,
+     "file": "gates/more/mastercode_raw.sub",
+     "name": "Mastercode",
+     "serial": "3C0"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 3,
+     "how": "",
+     "offset": 2,
+     "values": 2,
+     "width": 4,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 3
   },
   "Mazda Siemens": {
    "bits": 64,
@@ -2403,6 +3373,33 @@
    "files": 24,
    "frames": 4417
   },
+  "MegaCode": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 2,
+     "counter": "1",
+     "data": "8AE2D2",
+     "extra": null,
+     "file": "gates/more/megacode.sub",
+     "name": "MegaCode",
+     "serial": "5C5A"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 20,
+     "how": "",
+     "offset": 3,
+     "values": 1,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 20
+  },
   "Mercedes V1": {
    "bits": 122,
    "examples": [
@@ -2632,6 +3629,135 @@
    "files": 10,
    "frames": 958
   },
+  "Nero Radio": {
+   "bits": 56,
+   "examples": [
+    {
+     "bits": 56,
+     "button": 1,
+     "counter": null,
+     "data": "57250501049DD3",
+     "extra": null,
+     "file": "gates/more/nero_radio_raw.sub",
+     "name": "Nero Radio",
+     "serial": "5725050"
+    },
+    {
+     "bits": 56,
+     "button": 2,
+     "counter": null,
+     "data": "57250502049D13",
+     "extra": null,
+     "file": "gates/more/nero_radio_raw.sub",
+     "name": "Nero Radio",
+     "serial": "5725050"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 19,
+     "how": "",
+     "offset": 24,
+     "values": 2,
+     "width": 4,
+     "word": "data"
+    },
+    "serial": {
+     "frames": 19,
+     "how": "",
+     "offset": 28,
+     "values": 1,
+     "width": 28,
+     "word": "data"
+    }
+   },
+   "files": 1,
+   "frames": 19
+  },
+  "Nero Sketch": {
+   "bits": 40,
+   "examples": [
+    {
+     "bits": 40,
+     "button": null,
+     "counter": null,
+     "data": "8511138511",
+     "extra": null,
+     "file": "gates/more/nero_sketch_raw.sub",
+     "name": "Nero Sketch",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 1,
+   "frames": 30
+  },
+  "Nice FLO": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": null,
+     "counter": null,
+     "data": "2FEC4",
+     "extra": null,
+     "file": "gates/more/nice_flo.sub",
+     "name": "Nice FLO",
+     "serial": null
+    },
+    {
+     "bits": 24,
+     "button": null,
+     "counter": null,
+     "data": "5C14E4",
+     "extra": null,
+     "file": "gates/more/nice_flo_raw.sub",
+     "name": "Nice FLO",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 2,
+   "frames": 8
+  },
+  "Nice FloR-S": {
+   "bits": 72,
+   "examples": [
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "1724A7D9A522F899",
+     "extra": "D6",
+     "file": "gates/more/nice_one_raw.sub",
+     "name": "Nice One",
+     "serial": null
+    },
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "1424A7D9A522F8AB",
+     "extra": "3",
+     "file": "gates/more/nice_one_raw.sub",
+     "name": "Nice One",
+     "serial": null
+    },
+    {
+     "bits": 72,
+     "button": null,
+     "counter": null,
+     "data": "1524A7D9A522F8BA",
+     "extra": "B0",
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Nice One",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 38
+  },
   "Nidec RKE": {
    "bits": 64,
    "examples": [
@@ -2807,18 +3933,18 @@
     },
     {
      "bits": 128,
-     "button": 0,
-     "counter": "D381",
-     "data": "FF5A34B657455304",
-     "extra": "D82E",
-     "file": "psa/peugeot_307_close.sub",
+     "button": 48,
+     "counter": "1EC2",
+     "data": "571A42612A675F9B",
+     "extra": "7CCD",
+     "file": "psa/more/2016_peugeot_208_k2.sub",
      "name": "PSA",
-     "serial": "2F0AB"
+     "serial": "AE74FA"
     }
    ],
    "fields": {},
-   "files": 8,
-   "frames": 46
+   "files": 13,
+   "frames": 102
   },
   "PSA 2-Button": {
    "bits": 76,
@@ -2876,6 +4002,175 @@
    },
    "files": 4,
    "frames": 711
+  },
+  "Phoenix_V2": {
+   "bits": 52,
+   "examples": [
+    {
+     "bits": 52,
+     "button": 14,
+     "counter": "42AA",
+     "data": "F0FBD7E7F10AE",
+     "extra": null,
+     "file": "gates/more/phoenix_v2.sub",
+     "name": "Phoenix_V2",
+     "serial": "7EBDF0F0"
+    },
+    {
+     "bits": 52,
+     "button": 1,
+     "counter": "36A",
+     "data": "C467086805BDA",
+     "extra": null,
+     "file": "gates/more/phoenix_v2_raw.sub",
+     "name": "Phoenix_V2",
+     "serial": "610E6230"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 3,
+     "how": "reversed",
+     "offset": 24,
+     "values": 2,
+     "width": 32,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 3
+  },
+  "Power Smart": {
+   "bits": 64,
+   "examples": [
+    {
+     "bits": 64,
+     "button": 2,
+     "counter": "20",
+     "data": "FDC136ACAA3EC952",
+     "extra": null,
+     "file": "gates/more/power_smart.sub",
+     "name": "Power Smart",
+     "serial": "209BAC"
+    },
+    {
+     "bits": 64,
+     "button": 1,
+     "counter": "1",
+     "data": "FD0337ACAAFCC852",
+     "extra": null,
+     "file": "gates/more/power_smart_raw.sub",
+     "name": "Power Smart",
+     "serial": "19BAC"
+    }
+   ],
+   "fields": {
+    "counter": {
+     "frames": 13,
+     "how": "",
+     "offset": 49,
+     "values": 2,
+     "width": 6,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 13
+  },
+  "Princeton": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 9,
+     "counter": null,
+     "data": "FE8929",
+     "extra": "3E0000010C",
+     "file": "gates/more/gate_tx_raw.sub",
+     "name": "Princeton",
+     "serial": "FE892"
+    },
+    {
+     "bits": 24,
+     "button": 4,
+     "counter": null,
+     "data": "95D5D4",
+     "extra": "1E00000190",
+     "file": "gates/more/princeton.sub",
+     "name": "Princeton",
+     "serial": "95D5D"
+    },
+    {
+     "bits": 24,
+     "button": 243,
+     "counter": null,
+     "data": "7C5703",
+     "extra": "1E00000221",
+     "file": "gates/more/princeton_raw.sub",
+     "name": "Princeton",
+     "serial": "7C57"
+    },
+    {
+     "bits": 24,
+     "button": 252,
+     "counter": null,
+     "data": "7C570C",
+     "extra": "1E0000021F",
+     "file": "gates/more/princeton_raw.sub",
+     "name": "Princeton",
+     "serial": "7C57"
+    }
+   ],
+   "fields": {},
+   "files": 6,
+   "frames": 25
+  },
+  "Proteco": {
+   "bits": 24,
+   "examples": [
+    {
+     "bits": 24,
+     "button": 1,
+     "counter": null,
+     "data": "DF2396",
+     "extra": null,
+     "file": "gates/more/proteco.sub",
+     "name": "Proteco",
+     "serial": "37C8E5"
+    },
+    {
+     "bits": 24,
+     "button": 2,
+     "counter": null,
+     "data": "DF2394",
+     "extra": null,
+     "file": "gates/more/proteco_b_raw.sub",
+     "name": "Proteco",
+     "serial": "37C8E5"
+    },
+    {
+     "bits": 24,
+     "button": 3,
+     "counter": null,
+     "data": "DF2395",
+     "extra": null,
+     "file": "gates/more/proteco_c_raw.sub",
+     "name": "Proteco",
+     "serial": "37C8E5"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 25,
+     "how": "",
+     "offset": 2,
+     "values": 1,
+     "width": 24,
+     "word": "data"
+    }
+   },
+   "files": 4,
+   "frames": 25
   },
   "Renault 1-Button": {
    "bits": 72,
@@ -3033,7 +4328,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 1565,
+     "frames": 1580,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -3041,16 +4336,16 @@
      "word": "data"
     },
     "serial": {
-     "frames": 1565,
+     "frames": 1580,
      "how": "",
      "offset": 16,
-     "values": 7,
+     "values": 8,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 22,
-   "frames": 1565
+   "files": 23,
+   "frames": 1580
   },
   "Renault V1 (ARF)": {
    "bits": 82,
@@ -3170,6 +4465,135 @@
    "files": 19,
    "frames": 227
   },
+  "Revers_RB2": {
+   "bits": 64,
+   "examples": [
+    {
+     "bits": 64,
+     "button": null,
+     "counter": null,
+     "data": "FFFFFFFF39F90A00",
+     "extra": null,
+     "file": "gates/more/revers_rb2.sub",
+     "name": "Revers_RB2",
+     "serial": "FFCE7E42"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 52,
+     "how": "",
+     "offset": 10,
+     "values": 1,
+     "width": 32,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 52
+  },
+  "Roger": {
+   "bits": 28,
+   "examples": [
+    {
+     "bits": 28,
+     "button": 1,
+     "counter": null,
+     "data": "5ABA101",
+     "extra": null,
+     "file": "gates/more/roger.sub",
+     "name": "Roger",
+     "serial": "5ABA"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 73,
+     "how": "",
+     "offset": 12,
+     "values": 1,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 73
+  },
+  "SMC5326": {
+   "bits": 25,
+   "examples": [
+    {
+     "bits": 25,
+     "button": null,
+     "counter": null,
+     "data": "17D5580",
+     "extra": "D2",
+     "file": "gates/more/smc5326.sub",
+     "name": "SMC5326",
+     "serial": null
+    },
+    {
+     "bits": 25,
+     "button": null,
+     "counter": null,
+     "data": "17D5575",
+     "extra": "140",
+     "file": "gates/more/smc5326_raw.sub",
+     "name": "SMC5326",
+     "serial": null
+    }
+   ],
+   "fields": {},
+   "files": 3,
+   "frames": 19
+  },
+  "Security+ 1.0": {
+   "bits": 42,
+   "examples": [
+    {
+     "bits": 42,
+     "button": 0,
+     "counter": "8BCC",
+     "data": "1C41D239E6A38BCC",
+     "extra": null,
+     "file": "gates/more/security_pls_1_0.sub",
+     "name": "Security+ 1.0",
+     "serial": "10BEB57"
+    },
+    {
+     "bits": 42,
+     "button": 0,
+     "counter": "8BD0",
+     "data": "1C41D239E6A38BD0",
+     "extra": null,
+     "file": "gates/more/security_pls_1_0_raw.sub",
+     "name": "Security+ 1.0",
+     "serial": "10BEB57"
+    },
+    {
+     "bits": 42,
+     "button": 0,
+     "counter": "8BD8",
+     "data": "1C41D239E6A38BD8",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Security+ 1.0",
+     "serial": "10BEB57"
+    }
+   ],
+   "fields": {
+    "counter": {
+     "frames": 23,
+     "how": "",
+     "offset": 0,
+     "values": 10,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 3,
+   "frames": 23
+  },
   "Security+ 2.0": {
    "bits": 62,
    "examples": [
@@ -3215,8 +4639,8 @@
     }
    ],
    "fields": {},
-   "files": 7,
-   "frames": 181
+   "files": 10,
+   "frames": 200
   },
   "Siemens-5WY72XX": {
    "bits": 96,
@@ -3348,6 +4772,61 @@
    "fields": {},
    "files": 2,
    "frames": 21
+  },
+  "Star Line": {
+   "bits": 64,
+   "examples": [
+    {
+     "bits": 64,
+     "button": 38,
+     "counter": "90",
+     "data": "D630BE5444E08064",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Star Line [Cenmax_St-5]",
+     "serial": "10722"
+    },
+    {
+     "bits": 64,
+     "button": 71,
+     "counter": "91",
+     "data": "18B6201844E080E2",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Star Line [Cenmax_St-5]",
+     "serial": "10722"
+    },
+    {
+     "bits": 64,
+     "button": 19,
+     "counter": "92",
+     "data": "47A0682E44E080C8",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "Star Line [Cenmax_St-5]",
+     "serial": "10722"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 25,
+     "how": "reversed",
+     "offset": 1,
+     "values": 3,
+     "width": 7,
+     "word": "data"
+    },
+    "serial": {
+     "frames": 25,
+     "how": "reversed",
+     "offset": 12,
+     "values": 1,
+     "width": 20,
+     "word": "data"
+    }
+   },
+   "files": 1,
+   "frames": 25
   },
   "Subaru": {
    "bits": 64,
@@ -3608,6 +5087,43 @@
    },
    "files": 1,
    "frames": 15
+  },
+  "Telcoma/Cardin EDGE": {
+   "bits": 32,
+   "examples": [
+    {
+     "bits": 32,
+     "button": 1,
+     "counter": null,
+     "data": "FF309FC1",
+     "extra": null,
+     "file": "gates/more/telcoma_edge_ch_raw.sub",
+     "name": "Telcoma/Cardin EDGE",
+     "serial": "613F8"
+    },
+    {
+     "bits": 32,
+     "button": 0,
+     "counter": null,
+     "data": "FF309FC0",
+     "extra": null,
+     "file": "gates/more/telcoma_edge_raw.sub",
+     "name": "Telcoma/Cardin EDGE",
+     "serial": "613F8"
+    }
+   ],
+   "fields": {
+    "button": {
+     "frames": 22,
+     "how": "",
+     "offset": 0,
+     "values": 2,
+     "width": 4,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 22
   },
   "Toyota": {
    "bits": 96,
@@ -3892,6 +5408,63 @@
    "fields": {},
    "files": 1,
    "frames": 2
+  },
+  "iDo 117/111": {
+   "bits": 48,
+   "examples": [
+    {
+     "bits": 48,
+     "button": 3,
+     "counter": null,
+     "data": "574A0CBBBF40",
+     "extra": null,
+     "file": "gates/more/ido_117_111_raw.sub",
+     "name": "iDo 117/111",
+     "serial": "52EA"
+    },
+    {
+     "bits": 48,
+     "button": 1,
+     "counter": null,
+     "data": "142F087B5B46",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "iDo 117/111",
+     "serial": "F428"
+    },
+    {
+     "bits": 48,
+     "button": 3,
+     "counter": null,
+     "data": "574A0C915D88",
+     "extra": null,
+     "file": "gates/more/ido_117_111_raw.sub",
+     "name": "iDo 117/111",
+     "serial": "52EA"
+    },
+    {
+     "bits": 48,
+     "button": 1,
+     "counter": null,
+     "data": "142F0851F9CE",
+     "extra": null,
+     "file": "misc/more/test_random_raw.sub",
+     "name": "iDo 117/111",
+     "serial": "F428"
+    }
+   ],
+   "fields": {
+    "serial": {
+     "frames": 12,
+     "how": "reversed",
+     "offset": 32,
+     "values": 2,
+     "width": 16,
+     "word": "data"
+    }
+   },
+   "files": 2,
+   "frames": 12
   }
  },
  "source": "scripts/site_frames.py from the decodes of the recordings in IMPORTS"

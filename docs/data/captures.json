@@ -11712,6 +11712,28 @@
    "year": "2010"
   },
   {
+   "bytes": 108225,
+   "folder": "renault",
+   "frequency": 433920000,
+   "make": "Renault",
+   "model": "Symbol (Thalia)",
+   "more": true,
+   "path": "renault/more/2010_renault_symbol_thalia_lock_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 24576,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 15,
+     "protocol": "Renault V1"
+    }
+   ],
+   "seconds": 12.37,
+   "type": "raw",
+   "year": "2010"
+  },
+  {
    "bytes": 59320,
    "folder": "renault",
    "frequency": 434176948,

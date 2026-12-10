@@ -2,6 +2,63 @@
 
 All notable changes to KAT are documented here.
 
+## [1.43.0] - 2026-12-09
+
+Testers' reports: a Flipper's receive preset chosen in the app (F4 for Ford and Jaguar Land Rover keys),
+a HiTag2 key recovery that hung on a Windows GPU, and one capture per press of a fast Citroën key.
+
+### Added
+
+- **A Flipper's receive preset, while KAT runs:** the settings bar's **Preset** tab (Tab, with the Flipper selected)
+  and `:flipper preset <name|off>` choose what doctor-firmware's `rx_raw` receives with, and a running `rx_raw`
+  starts again with it. Until now only `flipper_preset` in config.ini set it, so a tester asking "how do I set the
+  modulation to F4?" had no answer in the app. The tab lists KAT's presets with the remotes each reads: F4 for Ford
+  and Jaguar Land Rover keys, FM476 for Kia, F3 for PSA, and the rest. The choice lasts for the session.
+  ([A Flipper Zero as the radio](docs/flipper_radio.md))
+  - A preset is tried before it is taken, also while the Flipper is not receiving. One the Flipper lacks is refused,
+    and the preset before stays: doctor-firmware knows F3, F2 and Honda1 only from `subghz/assets/setting_user` on
+    its SD card, and the message now says so. The firmware's own answer only printed its usage line.
+  - A preset of the user's own `setting_user` receives as AM or FM by its registers, which KAT reads from the SD
+    card, not by its name: doctor-firmware's example has an OOK "A3".
+  - The header, `:radios` and `:flipper` show the preset KAT asks for. `flipper_preset = off` in config.ini means
+    the firmware's own AM, as `:flipper preset off` does.
+- **Recording library:** a 2010 Renault Symbol (Thalia) key, ten Lock presses, all read as Renault V1
+  (`IMPORTS/renault/more/2010_renault_symbol_thalia_lock_x10.sub`).
+
+### Fixed
+
+- **HiTag2 key recovery no longer sits at "0% (GPU), at most ? left".** A tester's Windows machine recovering Renault
+  and Fiat keys stayed there however long it ran. Nothing in the GPU search had a time limit, and Cancel was
+  checked only between dispatches, so a driver call that never returned left the search waiting with no way out.
+  Most likely that was the DX12 compile of the search's kernel: not one dispatch had finished.
+  - The GPU work now runs on a thread of its own that the search watches.
+  - A GPU that finishes no dispatch within 60 s of the start, or within 15 s of the last one, is set aside until KAT
+    exits, and the search starts over on the CPU, from 0 %. So is a GPU whose device is lost, and one that does not
+    stop within 2 s of a Cancel.
+  - Cancel stops the search at once.
+  - Each dispatch is sized to take about 150 ms, well inside the 2 s after which Windows resets a busy GPU.
+  - The progress line says what the search runs on: "(starting the GPU)", "(GPU)", or "(CPU from the start: …)"
+    with why. Its time left is measured on what runs now, so it no longer counts the GPU's minutes against the CPU.
+  - A whole range without a hit counts only once the GPU is seen to be still there after its last dispatch.
+  - The JLR and FAAC SLH searches no longer say "(GPU)": they run on the CPU.
+- **PSA: one press of a fast Citroën key is one capture, and its Unlock is named Unlock.** A tester's Citroën key
+  (BF2, TEA) gave two captures for one press: PSA, with its key recovered, and "Opel-Mokka". rtl_433's Opel Mokka
+  decoder reads a fast PSA remote's message when its first preamble is 88 pairs. Its "key ID" and "event" are the
+  frame's header, its "payload" the rest of the same 80 bits. When PSA's key search finds the key of that frame,
+  the Opel-Mokka capture now becomes the PSA one. A real Opel Mokka key, whose frame no PSA key decrypts, stays
+  Opel-Mokka. The 2016 Peugeot 208 sends 54 preamble pairs and was never read twice.
+  ([Opel-Mokka](docs/opel_mokka.md))
+  - A BF2 remote numbers its buttons in a byte of its own: `0x00` Lock, `0x08` Unlock, `0x10` Trunk, plus `0x20`
+    or `0x60` while held. KAT named them with BF1's numbers, so the key's Unlock showed as "Other (0x08)". The
+    status line after a send and `kat --emit-next` name them that way too.
+  - KAT's Lock, Unlock and Trunk on a BF2 remote sent BF1's 0, 1 and 2, codes the remote never sends. They now
+    send `0x00`, `0x08` and `0x10`. "Send next code" from a held press's frame sends the button as a new press
+    does, without the held bits. ([PSA, Buttons](docs/psa.md#buttons))
+- **A Flipper whose `rx_raw` takes no preset is no longer refused when `flipper_preset` is set.** It receives with
+  its own AM and the status line says why, and sending, which never depended on the preset, works.
+- **A Flipper whose console closes while a preset change, a radio check or a transmission has paused receiving**
+  now says so. Before, the app went on showing it receiving.
+
 ## [1.42.2] - 2026-12-08
 
 KAT sends a fast PSA remote's next code as the remote does — at its own half bit, framed as it sends each code — so

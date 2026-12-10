@@ -35,13 +35,13 @@ pub struct Tuning {
 
 /// The settings a radio of `kind` has besides its frequency, in the settings bar's order: a
 /// HackRF's two gains and amplifier (also without a radio: they are kept), an RTL-SDR's one tuner
-/// gain. A Flipper has none: its receive preset sets its receiver, and it does not hop.
+/// gain. A Flipper has no gains and does not hop: it has its radio (CC1101) and its receive preset.
 pub fn kind_settings(kind: Option<RadioKind>) -> &'static [SettingsField] {
-    use SettingsField::{Amp, FlipperRadio, Gain, Hop, Lna, Vga};
+    use SettingsField::{Amp, FlipperPreset, FlipperRadio, Gain, Hop, Lna, Vga};
     match kind {
         None | Some(RadioKind::HackRf) => &[Hop, Lna, Vga, Amp],
         Some(RadioKind::RtlSdr) | Some(RadioKind::Soapy) => &[Hop, Gain],
-        Some(RadioKind::Flipper) => &[FlipperRadio],
+        Some(RadioKind::Flipper) => &[FlipperRadio, FlipperPreset],
     }
 }
 
@@ -175,13 +175,17 @@ impl Radio {
 
     /// Its settings as the header shows them: a HackRF's gains, an RTL-SDR's one gain, or a
     /// Flipper's receive preset.
-    pub fn settings_label(&self, flipper_preset: Option<&str>) -> String {
+    pub fn settings_label(&self) -> String {
         match self.kind() {
             RadioKind::Flipper => {
                 // The radio only when the external one is asked for (`ext`, `ext TX`, `int (no ext)`).
-                let preset = format!("Preset: {}", flipper_preset.unwrap_or("firmware's AM"));
-                match &self.device {
-                    RadioDevice::Flipper(f) if f.radio() == crate::radio::RadioChoice::External => {
+                let f = match &self.device {
+                    RadioDevice::Flipper(f) => Some(f),
+                    _ => None,
+                };
+                let preset = format!("Preset: {}", f.and_then(|f| f.preset()).unwrap_or("firmware's AM"));
+                match f {
+                    Some(f) if f.radio() == crate::radio::RadioChoice::External => {
                         format!("{preset} · {}", super::flipper_radio::radio_short(f))
                     }
                     _ => preset,
@@ -294,7 +298,6 @@ pub fn overview_text(
     selected: Option<usize>,
     tx: Option<usize>,
     problems: &[String],
-    flipper_preset: Option<&str>,
 ) -> String {
     let mut out = String::from("RADIOS   1-9 or :radio <n> selects, :txradio <n> transmits\n\n");
     let name_w = radios.iter().map(|r| r.name.chars().count()).max().unwrap_or(0).max(5);
@@ -313,7 +316,7 @@ pub fn overview_text(
             (false, _) => "RX only",
         };
         out.push_str(&format!("{mark}{:<2} {:<name_w$}  {now:<24}  {can}\n", i + 1, r.name));
-        let mut more = vec![r.settings_label(flipper_preset)];
+        let mut more = vec![r.settings_label()];
         if let Some(st) = r.device.recording_status() {
             more.push(format!("● REC {:.1} MB", st.bytes as f64 / (1u64 << 20) as f64));
         }
@@ -423,7 +426,7 @@ impl App {
 
     /// Radio `i`'s settings as the header shows them.
     pub fn radio_settings_label(&self, i: usize) -> String {
-        self.radios.get(i).map_or_else(String::new, |r| r.settings_label(self.storage.config.flipper_preset.as_deref()))
+        self.radios.get(i).map_or_else(String::new, |r| r.settings_label())
     }
 
     /// `1`–`9`, `:radio <n>`, the Radio settings tab: the radio the tuning commands act on.
@@ -554,7 +557,6 @@ impl App {
             self.selected_radio(),
             self.tx_radio(),
             &self.radio_problems,
-            self.storage.config.flipper_preset.as_deref(),
         )
     }
 
@@ -794,7 +796,7 @@ mod tests {
     #[test]
     fn the_radios_overlay_says_what_each_radio_does() {
         let radios = three_radios();
-        let text = overview_text(&radios, Some(1), Some(0), &["Flipper Zero: not found".to_string()], None);
+        let text = overview_text(&radios, Some(1), Some(0), &["Flipper Zero: not found".to_string()]);
         let lines: Vec<&str> = text.lines().collect();
         assert!(lines.iter().all(|l| l.chars().count() <= 62), "{text}");
         let line = |start: &str| lines.iter().find(|l| l.starts_with(start)).copied().unwrap_or_else(|| panic!("{start:?} in\n{text}"));
@@ -804,8 +806,8 @@ mod tests {
         // The external CC1101 asked for: the header says so after the preset, in the same columns.
         let config = Config { flipper_radio: crate::radio::RadioChoice::External, ..Config::default() };
         let ext = Radio::new(FoundRadio::flipper("/dev/ttyACM0".to_string(), None), "Flipper".to_string(), Tuning::defaults(&config), &config);
-        assert_eq!(ext.settings_label(None), "Preset: firmware's AM · ext");
-        let ext_text = overview_text(std::slice::from_ref(&ext), Some(0), Some(0), &[], None);
+        assert_eq!(ext.settings_label(), "Preset: firmware's AM · ext");
+        let ext_text = overview_text(std::slice::from_ref(&ext), Some(0), Some(0), &[]);
         assert!(ext_text.lines().all(|l| l.chars().count() <= 62), "{ext_text}");
         assert!(line("    …2e5a1f3d").contains("LNA:24 VGA:20 AMP:OFF"), "{text}");
         let rtl_settings = lines[lines.iter().position(|l| l.starts_with("▸2  RTL-SDR")).expect("the RTL-SDR") + 1];
@@ -826,8 +828,8 @@ mod tests {
         assert_eq!(kind_settings(Some(RadioKind::RtlSdr)), [Hop, Gain]);
         assert_eq!(
             kind_settings(Some(RadioKind::Flipper)),
-            &[SettingsField::FlipperRadio],
-            "a Flipper has its frequency and its radio choice: no hopping, no gains"
+            &[SettingsField::FlipperRadio, SettingsField::FlipperPreset],
+            "a Flipper has its frequency, its radio choice and its receive preset: no hopping, no gains"
         );
 
         for field in [Lna, Vga, Amp] {

@@ -180,7 +180,10 @@ impl Config {
         let tx_radio = r.get("radio", "tx_radio", defaults.tx_radio, |_| "auto".to_string(), RadioPick::parse_setting);
         let radio_sections = r.radio_sections();
         let flipper_port = r.text("radio", "flipper_port");
-        let flipper_preset = r.text("radio", "flipper_preset");
+        // "off" (or am, firmware, none), as `:flipper preset` takes it: the firmware's own AM.
+        let flipper_preset = r
+            .text("radio", "flipper_preset")
+            .filter(|p| !["off", "am", "firmware", "none"].iter().any(|w| w.eq_ignore_ascii_case(p)));
         let flipper_radio = r.get("radio", "flipper_radio", defaults.flipper_radio, |c| c.name().to_string(), |v| {
             crate::radio::RadioChoice::parse(v).ok_or_else(|| "is not internal or external".to_string())
         });
@@ -323,8 +326,9 @@ tx_radio = {tx_radio}
 
 ; A Flipper Zero is used through its USB console (transmit and receive, docs/flipper_radio.md).
 ; flipper_port: its serial port, when KAT does not find it (/dev/ttyACM0, /dev/cu.usbmodemflip_Name1,
-; COM5). flipper_preset: the receive preset of doctor-firmware's rx_raw (AM270, AM650, FM238,
-; FM476, ...); the other firmwares receive with their own AM preset only.
+; COM5). flipper_preset: the receive preset of doctor-firmware's rx_raw (F4 for Ford and Jaguar
+; Land Rover keys, FM476, FM238, AM270, AM650, ...; the Preset tab and :flipper preset change it
+; while KAT runs); the other firmwares receive with their own AM preset only.
 ; flipper_radio: internal (the built-in CC1101) or external: a CC1101 module on the Flipper's GPIO
 ; header when it has one and its firmware can use it, the built-in radio otherwise. Every firmware
 ; sends on an external module; only doctor-firmware also receives on one (:flipper shows what yours does).
@@ -1059,6 +1063,9 @@ mod config_warning_tests {
             (vec![Flipper], Some("/dev/ttyACM1"), Some("FM476"))
         );
         assert_eq!((cfg.tx_radio, cfg.radio_sections), (want.tx_radio, want.radio_sections));
+        // "off", as `:flipper preset off`: the firmware's own AM, not a preset named "off".
+        let (cfg, _) = Config::parse_ini(&text.replace("flipper_preset = FM476", "flipper_preset = off"), &dir);
+        assert_eq!(cfg.flipper_preset, None);
     }
 
     /// `[radio.<kind>]` sets every radio of a kind, `[radio.<kind>.<serial>]` one radio, by its

@@ -70,7 +70,10 @@
 //!   307 key (TEA) sends 0 to close and 1 to open; a three-button Delphi remote (mode 0x23,
 //!   `IMPORTS/psa/delphi_remote_*.sub`, 30 presses) sends 1 for Lock, 2 for Unlock and 3
 //!   for its third button, and with ARF's codes KAT's Unlock locked its car. KAT numbers by frame
-//!   type ([`button_name`], `map_button`).
+//!   type ([`button_name`], `map_button`). A BF2 remote (the 2016 Peugeot 208's) sends a button byte
+//!   of its own: 0x00, 0x08, 0x10, plus 0x20 / 0x60 while held ([`bf2_button_name`],
+//!   `map_button_bf2`); up to 1.42.2 KAT labelled its 0x08 "Other" and sent BF1's 1 and 2 for
+//!   Unlock and Trunk, codes the remote never sends.
 //! - The button code 3: `psa_direct_xor_allowed_by_key2` lets the XOR fast path run for the codes
 //!   0, 1, 2, 4, 5, 6, so the references take the Delphi remote's third button for a TEA frame no
 //!   key decrypts. Its 20 frames pass the XOR checksum with the remote's serial and counter; KAT's
@@ -184,9 +187,44 @@ fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
     Some(button_name(MODE_TEA, code))
 }
 
+/// What a BF2 remote's button byte means ([tea_fields_bf2]). The genuine 2016 Peugeot 208 remote
+/// (`IMPORTS/psa/more/2016_peugeot_208_*` and its IQ recording) sends 0x00, 0x08 and 0x10, and while
+/// a button is held the frames of the press (one counter) add 0x20, then 0x60: 0x08, 0x28, 0x68.
+/// So bits 3-4 are the button, bits 5-6 how long it is held, and bits 0-2 and 7 are 0. Which button
+/// is which follows doctor-firmware (b30540ab2: 0x00 Lock, 0x08 "Unlock3", 0x10 "Trunk3") and TEA's
+/// order (0 Lock, 1 Unlock, 2 Trunk); the recordings do not say which button was pressed.
+pub fn bf2_button_name(code: u8) -> &'static str {
+    let held = code & 0x60 != 0;
+    match ((code & 0x87 == 0).then_some(code >> 3 & 0x3), held) {
+        (Some(0), false) => "Lock",
+        (Some(1), false) => "Unlock",
+        (Some(2), false) => "Trunk",
+        (Some(0), true) => "Lock (held)",
+        (Some(1), true) => "Unlock (held)",
+        (Some(2), true) => "Trunk (held)",
+        _ => "Other",
+    }
+}
+
+/// A BF2 remote's code for KAT's generic command `generic` ([bf2_button_name]: Lock 0x00, Unlock
+/// 0x08, Trunk 0x10, sent as a press's first frame is, not held); anything else keeps the captured
+/// button, also as a first frame: a held frame's 0x20 / 0x60 come only later within one press (one
+/// counter), never as a new press's. A byte outside that layout is kept as captured. BF1's codes
+/// (0, 1, 2) are not ones a BF2 remote sends.
+fn map_button_bf2(generic: u8, captured: u8) -> u8 {
+    match generic {
+        0x01 => 0x00,
+        0x02 => 0x08,
+        0x04 => 0x10,
+        _ if captured & 0x87 == 0 => captured & !0x60,
+        _ => captured,
+    }
+}
+
 /// What a button code means in a frame of `mode` (module doc, Deviations).
 /// - mode 0x36 (TEA): Flipper-ARF's names, 0 Lock, 1 Unlock, 2 Trunk. A Peugeot 307 key sends 0 to
-///   close and 1 to open (`IMPORTS/psa/peugeot_307_close.sub` / `open.sub`).
+///   close and 1 to open (`IMPORTS/psa/peugeot_307_close.sub` / `open.sub`). These are BF1's codes;
+///   a BF2 remote's button byte is numbered otherwise ([bf2_button_name]).
 /// - mode 0x23 (XOR): 1 Lock, 2 Unlock, 3 the third button, from 30 presses of a three-button Delphi
 ///   remote (`IMPORTS/psa/delphi_remote_*.sub`). What its third button does on the car is not
 ///   known, nor what 0 is (the code of the other mode 0x23 fob in IMPORTS, pressed twice).
@@ -210,12 +248,20 @@ pub fn button_name(mode: u8, code: u8) -> &'static str {
 }
 
 /// The label of a capture's button: the frame type is read off the frame itself (mode 0x23 when
-/// the XOR fast path decrypts it, or when the capture has no key2: the retired PSA2 decoder's).
-pub fn capture_button_name(data: u64, extra: Option<u64>, code: u8) -> &'static str {
+/// the XOR fast path decrypts it, or when the capture has no key2: the retired PSA2 decoder's), and
+/// for a TEA frame whose serial is known (its key recovered) the key range: a BF2 remote's button
+/// byte is numbered otherwise than BF1's nibble ([bf2_button_name]; a 2^-32 check, two TEA blocks).
+pub fn capture_button_name(data: u64, extra: Option<u64>, serial: Option<u32>, code: u8) -> &'static str {
     if older_code_remote(data).is_some() {
         return button_name(MODE_OLDER, code);
     }
     let xor = extra.map_or(true, |key2| kat_decrypt(data, key2 as u32).is_some());
+    if !xor {
+        let range = extra.zip(serial).and_then(|(key2, serial)| tea_decrypt_with_serial(data, key2 as u32, serial));
+        if let Some((_, 2)) = range {
+            return bf2_button_name(code);
+        }
+    }
     button_name(if xor { MODE_XOR } else { MODE_TEA }, code)
 }
 
@@ -2318,24 +2364,28 @@ fn build_buffer_bf2(fields: &PsaFields) -> [u8; 16] {
 fn next_fields(decoded: &DecodedSignal, button: u8) -> Option<PsaFields> {
     let key1 = decoded.data;
     let key2_low = decoded.extra.unwrap_or(0) as u32;
+    // With the TEA key range (1 or 2; 0 for the others): a BF2 remote numbers its buttons its own way.
     let decrypted = decoded.extra.and_then(|_| {
         decoded
             .serial
-            .and_then(|serial| tea_decrypt_with_serial(key1, key2_low, serial).map(|(f, _)| f))
-            .or_else(|| kat_decrypt(key1, key2_low))
+            .and_then(|serial| tea_decrypt_with_serial(key1, key2_low, serial))
+            .or_else(|| kat_decrypt(key1, key2_low).map(|f| (f, 0)))
     });
-    let fields = decrypted.or_else(|| {
+    let (fields, range) = decrypted.or_else(|| {
         // No key material to decrypt (a capture saved without key2, e.g. by the retired
         // PSA2 decoder): mode 0x23 from the decoded fields, CRC byte 0.
-        decoded.serial.map(|serial| PsaFields {
-            mode: MODE_XOR,
-            serial,
-            button: decoded.button.unwrap_or(0),
-            counter: decoded.counter.unwrap_or(0) as u32,
-            crc: 0,
+        decoded.serial.map(|serial| {
+            let fields = PsaFields {
+                mode: MODE_XOR,
+                serial,
+                button: decoded.button.unwrap_or(0),
+                counter: decoded.counter.unwrap_or(0) as u32,
+                crc: 0,
+            };
+            (fields, 0)
         })
     })?;
-    let button = map_button(fields.mode, button, fields.button);
+    let button = if range == 2 { map_button_bf2(button, fields.button) } else { map_button(fields.mode, button, fields.button) };
     Some(PsaFields { button, counter: fields.counter.wrapping_add(1), crc: next_crc(&fields, button), ..fields })
 }
 
@@ -2403,8 +2453,13 @@ const FAST_REPEAT_PAIRS: usize = 14;
 /// LOW te, the 80 Manchester bits (1 = HIGH then LOW), end HIGH 4·te / LOW 4·te — the remote's
 /// envelope and doctor-firmware's `psa_emit_frame`.
 fn fast_upload(key1: u64, validation: u16, te: u32) -> Vec<LevelDuration> {
+    fast_copies(key1, validation, te, &[FAST_PREAMBLE_PAIRS, FAST_REPEAT_PAIRS])
+}
+
+/// The frame at half bit `te` after each of `preambles` (preamble pairs), as [fast_upload] sends it.
+fn fast_copies(key1: u64, validation: u16, te: u32, preambles: &[usize]) -> Vec<LevelDuration> {
     let mut up = Vec::new();
-    for pairs in [FAST_PREAMBLE_PAIRS, FAST_REPEAT_PAIRS] {
+    for &pairs in preambles {
         for _ in 0..pairs {
             up.push(LevelDuration::new(true, te));
             up.push(LevelDuration::new(false, te));
@@ -2540,13 +2595,13 @@ mod tests {
         assert_eq!(d.serial, Some(0x30AB53), "identity");
         assert_eq!(d.counter, Some(0x1234), "counter");
         assert!(d.encoder_capable, "a loaded table makes the capture encodable");
-        assert_eq!(capture_button_name(d.data, d.extra, d.button.unwrap()), "Lock");
+        assert_eq!(capture_button_name(d.data, d.extra, d.serial, d.button.unwrap()), "Lock");
 
         // "Send next code": Unlock, counter + 1, same identity, and the forged frame re-decodes.
         let next = dec.sent_signal(&d, 0x02).expect("next press");
         assert_eq!(next.serial, Some(0x30AB53), "identity preserved");
         assert_eq!(next.counter, Some(0x1235), "counter advanced");
-        assert_eq!(capture_button_name(next.data, next.extra, next.button.unwrap()), "Unlock");
+        assert_eq!(capture_button_name(next.data, next.extra, next.serial, next.button.unwrap()), "Unlock");
         assert!(next.crc_valid && next.encoder_capable);
 
         crate::protocols::keys::get_keystore_mut().load_psa_bsi_table(None);
@@ -2685,7 +2740,7 @@ mod tests {
                 assert!(d.crc_valid && d.encoder_capable, "{rel}");
                 let key2 = d.extra.unwrap();
                 assert_eq!((d.data >> 48, key2 & 0xFF), (0xB6DA, 0xF7), "{rel}: the header and b9 are the remote's");
-                assert_eq!(capture_button_name(d.data, d.extra, button), ["Lock", "Unlock", "Button 3"][usize::from(button) - 1]);
+                assert_eq!(capture_button_name(d.data, d.extra, d.serial, button), ["Lock", "Unlock", "Button 3"][usize::from(button) - 1]);
                 // the CRC byte's last bit: the parity of the button's two low bits
                 let fields = fast_decrypt(d.data, key2 as u32).unwrap();
                 assert_eq!(fields.crc & 1, u16::from(button != 3), "{rel} {:016X}", d.data);
@@ -3418,6 +3473,110 @@ mod tests {
         assert_eq!(dec.sent_signal(&unlock, 0x02).unwrap().button, Some(1));
     }
 
+    /// A BF2 remote's button byte: bits 3-4 the button, bits 5-6 how long it is held (the 208's
+    /// frames of one press: 0x08, 0x28, 0x68). A capture is labelled so once its key range is known
+    /// (its serial); without it, a TEA frame is read as BF1, whose 0x08 is no button.
+    #[test]
+    fn bf2_buttons_are_named_by_their_own_byte() {
+        let names = [0x00, 0x08, 0x10, 0x20, 0x60, 0x28, 0x68, 0x30, 0x70, 0x18, 0x01, 0x04, 0x80];
+        assert_eq!(
+            names.map(bf2_button_name),
+            [
+                "Lock", "Unlock", "Trunk", "Lock (held)", "Lock (held)", "Unlock (held)", "Unlock (held)",
+                "Trunk (held)", "Trunk (held)", "Other", "Other", "Other", "Other",
+            ]
+        );
+        for &(key1, key2, button, _, rec) in &PEUGEOT_208_BF2 {
+            let want = bf2_button_name(button);
+            assert_eq!(capture_button_name(key1, Some(u64::from(key2)), Some(PEUGEOT_208_SERIAL), button), want, "{rec}");
+            assert_eq!(crate::protocols::capture_button_name("PSA", button, key1, Some(u64::from(key2)), Some(PEUGEOT_208_SERIAL)), Some(want));
+        }
+        let (key1, key2, ..) = PEUGEOT_208_BF2[0];
+        assert_eq!(capture_button_name(key1, Some(u64::from(key2)), Some(PEUGEOT_208_SERIAL), 0x08), "Unlock");
+        assert_eq!(capture_button_name(key1, Some(u64::from(key2)), None, 0x08), "Other", "no serial: read as BF1");
+        // A BF1 remote's nibble keeps BF1's names, its serial known or not (the Peugeot 307's Unlock).
+        let (bf1_key1, bf1_key2) = (0xFF5A_ACD4_B81D_8ECA, 0x4A8A);
+        assert_eq!(capture_button_name(bf1_key1, Some(bf1_key2), Some(0x02_F0AB), 1), "Unlock");
+        assert_eq!(capture_button_name(bf1_key1, Some(bf1_key2), None, 1), "Unlock");
+    }
+
+    /// KAT's Lock, Unlock and Trunk on a BF2 remote are its own codes, 0x00, 0x08 and 0x10, as a
+    /// press's first frame sends them; BF1's 0, 1, 2 are codes a BF2 remote never sends.
+    #[test]
+    fn bf2_commands_are_sent_as_the_remote_sends_them() {
+        let dec = PsaDecoder::new();
+        // The 208's Unlock press 1E2B, and its held Trunk press 1EC2 (0x30).
+        for &i in &[0, 5] {
+            let (key1, key2, captured, counter, rec) = PEUGEOT_208_BF2[i];
+            let d = psa_from(key1, u64::from(key2), Some(PEUGEOT_208_SERIAL));
+            // The captured button, as a new press's first frame sends it (the held 0x30 → 0x10).
+            let first = captured & !0x60;
+            for (generic, want) in [(0x01, 0x00), (0x02, 0x08), (0x04, 0x10), (0x08, first), (0, first)] {
+                let sent = dec.sent_signal(&d, generic).unwrap();
+                assert_eq!((sent.button, sent.counter), (Some(want), Some(counter as u16 + 1)), "{rec} command {generic:#x}");
+                // The frame sent is a BF2 frame of the remote, with that button byte.
+                let (f, range) = tea_decrypt_with_serial(sent.data, sent.extra.unwrap() as u32, PEUGEOT_208_SERIAL).unwrap();
+                assert_eq!((range, f.button, f.counter), (2, want, counter + 1), "{rec} command {generic:#x}");
+            }
+        }
+        assert_eq!([0x01, 0x02, 0x04, 0x08, 0x10].map(|g| map_button_bf2(g, 0x28)), [0x00, 0x08, 0x10, 0x08, 0x08]);
+        assert_eq!(map_button_bf2(0, 0x81), 0x81, "outside the BF2 layout: as captured");
+    }
+
+    /// rtl_433's Opel Mokka decoder reads a fast PSA remote's message when its first preamble is 88
+    /// pairs (`opel_mokka`'s module doc): one press of a BF2 remote that sends so was listed twice,
+    /// as PSA (an `autobf` unchecked frame, its key then found) and as Opel-Mokka. The Opel-Mokka
+    /// decode carries PSA's very frame, so the app makes it the PSA capture once the key is found
+    /// (`app/auto_bf.rs`). A made-up BF2 remote (serial, counter, header), not a real one.
+    #[test]
+    fn a_fast_remote_opel_mokka_also_reads_carries_psas_frame() {
+        use crate::capture::RfModulation;
+        use crate::protocols::{opel_mokka_psa_frame, ProtocolRegistry, PSA_UNCHECKED_NAME};
+        let serial = 0x5A_17C3;
+        let mut buf = build_buffer_bf2(&PsaFields { mode: MODE_TEA, serial, button: 0x08, counter: 0x0123, crc: 0 });
+        (buf[0], buf[1]) = (0x3C, 0x5A);
+        let key1 = u64::from_be_bytes(buf[..8].try_into().unwrap());
+        let validation = u16::from_be_bytes([buf[8], buf[9]]);
+        assert_eq!(kat_decrypt(key1, u32::from(validation)), None, "a TEA frame, as the remote's");
+        assert_eq!(tea_decrypt_with_serial(key1, u32::from(validation), serial).map(|(f, r)| (r, f.button)), Some((2, 0x08)));
+        let air = |te: u32, preambles: &[usize]| {
+            let mut pulses = vec![LevelDuration::new(false, 30_000)];
+            pulses.extend(fast_copies(key1, validation, te, preambles));
+            pulses.push(LevelDuration::new(false, 30_000));
+            merged(&pulses)
+        };
+        let names = |pulses: &[LevelDuration], autobf: bool| {
+            let mut reg = ProtocolRegistry::new();
+            reg.set_auto_key_search(autobf);
+            reg.process_signal_stream_rf(pulses, 433_920_000, Some(RfModulation::FM))
+                .into_iter()
+                .map(|(n, d, _)| (n, d))
+                .collect::<Vec<_>>()
+        };
+        // 88 + 14 pairs at 110 µs: Opel-Mokka's exact 268-bit row, and PSA's adaptive machine reads
+        // the frame too: with `autobf` an unchecked frame, for the key search, and the Opel-Mokka
+        // frame carries those very bits (a real Mokka fob's would decrypt under no key and stay).
+        let message = air(110, &[88, 14]);
+        let got = names(&message, true);
+        let listed: Vec<&str> = got.iter().map(|(n, _)| n.as_str()).collect();
+        assert!(listed.contains(&PSA_UNCHECKED_NAME) && listed.contains(&"Opel-Mokka"), "{listed:?}");
+        for (n, d) in &got {
+            if n == PSA_UNCHECKED_NAME {
+                assert_eq!((d.data, d.extra.map(|k| k as u16)), (key1, Some(validation)));
+            } else {
+                assert_eq!(opel_mokka_psa_frame(n, d.data, d.extra, d.data_count_bit), Some((key1, validation)));
+            }
+        }
+        // Without `autobf` PSA reads no fast TEA frame (it must decrypt), and Opel-Mokka stands;
+        // nor does PSA read one at 100 µs (its sync window), where Opel-Mokka does.
+        let opel = |got: Vec<(String, DecodedSignal)>| got.into_iter().map(|(n, _)| n).collect::<Vec<_>>();
+        assert_eq!(opel(names(&message, false)), ["Opel-Mokka"]);
+        assert_eq!(opel(names(&air(100, &[88, 14]), true)), ["Opel-Mokka"]);
+        // The 208's own framing (54 + 14 pairs) is no Opel-Mokka row: PSA's frames only, as before.
+        let short = names(&air(110, &[54, 14]), true);
+        assert!(!short.is_empty() && short.iter().all(|(n, _)| n == PSA_UNCHECKED_NAME), "{:?}", opel(short.clone()));
+    }
+
     #[test]
     fn parallel_search_returns_the_lowest_hit_and_honours_cancel() {
         let ctl = BruteForceControl::default();
@@ -3745,9 +3904,9 @@ mod tests {
         assert_eq!([0, 1, 2, 3, 4].map(|c| button_name(MODE_XOR, c)), ["Other", "Lock", "Unlock", "Button 3", "Other"]);
         // a capture's label: the frame says which type it is
         let (key1, key2) = (0xB6DA_FAEE_20BD_48CF, 0x61F7); // the Delphi remote's first Lock press
-        assert_eq!(capture_button_name(key1, Some(key2), 1), "Lock");
-        assert_eq!(capture_button_name(0xF47A_2EA1_1A4C_7CAF, Some(0x2927), 1), "Unlock"); // a TEA frame
-        assert_eq!(capture_button_name(key1, None, 2), "Unlock"); // no key2: the retired PSA2 decoder's
+        assert_eq!(capture_button_name(key1, Some(key2), None, 1), "Lock");
+        assert_eq!(capture_button_name(0xF47A_2EA1_1A4C_7CAF, Some(0x2927), None, 1), "Unlock"); // a TEA frame
+        assert_eq!(capture_button_name(key1, None, None, 2), "Unlock"); // no key2: the retired PSA2 decoder's
         // the label without a frame is Flipper-ARF's, as since KAT 1.4
         assert_eq!([0, 1, 2, 3].map(|c| native_buttons("PSA", c)), [Some("Lock"), Some("Unlock"), Some("Trunk"), Some("Other")]);
     }

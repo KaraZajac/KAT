@@ -33,6 +33,17 @@ pub(super) struct AutoBf {
     waiting: VecDeque<Waiting>,
 }
 
+/// Whether listed capture `c` is rtl_433's Opel-Mokka reading of PSA frame `frame` (an unchecked
+/// frame whose key was found): a fast PSA remote's message when its first preamble is 88 pairs
+/// (`protocols::opel_mokka_psa_frame`). That capture becomes the PSA one; a real Opel Mokka fob,
+/// whose frame no PSA key decrypts, never gets here and stays Opel-Mokka.
+fn opel_mokka_reads(c: &Capture, frame: &Capture) -> bool {
+    let carried = crate::protocols::opel_mokka_psa_frame(c.protocol_name(), c.data, c.data_extra, c.data_count_bit);
+    carried.is_some_and(|(key1, validation)| {
+        frame.data == key1 && frame.data_extra.is_some_and(|key2| key2 as u16 == validation)
+    })
+}
+
 /// Give a capture the fields of its recovered PSA key: plain PSA, encoder-capable (so it can be
 /// exported and transmitted, and counts as vulnerable), marked as recovered by the search.
 pub(super) fn apply_psa_hit(c: &mut Capture, hit: &PsaBruteForceHit) {
@@ -146,11 +157,26 @@ impl App {
     }
 
     /// The search of a `PSA [unchecked]` frame finished: listed with its fields if the key was
-    /// found, dropped otherwise (it was noise).
+    /// found, dropped otherwise (it was noise). Found, it takes the place of the Opel-Mokka capture
+    /// of the same frame, if one is listed ([opel_mokka_reads]): one press, one capture.
     pub(super) fn unchecked_search_done(&mut self, mut frame: Capture, outcome: std::thread::Result<PsaBruteForceOutcome>) {
         match outcome {
             Ok(PsaBruteForceOutcome::Found(hit)) => {
                 apply_psa_hit(&mut frame, &hit);
+                if let Some(pos) = self.captures.iter().position(|c| opel_mokka_reads(c, &frame)) {
+                    let id = self.captures[pos].id;
+                    frame.id = id;
+                    let serial = hit.fields.serial;
+                    self.captures[pos] = frame;
+                    // Another copy of the press read the same way is that capture too.
+                    let replaced = self.captures[pos].clone();
+                    self.captures.retain(|c| c.id == id || !opel_mokka_reads(c, &replaced));
+                    self.status_message = Some(format!(
+                        "#{id:02} is PSA, key recovered ({}): serial {serial:06X}",
+                        psa_search_label(&hit)
+                    ));
+                    return;
+                }
                 if let Some(id) = self.list_received(frame) {
                     self.status_message = Some(format!(
                         "New signal captured: PSA #{id:02}, key recovered ({}): serial {:06X}",
@@ -192,5 +218,27 @@ mod tests {
         assert_eq!(c.status, CaptureStatus::EncoderCapable);
         assert_eq!(c.key_recovery, Some(KeyRecovery::Recovered("PSA BF1".to_string())));
         assert!(!psa_needs_key_search(c.protocol_name(), c.serial, c.data, c.data_extra));
+    }
+
+    /// An Opel-Mokka capture is the PSA frame it carries (the 80 bits between its start and end
+    /// bits, `opel_mokka::psa_frame`), and no other.
+    #[test]
+    fn the_opel_mokka_capture_of_a_psa_frame_is_found() {
+        let (key1, key2): (u64, u64) = (0x3C5A_1234_5678_9ABC, 0xDEF0);
+        // The 82-bit packet (start bit, frame, end bit) as the Opel-Mokka decode keeps it: data =
+        // its top 64 bits, extra = the low 18.
+        let packet: u128 = 1 << 81 | (u128::from(key1) << 16 | u128::from(key2)) << 1 | 1;
+        let mut opel = Capture::from_pairs_with_rf(1, 433_920_000, Vec::new(), None);
+        opel.protocol = Some("Opel-Mokka".to_string());
+        (opel.data, opel.data_extra, opel.data_count_bit) = ((packet >> 18) as u64, Some((packet & 0x3FFFF) as u64), 82);
+        let mut frame = Capture::from_pairs_with_rf(2, 433_920_000, Vec::new(), None);
+        frame.protocol = Some(crate::protocols::PSA_UNCHECKED_NAME.to_string());
+        (frame.data, frame.data_extra) = (key1, Some(key2));
+        assert!(opel_mokka_reads(&opel, &frame));
+        frame.data_extra = Some(key2 ^ 1);
+        assert!(!opel_mokka_reads(&opel, &frame), "another frame");
+        frame.data_extra = Some(key2);
+        opel.protocol = Some("PSA".to_string());
+        assert!(!opel_mokka_reads(&opel, &frame), "not an Opel-Mokka capture");
     }
 }

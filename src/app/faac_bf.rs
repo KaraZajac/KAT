@@ -10,7 +10,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Instant;
 
-use super::keeloq_bf::{duration_label, gpu_note};
+use super::keeloq_bf::duration_label;
 use super::App;
 use crate::capture::{Capture, CaptureStatus, KeyRecovery};
 use crate::protocols::faac_slh::{self, RecoverControl, RECOVER_TOTAL};
@@ -115,10 +115,9 @@ impl App {
         let rate = done as f64 / job.started.elapsed().as_secs_f64().max(0.001);
         let left = if done > 0 { duration_label((RECOVER_TOTAL - done) as f64 / rate) } else { "?".to_string() };
         Some(format!(
-            "Recovering the FAAC SLH seed of serial {:07X}… {}%, at most {left} left{}",
+            "Recovering the FAAC SLH seed of serial {:07X}… {}%, at most {left} left",
             job.serial,
             (done * 100 / RECOVER_TOTAL).min(99),
-            gpu_note()
         ))
     }
 

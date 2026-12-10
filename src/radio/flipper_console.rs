@@ -204,6 +204,7 @@ impl Console {
             Some((_, out)) => {
                 let text = clean_output(&out, &line);
                 let why = console_refusal(&text)
+                    .or_else(|| preset.and_then(|p| preset_refusal(&text, p)))
                     .unwrap_or_else(|| if text.is_empty() { "no reason given".to_string() } else { text });
                 bail!("the Flipper refused `{line}`: {why}")
             }
@@ -543,6 +544,29 @@ pub(crate) fn tx_refusal(out: &str) -> Option<String> {
         Some(line) => format!("it did not start sending (it answered \"{line}\")"),
         None => "it did not start sending (no answer)".to_string(),
     })
+}
+
+/// doctor-firmware's answer to an `rx_raw` preset it does not have, in words: its usage line after
+/// "illegal option" (`cli_print_usage`), which names its own presets and never says the preset was
+/// the problem (KAT sends a valid frequency and radio). F3, F2 and Honda1, like any name outside its
+/// own table, come from `subghz/assets/setting_user` on the SD card, which it ships only as
+/// `setting_user.example`. None: another answer.
+pub(crate) fn preset_refusal(text: &str, preset: &str) -> Option<String> {
+    if !text.contains("illegal option") {
+        return None;
+    }
+    let own = text
+        .split("[Preset:")
+        .nth(1)
+        .and_then(|rest| rest.split(']').next())
+        .map(|names| names.split('|').map(str::trim).filter(|n| !n.is_empty() && !n.contains('<')).collect::<Vec<_>>())
+        .filter(|names| !names.is_empty())
+        .map(|names| format!(" Its own are {}.", names.join(", ")))
+        .unwrap_or_default();
+    Some(format!(
+        "it has no receive preset {preset}.{own} Other presets come from subghz/assets/setting_user on its SD card: \
+         copy setting_user.example there to setting_user for F3, F2 and Honda1, or choose one of its own."
+    ))
 }
 
 /// What the command line of current firmwares (official 1.x, Momentum, RogueMaster) answers when it
@@ -919,6 +943,19 @@ mod tests {
         assert_eq!(firmware_of(old).as_deref(), Some("Official 0.98.3"));
         assert_eq!(firmware_of("`info` command not found\r\n"), None);
         assert_eq!(firmware_of("firmware.commit.hash : abc\r\n").as_deref(), Some("abc"));
+    }
+
+    /// doctor-firmware's refusal of a preset it does not have (`cli_print_usage`), in words.
+    #[test]
+    fn a_preset_the_flipper_lacks_is_named() {
+        let usage = "subghz rx_raw: illegal option -- 433920000 0 F3\r\nusage: subghz rx_raw <Frequency: in Hz> \
+                     [Device: 0 - internal, 1 - external] \
+                     [Preset: AM270|AM650|AM101|FM238|FM12K|FM20K|FM20KR|FM14K|FM476|F4|<setting_user name>]";
+        let why = preset_refusal(usage, "F3").unwrap();
+        assert!(why.starts_with("it has no receive preset F3."), "{why}");
+        assert!(why.contains("Its own are AM270, AM650, AM101, FM238, FM12K, FM20K, FM20KR, FM14K, FM476, F4."), "{why}");
+        assert!(why.contains("setting_user.example"), "{why}");
+        assert_eq!(preset_refusal("Frequency 1 is not supported by cc1101_int", "F3"), None);
     }
 
     /// The radio `subghz rx` says it listens on: official and the forks, doctor-firmware.

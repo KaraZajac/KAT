@@ -370,7 +370,7 @@ impl Capture {
             if let Some(name) = self.remote_tag().and_then(|tag| tag.button_name(code)) {
                 return name;
             }
-            if let Some(name) = crate::protocols::capture_button_name(self.protocol_name(), code, self.data, self.data_extra) {
+            if let Some(name) = crate::protocols::capture_button_name(self.protocol_name(), code, self.data, self.data_extra, self.serial) {
                 return name;
             }
             if crate::protocols::gate_buttons::is_gate(self.protocol_name()) {

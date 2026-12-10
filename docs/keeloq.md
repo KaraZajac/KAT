@@ -152,7 +152,8 @@ and Windows, Metal on macOS, DirectX 12 on Windows, through `wgpu`; nothing to i
 the candidates that decrypt every capture to its button and discriminator, and the checks below then
 run on the CPU, so the keys found are the same. The app's progress line says "(GPU)" and `--keeloq-bf`
 prints the card's name. With no usable card, or in a build made with `--no-default-features`, the search
-runs on the CPU. The card in the table is the laptop's AMD Navi 14 (a Radeon Pro 5300M / 5500M).
+runs on the CPU. So does every search after a HiTag2 search set the card aside because it stopped answering
+([HiTag2 key recovery](hitag2_hell.md)), until KAT exits. The card in the table is the laptop's AMD Navi 14 (a Radeon Pro 5300M / 5500M).
 
 **How a key is accepted.** A candidate must decrypt every capture to that frame's button (4 bits) and
 discriminator `serial & 0x3FF` (10 bits). The counters must also be distinct and within ±256 of the

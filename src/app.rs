@@ -350,6 +350,8 @@ pub enum SettingsField {
     TxPower,
     /// Which of a Flipper's radios KAT asks for: the built-in CC1101 or an external module.
     FlipperRadio,
+    /// A Flipper's receive preset (doctor-firmware's `rx_raw`: F4 for Ford and Jaguar Land Rover keys, …).
+    FlipperPreset,
 }
 
 impl SettingsField {
@@ -364,6 +366,7 @@ impl SettingsField {
             SettingsField::Amp => "AMP",
             SettingsField::TxPower => "TX",
             SettingsField::FlipperRadio => "CC1101",
+            SettingsField::FlipperPreset => "Preset",
         }
     }
 }
@@ -1311,13 +1314,18 @@ impl App {
         let (preset, modulation) = capture.tx_preset();
         // "Send next code" (no button chosen) records the frame `encode_next` built.
         let advance = self.tx_advance(id, protocol_name, &decoded, native_button, &signal);
+        // The button the frame sent carries (a BF2 PSA remote's held capture goes out as a new
+        // press), named as the remote's frame type numbers it (`capture_button_name`).
+        let sent = advance.as_ref().and_then(|(_, s)| s.button).unwrap_or(button);
         self.queue_transmit_advancing(signal, capture.heard_frequency(), modulation, advance);
         let what = if native_button.is_some() { "Sent" } else { "Sent next code," };
+        let label = crate::protocols::capture_button_name(protocol_name, sent, capture.data, capture.data_extra, capture.serial)
+            .unwrap_or_else(|| crate::protocols::gate_buttons::button_label(protocol_name, sent));
         self.status_message = Some(format!(
             "{} {} (0x{:02X}) for #{:02} ({}, {}){}",
             what,
-            crate::protocols::gate_buttons::button_label(protocol_name, button),
-            button,
+            label,
+            sent,
             id,
             modulation,
             preset.label(),
@@ -2181,6 +2189,8 @@ impl App {
             SettingChoice::TxStep(index) => self.apply_tx_power_value(index),
             SettingChoice::TxPower(gain, amp) => self.set_tx_power(gain, amp),
             SettingChoice::FlipperRadio(choice) => self.set_flipper_radio(choice),
+            SettingChoice::FlipperPreset(preset) => self.set_flipper_preset(preset.map(str::to_string)),
+            SettingChoice::FlipperPresetCurrent => {}
         }
         Ok(())
     }

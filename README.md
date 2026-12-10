@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.42.2-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.42.2-x86_64-linux.tar.gz
-./kat-v1.42.2-x86_64-linux/kat
+sha256sum -c kat-v1.43.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.43.0-x86_64-linux.tar.gz
+./kat-v1.43.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.42.2-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.42.2-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.42.2-x86_64-windows.zip .
-.\kat-v1.42.2-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.43.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.43.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.43.0-x86_64-windows.zip .
+.\kat-v1.43.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -252,6 +252,7 @@ Press `:` and type a command (`:help` lists them); the command word works in any
 | `:radio <n\|name>` | Select a radio by its number or name (`:radio 2`, `:radio rtl-sdr`); no argument says which one is selected |
 | `:txradio <n\|name>` | Choose the radio that transmits; no argument says which one does |
 | `:flipper` / `:flipper ext\|int` | What the Flipper Zero's firmware and radios offer (its firmware, an external CC1101's driver and module, which commands can use it), without receiving or sending; `ext` / `int` asks for its external CC1101 (falling back to the built-in radio) or the built-in one ([docs/flipper_radio.md](docs/flipper_radio.md#an-external-cc1101-module)) |
+| `:flipper preset <name\|off>` | The Flipper's receive preset for doctor-firmware's `rx_raw` (also the settings bar's Preset tab): F4 for Ford and Jaguar Land Rover keys, FM476 for Kia, …; `off` receives with the firmware's own AM ([docs/flipper_radio.md](docs/flipper_radio.md)) |
 | `:freq <MHz>` | Set the receive frequency (e.g. `:freq 433.92`; `433.92M`, `433.92 MHz`, `433920000` and `433920000Hz` work too, as in `:hop` and `:iq`) |
 | `:hop on` / `:hop off` | Frequency hopping over the hop list; KAT stays on a frequency while a signal is on air |
 | `:hop <MHz> <MHz> …` | Set the hop list (`:hop default` restores Flipper's list; `:hop dwell <ms>` sets the time per quiet frequency) |
@@ -402,7 +403,7 @@ Comments are whole lines starting with `;` or `#`; a value keeps those character
 - **device** — the radios KAT uses: `auto` (every HackRF, RTL-SDR, Flipper Zero and SoapySDR radio it finds), or the kinds to use, such as `hackrf, rtlsdr` (`soapy` for SoapySDR's).
 - **tx_radio** — the radio that transmits: `auto` (the first HackRF, else a Flipper), `hackrf` or `flipper`, followed by a serial number (or its last digits, as `:radios` shows them) when there are two of a kind: `tx_radio = hackrf 2e5a1f3d`. Also `:txradio` while KAT runs.
 - **[radio.&lt;kind&gt;] / [radio.&lt;kind&gt;.&lt;serial&gt;]** — how radios start: `frequency`, `lna_gain`, `vga_gain` and `amp` (a HackRF has them all; an RTL-SDR the frequency and `vga_gain`, its one gain; a Flipper Zero the frequency) for every radio of a kind (`hackrf`, `rtlsdr`, `flipper`), or for one radio by its serial number or the serial's last digits (a Flipper also by its port). A radio's own section wins over its kind's, and both over the general defaults. Cheap RTL-SDRs often share the serial `00000001`; give each its own with `rtl_eeprom -s` to tell them apart.
-- **flipper_port / flipper_preset** — a Flipper Zero's console port when KAT does not find it by its USB name, and the receive preset of doctor-firmware's `rx_raw` (`FM476`, `FM238`, `AM650`, …; other firmwares receive with their own AM preset only). See [docs/flipper_radio.md](docs/flipper_radio.md).
+- **flipper_port / flipper_preset** — a Flipper Zero's console port when KAT does not find it by its USB name, and the receive preset of doctor-firmware's `rx_raw` (`F4` for Ford and Jaguar Land Rover keys, `FM476`, `FM238`, `AM650`, …; the settings bar's Preset tab and `:flipper preset` change it while KAT runs; other firmwares receive with their own AM preset only). See [docs/flipper_radio.md](docs/flipper_radio.md).
 - **session_autosave** — autosave captures to `session.json` (default on); **max_captures** also caps the saved session.
 
 ## Supported protocols

@@ -444,6 +444,11 @@ pub(super) enum SettingChoice {
     TxPower(u32, bool),
     /// A Flipper's radio (the CC1101 tab).
     FlipperRadio(crate::radio::RadioChoice),
+    /// A Flipper's receive preset (the Preset tab), a name of its list; None: the firmware's own AM.
+    FlipperPreset(Option<&'static str>),
+    /// The Preset tab's row for a preset off its list (a `setting_user` name typed with
+    /// `:flipper preset`): it stays.
+    FlipperPresetCurrent,
 }
 
 /// Dropdown rows: `presets`, with the current value first when it is none of them, labelled
@@ -1134,6 +1139,26 @@ impl App {
                     ],
                     usize::from(current == RadioChoice::External),
                 )
+            }
+            SettingsField::FlipperPreset => {
+                let current = self.selected_flipper_preset();
+                let mut rows = vec![("Firmware's AM".to_string(), SettingChoice::FlipperPreset(None))];
+                rows.extend(super::flipper_radio::RECEIVE_PRESETS.iter().map(|&(name, what)| {
+                    (format!("{name} · {what}"), SettingChoice::FlipperPreset(Some(name)))
+                }));
+                let at = match current.as_deref() {
+                    None => Some(0),
+                    Some(p) => super::flipper_radio::RECEIVE_PRESETS.iter().position(|(name, _)| name.eq_ignore_ascii_case(p)).map(|i| i + 1),
+                };
+                match (at, current) {
+                    (Some(at), _) => (rows, at),
+                    // A setting_user name typed with :flipper preset: kept as the current row.
+                    (None, Some(p)) => {
+                        rows.insert(0, (format!("{p} (current)"), SettingChoice::FlipperPresetCurrent));
+                        (rows, 0)
+                    }
+                    (None, None) => (rows, 0),
+                }
             }
         }
     }

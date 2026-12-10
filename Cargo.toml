@@ -1,6 +1,6 @@
 [package]
 name = "kat"
-version = "1.43.0"
+version = "1.44.0"
 edition = "2021"
 description = "Keyfob Analysis Toolkit - key fob signal capture, decode and transmit with a HackRF, an RTL-SDR (receive only) or a Flipper Zero"
 authors = ["KAT Team"]
@@ -48,6 +48,17 @@ serialport = { version = "4.10.1", default-features = false }
 # SoapySDR radios (receive): KAT's SoapySDR helper loads the system's libSoapySDR at run time, so
 # KAT neither links it nor needs it installed (src/radio/soapy).
 libloading = "0.8"
+
+# KAT's updates from its GitHub releases (`:update`, `kat --update`; src/update.rs): HTTPS with
+# rustls over ring and Mozilla's root certificates (webpki-roots), so neither OpenSSL nor the
+# system's certificate store is needed; the release archive is checked against its SHA-256 and
+# unpacked in memory (.tar.gz for Linux and macOS, .zip for Windows).
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.10"
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 # GPU key recovery (optional, cargo feature `gpu`): a compute backend over wgpu (Vulkan on
 # Linux/Windows, Metal on macOS, DX12 on Windows), shaders compiled in-process by naga — no

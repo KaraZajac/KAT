@@ -297,11 +297,14 @@ Different, and not changed (no clear single envelope, or every copy KAT sends is
 - **PSA** (older code): the Delphi and Peugeot remotes repeat their frame every 220 to 245 ms; KAT sends
   ProtoPirate's ten copies back to back.
 - **Mitsubishi V1**: one remote repeats every 125 ms, another every 67 ms; KAT every 65 ms.
-- **Renault V0**: the Kangoo repeats every 28 ms, its first frame behind a long preamble; KAT every 51 ms
-  behind 32 cells.
 - **BMW**: a frame every 203 ms; KAT every 242 ms.
 - **Fiat V2**: the Maserati's frames carry 76 preamble cells, the Alfa Romeo, Jeep and Chrysler fobs' 29
   (KAT sends 29). **Fiat V1**: some remotes open a press with a 382-cell preamble, most do not (KAT does not).
+
+Renault V0 is not compared yet. The remote this list compared it with until 1.44.0, a Kangoo repeating a frame every
+28 ms behind a long first preamble, is a [Renault V1](renault_v1.md) remote: up to 1.43.0 Renault V0 misread some of
+its frames, the ones Renault V1 lost. The library's one Renault V0 recording is
+`renault/more/renault_v1_000r3x.sub`.
 
 ## After a transmission
 

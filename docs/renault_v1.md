@@ -170,13 +170,16 @@ second-lowest place (`((key >> 32) & 0xF0) != 0x30`, no reason given); KAT keeps
 
 ## Validation
 
-- 22 recordings in `IMPORTS/` read as Renault V1 (1565 frames, 7 UIDs): 15 in `renault/more/` (by their names a
-  2010 Duster, a Kangoo, three remotes in `Renault_v1_PSA_A5_*`, one in `lock_*`, `unlock_*` and `trunk_*`) and 7
-  in `nissan/more/`, named after a 2014 Nissan Almera's xHorse key. The three `PSA_A5` remotes are serial-derived-key
-  remotes: the seed search recovers their seed (their counters read 16 bits wide), so KAT sends fresh frames for
-  them. Most of these files also list frames as Renault/xHorse V4, and the Kangoo files as Renault V0.
-  ProtoPirate's and doctor-firmware's C read the same frames as KAT in all 22, plus one more press at the end of
-  the Duster recording (counter `0x266`) that KAT does not list.
+- 23 recordings in `IMPORTS/` read as Renault V1 (2102 frames, 8 UIDs): 16 in `renault/more/` (by their names a
+  2010 Duster, a 2010 Symbol, a Kangoo, three remotes in `Renault_v1_PSA_A5_*`, one in `lock_*`, `unlock_*` and
+  `trunk_*`) and 7 in `nissan/more/`, named after a 2014 Nissan Almera's xHorse key. The three `PSA_A5` remotes are
+  serial-derived-key remotes: the seed search recovers their seed (their counters read 16 bits wide), so KAT sends
+  fresh frames for them. Up to 1.43.0 these files read 1580 frames, the second of a press's long frames lost
+  whenever the first ended in a 1 (below), and other decoders listed many of the lost ones as misreads: 225
+  Renault/xHorse V4 lines in 17 of the files (serials of no remote there, not transmittable) and 22 Renault V0
+  lines in the Kangoo files. Two such V4 lines are left, in the Duster recording, which is damaged in places.
+  ProtoPirate's and doctor-firmware's C read the same frames as KAT in the 22 recordings before the Symbol's, plus
+  one more press at the end of the Duster recording (counter `0x266`) that KAT does not list.
 - The decoder was compared against ProtoPirate's `renault_v1.c` compiled on the host over ~700 randomly
   generated bursts (random fields, TE 95-165 µs, ±20 % jitter, glitches, corrupted XORs, header
   variations): every frame matched, each reported exactly one pulse after the C. Re-checked on 2400
@@ -201,8 +204,15 @@ second-lowest place (`((key >> 32) & 0xF0) != 0x30`, no reason given); KAT keeps
   100/200 µs window is labelled Fiat V1. (doctor-firmware's merged decoder reports Renault V1 behind the
   narrow header before its cells complete.) A recording that ends on the pulse the C fires on still gives
   the frame: it is reported when the input ends.
+- **The pulse a frame is reported on is read again after the reset** the report brings (the registry resets
+  every decoder on a report; the C, reporting a pulse earlier, is reset before that pulse). When a frame
+  ends in a 1 bit, its last half, a LOW, merges into the next frame's header LOW, so the reported-on pulse
+  is that header. Up to 1.43.0 the reset threw it away and the second of a press's two long frames was
+  lost: the 2010 Renault Symbol's `lock_x10` recording read 15 of its 20 frames; it reads 18 now, the
+  other two cut short in the recording.
 - Unit tests: synthetic bursts, adaptive TE from 100 to 150 µs, gate rejection (XOR, header word, UID),
-  duplicate memory and reset, emission timing, registry decode at 315/433/868 MHz, Fiat V1 type-B bursts
+  duplicate memory and reset, emission timing, every long frame of a burst through the registry whatever
+  its last bit, registry decode at 315/433/868 MHz, Fiat V1 type-B bursts
   staying Fiat V1, the header deciding between the two names at each edge of the rule, seed recovery on C vectors, seed-path TX frames per button and the ProtoPirate upload
   against the C, the doctor-firmware replay upload against the C, invalid signals not encoding, and
   encoder output round-tripping through the registry on all three bands.

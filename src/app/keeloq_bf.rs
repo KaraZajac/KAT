@@ -11,6 +11,7 @@ use super::App;
 use crate::capture::{Capture, CaptureStatus};
 use crate::protocols::keeloq_bf::{self as bf, Control, Frame, Outcome};
 use crate::protocols::keeloq_common::{add_keeloq_key, MfKey};
+use crate::protocols::key_search::{ENGINE_CPU, ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU, ENGINE_GPU_STARTING};
 
 /// A running KeeLoq key search.
 pub(super) struct KeeloqBfJob {
@@ -21,6 +22,9 @@ pub(super) struct KeeloqBfJob {
     pub(super) ctl: Arc<Control>,
     handle: std::thread::JoinHandle<Outcome>,
     started: Instant,
+    /// The engine the search runs on, when the progress line first saw it and its progress then
+    /// ([`phase_rate`]).
+    phase: std::cell::Cell<(u8, Instant, u64)>,
 }
 
 /// A KeeLoq code word (identified or not): a 64-bit KeeLoq frame, or a Microchip HCS361 / HCS362
@@ -39,15 +43,37 @@ fn types_label(learnings: &[u32]) -> String {
     learnings.iter().map(u32::to_string).collect::<Vec<_>>().join("/")
 }
 
-/// " (GPU)" for a key search's progress line, once a search has brought the GPU up (it stays
-/// up; without one, or in a build without the `gpu` feature, the searches run on the CPU). Short:
-/// the line is the status bar's title, cut in the middle where it does not fit.
-pub(super) fn gpu_note() -> &'static str {
-    #[cfg(feature = "gpu")]
-    if crate::gpu::is_up() {
-        return " (GPU)";
+/// What a key search's progress line says it runs on ([`crate::protocols::key_search`]): this
+/// search's own engine, not whether a GPU is up (one that stopped answering hands the search to
+/// the CPU, which goes on from `cpu_from_pct` % of it). Short: the line is the status bar's title,
+/// cut in the middle where it does not fit.
+pub(super) fn engine_note(engine: u8, cpu_from_pct: u64) -> String {
+    let from = match cpu_from_pct {
+        0 => "from the start".to_string(),
+        pct => format!("from {pct}%"),
+    };
+    match engine {
+        ENGINE_GPU_STARTING => " (starting the GPU)".to_string(),
+        ENGINE_GPU => " (GPU)".to_string(),
+        ENGINE_CPU_GPU_STALLED => format!(" (CPU {from}: the GPU stopped responding)"),
+        ENGINE_CPU_GPU_FAILED => format!(" (CPU {from}: the GPU failed)"),
+        _ => String::new(),
     }
-    ""
+}
+
+/// The time left of a search at `done` of `total`, from its rate within the current phase
+/// (`phase`: the engine it runs on, when the progress line first saw it and the progress then):
+/// a GPU that came up after a minute, a CPU that took over from it, are measured on their own.
+/// The rate, and the time left ("?" before there is a rate).
+pub(super) fn phase_rate(phase: &std::cell::Cell<(u8, Instant, u64)>, engine: u8, done: u64, total: u64) -> (f64, String) {
+    let (phase_engine, mut since, mut from) = phase.get();
+    if engine != phase_engine || done < from {
+        (since, from) = (Instant::now(), done);
+        phase.set((engine, since, from));
+    }
+    let rate = (done - from) as f64 / since.elapsed().as_secs_f64().max(0.001);
+    let left = if done > from { duration_label(total.saturating_sub(done) as f64 / rate) } else { "?".to_string() };
+    (rate, left)
 }
 
 /// "12 s", "4 min", "1 h 05 min".
@@ -123,6 +149,7 @@ impl App {
             ctl,
             handle,
             started: Instant::now(),
+            phase: std::cell::Cell::new((ENGINE_CPU, Instant::now(), 0)),
         });
     }
 
@@ -140,17 +167,18 @@ impl App {
     /// rewrite the status line every tick, wiping every other message for the whole search.
     pub(super) fn keeloq_key_recovery_progress(&self) -> Option<String> {
         let job = self.keeloq_bf_job.as_ref().filter(|j| !j.handle.is_finished())?;
-        let tested = job.ctl.tested.load(Ordering::Relaxed);
         let total = job.ctl.total.load(Ordering::Relaxed).max(1);
-        let rate = tested as f64 / job.started.elapsed().as_secs_f64().max(0.001);
-        let left = if rate > 0.0 { duration_label(total.saturating_sub(tested) as f64 / rate) } else { "?".to_string() };
+        let tested = job.ctl.tested.load(Ordering::Relaxed).min(total);
+        let engine = job.ctl.engine.load(Ordering::Relaxed);
+        let (rate, left) = phase_rate(&job.phase, engine, tested, total);
+        let cpu_from = job.ctl.cpu_from.load(Ordering::Relaxed).min(total) * 100 / total;
         Some(format!(
             "Recovering the KeeLoq key of remote {:07X} (type {})… {}%, {:.0} M keys/s{}, {} left",
             job.serial,
             types_label(&job.learnings),
             (tested * 100 / total).min(99),
             rate / 1e6,
-            gpu_note(),
+            engine_note(engine, cpu_from),
             left
         ))
     }
@@ -308,5 +336,23 @@ mod tests {
         assert_eq!(duration_label(4.6), "5 s");
         assert_eq!(duration_label(1202.0), "20 min");
         assert_eq!(duration_label(7300.0), "2 h 01 min");
+    }
+
+    /// The progress line names the search's own engine, and where a CPU that took over from the
+    /// GPU went on from.
+    #[test]
+    fn engine_notes() {
+        assert_eq!(engine_note(ENGINE_CPU, 0), "");
+        assert_eq!(engine_note(ENGINE_GPU_STARTING, 0), " (starting the GPU)");
+        assert_eq!(engine_note(ENGINE_GPU, 0), " (GPU)");
+        assert_eq!(engine_note(ENGINE_CPU_GPU_STALLED, 37), " (CPU from 37%: the GPU stopped responding)");
+        assert_eq!(engine_note(ENGINE_CPU_GPU_FAILED, 0), " (CPU from the start: the GPU failed)");
+        // A new engine starts a new phase: its rate is its own.
+        let phase = std::cell::Cell::new((ENGINE_GPU, Instant::now() - std::time::Duration::from_secs(10), 0));
+        let (rate, _) = phase_rate(&phase, ENGINE_GPU, 1000, 4000);
+        assert!((90.0..=101.0).contains(&rate), "{rate}");
+        let (rate, left) = phase_rate(&phase, ENGINE_CPU_GPU_STALLED, 900, 4000);
+        assert_eq!((rate, left.as_str()), (0.0, "?"));
+        assert_eq!(phase.get().2, 900);
     }
 }

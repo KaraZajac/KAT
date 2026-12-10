@@ -38,8 +38,10 @@
 //! captures. Candidates come back closest counters first.
 
 use std::ops::{BitAnd, BitOr, BitXor, Not, Range};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::Mutex;
+
+use super::key_search::{ENGINE_CPU, ENGINE_GPU, ENGINE_GPU_STARTING};
 
 use super::keeloq_common::{
     keeloq_decrypt, keeloq_magic_serial_type1_learning, keeloq_magic_serial_type2_learning,
@@ -116,6 +118,25 @@ pub struct Control {
     pub tested: AtomicU64,
     /// Candidates to try in total (set by [`search`]).
     pub total: AtomicU64,
+    /// What the search runs on, for its progress line ([`super::key_search`]).
+    pub engine: AtomicU8,
+    /// `tested` when the CPU took over from a GPU that failed or stopped answering: the progress
+    /// line says the CPU goes on from there.
+    pub cpu_from: AtomicU64,
+}
+
+/// What a GPU did with a learning type's range ([`crate::gpu::keeloq::filter`]).
+#[cfg_attr(not(feature = "gpu"), allow(dead_code))]
+#[derive(Debug, PartialEq, Eq)]
+pub enum GpuFilter {
+    /// None of it (no usable GPU, or a range too small to be worth it): the CPU searches it all.
+    Declined,
+    /// It searched the range up to `upto` — to its end, or to where it was cancelled, failed or
+    /// stopped answering — and kept `mans` there, a superset of the keys there. The CPU searches
+    /// the rest; `handover` is its engine for the progress line
+    /// ([`super::key_search::ENGINE_CPU_GPU_FAILED`] or `…_STALLED`), `None` when the GPU finished
+    /// or was cancelled.
+    Kept { mans: Vec<u64>, upto: u64, handover: Option<u8> },
 }
 
 #[derive(Debug)]
@@ -205,31 +226,74 @@ fn outcome(mut found: Vec<Candidate>, cancelled: bool) -> Outcome {
     }
 }
 
-/// Try the candidates `range` of one learning type on all cores. A candidate is the unknown part
-/// of the manufacturer key (see the module doc); the result is sorted closest counters first.
+/// Try the candidates `range` of one learning type on all cores, on the GPU when there is one. A
+/// candidate is the unknown part of the manufacturer key (see the module doc); the result is sorted
+/// closest counters first.
 pub fn search_range(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Control) -> Vec<Candidate> {
-    // With the `gpu` feature and a usable GPU, the kernel finds the candidates that pass every
-    // frame's button/discriminator check (a superset); `verify` below finalises them, so the result
-    // is identical to the CPU scan. It declines small ranges and returns `None` on any error, then
-    // the CPU path runs.
     #[cfg(feature = "gpu")]
     {
-        let tested_before = ctl.tested.load(Ordering::Relaxed);
-        if let Some(mans) = crate::gpu::keeloq::filter(frames, learning, range.clone(), ctl) {
-            let mut found: Vec<Candidate> = mans
-                .into_iter()
-                .filter_map(|man| verify(frames, learning, man).map(|counters| Candidate { learning, man_key: man, counters }))
-                .collect();
-            found.sort_by_key(|c| (c.spread(), c.man_key));
-            return found;
-        }
-        // The GPU declined or failed after counting some of this range; drop that so the CPU scan
-        // below, which redoes the whole range, does not count it twice (the bar would pass 100 %).
-        ctl.tested.store(tested_before, Ordering::Relaxed);
+        let gpu = |range: Range<u64>| crate::gpu::keeloq::filter(frames, learning, range, ctl);
+        search_range_using(frames, learning, range, ctl, Some(&gpu))
     }
+    #[cfg(not(feature = "gpu"))]
+    search_range_using(frames, learning, range, ctl, None)
+}
 
+/// [`search_range`] with the GPU given (`None`: the CPU only; a fake GPU in the tests). The GPU
+/// keeps the candidates that pass every frame's button/discriminator check (a superset), and
+/// `verify` finalises them, so the result is identical to the CPU scan. A GPU that declines takes
+/// none of the range; one that fails or stops answering partway hands the rest to the CPU, from
+/// where its trusted reads got to.
+fn search_range_using(
+    frames: &[Frame],
+    learning: u32,
+    range: Range<u64>,
+    ctl: &Control,
+    gpu: Option<&dyn Fn(Range<u64>) -> GpuFilter>,
+) -> Vec<Candidate> {
+    let mut found: Vec<Candidate> = Vec::new();
+    let mut range = range;
+    if let Some(gpu) = gpu {
+        let tested_before = ctl.tested.load(Ordering::Relaxed);
+        match gpu(range.clone()) {
+            GpuFilter::Declined => {
+                // One that failed on its first dispatch may have counted some of the range: the CPU
+                // scan below redoes all of it, so drop that (the bar would pass 100 %).
+                ctl.tested.store(tested_before, Ordering::Relaxed);
+                if matches!(ctl.engine.load(Ordering::Relaxed), ENGINE_GPU | ENGINE_GPU_STARTING) {
+                    ctl.engine.store(ENGINE_CPU, Ordering::Relaxed);
+                }
+            }
+            GpuFilter::Kept { mans, upto, handover } => {
+                found = mans
+                    .into_iter()
+                    .filter_map(|man| verify(frames, learning, man).map(|counters| Candidate { learning, man_key: man, counters }))
+                    .collect();
+                // The bar goes back to where the GPU's trusted reads got to (it counted reads it
+                // did not get to trust), and the CPU goes on from there.
+                let upto = upto.clamp(range.start, range.end.max(range.start));
+                let done = tested_before + (upto - range.start);
+                ctl.tested.store(done, Ordering::Relaxed);
+                if let Some(engine) = handover {
+                    ctl.engine.store(engine, Ordering::Relaxed);
+                    ctl.cpu_from.store(done, Ordering::Relaxed);
+                }
+                range = upto..range.end;
+            }
+        }
+    }
+    found.extend(cpu_range(frames, learning, range, ctl));
+    found.sort_by_key(|c| (c.spread(), c.man_key));
+    found
+}
+
+/// The CPU scan of [`search_range`]: the candidates `range` of one learning type on all cores.
+fn cpu_range(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Control) -> Vec<Candidate> {
     let (shift, width) = layout(learning);
     let end = range.end.min(1 << width);
+    if range.start >= end {
+        return Vec::new();
+    }
     let first = frames[0];
     let known = device_key(learning, first.fix, 0);
     let next = AtomicU64::new(range.start & !(X4::COUNT - 1));
@@ -253,9 +317,7 @@ pub fn search_range(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Co
             });
         }
     });
-    let mut found = found.into_inner().unwrap();
-    found.sort_by_key(|c| (c.spread(), c.man_key));
-    found
+    found.into_inner().unwrap()
 }
 
 /// (shift, width) of the unknown part of the manufacturer key.
@@ -588,6 +650,7 @@ fn pass_mask<W: Lanes>(plain: &[W; 32], fix: u32) -> W {
 #[cfg(test)]
 mod tests {
     use super::super::keeloq_common::{keeloq_encrypt, keeloq_keystore};
+    use super::super::key_search::{ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED};
     use super::*;
 
     /// A frame the remote would send: `plain` = button, discriminator (serial & 0x3FF), counter.
@@ -691,6 +754,119 @@ mod tests {
     /// the other tests use.
     fn press_frames(learning: u32, man: u64, fix: u32) -> [Frame; 2] {
         [press(learning, man, fix, 0x0412), press(learning, man, fix | 0x4000_0000, 0x0413)]
+    }
+
+    /// A GPU that hands over partway: the keys it kept are verified, and the CPU goes on from
+    /// where its trusted reads got to (below there, a key the GPU did not keep is not searched
+    /// again). The bar never counts a candidate twice, and the progress line's "CPU from" is where
+    /// the CPU took over.
+    #[test]
+    fn the_cpu_goes_on_where_the_gpu_stopped() {
+        let (learning, man, fix) = (lt::MAGIC_SERIAL_TYPE_1, 0x6D2A_91C3u64, 0x20C4_9A51);
+        let frames = press_frames(learning, man, fix);
+        let range = man - 3000..man + 3000;
+        let want = vec![Candidate { learning, man_key: man, counters: vec![0x0412, 0x0413] }];
+        let run = |answer: GpuFilter| {
+            let ctl = Control::default();
+            let answer = std::cell::RefCell::new(Some(answer));
+            let gpu = |_: Range<u64>| answer.borrow_mut().take().expect("asked once");
+            let found = search_range_using(&frames, learning, range.clone(), &ctl, Some(&gpu));
+            let load = |a: &AtomicU64| a.load(Ordering::Relaxed);
+            (found, ctl.engine.load(Ordering::Relaxed), load(&ctl.cpu_from), load(&ctl.tested))
+        };
+        // Trusted below the key: the CPU finds it.
+        let stalled = GpuFilter::Kept { mans: Vec::new(), upto: man - 1000, handover: Some(ENGINE_CPU_GPU_STALLED) };
+        assert_eq!(run(stalled), (want.clone(), ENGINE_CPU_GPU_STALLED, 2000, 6000));
+        // The GPU kept the key before it failed: verified (a false survivor is dropped), and the
+        // CPU goes on past it.
+        let failed = GpuFilter::Kept { mans: vec![man, man + 1], upto: man + 1000, handover: Some(ENGINE_CPU_GPU_FAILED) };
+        assert_eq!(run(failed), (want.clone(), ENGINE_CPU_GPU_FAILED, 4000, 6000));
+        // Trusted past the key, with nothing kept there: not searched again.
+        let blind = GpuFilter::Kept { mans: Vec::new(), upto: man + 1, handover: Some(ENGINE_CPU_GPU_FAILED) };
+        assert_eq!(run(blind).0, Vec::new());
+        // Declined: all of it on the CPU.
+        assert_eq!(run(GpuFilter::Declined), (want.clone(), ENGINE_CPU, 0, 6000));
+        // Finished: nothing left for the CPU.
+        let all = run(GpuFilter::Kept { mans: vec![man], upto: man + 3000, handover: None });
+        assert_eq!((all.0, all.3), (want, 6000));
+    }
+
+    /// The hand-over end to end: a fake GPU (dispatches of 512 candidates, keeping those that
+    /// verify, or none) through the real watcher and sweep, failing or hanging at one dispatch. A
+    /// key kept before that is the GPU's find; the CPU goes on from the last trusted read, which
+    /// is the one before the last read the GPU answered, and finds a key from there.
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn a_failing_gpu_hands_the_rest_to_the_cpu() {
+        use crate::gpu::keeloq::filter_with;
+        use crate::gpu::watch::{sweep, Chunks, Shared, Sweep, TEST_WATCHDOG};
+        use std::time::{Duration, Instant};
+
+        /// The fake GPU's dispatch (counted from 1) that fails, or never finishes.
+        #[derive(Clone, Copy)]
+        enum Fault {
+            Fails(usize),
+            Hangs(usize),
+        }
+        let (learning, man, fix) = (lt::MAGIC_SERIAL_TYPE_1, 0x6D2A_91C3u64, 0x20C4_9A51);
+        let frames = press_frames(learning, man, fix);
+        let range = man - 3000..man + 3000;
+        // Dispatches start on a multiple of 32 below the range: the key's is the sixth, and the
+        // first `m` dispatches cover this much of the range.
+        let aligned = range.start / 32 * 32;
+        assert_eq!((man - aligned) / 512, 5);
+        let covered = |m: u64| aligned + m * 512 - range.start;
+        let want = vec![Candidate { learning, man_key: man, counters: vec![0x0412, 0x0413] }];
+        let fake = |blind: bool, fault: Fault| {
+            let swept = range.clone();
+            move |shared: &Shared| -> Result<bool, ()> {
+                let mut count = 0;
+                let dispatch = |from: u64, n: u64| {
+                    count += 1;
+                    match fault {
+                        Fault::Fails(at) if at == count => return Err(()),
+                        Fault::Hangs(at) if at == count => {
+                            while !shared.stop.load(Ordering::Relaxed) {
+                                std::thread::sleep(Duration::from_millis(2));
+                            }
+                            return Ok(None);
+                        }
+                        _ => {}
+                    }
+                    let kept = (from..from + n).filter(|&c| !blind && verify(&frames, learning, c).is_some());
+                    Ok(Some(kept.collect()))
+                };
+                let chunks = Chunks { first: 512, max: 512, quantum: 32 };
+                Ok(sweep(swept, chunks, shared, false, dispatch, || Ok(()))? == Sweep::Done)
+            }
+        };
+        let search = |blind: bool, fault: Fault| {
+            let ctl = Control::default();
+            let gpu = |range: Range<u64>| filter_with(fake(blind, fault), learning, range, &ctl, TEST_WATCHDOG);
+            let started = Instant::now();
+            let found = search_range_using(&frames, learning, range.clone(), &ctl, Some(&gpu));
+            let load = |a: &AtomicU64| a.load(Ordering::Relaxed);
+            (found, ctl.engine.load(Ordering::Relaxed), load(&ctl.cpu_from), load(&ctl.tested), started.elapsed())
+        };
+
+        // The GPU keeps the key at dispatch 6 and fails at 8: reads 1–7, 1–6 trusted.
+        let (found, engine, from, tested, _) = search(false, Fault::Fails(8));
+        assert_eq!((found, engine, from, tested), (want.clone(), ENGINE_CPU_GPU_FAILED, covered(6), 6000));
+        // It fails at dispatch 4: 1–2 trusted; the CPU goes on from there and finds the key.
+        let (found, engine, from, tested, _) = search(false, Fault::Fails(4));
+        assert_eq!((found, engine, from, tested), (want.clone(), ENGINE_CPU_GPU_FAILED, covered(2), 6000));
+        // It hangs at dispatch 4: given up within the stall limit, with the same trust.
+        let (found, engine, from, tested, took) = search(false, Fault::Hangs(4));
+        assert_eq!((found, engine, from, tested), (want.clone(), ENGINE_CPU_GPU_STALLED, covered(2), 6000));
+        assert!(took < TEST_WATCHDOG.stall + Duration::from_secs(2), "{took:?}");
+        // A GPU blind to the key, failing at dispatch 8: the key's dispatch is trusted, so the CPU,
+        // going on from dispatch 7, does not see it...
+        let (found, _, from, tested, _) = search(true, Fault::Fails(8));
+        assert_eq!((found, from, tested), (Vec::new(), covered(6), 6000));
+        // ...but failing at dispatch 7, the GPU never answered after reading dispatch 6, which the
+        // CPU then reads again, and finds the key.
+        let (found, _, from, _, _) = search(true, Fault::Fails(7));
+        assert_eq!((found, from), (want, covered(5)));
     }
 
     /// The GPU filter (feature `gpu`) and the CPU scan return the same candidate for a planted key:

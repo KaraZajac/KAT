@@ -465,6 +465,29 @@ fn keeloq_frames(opts: &KeeloqBfOptions) -> Vec<(crate::protocols::keeloq_bf::Fr
     frames
 }
 
+/// The line `kat --keeloq-bf` prints when its search changes engine: the GPU's name once it runs
+/// (the search brings it up on a watched thread of its own), and why the CPU took over and from
+/// where (`cpu_from_pct` % of the search).
+fn engine_line(engine: u8, cpu_from_pct: u64) -> Option<String> {
+    use crate::protocols::key_search::{ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU};
+    let from = match cpu_from_pct {
+        0 => "from the start".to_string(),
+        pct => format!("from {pct}%"),
+    };
+    match engine {
+        ENGINE_GPU => {
+            #[cfg(feature = "gpu")]
+            let name = crate::gpu::description_if_up();
+            #[cfg(not(feature = "gpu"))]
+            let name: Option<String> = None;
+            Some(format!("GPU: {}", name.unwrap_or_else(|| "running".to_string())))
+        }
+        ENGINE_CPU_GPU_STALLED => Some(format!("The GPU stopped responding: the CPU goes on {from}")),
+        ENGINE_CPU_GPU_FAILED => Some(format!("The GPU failed: the CPU goes on {from}")),
+        _ => None,
+    }
+}
+
 /// Run `kat --keeloq-bf`; the exit status is 0 when a key was found.
 pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
     use crate::protocols::keeloq_bf::{self as bf, Control, Outcome};
@@ -494,21 +517,30 @@ pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
     let job = std::thread::spawn(move || bf::search(&group, &types, &worker));
     let start = std::time::Instant::now();
     eprintln!("Searching type{} {:?} on {} threads…", plural(opts.types.len()), opts.types, std::thread::available_parallelism().map_or(1, |n| n.get()));
-    #[cfg(feature = "gpu")]
-    if let Some(desc) = crate::gpu::description() {
-        eprintln!("GPU: {desc}");
-    }
     // The `\r` progress line only on a terminal: in a log file or a pipe it piles up as one
     // endless line.
     let progress = std::io::IsTerminal::is_terminal(&std::io::stderr());
+    // The engine the search runs on, and when and where its phase began: the rate is measured
+    // within it (a CPU that took over from a GPU is not credited with the GPU's speed).
+    let mut phase = (crate::protocols::key_search::ENGINE_CPU, start, 0u64);
     while !job.is_finished() {
         std::thread::sleep(std::time::Duration::from_millis(500));
+        let (tested, total) = (ctl.tested.load(Ordering::Relaxed), ctl.total.load(Ordering::Relaxed).max(1));
+        let engine = ctl.engine.load(Ordering::Relaxed);
+        if engine != phase.0 {
+            phase = (engine, std::time::Instant::now(), tested);
+            if let Some(line) = engine_line(engine, ctl.cpu_from.load(Ordering::Relaxed) * 100 / total) {
+                if progress {
+                    eprintln!();
+                }
+                eprintln!("{line}");
+            }
+        }
         if !progress {
             continue;
         }
-        let (tested, total) = (ctl.tested.load(Ordering::Relaxed), ctl.total.load(Ordering::Relaxed).max(1));
-        let secs = start.elapsed().as_secs_f64().max(0.001);
-        let rate = tested as f64 / secs;
+        let secs = phase.1.elapsed().as_secs_f64().max(0.001);
+        let rate = tested.saturating_sub(phase.2) as f64 / secs;
         let eta = if rate > 0.0 { (total - tested.min(total)) as f64 / rate } else { 0.0 };
         eprint!("\r  {:5.1}%  {:6.0} M keys/s  ETA {:>5.0} s ", tested as f64 * 100.0 / total as f64, rate / 1e6, eta);
     }

@@ -141,9 +141,17 @@ graphics code out.
 The card's work runs on a thread of its own that the search watches. A card that finishes no dispatch within
 60 s of the start (a driver or shader compile that never returns) or within 15 s of the last one, whose
 device is lost, or that does not stop within 2 s of a Cancel, is set aside until KAT exits, for KeeLoq
-searches too: the search starts over on the CPU from 0 %, and the progress line says "(CPU from the start:
-…)" with why. Each dispatch is sized to take about 150 ms, far below the 2 s after which Windows resets a
-busy card. An integrated card can be slower than the CPU: Mesa on an Intel UHD 630 took 0.7–1.2 s for 128
+searches too. Each dispatch is sized to take about 150 ms, far below the 2 s after which Windows resets a
+busy card, and is read back before the next one.
+
+When the card stops answering or fails partway, the CPU goes on from where the card got to, not from 0 %. A
+dispatch the card reported counts once the card has answered the next one (a card that Windows resets can
+report the dispatch it was running as done, with a stale result), so the CPU searches at most one dispatch
+again. The progress line then says "(CPU from 37%: the GPU stopped responding)" or "(CPU from 37%: the GPU
+failed)". It says "from the start" when the card got through less than 1 % of the search, and when the
+card reported a candidate that the CPU did not confirm: the CPU then searches the whole range itself.
+
+An integrated card can be slower than the CPU: Mesa on an Intel UHD 630 took 0.7–1.2 s for 128
 candidates (about 67 minutes for a whole search, against about 20 on 16 CPU threads).
 
 ## The key file

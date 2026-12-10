@@ -13,9 +13,13 @@
 //!
 //! A GPU kernel must bitslice like the CPU (32 candidates per thread, lane = bit): a scalar
 //! one-key-per-thread port is slower than KAT's AVX2 search. See `keeloq.wgsl`.
+//!
+//! Both searches run their GPU work on a watched thread of their own ([`watch`]): a GPU that stops
+//! answering is set aside ([`give_up`]) and the CPU goes on from where the GPU got to.
 
 pub mod hitag2;
 pub mod keeloq;
+pub mod watch;
 
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -46,9 +50,9 @@ static CONTEXT: OnceLock<Option<Context>> = OnceLock::new();
 /// next search too, and [CONTEXT] may still be initialising on the abandoned thread.
 static GAVE_UP: AtomicBool = AtomicBool::new(false);
 
-/// Name of the thread a GPU search runs on (`gpu::hitag2`): the panic hook leaves the terminal
-/// alone for it, since wgpu turns a lost device into a panic there and the search goes on on the
-/// CPU.
+/// Name of the thread a GPU search runs on ([`watch::watch`], for `gpu::hitag2` and `gpu::keeloq`):
+/// the panic hook leaves the terminal alone for it, since wgpu turns a lost device into a panic
+/// there and the search goes on on the CPU.
 pub const THREAD_NAME: &str = "kat-gpu";
 
 thread_local! {
@@ -82,6 +86,12 @@ pub fn context() -> Option<&'static Context> {
 pub fn give_up(why: &str) {
     tracing::warn!("GPU {why}; key searches use the CPU until KAT exits");
     GAVE_UP.store(true, Ordering::SeqCst);
+}
+
+/// Whether a search gave up on the GPU ([give_up]): the searches go straight to the CPU, and a
+/// search's progress line keeps saying why.
+pub fn given_up() -> bool {
+    GAVE_UP.load(Ordering::SeqCst)
 }
 
 async fn init() -> Option<Context> {
@@ -134,7 +144,21 @@ pub fn is_up() -> bool {
     !GAVE_UP.load(Ordering::SeqCst) && CONTEXT.get().is_some_and(|c| c.as_ref().is_some_and(|ctx| !ctx.has_failed()))
 }
 
-/// A short description of the GPU KAT would use, e.g. for a startup line or `--help`.
+/// A short description of the GPU KAT would use, e.g. for a startup line or `--help`. Brings the
+/// GPU up: not for a thread that must not wait on a driver ([`description_if_up`]).
+#[allow(dead_code)]
 pub fn description() -> Option<String> {
-    context().map(|c| format!("{} ({:?})", c.name, c.backend))
+    context().map(describe)
+}
+
+/// [`description`] of a GPU that is up already ([`is_up`]), without starting it.
+pub fn description_if_up() -> Option<String> {
+    if !is_up() {
+        return None;
+    }
+    CONTEXT.get()?.as_ref().map(describe)
+}
+
+fn describe(c: &Context) -> String {
+    format!("{} ({:?})", c.name, c.backend)
 }

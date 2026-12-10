@@ -58,6 +58,8 @@ pub fn render_status_bar(frame: &mut Frame, area: Rect, app: &App) {
         jobs.push(format!("IQ file {:.0}% · {n} burst{} (:iq stop)", p * 100.0, crate::plural(n as usize)));
     }
     jobs.extend(app.job_status());
+    // A newer KAT, from the check at start, until it is installed (`:update`).
+    jobs.extend(app.update_notice());
     let title = if jobs.is_empty() {
         " Status ".to_string()
     } else {

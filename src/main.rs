@@ -17,6 +17,7 @@ mod saved_fobs;
 mod session;
 mod storage;
 mod ui;
+mod update;
 mod vuln_db;
 
 use anyhow::Result;
@@ -124,6 +125,8 @@ enum CliAction {
     JlrRecover(headless::JlrRecoverOptions),
     /// `--faac-seed-bf <path>...`: recover a FAAC SLH remote's 32-bit seed from captured frames.
     FaacSeed(headless::FaacSeedOptions),
+    /// `--update`: install the newest KAT from GitHub, as `:update` does.
+    Update,
     Help,
     Version,
 }
@@ -134,6 +137,7 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
        kat --jlr-recover <file|dir>... [--save] [--show] [--freq <MHz|Hz>] [--rate <S/s>]
        kat --faac-seed-bf <file|dir>... [--save] [--show] [--freq <MHz|Hz>] [--rate <S/s>]
        kat --emit-next <file.sub>... [--button lock|unlock|trunk|panic] [--count <n>] [-o <out.sub>]
+       kat --update
 
   --iq <file>     Decode an IQ recording at startup, with or without a radio attached:
                   .cs8 (hackrf_transfer), .cu8 (rtl_sdr / rtl_433), .cf32 (GNU Radio, URH),
@@ -173,6 +177,10 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
                   frequency (433.92 MHz for --decode)
   --rate <r>      Sample rate, 200k to 40M S/s (2M, 2.4M, 250k, 2048000); default: from a
                   PortaPack's .TXT or the file name, else 2M
+  --update        Install the newest KAT from its GitHub releases (as :update does in the app):
+                  this platform's download, checked against its SHA-256, replaces this binary.
+                  At start the app asks GitHub whether a newer KAT is out (update_check in
+                  config.ini turns that off)
   -h, --help      Show this help
   -V, --version   Show the version
 
@@ -250,6 +258,7 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
         match flag.as_str() {
             "-h" | "--help" => return Ok(CliAction::Help),
             "-V" | "--version" => return Ok(CliAction::Version),
+            "--update" => return Ok(CliAction::Update),
             "--iq" => {
                 let v = flag_value(inline, &mut it, "--iq")?;
                 // A .sub or .fob would pass the existence check and then fail inside the TUI.
@@ -443,6 +452,7 @@ fn main() -> Result<()> {
             }
             std::process::exit(headless::faac_seed(&opts))
         }
+        Ok(CliAction::Update) => std::process::exit(update::run_cli()),
         Ok(CliAction::Help) => {
             println!("KAT v{VERSION} - Keyfob Analysis Toolkit\n\n{USAGE}");
             return Ok(());
@@ -526,6 +536,10 @@ fn main() -> Result<()> {
         }
         app.start_iq_file(path, cli.freq, cli.rate);
     }
+    // What an earlier update left beside the binary, and whether a newer KAT is out (in the
+    // background, unless config.ini's update_check is off; src/update.rs).
+    update::remove_old_files();
+    app.start_update_check();
 
     // Trap SIGTERM / SIGHUP before entering raw mode so external shutdown restores the terminal
     // and flushes the saved session cleanly.
@@ -858,6 +872,8 @@ fn run_app<B: ratatui::backend::Backend>(terminal: &mut Terminal<B>, app: &mut A
         report!(app, app.process_radio_events());
         // IQ file progress, recordings, hopping (src/app/rx.rs)
         app.poll_rx();
+        // The check for a newer KAT, the download of `:update` (src/app/updates.rs)
+        app.poll_update();
         // The open signal menu follows its capture's actions (app/input.rs)
         app.sync_signal_menu();
     }
@@ -900,6 +916,7 @@ mod cli_tests {
         );
         assert_eq!(parse_args(args(&["--help"])), Ok(CliAction::Help));
         assert_eq!(parse_args(args(&["-V"])), Ok(CliAction::Version));
+        assert_eq!(parse_args(args(&["--update"])), Ok(CliAction::Update));
         assert!(parse_args(args(&["--iq"])).is_err());
         assert!(parse_args(args(&["--freq", "433.92"])).is_err());
         assert!(parse_args(args(&["--bogus"])).is_err());

@@ -22,6 +22,8 @@ KAT would not be possible without ProtoPirate. The protocol decoders, reference 
 
 Protocols ProtoPirate does not carry are ported from Flipper-ARF (D4C1-Labs), The Doctor's firmware (thedoctorz), Momentum (Next-Flip) and RogueMaster, and the receive-only decoders from rtl_433 (Benjamin Larsson, Christian W. Zuckschwerdt and contributors), checked on the rtl_433_tests recordings.
 
+KAT's updates come from GitHub over HTTPS with ureq and rustls (ring), trusting Mozilla's root certificates from webpki-roots (CDLA-Permissive-2.0, https://cdla.dev/permissive-2-0/).
+
 The RTL-SDR driver is rtl-sdr-rs (ccostes and contributors, MPL-2.0); its E4000, FC0012, FC0013 and FC2580 tuner drivers are ported from osmocom's librtlsdr (Steve Markgraf, Hans-Frieder Vogt, Harald Welte, Sylvain Munaut, Hoernchen and contributors, GPL-2.0-or-later). Other SDRs are reached through SoapySDR (Pothosware) when it is installed.
 
 ProtoPirate Development Team
@@ -129,6 +131,8 @@ COMMANDS   (ID: 4  #4  1,3,5  1 3 5  1-5)
                        ID, the order of arrival)
   :delete <ID>|all     Delete captures (u: undo)
   :clear               Delete captures + saved session
+  :update              Install the newest KAT (GitHub);
+                       it starts with the next start
   :license  :credits   License, credits
   :q  :q!              Quit (:q! without asking)"#;
 

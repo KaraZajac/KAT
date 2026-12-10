@@ -2,6 +2,56 @@
 
 All notable changes to KAT are documented here.
 
+## [1.44.0] - 2026-12-09
+
+KAT updates itself from its GitHub releases (`:update`), a key search whose GPU stops answering goes on on the CPU
+from where the GPU got to, KeeLoq's GPU search cannot hang any more, and Renault V1 reads both long frames of a press.
+This is the first release with `:update`: from 1.43.0 or older, download it once by hand.
+
+### Added
+
+- **`:update`: KAT updates itself from its GitHub releases.** At start KAT asks GitHub in the background whether a
+  newer release is out; when one is, the status bar's title says so (`KAT 1.45.0 is out: type :update`), and its
+  message line once. `:update`, or `kat --update` in a terminal, downloads this platform's archive, checks it against
+  the SHA-256 the release gives for it (its `.sha256` file and GitHub's own), checks that the new binary starts here
+  (`--version`), and puts it in place of the running one. On Windows, which does not let a running program's file be
+  replaced, the old `kat.exe` and DLLs move aside to `.old` and are deleted at the next start. The KAT that runs
+  carries on; the new version starts with the next start of KAT. Only GitHub is asked, over HTTPS with Mozilla's root
+  certificates, and nothing is sent but KAT's version. `update_check = false` in config.ini's `[general]` stops the
+  question at start (`:update` still asks). A KAT built from source is not replaced (`git pull`, `cargo build`), and a
+  folder KAT cannot write to is named with what to do (`sudo kat --update`). New dependencies: ureq, rustls (ring),
+  webpki-roots, sha2, flate2, tar and zip.
+
+### Changed
+
+- **A HiTag2 or KeeLoq key search whose GPU stops answering or fails partway goes on from where the GPU got to**,
+  not from 0 %. A dispatch the GPU reported counts once the GPU has answered the next one (a card that Windows
+  resets can report the dispatch it was running as done, with a stale result), so the CPU searches at most one
+  dispatch again; KeeLoq keys the GPU found before it stopped are kept. The progress line says "(CPU from 37%: the
+  GPU stopped responding)" or "(CPU from 37%: the GPU failed)", and "from the start" when the GPU got through less
+  than 1 %, or reported a HiTag2 candidate the CPU did not confirm (the CPU then searches the whole range).
+
+### Fixed
+
+- **KeeLoq key recovery can no longer hang on a GPU.** The magic-serial search had the waits HiTag2's had before
+  1.43.0: nothing had a time limit, the result was read only after the whole range, and Cancel was looked at only
+  between dispatches, so a driver call that never returned, or a dispatch longer than Windows' 2 s limit, left it
+  waiting for good. Its GPU work now runs on the same watched thread as HiTag2's (src/gpu/watch.rs, shared by
+  both): a GPU that finishes no dispatch within 60 s of the start or 15 s of the last one, whose device is lost, or
+  that does not stop within 2 s of a Cancel is set aside until KAT exits, for both searches. Each dispatch is sized
+  to take about 150 ms (it was a fixed 2^26 candidates), and the keys it keeps are read back before the next one.
+  The progress line says what this search runs on, "(starting the GPU)", "(GPU)" or the CPU's note above; it used to
+  say "(GPU)" whenever any search had brought the GPU up. `kat --keeloq-bf` no longer starts the GPU before the
+  search, where nothing watched it: it prints the GPU's name once the search runs on it, and a line when the CPU
+  takes over.
+- **Renault V1 lost the second long frame of a press** whenever the first ended in a 1 bit. That bit's last half, a
+  LOW, merges into the next frame's header LOW; the frame is reported on that pulse (one pulse after it ends, see
+  docs/renault_v1.md), and the reset that follows every report threw the header away. The pulse is now read again
+  after the reset. The 2010 Renault Symbol recording reads 18 frames instead of 15; its other two are cut short in
+  the recording. Across the 23 Renault V1 recordings in KAT-Recordings, 2102 frames instead of 1580 (the same 897
+  distinct ones), and 245 lines that other decoders listed for the lost frames, misreads, are gone (223
+  Renault/xHorse V4, 22 Renault V0).
+
 ## [1.43.0] - 2026-12-09
 
 Testers' reports: a Flipper's receive preset chosen in the app (F4 for Ford and Jaguar Land Rover keys),

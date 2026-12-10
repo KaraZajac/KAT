@@ -32,26 +32,26 @@ Get the archive for your machine, and its `.sha256` file, from the
 
 | Archive | For |
 |---|---|
-| `kat-v1.43.0-x86_64-linux.tar.gz` | 64-bit Intel or AMD Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later) |
-| `kat-v1.43.0-aarch64-linux.tar.gz` | 64-bit ARM Linux, such as 64-bit Raspberry Pi OS bookworm |
-| `kat-v1.43.0-aarch64-macos.tar.gz` | Apple Silicon Macs. It isn't notarized; `xattr -d com.apple.quarantine kat` clears the block |
-| `kat-v1.43.0-x86_64-windows.zip` | 64-bit Windows 10 and 11. It isn't signed, so SmartScreen may stop its first start: “More info”, then “Run anyway” |
+| `kat-v1.44.0-x86_64-linux.tar.gz` | 64-bit Intel or AMD Linux with glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later) |
+| `kat-v1.44.0-aarch64-linux.tar.gz` | 64-bit ARM Linux, such as 64-bit Raspberry Pi OS bookworm |
+| `kat-v1.44.0-aarch64-macos.tar.gz` | Apple Silicon Macs. It isn't notarized; `xattr -d com.apple.quarantine kat` clears the block |
+| `kat-v1.44.0-x86_64-windows.zip` | 64-bit Windows 10 and 11. It isn't signed, so SmartScreen may stop its first start: “More info”, then “Run anyway” |
 
 Intel Macs and other platforms: [build from source](#build-from-source).
 
 ```sh
-sha256sum -c kat-v1.43.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.43.0-x86_64-linux.tar.gz
-./kat-v1.43.0-x86_64-linux/kat
+sha256sum -c kat-v1.44.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.44.0-x86_64-linux.tar.gz
+./kat-v1.44.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.43.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.43.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.43.0-x86_64-windows.zip .
-.\kat-v1.43.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.44.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.44.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.44.0-x86_64-windows.zip .
+.\kat-v1.44.0-x86_64-windows\kat.exe
 ```
 
 ## Run it
@@ -75,6 +75,28 @@ Its settings, captures and log are in `~/.config/KAT` (on Windows `C:\Users\<you
 | `?` and `q` | Help; quit |
 
 ![KAT's main screen with fourteen decoded captures and the action menu open on capture 4, a Ford V0 Lock press: Replay, TX Lock, TX Unlock, TX Trunk, TX Panic, Export .fob, Export .sub (Flipper), Export Flipper key (.sub), Analyze and Delete Signal](img/kat-actions.webp#wide "`Enter` on a capture opens its actions (KAT 1.18): here a Ford V0 press, which KAT can re-encode, so it offers the four buttons as well as a replay. A protocol whose key KAT can recover adds an entry for that. Sending needs a HackRF or a Flipper Zero, and the owner's written permission.")
+
+## Update
+
+At start KAT asks GitHub whether a newer release is out, and when one is, the status bar says so: `KAT 1.45.0 is
+out: type :update`. `:update` in the app, or `kat --update` in a terminal, installs it:
+
+1. It downloads your platform's archive from the release, the same file as above.
+2. It checks the file against the SHA-256 the release gives for it, the `.sha256` file and GitHub's own, and
+   installs nothing if they differ.
+3. It runs the new binary's `--version` to check that it starts on your machine.
+4. It replaces the binary you run (on Windows also the DLLs beside `kat.exe`).
+
+The KAT you are running carries on as it is: quit and start it again to use the new one. Only GitHub is asked
+(api.github.com, and github.com for the download), over HTTPS; nothing about you or your captures is sent, only
+KAT's version, in the request's User-Agent. `update_check = false` under `[general]` in `config.ini` stops the
+question at start; `:update` still asks when you type it.
+
+- When the binary's folder isn't yours to write (`/usr/local/bin`), run `sudo kat --update` (on Windows, a
+  terminal opened as administrator), or download the new version as above.
+- A KAT you built from source updates from its source: `git pull` and `cargo build --release`.
+- On Windows the old `kat.exe` is renamed to `kat.exe.old` (Windows doesn't let a running program's file be
+  replaced) and deleted at the next start.
 
 ## Radios
 

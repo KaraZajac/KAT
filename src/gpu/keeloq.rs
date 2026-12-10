@@ -4,22 +4,36 @@
 //! manufacturer keys that pass every frame's button/discriminator check — a superset of what the
 //! CPU search accepts. [`crate::protocols::keeloq_bf::search_range`] then runs the authoritative
 //! `verify` on the survivors, so the final candidates and their order are identical to the CPU-only
-//! search. Returns `None` (CPU fallback) when no GPU is present, the range is too small to be worth
-//! it, or the survivor buffer overflows.
+//! search. It declines (the CPU searches the range) when no GPU is present or the range is too
+//! small to be worth it.
+//!
+//! The GPU work runs on a watched thread of its own and sweeps the range in dispatches of about
+//! 150 ms, reading the survivors back after each one ([`super::watch`]). A GPU that fails partway
+//! (a device error, a survivor buffer that overflows) or stops answering hands the rest of the
+//! range to the CPU, with the survivors of the part it got through.
 
+use std::ops::Range;
 use std::sync::atomic::Ordering;
+use std::sync::mpsc;
 
 use wgpu::util::DeviceExt;
 
-use crate::protocols::keeloq_bf::{device_key, layout, Control, Frame};
+use super::watch::{self, Chunks, Shared, Sweep, Watched, Watchdog};
+use crate::protocols::keeloq_bf::{device_key, layout, Control, Frame, GpuFilter};
+use crate::protocols::key_search::{ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU, ENGINE_GPU_STARTING};
 
 /// Below this many candidates the CPU is used (setup cost, and it keeps the unit tests GPU-free).
 const MIN_RANGE: u64 = 1 << 24;
 /// Survivor slots in the output buffer; must match `CAP` in `keeloq.wgsl`.
 const CAP: u32 = 4096;
-/// Workgroups per dispatch (×64 threads ×32 lanes = candidates per dispatch). Kept well under the
-/// 65535-per-dimension floor Vulkan guarantees.
-const WORKGROUPS: u32 = 32768;
+/// Most workgroups in one dispatch (×64 threads ×32 lanes ≈ 2^27 candidates): the 65535 per
+/// dimension that Vulkan, and wgpu's default limits, guarantee.
+const MAX_WORKGROUPS: u64 = 65535;
+/// Dispatch sizes in candidates ([`watch::next_chunk`]): 2^19 in the first, before the GPU is
+/// measured (0.2 ms on a Radeon RX 5500, so even a GPU 500 times slower stays far below Windows'
+/// 2 s watchdog), up to [`MAX_WORKGROUPS`] (60 ms on it: each dispatch is read back, so fewer and
+/// longer ones keep the card busier); whole threads of 32 lanes.
+const CHUNKS: Chunks = Chunks { first: 1 << 19, max: MAX_WORKGROUPS * 64 * 32, quantum: 32 };
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
@@ -43,16 +57,16 @@ struct FrameGpu {
     known_hi: u32,
 }
 
-/// Candidate manufacturer keys (`man`, i.e. candidate `<< shift`) the GPU keeps for `range`, or
-/// `None` to fall back to the CPU. `ctl.cancel` stops it; `ctl.tested` tracks progress.
-pub fn filter(frames: &[Frame], learning: u32, range: std::ops::Range<u64>, ctl: &Control) -> Option<Vec<u64>> {
+/// The candidate manufacturer keys (`man`, i.e. candidate `<< shift`) the GPU keeps for `range`
+/// and how far it got, or [`GpuFilter::Declined`] for the CPU. `ctl.cancel` stops it; `ctl.tested`
+/// tracks progress and `ctl.engine` says what runs.
+pub fn filter(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Control) -> GpuFilter {
     let (shift, width) = layout(learning);
     let end = range.end.min(1 << width);
-    if range.start >= end || end - range.start < MIN_RANGE {
-        return None;
+    // Set aside by an earlier search (or type): no thread, and the progress line keeps its note.
+    if range.start >= end || end - range.start < MIN_RANGE || super::given_up() {
+        return GpuFilter::Declined;
     }
-    let ctx = super::context()?;
-
     let gpu_frames: Vec<FrameGpu> = frames
         .iter()
         .map(|f| {
@@ -60,31 +74,57 @@ pub fn filter(frames: &[Frame], learning: u32, range: std::ops::Range<u64>, ctl:
             FrameGpu { fix: f.fix, hop: f.hop, known_lo: known as u32, known_hi: (known >> 32) as u32 }
         })
         .collect();
+    let swept = range.start..end;
+    // The context comes up on the GPU thread too: opening the adapter is a driver call as well.
+    let work = move |shared: &Shared| match super::context() {
+        Some(ctx) => pollster::block_on(run(ctx, &gpu_frames, shift, width, swept, shared)),
+        None => Err(()),
+    };
+    filter_with(work, learning, range.start..end, ctl, watch::WATCHDOG)
+}
 
-    match pollster::block_on(run(ctx, &gpu_frames, shift, width, range.start, end, ctl)) {
-        Ok(cands) => {
-            // Map surviving candidate c to man = c << shift, keep those inside [start, end).
-            let mut out = Vec::with_capacity(cands.len());
-            for c in cands {
-                if c >= range.start && c < end {
-                    out.push(c << shift);
-                }
-            }
-            Some(out)
-        }
-        Err(_) => None, // overflow or device error: let the caller use the CPU
+/// [`filter`] with the GPU's `work` (a fake GPU in the tests) over `range`, within the learning
+/// type's space: `work` sweeps it and answers whether it got to the end (`false`: told to stop),
+/// leaving its survivors (candidates) in what it trusted.
+pub(crate) fn filter_with(
+    work: impl FnOnce(&Shared) -> Result<bool, ()> + Send + 'static,
+    learning: u32,
+    range: Range<u64>,
+    ctl: &Control,
+    watchdog: Watchdog,
+) -> GpuFilter {
+    let (shift, _) = layout(learning);
+    let before = ctl.tested.load(Ordering::Relaxed);
+    // A later type of the same search stays "(GPU)" while its kernel compiles.
+    if ctl.engine.load(Ordering::Relaxed) != ENGINE_GPU {
+        ctl.engine.store(ENGINE_GPU_STARTING, Ordering::Relaxed);
+    }
+    let running = || ctl.engine.store(ENGINE_GPU, Ordering::Relaxed);
+    let progress = |scanned: u64| ctl.tested.store(before + scanned, Ordering::Relaxed);
+    let ended = watch::watch(work, &ctl.cancel, &progress, &running, watchdog);
+    let upto = range.start.saturating_add(ended.trusted.done).min(range.end);
+    let mans: Vec<u64> = ended.trusted.found.iter().filter(|c| range.contains(c)).map(|&c| c << shift).collect();
+    let kept = |upto: u64, handover: Option<u8>| GpuFilter::Kept { mans, upto, handover };
+    match ended.how {
+        Watched::Done(Ok(true)) => kept(range.end, None),
+        // Cancelled: what the GPU got through is kept, as the CPU search keeps its keys.
+        Watched::Done(Ok(false)) | Watched::Cancelled | Watched::CancelledStuck(_) => kept(upto, None),
+        // Nothing read: no usable GPU, or one that failed on its first dispatch.
+        Watched::Done(Err(())) if ended.scanned == 0 => GpuFilter::Declined,
+        Watched::Done(Err(())) => kept(upto, Some(ENGINE_CPU_GPU_FAILED)),
+        Watched::Stalled(_) => kept(upto, Some(ENGINE_CPU_GPU_STALLED)),
     }
 }
 
+/// Sweep `range` on the GPU; true once all of it is read and trusted, false when told to stop.
 async fn run(
     ctx: &super::Context,
     frames: &[FrameGpu],
     shift: u32,
     width: u32,
-    start: u64,
-    end: u64,
-    ctl: &Control,
-) -> Result<Vec<u64>, ()> {
+    range: Range<u64>,
+    shared: &Shared,
+) -> Result<bool, ()> {
     let device = &ctx.device;
     let queue = &ctx.queue;
 
@@ -121,11 +161,7 @@ async fn run(
 
     let bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: None,
-        entries: &[
-            uniform_entry(0),
-            storage_entry(1, true),
-            storage_entry(2, false),
-        ],
+        entries: &[uniform_entry(0), storage_entry(1, true), storage_entry(2, false)],
     });
     let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: None,
@@ -141,6 +177,8 @@ async fn run(
         bind_group_layouts: &[&bgl],
         push_constant_ranges: &[],
     });
+    // The backend compiles the kernel here (SPIR-V for the Vulkan driver; HLSL for DX12's FXC,
+    // which can take very long on it): the watcher gives up on a compile that does not return.
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some("keeloq-bf"),
         layout: Some(&layout),
@@ -148,30 +186,18 @@ async fn run(
         entry_point: "main",
         compilation_options: Default::default(),
     });
-
-    queue.write_buffer(&out, 0, &vec![0u8; out_size as usize]);
-    device.poll(wgpu::Maintain::Wait);
     if ctx.has_failed() {
         return Err(());
     }
 
-    // The kernel iterates gt = candidate >> 5 (32 candidates per thread). Cover every gt block that
-    // overlaps [start, end); the host drops survivors outside the range.
-    let start_gt = start >> 5;
-    let end_gt = (end + 31) >> 5;
-    let threads_per: u64 = WORKGROUPS as u64 * 64;
-    let mut done: u64 = 0;
-    let total_gt = end_gt - start_gt;
-
-    while done < total_gt {
-        if ctl.cancel.load(Ordering::Relaxed) {
-            break;
-        }
+    // One dispatch: candidates `from..from + n` (whole threads of 32 lanes; the kernel iterates
+    // gt = candidate >> 5) and their survivors, read back at once. The host drops survivors outside
+    // the range ([`filter_with`]).
+    let dispatch = |from: u64, n: u64| -> Result<Option<Vec<u64>>, ()> {
         if ctx.has_failed() {
             return Err(());
         }
-        let threads = threads_per.min(total_gt - done);
-        let base = start_gt + done;
+        let (base, threads) = (from >> 5, n >> 5);
         let params = Params {
             shift,
             width,
@@ -182,57 +208,49 @@ async fn run(
             _pad0: 0,
             _pad1: 0,
         };
+        // Queued writes run at the start of the next submission, before its dispatch.
         queue.write_buffer(&params_buf, 0, bytemuck::bytes_of(&params));
-        let wg = threads.div_ceil(64) as u32;
+        queue.write_buffer(&out, 0, &[0u8; 4]); // reset the survivor count
         let mut enc = device.create_command_encoder(&Default::default());
         {
             let mut pass = enc.begin_compute_pass(&Default::default());
             pass.set_pipeline(&pipeline);
             pass.set_bind_group(0, &bind, &[]);
-            pass.dispatch_workgroups(wg, 1, 1);
+            pass.dispatch_workgroups(threads.div_ceil(64) as u32, 1, 1);
         }
+        enc.copy_buffer_to_buffer(&out, 0, &staging, 0, out_size);
         queue.submit(Some(enc.finish()));
-        device.poll(wgpu::Maintain::Wait);
-        if ctx.has_failed() {
-            return Err(());
+
+        let slice = staging.slice(..);
+        let (tx, rx) = mpsc::channel();
+        slice.map_async(wgpu::MapMode::Read, move |r| {
+            let _ = tx.send(r);
+        });
+        if !watch::wait_mapped(ctx, &rx, &shared.stop)? {
+            return Ok(None);
         }
-
-        done += threads;
-        // Progress: candidates = gt threads × 32 lanes, clamped to the real range.
-        ctl.tested.fetch_add((threads * 32).min(end - start), Ordering::Relaxed);
-    }
-
-    // Read the survivor buffer once at the end (the atomic count accumulated across dispatches).
-    let mut enc = device.create_command_encoder(&Default::default());
-    enc.copy_buffer_to_buffer(&out, 0, &staging, 0, out_size);
-    queue.submit(Some(enc.finish()));
-    let slice = staging.slice(..);
-    let (tx, rx) = std::sync::mpsc::channel();
-    slice.map_async(wgpu::MapMode::Read, move |r| {
-        let _ = tx.send(r);
-    });
-    device.poll(wgpu::Maintain::Wait);
-    if ctx.has_failed() {
-        return Err(());
-    }
-    rx.recv().map_err(|_| ())?.map_err(|_| ())?;
-    let data = slice.get_mapped_range();
-    let words: &[u32] = bytemuck::cast_slice(&data);
-    let count = words[0];
-    if count > CAP {
+        let data = slice.get_mapped_range();
+        let survivors = parse_survivors(bytemuck::cast_slice(&data));
         drop(data);
         staging.unmap();
-        return Err(()); // more survivors than the buffer holds: fall back to the CPU
+        survivors.map(Some)
+    };
+    match watch::sweep(range, CHUNKS, shared, false, dispatch, || watch::still_there(ctx))? {
+        Sweep::Done => Ok(true),
+        Sweep::Stopped | Sweep::Found(_) => Ok(false),
     }
-    let mut cands = Vec::with_capacity(count as usize);
-    for i in 0..count as usize {
-        let c_lo = words[1 + i * 2] as u64;
-        let c_hi = words[1 + i * 2 + 1] as u64;
-        cands.push((c_hi << 32) | c_lo);
+}
+
+/// Decode a dispatch's survivor buffer (`[count, lo_0, hi_0, lo_1, hi_1, …]`) into candidates;
+/// `Err(())` when more survived than the buffer holds (the CPU takes the range from there) or the
+/// read is short.
+fn parse_survivors(words: &[u32]) -> Result<Vec<u64>, ()> {
+    let &count = words.first().ok_or(())?;
+    if count > CAP {
+        return Err(());
     }
-    drop(data);
-    staging.unmap();
-    Ok(cands)
+    let pairs = words.get(1..1 + 2 * count as usize).ok_or(())?;
+    Ok(pairs.chunks_exact(2).map(|p| (u64::from(p[1]) << 32) | u64::from(p[0])).collect())
 }
 
 fn uniform_entry(binding: u32) -> wgpu::BindGroupLayoutEntry {
@@ -258,5 +276,57 @@ fn storage_entry(binding: u32, read_only: bool) -> wgpu::BindGroupLayoutEntry {
             min_binding_size: None,
         },
         count: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn parse_survivors_reads_pairs_and_rejects_overflow() {
+        assert_eq!(parse_survivors(&[]), Err(()));
+        assert_eq!(parse_survivors(&[0]), Ok(Vec::new()));
+        assert_eq!(parse_survivors(&[2, 5, 0, 7, 1]), Ok(vec![5, (1 << 32) | 7]));
+        assert_eq!(parse_survivors(&[2, 5, 0]), Err(()), "truncated payload must fail");
+        let mut full = vec![0u32; 1 + 2 * CAP as usize];
+        full[0] = CAP;
+        assert_eq!(parse_survivors(&full).map(|s| s.len()), Ok(CAP as usize));
+        full[0] = CAP + 1;
+        assert_eq!(parse_survivors(&full), Err(()));
+    }
+
+    /// The dispatches a GPU taking `per_candidate` gets, starting from [`CHUNKS`]`.first`: the
+    /// duration of each of the first `count`.
+    fn dispatches(per_candidate: Duration, count: usize) -> Vec<(u64, Duration)> {
+        let mut n = CHUNKS.first;
+        (0..count)
+            .map(|_| {
+                let took = per_candidate.mul_f64(n as f64);
+                let this = (n, took);
+                n = watch::next_chunk(n, took, CHUNKS.max, CHUNKS.quantum);
+                this
+            })
+            .collect()
+    }
+
+    /// The dispatches follow the GPU: no dispatch of a GPU up to fifty times slower than an Intel
+    /// UHD 630 comes near Windows' 2 s TDR; a fast one grows to [`CHUNKS`]`.max`. Rates: a Radeon RX
+    /// 5500 (Navi 14) at about 2.2 G candidates/s, measured with `gpu_type8_throughput`; the UHD 630
+    /// taken as eleven times slower, its ratio for the HiTag2 kernel.
+    #[test]
+    fn dispatches_stay_short() {
+        for per_second in [2.2e9f64, 2.2e9 / 11.0, 2.2e9 / 11.0 / 50.0] {
+            let per_candidate = Duration::from_secs_f64(1.0 / per_second);
+            let runs = dispatches(per_candidate, 40);
+            for &(n, took) in &runs {
+                assert!(took < Duration::from_secs(2), "{per_second}/s: {n} candidates take {took:?}");
+                assert_eq!(n % CHUNKS.quantum, 0);
+            }
+            let (n, took) = runs[runs.len() - 1];
+            let settled = (watch::TARGET_DISPATCH / 2..=watch::TARGET_DISPATCH * 2).contains(&took) || n == CHUNKS.max;
+            assert!(settled, "{per_second}/s: settles at {n} candidates, {took:?}");
+        }
     }
 }

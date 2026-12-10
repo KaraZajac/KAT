@@ -586,6 +586,9 @@ impl App {
             1 => jobs.push("a transmission".to_string()),
             n => jobs.push(format!("the transmit queue ({n} left)")),
         }
+        if let Some(version) = self.update_running() {
+            jobs.push(format!("the update to KAT {version}"));
+        }
         jobs
     }
 

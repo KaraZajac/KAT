@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.43.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.43.0-x86_64-linux.tar.gz
-./kat-v1.43.0-x86_64-linux/kat
+sha256sum -c kat-v1.44.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.44.0-x86_64-linux.tar.gz
+./kat-v1.44.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.43.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.43.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.43.0-x86_64-windows.zip .
-.\kat-v1.43.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.44.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.44.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.44.0-x86_64-windows.zip .
+.\kat-v1.44.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -165,6 +165,7 @@ kat --iq fob.cs8 --freq 433.92 --rate 2M    # also decode an IQ recording at sta
 kat --decode IMPORTS/ fob.cu8 --rate 250k   # decode files and folders without the TUI
 kat --keeloq-bf captures/ --save            # recover a magic-serial KeeLoq key (--type auto|6|7|8)
 kat --faac-seed-bf captures/ --save         # recover a FAAC SLH gate remote's seed (3+ frames)
+kat --update                                # install the newest KAT from GitHub (as :update does)
 kat --help                                  # all options; --version prints the version
 ```
 
@@ -272,6 +273,7 @@ Press `:` and type a command (`:help` lists them); the command word works in any
 | `:delete <ID>` / `:delete all` | Delete captures (`:delete all` asks first); `u` in the list brings back the last deleted. `:del` is short for it |
 | `:clear` | Clear all captures and delete the saved session and its backup (`session.json`, `session.json.bak`); asks first, cannot be undone |
 | `:help` or `:?` | Keys and commands (also `?` or `F1`) |
+| `:update` | Install the newest KAT from GitHub: this platform's download, checked against its SHA-256, replaces the binary, and the new version starts with the next start of KAT. At start KAT asks GitHub whether a newer one is out and the status bar says so; `update_check = false` in config.ini stops that ([docs/install.md](docs/install.md#update)) |
 | `:license` / `:credits` | Show the license or the credits |
 | `:q` or `:quit` | Quit (asks first while work is running); `:x`, `:exit` and `:wq` do the same, `:q!` quits without asking |
 
@@ -358,6 +360,7 @@ max_captures = 100
 show_unknown_signals = true
 ignore_duplicates = true
 autobf = true
+update_check = true
 
 [radio]
 default_frequency = 433920000
@@ -636,8 +639,10 @@ src/
 │                        # files), add_manually.rs (:new, Send button…), keeloq_bf.rs (KeeLoq key recovery),
 │                        # hitag2_bf.rs (HiTag2 key recovery), auto_bf.rs (autobf PSA searches),
 │                        # input.rs (keys, ID lists, delete/undo, quit prompt, menus), files.rs (export names,
-│                        # import results), command_history.rs (the command line's ↑ / ↓)
+│                        # import results), command_history.rs (the command line's ↑ / ↓), updates.rs (the
+│                        # status bar's newer KAT, :update)
 ├── headless.rs          # kat --decode / --keeloq-bf: decode files, recover KeeLoq keys without the TUI
+├── update.rs            # KAT's updates: the newest GitHub release, its download, checks and install
 ├── analysis/timing.rs   # Pulse clusters, TE, line-coding guess; ProtoPirate's Timing Tuner comparison
 ├── analysis/signal.rs   # The Analyze report (signal/: rows, trial decode of the bits, tables, layout)
 ├── analysis/compare.rs  # Compare: what each bit of a remote's frames does from press to press

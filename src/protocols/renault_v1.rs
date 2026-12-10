@@ -458,6 +458,12 @@ pub struct RenaultV1Decoder {
     last_frame: Option<(u64, u32)>,
     /// Accepted frame waiting for the next pulse (see "Deviations from C").
     pending: Option<DecodedSignal>,
+    /// The pulse the last `feed` reported a frame on, which went into the reader already: the
+    /// registry's reset that follows a report feeds it again to the reset reader, as the C (which
+    /// reports a pulse earlier, and is reset then) reads it. When the frame's last half-bit is LOW
+    /// it merges into the next frame's header LOW, and the reset used to lose that header: of the
+    /// two long frames a press sends, the second was read only after a last bit 1.
+    reported_on: Option<(bool, u32)>,
     /// Last seed brute-force result (payload → recovered IV). Pure memo of a deterministic
     /// function; kept across `reset()` so a burst's repeated long frames search once.
     seed_cache: Option<([u8; 11], Option<[u8; 4]>)>,
@@ -469,6 +475,7 @@ impl RenaultV1Decoder {
             reader: AdaptiveReader::new(),
             last_frame: None,
             pending: None,
+            reported_on: None,
             seed_cache: None,
         }
     }
@@ -753,8 +760,14 @@ impl ProtocolDecoder for RenaultV1Decoder {
 
     fn reset(&mut self) {
         let seed_cache = self.seed_cache.take();
+        let reported_on = self.reported_on.take();
         *self = Self::new();
         self.seed_cache = seed_cache;
+        // After a report: the pulse it came on, to the reset reader (`reported_on`). One pulse
+        // completes no frame; the most it does is open the next header.
+        if let Some((level, duration)) = reported_on {
+            let _ = self.reader.feed(level, duration);
+        }
     }
 
     /// The input ended on the pulse that completed a frame: report it now (the one-pulse delay has
@@ -772,6 +785,7 @@ impl ProtocolDecoder for RenaultV1Decoder {
                 self.pending = Some(signal);
             }
         }
+        self.reported_on = ready.is_some().then_some((level, duration));
         ready
     }
 
@@ -1095,6 +1109,28 @@ mod tests {
             let names = registry_names(&signal, freq);
             assert!(names.iter().any(|n| n == "Renault V1"), "{freq}: {names:?}");
             assert!(names.iter().all(|n| n == "Renault V1"), "{freq}: {names:?}");
+        }
+    }
+
+    /// Every long frame of a press is read through the registry, which resets the decoder on each
+    /// report (and so clears the duplicate memory): also behind a frame whose last half-bit, a LOW,
+    /// merges into the next frame's header LOW. That frame is reported on the header (one-pulse
+    /// delay), and the reset after the report used to lose it: the 2010 Symbol's presses were read
+    /// once instead of twice whenever the frame ended in a 1 (KAT-Recordings
+    /// renault/more/2010_renault_symbol_thalia_lock_x10.sub: 15 frames, now 18 of its 20; the two
+    /// left are cut short in the recording).
+    #[test]
+    fn every_long_frame_is_read_whatever_the_last_bit() {
+        let frames = [
+            pack(0x1A2B3C4D, 0x2, 0x155, 0x89ABCDEF, 2),
+            pack(0x1A2B3C4D, 0x2, 0x155, 0x89ABCDEF, 3),
+        ];
+        assert_ne!(frames[0][10] & 1, frames[1][10] & 1);
+        for raw in frames {
+            let mut signal = vec![LevelDuration::new(false, 30_000)];
+            signal.extend(c_upload(&raw, TE_US));
+            let names = registry_names(&signal, 433_920_000);
+            assert_eq!(names, ["Renault V1"; 3], "xor {:02X}", raw[10]);
         }
     }
 

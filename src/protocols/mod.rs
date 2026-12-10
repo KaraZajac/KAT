@@ -31,6 +31,8 @@ pub mod info;
 pub mod keeloq_common;
 mod keeloq;
 pub mod keeloq_bf;
+/// What a long key search (HiTag2, KeeLoq) runs on, for its progress line.
+pub mod key_search;
 mod keeloq_barriers;
 pub use keeloq_barriers::is_keeloq_non_car;
 mod keeloq_generic;

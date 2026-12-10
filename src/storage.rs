@@ -49,6 +49,8 @@ pub struct Config {
     /// Brute-force the key of every capture a search can recover (undecrypted PSA frames) without
     /// being asked, in the background (`autobf`).
     pub autobf: bool,
+    /// Ask GitHub at start whether a newer KAT is out (`update_check`); `:update` asks anyway.
+    pub update_check: bool,
 
     // [radio]
     /// Default frequency in Hz
@@ -105,6 +107,7 @@ impl Config {
             show_unknown_signals: true, // researchers need to see them
             ignore_duplicates: true,
             autobf: true,
+            update_check: true,
             default_frequency: 433_920_000,
             hop_frequencies: crate::radio::hopper::DEFAULT_HOP_FREQUENCIES.to_vec(),
             hop_dwell_ms: crate::radio::hopper::DEFAULT_DWELL_MS,
@@ -167,6 +170,7 @@ impl Config {
         let show_unknown_signals = r.bool("general", "show_unknown_signals", legacy_unknown);
         let ignore_duplicates = r.bool("general", "ignore_duplicates", defaults.ignore_duplicates);
         let autobf = r.bool("general", "autobf", defaults.autobf);
+        let update_check = r.bool("general", "update_check", defaults.update_check);
 
         let default_frequency = r.frequency("radio", "default_frequency", defaults.default_frequency);
         let hop_frequencies = r.hop_list("radio", "hop_frequencies", defaults.hop_frequencies);
@@ -215,6 +219,7 @@ impl Config {
             show_unknown_signals,
             ignore_duplicates,
             autobf,
+            update_check,
             default_frequency,
             hop_frequencies,
             hop_dwell_ms,
@@ -281,6 +286,11 @@ ignore_duplicates = {ignore_duplicates}
 ; each) and, when it finds the key, their serial, button and counter, so they can be exported
 ; and transmitted. false: only the signal menu's "Recover key" runs it.
 autobf = {autobf}
+
+; At start KAT asks GitHub (api.github.com) for its newest release and, when there is a newer one,
+; says so in the status bar; :update installs it. Nothing about you or your captures is sent.
+; false: KAT does not ask (:update still does when you type it).
+update_check = {update_check}
 
 [radio]
 ; Default receive frequency, in Hz or MHz ({freq_mhz:.2} MHz), 300-928 MHz.
@@ -357,6 +367,7 @@ session_autosave = {session_autosave}
             show_unknown_signals = self.show_unknown_signals,
             ignore_duplicates = self.ignore_duplicates,
             autobf = self.autobf,
+            update_check = self.update_check,
             freq_mhz = freq_mhz,
             frequency = self.default_frequency,
             hop_list = self
@@ -536,6 +547,7 @@ const KNOWN_KEYS: &[(&str, &[&str])] = &[
             "research_mode",
             "ignore_duplicates",
             "autobf",
+            "update_check",
             "session_autosave",
         ],
     ),
@@ -994,6 +1006,17 @@ mod config_warning_tests {
         assert!(!cfg.show_unknown_signals && warnings.is_empty(), "{warnings:?}");
         let (cfg, _) = parse("[general]\nresearch_mode = false\nshow_unknown_signals = true\n");
         assert!(cfg.show_unknown_signals, "the new key wins");
+    }
+
+    /// The check for a newer KAT at start is on unless config.ini turns it off.
+    #[test]
+    fn update_check_switch() {
+        let (cfg, warnings) = parse("[general]\nmax_captures = 100\n");
+        assert!(cfg.update_check && warnings.is_empty(), "{warnings:?}");
+        let (cfg, warnings) = parse("[general]\nupdate_check = off\n");
+        assert!(!cfg.update_check && warnings.is_empty(), "{warnings:?}");
+        let (cfg, warnings) = parse("[general]\nupdate_check = sometimes\n");
+        assert!(cfg.update_check && warnings.len() == 1, "{warnings:?}");
     }
 
     /// `device` names the kinds of radio KAT uses (all by default), `tx_radio` the one that

@@ -14,7 +14,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Instant;
 
-use super::keeloq_bf::duration_label;
+use super::keeloq_bf::{duration_label, engine_note, phase_rate};
 use super::{App, InputMode};
 use crate::capture::{Capture, KeyRecovery};
 use crate::protocols::hitag2_hell::{self as hell, BruteForceControl, BruteForceOutcome, Hitag2Frame, Hitag2Remote, RecoveredKey};
@@ -59,8 +59,8 @@ pub(super) struct Hitag2BfJob {
     started: Instant,
     /// The engine the search runs on, when the progress line first saw it and its progress then:
     /// the time left is measured within that phase (a GPU that came up after a minute, a CPU that
-    /// took over and started the range again).
-    phase: std::cell::Cell<(u8, Instant, u32)>,
+    /// took over from it; [`phase_rate`]).
+    phase: std::cell::Cell<(u8, Instant, u64)>,
 }
 
 /// A capture's frame in the attack's terms, or why the attack cannot take it.
@@ -105,20 +105,6 @@ fn mark_recovered(captures: &mut [Capture], uid: u32) -> usize {
         }
     }
     fresh
-}
-
-/// What the progress line says the search runs on ([`hell::BruteForceControl::engine`]): this
-/// search's own engine, not whether a GPU is up (one that stopped answering hands the search to
-/// the CPU).
-fn engine_note(engine: u8) -> &'static str {
-    match engine {
-        hell::ENGINE_CPU => "",
-        hell::ENGINE_GPU_STARTING => " (starting the GPU)",
-        hell::ENGINE_GPU => " (GPU)",
-        hell::ENGINE_CPU_GPU_STALLED => " (CPU from the start: the GPU stopped responding)",
-        hell::ENGINE_CPU_GPU_FAILED => " (CPU from the start: the GPU failed)",
-        _ => "",
-    }
 }
 
 /// The byte order the remote's cipher takes the key in, which is the order its firmwares save it
@@ -272,21 +258,16 @@ impl App {
     /// is to the end of the search; it stops at the key, on average halfway.
     pub(super) fn hitag2_key_recovery_progress(&self) -> Option<String> {
         let job = self.hitag2_bf_job.as_ref().filter(|j| !j.handle.is_finished())?;
-        let total = hell::SEARCH_TOTAL;
-        let done = job.ctl.progress.load(Ordering::Relaxed).min(total);
+        let total = u64::from(hell::SEARCH_TOTAL);
+        let done = u64::from(job.ctl.progress.load(Ordering::Relaxed)).min(total);
         let engine = job.ctl.engine.load(Ordering::Relaxed);
-        let (phase_engine, mut since, mut from) = job.phase.get();
-        if engine != phase_engine || done < from {
-            (since, from) = (Instant::now(), done);
-            job.phase.set((engine, since, from));
-        }
-        let rate = f64::from(done - from) / since.elapsed().as_secs_f64().max(0.001);
-        let left = if done > from { duration_label(f64::from(total - done) / rate) } else { "?".to_string() };
+        let (_, left) = phase_rate(&job.phase, engine, done, total);
+        let cpu_from = u64::from(job.ctl.cpu_from.load(Ordering::Relaxed)).min(total) * 100 / total;
         Some(format!(
             "Recovering the HiTag2 key of remote {:08X}… {}%{}, at most {left} left",
             job.uid,
-            (u64::from(done) * 100 / u64::from(total)).min(99),
-            engine_note(engine)
+            (done * 100 / total).min(99),
+            engine_note(engine, cpu_from)
         ))
     }
 

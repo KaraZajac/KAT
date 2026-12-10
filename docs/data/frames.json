@@ -4215,47 +4215,37 @@
     {
      "bits": 82,
      "button": 6,
-     "counter": "10",
-     "data": "4804CE0610EAD85B",
-     "extra": "2B60F",
-     "file": "renault/more/kangoo_1.sub",
+     "counter": "23",
+     "data": "4804CE06238E9097",
+     "extra": "37681",
+     "file": "renault/more/renault_v1_000r3x.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     },
     {
      "bits": 82,
      "button": 10,
-     "counter": "12",
-     "data": "4804CE0A12AE5F4D",
-     "extra": "33EE9",
-     "file": "renault/more/kangoo_1.sub",
+     "counter": "26",
+     "data": "4804CE0A268B9C42",
+     "extra": "2685",
+     "file": "renault/more/renault_v1_000r3x.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     },
     {
      "bits": 82,
      "button": 6,
-     "counter": "15",
-     "data": "4804CE0615CE5553",
-     "extra": "27E55",
-     "file": "renault/more/kangoo_1.sub",
-     "name": "Renault V0",
-     "serial": "4804CE"
-    },
-    {
-     "bits": 82,
-     "button": 6,
-     "counter": "2A",
-     "data": "4804CE062ACEC9FC",
-     "extra": "61F",
-     "file": "renault/more/kangoo_2.sub",
+     "counter": "24",
+     "data": "4804CE0624CB0BD4",
+     "extra": "2D64A",
+     "file": "renault/more/renault_v1_000r3x.sub",
      "name": "Renault V0",
      "serial": "4804CE"
     }
    ],
    "fields": {
     "button": {
-     "frames": 81,
+     "frames": 59,
      "how": "",
      "offset": 32,
      "values": 2,
@@ -4263,15 +4253,15 @@
      "word": "data"
     },
     "counter": {
-     "frames": 81,
+     "frames": 59,
      "how": "",
      "offset": 24,
-     "values": 19,
+     "values": 6,
      "width": 8,
      "word": "data"
     },
     "serial": {
-     "frames": 81,
+     "frames": 59,
      "how": "",
      "offset": 40,
      "values": 1,
@@ -4279,8 +4269,8 @@
      "word": "data"
     }
    },
-   "files": 5,
-   "frames": 81
+   "files": 1,
+   "frames": 59
   },
   "Renault V1": {
    "bits": 104,
@@ -4328,7 +4318,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 1580,
+     "frames": 2102,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -4336,7 +4326,7 @@
      "word": "data"
     },
     "serial": {
-     "frames": 1580,
+     "frames": 2102,
      "how": "",
      "offset": 16,
      "values": 8,
@@ -4345,7 +4335,7 @@
     }
    },
    "files": 23,
-   "frames": 1580
+   "frames": 2102
   },
   "Renault V1 (ARF)": {
    "bits": 82,
@@ -4407,63 +4397,45 @@
     },
     {
      "bits": 88,
-     "button": 14,
-     "counter": "EC",
-     "data": "ED48BCD1E7B2A29C",
-     "extra": "25A9D0",
-     "file": "nissan/more/2014_nissan_almera_xhorse_300lck.sub",
+     "button": 13,
+     "counter": "B",
+     "data": "DC199FD7D42EC048",
+     "extra": "D9558C",
+     "file": "ford/more/2010_ford_ka_open.sub",
      "name": "Renault/xHorse V4",
-     "serial": "ED48BCD1"
+     "serial": "DC199FD7"
     },
     {
      "bits": 88,
-     "button": 7,
-     "counter": "26",
-     "data": "ED48BCD1749BEA59",
-     "extra": "54F9C6",
-     "file": "nissan/more/2014_nissan_almera_xhorse_5pnc_hold10s.sub",
+     "button": 13,
+     "counter": "99",
+     "data": "744FFD19D66734DA",
+     "extra": "F579F3",
+     "file": "renault/more/2010_renault_duster_kd_300ulk.sub",
      "name": "Renault/xHorse V4",
-     "serial": "ED48BCD1"
-    },
-    {
-     "bits": 88,
-     "button": 11,
-     "counter": "2B",
-     "data": "ED48BCD1B4AFE03D",
-     "extra": "248154",
-     "file": "nissan/more/2014_nissan_almera_xhorse_5trk_hold10s.sub",
-     "name": "Renault/xHorse V4",
-     "serial": "ED48BCD1"
+     "serial": "744FFD19"
     }
    ],
    "fields": {
-    "button": {
-     "frames": 227,
-     "how": "",
-     "offset": 28,
-     "values": 4,
-     "width": 4,
-     "word": "data"
-    },
     "counter": {
-     "frames": 227,
+     "frames": 4,
      "how": "",
      "offset": 18,
-     "values": 128,
+     "values": 3,
      "width": 8,
      "word": "data"
     },
     "serial": {
-     "frames": 227,
+     "frames": 4,
      "how": "",
      "offset": 32,
-     "values": 8,
+     "values": 3,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 19,
-   "frames": 227
+   "files": 3,
+   "frames": 4
   },
   "Revers_RB2": {
    "bits": 64,

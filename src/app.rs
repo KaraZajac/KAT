@@ -251,6 +251,7 @@ mod jlr_bf;
 mod faac_bf;
 mod auto_bf;
 mod input;
+mod updates;
 pub use add_manually::{PickerRow, PICKER_VISIBLE_ROWS};
 pub use input::LOAD_BROWSER_ROWS;
 
@@ -636,6 +637,8 @@ pub struct App {
     compare_view: Option<compare_view::CompareView>,
     /// `:new` picker / field form and the "Send button…" list (app/add_manually.rs)
     add_manually: add_manually::AddManuallyState,
+    /// A newer KAT from GitHub, and `:update` installing it (app/updates.rs)
+    update: updates::UpdateState,
 }
 
 impl App {
@@ -785,6 +788,7 @@ impl App {
             compare_view: None,
             radio_open_error,
             add_manually: add_manually::AddManuallyState::default(),
+            update: updates::UpdateState::default(),
         };
         if let Some(why) = &app.radio_open_error {
             tracing::warn!("No radio: {why}");
@@ -966,6 +970,7 @@ impl App {
                 Some(_) => self.last_error = Some("Usage: :amp [on|off]".to_string()),
             },
             "txpower" => self.txpower_command(&args),
+            "update" => self.update_command(&args),
             _ => {
                 self.last_error = Some(format!("Unknown command: {typed} (:help lists commands)"));
             }

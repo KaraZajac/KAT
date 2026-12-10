@@ -150,10 +150,18 @@ Auto tries type 6, then 7. Type 8 is opt-in and needs three captures.
 **On a graphics card.** The search runs on the machine's graphics card when it has one (Vulkan on Linux
 and Windows, Metal on macOS, DirectX 12 on Windows, through `wgpu`; nothing to install). The card keeps
 the candidates that decrypt every capture to its button and discriminator, and the checks below then
-run on the CPU, so the keys found are the same. The app's progress line says "(GPU)" and `--keeloq-bf`
-prints the card's name. With no usable card, or in a build made with `--no-default-features`, the search
-runs on the CPU. So does every search after a HiTag2 search set the card aside because it stopped answering
-([HiTag2 key recovery](hitag2_hell.md)), until KAT exits. The card in the table is the laptop's AMD Navi 14 (a Radeon Pro 5300M / 5500M).
+run on the CPU, so the keys found are the same. The app's progress line says "(starting the GPU)", then
+"(GPU)", and `--keeloq-bf` prints the card's name once it runs. With no usable card, or in a build made
+with `--no-default-features`, the search runs on the CPU. The card in the table is the laptop's AMD Navi 14
+(a Radeon Pro 5300M / 5500M).
+
+The card's work runs on a thread of its own that the search watches, as for [HiTag2](hitag2_hell.md): a
+card that finishes no dispatch within 60 s of the start or within 15 s of the last one, whose device is
+lost, or that does not stop within 2 s of a Cancel, is set aside until KAT exits, for HiTag2 searches too.
+Each dispatch is sized to take about 150 ms, and the candidates it keeps are read back before the next one.
+So when the card stops answering or fails partway, the keys it found are kept and the CPU goes on from
+where the card got to (it searches at most one dispatch again): the progress line says "(CPU from 37%: the
+GPU stopped responding)" or "(CPU from 37%: the GPU failed)", and `--keeloq-bf` prints a line saying so.
 
 **How a key is accepted.** A candidate must decrypt every capture to that frame's button (4 bits) and
 discriminator `serial & 0x3FF` (10 bits). The counters must also be distinct and within ±256 of the

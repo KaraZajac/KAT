@@ -10763,13 +10763,8 @@
    "reads": [
     {
      "distinct": 29,
-     "frames": 53,
+     "frames": 87,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 17,
-     "frames": 34,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 43.16,
@@ -10790,13 +10785,8 @@
    "reads": [
     {
      "distinct": 5,
-     "frames": 11,
+     "frames": 15,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 4,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 59.58,
@@ -10817,13 +10807,8 @@
    "reads": [
     {
      "distinct": 5,
-     "frames": 11,
+     "frames": 15,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 4,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 67.99,
@@ -10844,13 +10829,8 @@
    "reads": [
     {
      "distinct": 5,
-     "frames": 9,
+     "frames": 15,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 3,
-     "frames": 6,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 62.52,
@@ -10871,13 +10851,8 @@
    "reads": [
     {
      "distinct": 5,
-     "frames": 11,
+     "frames": 15,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 4,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 69.17,
@@ -10898,13 +10873,8 @@
    "reads": [
     {
      "distinct": 4,
-     "frames": 10,
+     "frames": 12,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 2,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 8.42,
@@ -10925,13 +10895,8 @@
    "reads": [
     {
      "distinct": 4,
-     "frames": 8,
+     "frames": 12,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 4,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 55.42,
@@ -11693,12 +11658,12 @@
    "reads": [
     {
      "distinct": 299,
-     "frames": 437,
+     "frames": 598,
      "protocol": "Renault V1"
     },
     {
-     "distinct": 55,
-     "frames": 56,
+     "distinct": 1,
+     "frames": 2,
      "protocol": "Renault/xHorse V4"
     },
     {
@@ -11725,7 +11690,7 @@
    "reads": [
     {
      "distinct": 10,
-     "frames": 15,
+     "frames": 18,
      "protocol": "Renault V1"
     }
    ],
@@ -11747,13 +11712,8 @@
    "reads": [
     {
      "distinct": 7,
-     "frames": 14,
+     "frames": 18,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 3,
-     "frames": 4,
-     "protocol": "Renault V0"
     }
    ],
    "seconds": 9.51,
@@ -11773,13 +11733,8 @@
    "reads": [
     {
      "distinct": 14,
-     "frames": 24,
+     "frames": 33,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 4,
-     "frames": 8,
-     "protocol": "Renault V0"
     }
    ],
    "seconds": 15.57,
@@ -11799,13 +11754,8 @@
    "reads": [
     {
      "distinct": 7,
-     "frames": 12,
+     "frames": 20,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 4,
-     "frames": 6,
-     "protocol": "Renault V0"
     }
    ],
    "seconds": 5.39,
@@ -11825,13 +11775,8 @@
    "reads": [
     {
      "distinct": 4,
-     "frames": 7,
+     "frames": 11,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 4,
-     "protocol": "Renault V0"
     }
    ],
    "seconds": 3.21,
@@ -11849,13 +11794,8 @@
    "reads": [
     {
      "distinct": 21,
-     "frames": 42,
+     "frames": 55,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 5,
-     "frames": 6,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 322.17,
@@ -11919,13 +11859,8 @@
    "reads": [
     {
      "distinct": 40,
-     "frames": 78,
+     "frames": 102,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 12,
-     "frames": 17,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 117.38,
@@ -11944,13 +11879,8 @@
    "reads": [
     {
      "distinct": 2,
-     "frames": 4,
+     "frames": 6,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 2,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 5.74,
@@ -11969,13 +11899,8 @@
    "reads": [
     {
      "distinct": 40,
-     "frames": 81,
+     "frames": 108,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 16,
-     "frames": 26,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 116.86,
@@ -11994,13 +11919,8 @@
    "reads": [
     {
      "distinct": 2,
-     "frames": 4,
+     "frames": 5,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 5.8,
@@ -12019,13 +11939,8 @@
    "reads": [
     {
      "distinct": 40,
-     "frames": 81,
+     "frames": 102,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 9,
-     "frames": 11,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 115.97,
@@ -12043,13 +11958,8 @@
    "reads": [
     {
      "distinct": 30,
-     "frames": 60,
+     "frames": 79,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 6,
-     "frames": 9,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 55.58,
@@ -12067,13 +11977,8 @@
    "reads": [
     {
      "distinct": 22,
-     "frames": 44,
+     "frames": 62,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 6,
-     "frames": 9,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 328.14,
@@ -12091,13 +11996,8 @@
    "reads": [
     {
      "distinct": 300,
-     "frames": 559,
+     "frames": 709,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 24,
-     "frames": 30,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 500.56,

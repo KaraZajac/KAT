@@ -690,6 +690,16 @@ impl ProtocolDecoder for FordV1Decoder {
         true
     }
 
+    /// The JLR keyless fob's counter rises by 2 each press (`docs/ford_v1_jlr.md`); a plain Ford V1
+    /// by 1. `--emit-next` verifies the decode-back against this.
+    fn counter_step(&self, decoded: &DecodedSignal) -> u32 {
+        if decoded.protocol_display_name.as_deref() == Some(JLR_NAME) {
+            2
+        } else {
+            1
+        }
+    }
+
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
         if decoded.data_count_bit != DATA_BITS {
             return None;

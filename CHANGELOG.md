@@ -2,6 +2,49 @@
 
 All notable changes to KAT are documented here.
 
+## [1.45.0] - 2026-12-11
+
+The PPA gate/garage protocol from Unleashed, and a set of fixes from a sweep of the reference firmwares.
+
+### Added
+
+- **PPA** (Unleashed's new protocol, also in RogueMaster): the remotes of PPA gate and garage-door operators,
+  decode and transmit. Two kinds share one 433.92 MHz AM format — a static 28-bit code (serial + button) and a
+  rolling 56-bit one whose 11-bit counter rides under a per-remote mask, solved back from one capture so KAT can
+  send the next press. **Add Manually** gains "PPA" and "PPA Static". The decoder, encoder and both new types
+  match Unleashed's compiled C bit for bit (1508 decodes over 1000 fuzzed streams, 600 key files and uploads).
+  Unleashed is now a tracked reference firmware. ([docs/ppa.md](docs/ppa.md)) KAT reads **170 protocols**.
+
+### Fixed
+
+- **Security+ 1.0 sends the right next code.** The rolling code steps by **2** per press (the references' normal
+  counter mode), wrapping past 0xFFFFFFFF to 0 and staying within 20 base-3 digits; KAT used the old
+  "+1, floor 0xE6000000" overflow step, so its codes were wrong. The first pulse of each packet is now read with a
+  wider window (±300 µs), as the references do, so a remote whose lead-in stretches the start pulse still decodes.
+- **Feron rejects frames that fail its checksum.** A Feron frame's low byte is the command byte complemented
+  (`subghz_protocol_feron_checksum`); KAT checked nothing and reported a false Feron frame in one gate recording.
+  The encoder sets that byte too, as the C does. KAT's own end-marker rule stays, so it still reads two rtl_433
+  Feron recordings the C misses.
+- **Holtek HT12X does not report a false repeat after an unrelated reset.** The decoder reports a frame only on
+  its second identical copy; it kept the first copy across a reset (when reception stops, or another protocol
+  decodes the same pulses), so a much later matching frame could report on its own. Its `reset` now clears that
+  state, as the C's does (it removes eight false frames from one recording), while a report's own reset still
+  keeps it.
+- **Nice O-Code counters are descrambled.** An O-Code (Nice One with an installer code) remote scrambles its
+  counter on air (`nice_o_cnt_swap` / `_enc`, constant 0x8B89); KAT read and wrote the raw value, so its counters
+  and next codes were wrong for any such remote. (There is no O-Code recording to confirm it against; the maps are
+  ported verbatim from the reference C.)
+- **`kat --emit-next` builds a next code for more remotes.** It no longer refuses a checksum-less protocol
+  (VW-1, Security+ 1.0), whose frame it cannot confirm with a check, and it follows each remote's real counter
+  step — Ford V1 (JLR) by 2 and Audi V3 by 3, where it used to expect one. The app's "Send next code" was already
+  correct.
+- **An IQ recording's file name is read right when a number has no unit.** A bare number in the name
+  (a long serial or a timestamp) could be taken as the sample rate or frequency and beat the real `433.92M_250k`;
+  a token with a unit now wins, and bare numbers only fill the gaps.
+- **Recovered HiTag2 keys load outside the TUI.** `kat --decode` and `--emit-next` now read `hitag2_keys.txt`
+  (the keys "Recover key (HiTag2)" saves), so a recovered Fiat/Renault remote's captures decode and send from the
+  command line, not only in the full app.
+
 ## [1.44.2] - 2026-12-11
 
 A HiTag2 remote whose key KAT does not know is offered Replay, not car commands that would send its captured

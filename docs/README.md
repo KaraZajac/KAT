@@ -153,6 +153,7 @@ Ported from Flipper-ARF's garage app (`applications/system/subghz_garage/protoco
 | Faac TM (RogueMaster) | `faac_tm.rs` | [faac_tm.md](faac_tm.md) |
 | Proteco (RogueMaster) | `proteco.rs` | [proteco.md](proteco.md) |
 | BelKorn (RogueMaster, FoxFW) | `belkorn.rs` | [belkorn.md](belkorn.md) |
+| PPA (Unleashed) | `ppa.rs` | [ppa.md](ppa.md) |
 | Magellan (Paradox sensors) | `magellan.rs` | [magellan.md](magellan.md) |
 | X10 | `x10.rs` | [x10.md](x10.md) |
 | Legrand | `legrand.rs` | [legrand.md](legrand.md) |

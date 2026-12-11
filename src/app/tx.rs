@@ -515,7 +515,11 @@ mod tests {
             let mut c = crate::export::flipper::capture_from_key(&key, &reg, 1).unwrap();
             let before = c.clone();
             let protocol = c.protocol.clone().unwrap();
-            let fixed = crate::protocols::protocol_info(&protocol).is_some_and(|i| i.encryption == "Fixed Code");
+            let info = crate::protocols::protocol_info(&protocol);
+            // A dual-mode protocol (PPA: "Fixed Code / Rolling Code") is fixed for a frame with no
+            // counter (its static kind) and rolling for one with a counter (its 56-bit kind).
+            let fixed = info.is_some_and(|i| i.encryption == "Fixed Code")
+                || (c.decoded_signal().counter.is_none() && info.is_some_and(|i| i.encryption.contains("Fixed Code")));
             match press(&mut reg, &mut c, None, 3) {
                 Some(counters) => {
                     assert!(!fixed, "{}: a fixed code advanced", ty.name);

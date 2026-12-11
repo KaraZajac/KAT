@@ -42,9 +42,9 @@
 //! checksum: `crc_valid` is false and, like the C, every structurally complete pair is reported.
 //!
 //! **Encoder** (`subghz_protocol_encoder_secplus_v1_deserialize` + `_encode` + `_get_upload`):
-//! rolling + 1 (the C's `0xFFFFFFFF` overflow test can never fire on a `uint32_t`, so the value
-//! wraps), then raised to at least 0xE6000000 (the references' "we don't know the counter size"
-//! jump); `fixed` must be ≤ 0xCFD41B90 (3^20 − 1) or nothing is sent. `button` (native code 0, 1
+//! rolling + 2 per press (the references' normal counter mode), wrapping past 0xFFFFFFFF to 0, then
+//! a value whose bit-reversed form would exceed 3^20 − 1 nudged back below it ([next_rolling]);
+//! `fixed` must be ≤ 0xCFD41B90 (3^20 − 1) or nothing is sent. `button` (native code 0, 1
 //! or 2) replaces the lowest base-3 digit of `fixed` — Flipper-ARF lib's D-pad (Up 0, Down 1,
 //! Left 2); any other value keeps the captured button. The rolling value is bit-reversed and split
 //! into 20 base-3 digits (a reversed value ≥ 3^20 loses its top part, as in the C), the symbols
@@ -111,8 +111,9 @@ const PACKET_1_ACCEPTED: u8 = 1 << 0;
 const PACKET_2_ACCEPTED: u8 = 1 << 1;
 /// Largest encodable `fixed` (3^20 − 1).
 const FIXED_MAX: u32 = 0xCFD4_1B90;
-/// The references' counter floor after the step.
-const ROLLING_FLOOR: u32 = 0xE600_0000;
+/// The first pulse of each packet (`SECPLUS_V1_START_BIT_DELTA` = 3): a wider window than the data
+/// bits, since a remote's lead-in carrier can stretch the start pulse.
+const START_BIT_DELTA: u32 = TE_DELTA * 3;
 /// `encoder.repeat`.
 const TX_REPEAT: usize = 3;
 
@@ -209,9 +210,19 @@ pub(super) fn check_fixed(fixed: u32) -> bool {
     !(fixed / 9).is_multiple_of(3)
 }
 
-/// The encoder's counter step (normal mode, multiplier 1).
+/// The encoder's counter step (`subghz_protocol_secplus_v1_encode`, normal counter mode). The
+/// references step a Security+ 1.0 rolling code by **2** per press (bit 0 is 0, so the bit-reversed
+/// value stays in 20 base-3 digits), wrapping past 0xFFFFFFFF to 0; a value whose bit-reversed form
+/// would exceed 3^20 − 1 (and so lose its top trit on encoding) is nudged back below it. (Up to
+/// 2026 KAT did the old "+1, floor 0xE6000000" overflow-experimental step; the references' default
+/// is this.)
 fn next_rolling(rolling: u32) -> u32 {
-    rolling.wrapping_add(1).max(ROLLING_FLOOR)
+    let stepped = u64::from(rolling) + 2;
+    let mut rolling = if stepped > 0xFFFF_FFFF { 0 } else { stepped as u32 };
+    if reverse_key(u64::from(rolling), 32) as u32 > FIXED_MAX {
+        rolling = rolling.wrapping_add(1) & 0xFFFF_FFFE;
+    }
+    rolling
 }
 
 /// `subghz_protocol_secplus_v1_encode` after the counter step: the 42 symbols.
@@ -304,11 +315,11 @@ impl ProtocolDecoder for SecPlusV1Decoder {
                 }
             }
             Step::SearchStartBit => {
-                if level && duration_diff!(duration, TE_SHORT) < TE_DELTA {
+                if level && duration_diff!(duration, TE_SHORT) < START_BIT_DELTA {
                     self.base_packet_index = PACKET_1_INDEX_BASE;
                     self.packet_accepted &= !PACKET_1_ACCEPTED;
                     self.store(BIT_0);
-                } else if level && duration_diff!(duration, TE_LONG) < TE_DELTA {
+                } else if level && duration_diff!(duration, TE_LONG) < START_BIT_DELTA {
                     self.base_packet_index = PACKET_2_INDEX_BASE;
                     self.packet_accepted &= !PACKET_2_ACCEPTED;
                     self.store(BIT_2);
@@ -371,6 +382,12 @@ impl ProtocolDecoder for SecPlusV1Decoder {
 
     fn supports_encoding(&self) -> bool {
         true
+    }
+
+    /// The rolling code steps by 2 per press ([next_rolling]); `--emit-next` verifies the
+    /// decode-back's counter (the rolling low 16 bits) against it.
+    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
+        2
     }
 
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
@@ -599,13 +616,16 @@ mod tests {
             assert_eq!(g.button, Some(want_btn as u8), "button {button}");
             assert_eq!(
                 g.data,
-                ((fixed - fixed % 3 + want_btn) as u64) << 32 | 0xE6A3_8BCD
+                ((fixed - fixed % 3 + want_btn) as u64) << 32 | 0xE6A3_8BCE
             );
         }
-        // Counter step: +1 with wrap, then at least 0xE6000000.
-        assert_eq!(next_rolling(0x1234_5678), 0xE600_0000);
-        assert_eq!(next_rolling(0xE600_0000), 0xE600_0001);
-        assert_eq!(next_rolling(0xFFFF_FFFF), 0xE600_0000);
+        // Counter step: +2 per press, wrapping past 0xFFFFFFFF to 0; a value whose bit-reversed
+        // form would exceed 3^20 − 1 is nudged below it.
+        assert_eq!(next_rolling(0x1234_5678), 0x1234_567A);
+        assert_eq!(next_rolling(0xE600_0000), 0xE600_0002);
+        assert_eq!(next_rolling(0xFFFF_FFFF), 0x0000_0000);
+        // Clamp: rev(0xFF) = 0xFF000000 > 0xCFD41B90, so step from 0xFD lands on 0x100.
+        assert_eq!(next_rolling(0x0000_00FD), 0x0000_0100);
         // fixed > 3^20 - 1 cannot be sent.
         let big = decoded_from_data(0xD000_0000_0000_0000);
         assert!(!big.encoder_capable);

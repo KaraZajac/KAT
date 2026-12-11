@@ -12,9 +12,12 @@
 //! start HIGH |d − 320| < 200; bit 1 = LOW long (± 400) + HIGH short (± 200), bit 0 = LOW short +
 //! HIGH long; a LOW ≥ 3400 µs ends the frame. A 12-bit frame is reported only when it equals the
 //! previous one (`last_data`, non-zero); TE = (start bit + every LOW/HIGH of the frame) / 37. After
-//! the callback the C stores `last_data` and waits for the next start bit (the app's reset in the
-//! callback does not clear `last_data` in this protocol, nor does KAT's `reset()`), so every
-//! repeat after the first decodes.
+//! the callback the C stores `last_data` (the just-decoded frame) and waits for the next start bit,
+//! so every repeat after the first decodes; KAT keeps that one state through the registry's reset
+//! that follows its own report (`just_emitted`). A reset that is **not** the self-emit one (the app
+//! stops, or another decoder wins the pulse) clears `last_data`, as `subghz_protocol_decoder_holtek_th12x_reset`
+//! does — without it a later frame that matches a long-stale capture reports a false repeat (KAT used
+//! to report 8 false `0xFFF` frames in `fiat/more/fiatv1_100_trunk.sub`).
 //!
 //! **Fields** (`subghz_protocol_holtek_th12x_check_remote_controller`): `button` = low nibble (a 0
 //! bit = that button pressed: 0x7 = B1, 0xB = B2, 0xD = B3, 0xE = B4), `counter` = the 8-bit DIP
@@ -177,8 +180,11 @@ impl ProtocolDecoder for HoltekHt12xDecoder {
         if std::mem::take(&mut self.just_emitted) {
             return;
         }
-        // subghz_protocol_decoder_holtek_th12x_reset: parser_step only (last_data is kept).
+        // subghz_protocol_decoder_holtek_th12x_reset: parser_step and last_data. The self-emit
+        // reset above keeps last_data (the C sets it after its callback); every other reset clears
+        // it, so a frame cannot match a long-stale one.
         self.step = Step::Reset;
+        self.last_data = 0;
     }
 
     fn feed(&mut self, level: bool, duration: u32) -> Option<DecodedSignal> {
@@ -318,18 +324,24 @@ mod tests {
     /// `last_data` survives the registry's reset (the C's reset leaves it), so after a decode by
     /// any protocol the next identical frame decodes at once.
     #[test]
-    fn last_data_survives_reset() {
+    fn last_data_cleared_by_a_plain_reset() {
         let frame = build_frame(0x5A7, 320);
+        // A repeat within one press (the second frame's header is the first's end gap) is reported.
+        let mut two = frame.clone();
+        two.extend(frame.clone());
+        push(&mut two, false, 10_000);
+        assert_eq!(feed_all(&mut HoltekHt12xDecoder::new(), &two).len(), 1, "a repeat in one press is reported");
+        // One frame then its end gap stores it (not reported — a repeat is needed).
         let mut dec = HoltekHt12xDecoder::new();
-        assert!(feed_all(&mut dec, &frame).is_empty());
-        assert!(
-            feed_all(&mut dec, &[LevelDuration::new(false, 10_000)]).is_empty(),
-            "first frame stored"
-        );
+        let mut one = frame.clone();
+        push(&mut one, false, 10_000);
+        assert!(feed_all(&mut dec, &one).is_empty(), "first frame stored");
+        assert_ne!(dec.last_data, 0, "last_data holds the stored frame");
+        // A plain reset (the app stops, or another decoder wins the pulse) clears it, so a frame
+        // that reappears later cannot match this long-stale one and report on its own (the C's
+        // `subghz_protocol_decoder_holtek_th12x_reset`); the self-emit reset keeps it.
         dec.reset();
-        let mut wire = frame.clone();
-        push(&mut wire, false, 10_000);
-        assert_eq!(feed_all(&mut dec, &wire).len(), 1);
+        assert_eq!(dec.last_data, 0, "a plain reset clears last_data");
     }
 
     #[test]

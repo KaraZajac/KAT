@@ -184,6 +184,29 @@ fn nice_o_parcel(data: u64) -> u8 {
     ((((data >> 48) & 0x0F) ^ ((data >> 44) & 0x0F)) ^ 0x0F) as u8
 }
 
+/// An O-Code remote's counter is scrambled on air (`NICE_O_CNT_C`, with a bit permutation of the
+/// 0x2222 bits). `nice_o_cnt_g` is that permutation (an involution); [`nice_o_cnt_swap`] turns the
+/// decrypted (on-air) counter into the real one, [`nice_o_cnt_enc`] the real one back for transmit
+/// (the two are inverses). A plain Nice FloR-S / Nice One counter is not scrambled. KAT took this on
+/// 2026-12-11; before it O-Code counters and next codes were wrong for any remote with an installer
+/// code (there is no O-Code recording to confirm it against; the maps are ported verbatim from the C).
+const NICE_O_CNT_C: u16 = 0x8B89;
+
+fn nice_o_cnt_g(c: u16) -> u16 {
+    let b = c & 0x2222;
+    c ^ (b >> 1) ^ (b << 1)
+}
+
+/// `subghz_protocol_nice_o_cnt_swap`: on-air (decrypted) → real counter.
+fn nice_o_cnt_swap(cnt: u16) -> u16 {
+    nice_o_cnt_g(cnt) ^ NICE_O_CNT_C
+}
+
+/// `subghz_protocol_nice_o_cnt_enc`: real → on-air counter.
+fn nice_o_cnt_enc(cnt: u16) -> u16 {
+    nice_o_cnt_g(cnt ^ NICE_O_CNT_C)
+}
+
 /// `subghz_protocol_nice_one_crc` over the 64 bits it covers (bits 4..67 of the byte array
 /// `P0..P9`, i.e. the first 64 wire bits of a Nice One frame), MSB first.
 fn nice_one_crc(wire64: u64) -> u8 {
@@ -281,7 +304,8 @@ impl Frame {
                 let dec = decrypt_ic(self.key, ic ^ mask_16, table);
                 Fields {
                     serial: (((dec >> 16) ^ u64::from(mask_32)) as u32) & 0x0FFF_FFFF,
-                    counter: dec as u16,
+                    // The on-air counter is scrambled; `nice_o_cnt_swap` gives the real one.
+                    counter: nice_o_cnt_swap(dec as u16),
                     button: ((self.key >> 48) & 0x0F) as u8,
                 }
             }
@@ -353,7 +377,8 @@ impl Frame {
                 None => plain,
                 Some(ic) => {
                     let (mask_32, mask_16) = nice_o_mask(n);
-                    let o = ((u64::from(fields.serial ^ mask_32) & 0x0FFF_FFFF) << 16) | u64::from(cnt);
+                    // The real counter is scrambled back for the air (`nice_o_make_key`).
+                    let o = ((u64::from(fields.serial ^ mask_32) & 0x0FFF_FFFF) << 16) | u64::from(nice_o_cnt_enc(cnt));
                     encrypt(o, ic ^ mask_16)
                 }
             };
@@ -636,7 +661,8 @@ mod tests {
             None => encrypt_ic((u64::from(serial) << 16) | u64::from(counter), IC_PLAIN, &TABLE),
             Some(ic) => {
                 let (m32, m16) = nice_o_mask(parcel);
-                encrypt_ic((u64::from((serial ^ m32) & 0x0FFF_FFFF) << 16) | u64::from(counter), ic ^ m16, &TABLE)
+                // A real O-Code remote scrambles its counter on air (`nice_o_cnt_enc`).
+                encrypt_ic((u64::from((serial ^ m32) & 0x0FFF_FFFF) << 16) | u64::from(nice_o_cnt_enc(counter)), ic ^ m16, &TABLE)
             }
         };
         let byte = (button << 4) | (0x0F ^ button ^ parcel);
@@ -793,6 +819,27 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The O-Code counter is scrambled on air: `g` is an involution, `swap` and `enc` are inverses
+    /// (the maps ported from the C), and a frame's real counter is the swap of its decrypted value.
+    #[test]
+    fn o_code_counter_scramble() {
+        for c in [0u16, 1, 0x1000, 0x1234, 0x8B89, 0xFFFF, 0x2222, 0xAAAA, 0x5A3C] {
+            assert_eq!(nice_o_cnt_g(nice_o_cnt_g(c)), c, "g involution {c:04X}");
+            assert_eq!(nice_o_cnt_swap(nice_o_cnt_enc(c)), c, "swap∘enc {c:04X}");
+            assert_eq!(nice_o_cnt_enc(nice_o_cnt_swap(c)), c, "enc∘swap {c:04X}");
+        }
+        // A plain counter is not scrambled; an O-Code one is.
+        assert_eq!(nice_o_cnt_enc(0x0001), 0x8E88);
+        let ic = 0x5A3Cu16;
+        let key = frame_with(0x0ABC_DEF1 & 0x0FFF_FFFF, 0x1000, 0x2, 0, Some(ic));
+        let real = Frame { key, tail: 0, bits: 52, counter_mode: 0, ic: Some(ic) }.fields(Some(&TABLE)).unwrap().counter;
+        assert_eq!(real, 0x1000, "decode gives the real counter");
+        let (_, m16) = nice_o_mask(nice_o_parcel(key));
+        let on_air = decrypt_ic(key, ic ^ m16, &TABLE) as u16;
+        assert_eq!(nice_o_cnt_swap(on_air), 0x1000);
+        assert_ne!(on_air, 0x1000, "the on-air counter is scrambled");
     }
 
     /// Without a table the frames still decode (fields unknown, not transmittable), as on a

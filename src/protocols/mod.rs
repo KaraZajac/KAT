@@ -141,6 +141,7 @@ mod sheriff_cfm;
 // [gate-mods: G5 KeeLoq family]
 mod g5_common;
 mod belkorn;
+mod ppa;
 mod beninca_arc;
 mod kinggates_stylo_4k;
 mod jarolift;
@@ -1073,6 +1074,11 @@ impl ProtocolRegistry {
             // reported only with its sync 0x801 and a one-hot button. No other decoder's frame is
             // 118 alternating 481/962 µs pulses with that sync (its uploads decode as BelKorn alone).
             Box::new(belkorn::BelKornDecoder::new()),
+            // PPA (Unleashed, 2026-12-11; registered after BelKorn there): 28-bit PWM words (LOW then
+            // HIGH, 500 / 1000 µs, or 250 / 500 µs for a rolling press's FAST words) behind a pilot,
+            // counted only with their 0x5 / 0x8 marker, a static code only at its 7th identical
+            // frame or at the press end after 5. Its uploads decode as PPA alone.
+            Box::new(ppa::PpaDecoder::new()),
             // Home / sensor / key-finder remotes (Flipper-ARF's garage app registers X10, Doorbell32,
             // KeyFinder, KeyFinder2 and Nord ICE; doctor-firmware, Momentum, RogueMaster and FoxFW the
             // stock Honeywell, Honeywell Sec, Magellan, Legrand, Intertechno V3, Feron and Treadmill37

@@ -77,7 +77,7 @@ const TABLE: &[(&[&str], TxCopies)] = &[
     (&["Kia V5"], copies(1, 6, true)),
     // Encoders whose `encode` holds the reference's copies.
     (
-        &["CAME Atomo", "Hormann HSM", "Hormann BiSecur", "Honda V1", "Mercedes V0", "Renault V0", "Renault V1", "Datsun Lada"],
+        &["CAME Atomo", "Hormann HSM", "Hormann BiSecur", "Honda V1", "Mercedes V0", "Renault V0", "Renault V1", "Datsun Lada", "PPA"],
         copies(1, 1, true),
     ),
     (

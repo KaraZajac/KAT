@@ -332,6 +332,12 @@ impl ProtocolDecoder for AudiV3Decoder {
         true
     }
 
+    /// An Audi V3 BCM2 fob's 32-bit counter rises by 3 each press (the module tracks it); `--emit-next`
+    /// verifies the decode-back against this.
+    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
+        3
+    }
+
     /// Make the next press of a BCM2 frame's key for `button` (a KAT generic code), using the car's
     /// loaded key ([encode_frame]). None for the C's frames (encrypted hop, Replay only) and for a
     /// BCM2 frame whose car key is not loaded.

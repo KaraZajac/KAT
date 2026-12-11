@@ -50,6 +50,8 @@ pub fn tx_buttons(protocol: &str, decoded: &DecodedSignal) -> Vec<u8> {
         // BelKorn: one bit of 6; the C's custom buttons cycle 0x01 / 0x02 / 0x04 / 0x20 from any
         // captured button.
         "BelKorn" => super::belkorn::BUTTONS.to_vec(),
+        // PPA: the 2-bit code; the C's custom buttons reach all four from any captured button.
+        "PPA" => super::ppa::BUTTONS.to_vec(),
         // Proteco: the low 2 bits of the code, as RogueMaster's buttons 1..4 (A, B, C and a fourth).
         "Proteco" => super::proteco::BUTTONS.to_vec(),
         // GangQi / Hollarm (alarm remotes): the 4-bit code (the references' button editor takes any

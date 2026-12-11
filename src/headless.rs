@@ -393,13 +393,17 @@ fn decode_paths(reg: &mut ProtocolRegistry, opts: &DecodeOptions) -> i32 {
     }
 }
 
-/// The embedded keys and the user's `keeloq_mfcodes_user`, before any decode. Never from a test
+/// The embedded keys and the user's saved keys (`keeloq_mfcodes_user`, `hitag2_keys.txt`, the FAAC
+/// seeds, JLR, Audi, BMW and PSA keys), before any decode. Never from a test
 /// (see [`decode_paths`]).
 fn load_keystores() {
     crate::protocols::keys::load_keystore_from_embedded();
     if let Some(dir) = crate::storage::resolve_config_dir() {
         for msg in [
             crate::keystore::load_user_keystore(&dir),
+            // The HiTag2 keys "Recover key (HiTag2)" saved (the TUI loads them at startup too):
+            // without them `--decode` / `--emit-next` replayed a recovered remote's captures.
+            crate::protocols::hitag2_keys::load(&dir),
             crate::keystore::load_faac_slh_seeds(&dir),
             crate::keystore::load_jlr_keys(&dir),
             crate::keystore::load_audi_bcm2_keys(&dir),
@@ -1100,7 +1104,10 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
                     } else {
                         d
                     };
-                    (d.crc_valid
+                    // A checksum-less frame (VW-1, Security+ 1.0, …) can only be confirmed by its
+                    // fields, not a check: accept it when its protocol has no checksum to verify.
+                    let checked = d.crc_valid || !crate::protocols::has_checksum_for(&n, d.data_count_bit, d.extra);
+                    (checked
                         && d.serial == want_serial
                         && want_cnt.is_none_or(|w| d.counter == Some(w))
                         && (opts.button.is_some() || d.button == cur.button))

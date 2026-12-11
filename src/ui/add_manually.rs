@@ -124,6 +124,7 @@ fn render_picker(frame: &mut Frame, app: &App) {
                         (Source::Doctor, true) => "  doctor",
                         (Source::RogueMaster, true) => "  RM",
                         (Source::FoxFW, true) => "  Fox",
+                        (Source::Unleashed, true) => "  Unl",
                         (Source::Both, true) => "",
                     }
                 );

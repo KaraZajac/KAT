@@ -15,7 +15,9 @@
 //! its BelKorn, which its newer, alphabetical enum puts before Beninca, closes the rolling-code
 //! group after its Prastel)
 //! and FoxFW's 2 extra ones (plain KeeLoq "KL: Erreka 433/868MHz",
-//! after Aprimatic as in FoxFW's menu); ARF's name and parameters where several have a type (ARF and doctor differ only in
+//! after Aprimatic as in FoxFW's menu) and Unleashed's 2 (PPA, after BelKorn at the end of the
+//! rolling codes, and PPA Static, after Proteco among the fixed codes: its menu is alphabetical);
+//! ARF's name and parameters where several have a type (ARF and doctor differ only in
 //! "KL: Genius Bravo": ARF button 0x06, doctor 0x09 and the name "KL: Genius TX4RC 433M.";
 //! Momentum's and RogueMaster's menus list the same types with doctor's or ARF's parameters, except
 //! RogueMaster's Monarch (a KeeLoq seed 0x100) and its FAAC SLH / Beninca ARC creation, see the
@@ -137,6 +139,8 @@ pub enum Source {
     RogueMaster,
     /// FoxFW only (`subghz_scene_set_type.c` of FoxFW).
     FoxFW,
+    /// Unleashed only (`plugins/add_manually/subghz_scene_set_type.c` of Unleashed).
+    Unleashed,
 }
 
 /// The runs of the C menu order, shown as headings in the picker.
@@ -184,6 +188,7 @@ impl RemoteType {
             Source::Doctor => "doctor-firmware",
             Source::RogueMaster => "RogueMaster",
             Source::FoxFW => "FoxFW",
+            Source::Unleashed => "Unleashed",
         }
     }
 }
@@ -208,6 +213,7 @@ pub static TYPES: &[RemoteType] = &[
     RemoteType { id: "Phoenix_V2_433", name: "V2 Phoenix 433MHz", source: Source::Both, group: Group::Rolling },
     RemoteType { id: "Prastel_433_92", name: "Prastel 433MHz", source: Source::RogueMaster, group: Group::Rolling },
     RemoteType { id: "BelKorn", name: "BelKorn", source: Source::RogueMaster, group: Group::Rolling },
+    RemoteType { id: "PPA", name: "PPA", source: Source::Unleashed, group: Group::Rolling },
     RemoteType { id: "HCS101_433_92", name: "KL: HCS101 433MHz", source: Source::Both, group: Group::KeeLoq },
     RemoteType { id: "DoorHan_315_00", name: "KL: DoorHan 315MHz", source: Source::Both, group: Group::KeeLoq },
     RemoteType { id: "DoorHan_433_92", name: "KL: DoorHan 433MHz", source: Source::Both, group: Group::KeeLoq },
@@ -283,6 +289,7 @@ pub static TYPES: &[RemoteType] = &[
     RemoteType { id: "Pricenton433", name: "Princeton 433MHz", source: Source::Both, group: Group::Fixed },
     RemoteType { id: "ZKTeco430", name: "ZKTeco 430MHz", source: Source::Both, group: Group::Fixed },
     RemoteType { id: "Proteco_433", name: "Proteco 433MHz", source: Source::RogueMaster, group: Group::Fixed },
+    RemoteType { id: "PPA_Static", name: "PPA Static", source: Source::Unleashed, group: Group::Fixed },
     RemoteType { id: "BETT_433", name: "BETT 433MHz", source: Source::Both, group: Group::Fixed },
     RemoteType { id: "GangQi_433", name: "GangQi 433MHz", source: Source::Both, group: Group::Fixed },
     RemoteType { id: "Hollarm_433", name: "Hollarm 433MHz", source: Source::Both, group: Group::Fixed },
@@ -336,6 +343,9 @@ pub enum GenInfo {
     /// `GenBelKorn` (RogueMaster): BelKorn's `create_data` (a 36-bit serial held as 5 bytes, a
     /// one-hot button, a 16-bit counter).
     BelKorn { serial: u64, btn: u8, cnt: u16 },
+    /// `GenPPA` (Unleashed): PPA's `create_data` (a 22-bit serial held as 4 bytes, the 2-bit
+    /// button, the 11-bit counter held as 2 bytes; the derived mask).
+    Ppa { serial: u32, btn: u8, cnt: u16 },
     /// RogueMaster's Nice O-Code types (`GenNiceFlorS` with `o_code`): an installer code `ic`
     /// (drawn for the first two), the 72-bit Nice One frame, or the receiver certificate the remote
     /// enrols itself with (`cert`). Not created by KAT (see [availability]).
@@ -427,6 +437,9 @@ fn gen_info(id: &str, key: u64, gangqi_key: u64, marantec_key: u64) -> Option<Ge
         // serial = {(key >> 32) & 0x0F, key >> 24, key >> 16, key >> 8, key}: `key` is one rand()
         // (31 bits), so the top nibble and bit 31 are 0.
         "BelKorn" => gen("AM650", 433_920_000, GenInfo::BelKorn { serial: key & 0xF_FFFF_FFFF, btn: 0x01, cnt: 0x05 }),
+        // Unleashed's `subghz_gen_info.c` for its PPA types.
+        "PPA" => gen("AM650", 433_920_000, GenInfo::Ppa { serial: (key & u64::from(super::ppa::SERIAL_MASK)) as u32, btn: 0x01, cnt: 0x01 }),
+        "PPA_Static" => gen("AM650", 433_920_000, GenInfo::Data { protocol: "PPA", key: super::ppa::static_key(key as u32), bits: super::ppa::STATIC_BITS, te: 0 }),
         "NiceOCode_433_92" => gen("AM650", 433_920_000, GenInfo::NiceOCode { serial: (key & 0x0FFFFFFF) as u32, btn: 0x01, cnt: 0xC089, ic: 0, nice_one: false, cert: false }),
         "NiceOCodeOne_433_92" => gen("AM650", 433_920_000, GenInfo::NiceOCode { serial: (key & 0x0FFFFFFF) as u32, btn: 0x01, cnt: 0xC089, ic: 0, nice_one: true, cert: false }),
         "NiceOCodeCert_433_92" => gen("AM650", 433_920_000, GenInfo::NiceOCode { serial: (key & 0x0FFFFFFF) as u32, btn: 0x01, cnt: 0xC089, ic: 0, nice_one: true, cert: true }),
@@ -596,6 +609,7 @@ impl GenInfo {
             | GenInfo::DitecGol4 { serial, btn, cnt }
             | GenInfo::NiceFlorS { serial, btn, cnt, .. }
             | GenInfo::Prastel { serial, btn, cnt }
+            | GenInfo::Ppa { serial, btn, cnt }
             | GenInfo::NiceOCode { serial, btn, cnt, .. } => {
                 vec![(Serial, serial.into(), s), (Button, btn.into(), b), (Counter, cnt.into(), c2)]
             }
@@ -631,6 +645,7 @@ impl GenInfo {
                 | GenInfo::SecPlus2 { serial, .. }
                 | GenInfo::PhoenixV2 { serial, .. }
                 | GenInfo::Prastel { serial, .. }
+                | GenInfo::Ppa { serial, .. }
                 | GenInfo::NiceOCode { serial, .. },
                 Field::Serial,
             ) => *serial = value as u32,
@@ -648,6 +663,7 @@ impl GenInfo {
                 | GenInfo::NiceFlorS { btn, .. }
                 | GenInfo::SecPlus2 { btn, .. }
                 | GenInfo::Prastel { btn, .. }
+                | GenInfo::Ppa { btn, .. }
                 | GenInfo::NiceOCode { btn, .. },
                 Field::Button,
             ) => *btn = value as u8,
@@ -664,6 +680,7 @@ impl GenInfo {
                 | GenInfo::NiceFlorS { cnt, .. }
                 | GenInfo::PhoenixV2 { cnt, .. }
                 | GenInfo::Prastel { cnt, .. }
+                | GenInfo::Ppa { cnt, .. }
                 | GenInfo::NiceOCode { cnt, .. },
                 Field::Counter,
             ) => *cnt = value as u16,
@@ -699,6 +716,7 @@ impl GenInfo {
             GenInfo::PhoenixV2 { .. } => "Phoenix_V2",
             GenInfo::Prastel { .. } => "Prastel",
             GenInfo::BelKorn { .. } => "BelKorn",
+            GenInfo::Ppa { .. } => "PPA",
             GenInfo::NiceOCode { .. } => "Nice FloR-S",
         }
     }
@@ -838,6 +856,7 @@ fn generate_with(gen: &Gen, rng: &mut dyn RandSource, tables: &Tables) -> Result
         GenInfo::PhoenixV2 { serial, cnt } => super::phoenix_v2::create_data(serial, cnt),
         GenInfo::Prastel { serial, btn, cnt } => prastel_key(serial, btn, cnt),
         GenInfo::BelKorn { serial, btn, cnt } => super::belkorn::create_data(serial, btn, cnt),
+        GenInfo::Ppa { serial, btn, cnt } => super::ppa::create_data(serial, btn, cnt),
         GenInfo::NiceOCode { .. } => unreachable!("availability_of refuses the O-Code types"),
     };
     key.frequency = gen.frequency;
@@ -956,10 +975,11 @@ mod tests {
 
     #[test]
     fn type_list_is_the_union_of_the_references() {
-        assert_eq!(TYPES.len(), 114);
+        assert_eq!(TYPES.len(), 116);
         assert_eq!(TYPES.iter().filter(|t| t.source == Source::Both).count(), 78);
         assert_eq!(TYPES.iter().filter(|t| t.source == Source::RogueMaster).count(), 11);
         assert_eq!(TYPES.iter().filter(|t| t.source == Source::FoxFW).count(), 2);
+        assert_eq!(TYPES.iter().filter(|t| t.source == Source::Unleashed).count(), 2);
         assert_eq!(TYPES[find("Prastel")[0]].menus(), "RogueMaster");
         assert_eq!(TYPES[find("GangQi")[0]].menus(), "Flipper-ARF + doctor-firmware");
         let mut ids: Vec<&str> = TYPES.iter().map(|t| t.id).collect();
@@ -1094,6 +1114,9 @@ mod tests {
                 }
                 let upload = reg.get(&name).unwrap().encode(&d, d.button.unwrap_or(0)).unwrap();
                 let stream = on_air(&upload);
+                // Most rolling codes step the counter by 1 per press; Security+ 1.0 by 2
+                // (`counter_step`). A fixed code keeps its counter.
+                let step = reg.get(&name).unwrap().counter_step(&d) as u16;
                 let same = |x: &DecodedSignal| {
                     let rolling = !matches!(gen.info, GenInfo::Data { .. });
                     let counter_ok = match (d.counter, x.counter) {
@@ -1102,7 +1125,7 @@ mod tests {
                             let next = (a as u8).wrapping_add(1);
                             b == u16::from_be_bytes([next, next])
                         }
-                        (Some(a), Some(b)) => b == if rolling { a.wrapping_add(1) } else { a },
+                        (Some(a), Some(b)) => b == if rolling { a.wrapping_add(step) } else { a },
                         _ => true,
                     };
                     x.serial == d.serial && x.button == d.button && counter_ok

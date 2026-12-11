@@ -17,7 +17,10 @@
 //! 150 = 1; otherwise a LOW |d − 500| < 150 is the end marker: the saved HIGH adds its bit (≈ 350 → 0,
 //! ≈ 750 → 1), and exactly 32 bits are reported. Anything else resets. After the marker the
 //! decoder is back in Reset, and the marker's HIGH and the gap that follows open the next frame,
-//! so every repeat decodes (each copy after the first: the first has no gap before it). No check.
+//! so every repeat decodes (each copy after the first: the first has no gap before it). A frame is
+//! reported only when its low byte is the command byte (bits 8..15) inverted
+//! (`subghz_protocol_feron_checksum`: `checksum == data & 0xFF`); KAT took this check on 2026-12-11,
+//! which drops a false decode in `gates/more/beninca.sub` while every real Feron frame passes it.
 //!
 //! **KAT's addition (not in the C):** the marker's LOW of 500 µs lies at the edge of a 1 cell's
 //! LOW (350 ± 150). After a last bit of 1 a marker measured a few µs short is read as that cell's
@@ -31,9 +34,9 @@
 //! the low 16 bits as the command (a command byte and its complement in the C's samples) but stores
 //! no button: KAT reports serial only. `data` = the 32 bits.
 //!
-//! **Encoder** (`subghz_protocol_encoder_feron_get_upload`, `encoder.repeat` = 3): the 32 bit pairs,
-//! the last one's LOW replaced by LOW 500, HIGH 500, LOW 4500. `button` is ignored (the C has no
-//! button override).
+//! **Encoder** (`subghz_protocol_encoder_feron_get_upload`, `encoder.repeat` = 3): the frame's low
+//! byte is first set to the checksum (as the C does), then the 32 bit pairs, the last one's LOW
+//! replaced by LOW 500, HIGH 500, LOW 4500. `button` is ignored (the C has no button override).
 //!
 //! **Key file**: `Protocol: Feron`, `Bit: 32` (required), `Key` (the generic serialize).
 
@@ -86,6 +89,22 @@ pub struct FeronDecoder {
 }
 
 /// A decode (or a loaded key) of `data` (32 bits).
+/// `subghz_protocol_feron_checksum`: the frame's low byte is the command byte (bits 8..15)
+/// complemented.
+fn checksum_byte(data: u64) -> u8 {
+    ((data >> 8) as u8) ^ 0xFF
+}
+
+/// A frame is reported only when its low byte is that checksum.
+fn checksum_ok(data: u64) -> bool {
+    (data & 0xFF) as u8 == checksum_byte(data)
+}
+
+/// The frame the encoder sends: its low byte set to the checksum, as `get_upload` does.
+fn with_checksum(data: u64) -> u64 {
+    (data & 0xFFFF_FF00) | u64::from(checksum_byte(data))
+}
+
 fn decoded(data: u64) -> DecodedSignal {
     DecodedSignal {
         serial: Some((data >> 16) as u32),
@@ -195,12 +214,14 @@ impl ProtocolDecoder for FeronDecoder {
                     if high_long {
                         add_bit(&mut self.decode_data, &mut self.decode_count_bit, true);
                     }
-                    let out = (usize::from(self.decode_count_bit) == MIN_COUNT_BIT).then(|| decoded(self.decode_data));
+                    let out = (usize::from(self.decode_count_bit) == MIN_COUNT_BIT && checksum_ok(self.decode_data))
+                        .then(|| decoded(self.decode_data));
                     self.decode_data = 0;
                     self.decode_count_bit = 0;
                     self.step = Step::Reset;
                     return out;
                 } else if usize::from(self.decode_count_bit) == MIN_COUNT_BIT
+                    && checksum_ok(self.decode_data)
                     && duration_diff!(self.te_last, MARK) < TE_DELTA
                     && duration > GAP - TE_DELTA * 4
                 {
@@ -228,7 +249,8 @@ impl ProtocolDecoder for FeronDecoder {
     }
 
     fn encode(&self, decoded: &DecodedSignal, _button: u8) -> Option<Vec<LevelDuration>> {
-        (decoded.data_count_bit == MIN_COUNT_BIT).then(|| with_repeats(&build_frame(decoded.data), TX_REPEAT))
+        // get_upload rewrites the low byte as the checksum before building the frame.
+        (decoded.data_count_bit == MIN_COUNT_BIT).then(|| with_repeats(&build_frame(with_checksum(decoded.data)), TX_REPEAT))
     }
 
     fn from_flipper_key(&self, key: &FlipperKey) -> Option<DecodedSignal> {
@@ -269,8 +291,9 @@ mod tests {
 
     #[test]
     fn encode_decode_roundtrip() {
-        // The C's samples: ON, OFF, brightness up, R.
-        for data in [0x6338_857Au64, 0x6338_847B, 0x6338_8679, 0x6338_708F, 0, 0xFFFF_FFFF] {
+        // The C's samples: ON, OFF, brightness up, R — each already carries its checksum low byte.
+        for data in [0x6338_857Au64, 0x6338_847B, 0x6338_8679, 0x6338_708F] {
+            assert!(checksum_ok(data), "{data:08X}");
             let got = feed_all(&mut FeronDecoder::new(), &on_air(data));
             // A gap before the first copy: every copy decodes.
             assert_eq!(got.len(), 3, "{data:08X}");
@@ -279,6 +302,28 @@ mod tests {
                 assert_eq!(d.serial, Some((data >> 16) as u32));
                 assert!(d.encoder_capable && d.button.is_none() && !d.crc_valid);
             }
+        }
+    }
+
+    #[test]
+    fn checksum_gates_decode_and_the_encoder_fixes_it() {
+        // A frame whose low byte is not the command byte complemented is not reported — KAT took
+        // the C's check on 2026-12-11 (it dropped a false decode in gates/more/beninca.sub).
+        for data in [0x6338_8400u64, 0x1527_6ECF, 0, 0xFFFF_FFFF] {
+            assert!(!checksum_ok(data), "{data:08X} should fail the checksum");
+            let mut wire = vec![LevelDuration::new(false, GAP)];
+            for p in build_frame(data) {
+                push(&mut wire, p.level, p.duration_us);
+            }
+            push(&mut wire, false, GAP);
+            assert!(feed_all(&mut FeronDecoder::new(), &wire).is_empty(), "{data:08X}");
+        }
+        // The encoder sets the low byte to the checksum first (`get_upload`), so what it sends
+        // always decodes — as the corrected frame.
+        for data in [0x6338_8400u64, 0, 0xABCD_1200] {
+            let got = feed_all(&mut FeronDecoder::new(), &on_air(data));
+            assert_eq!(got.len(), 3, "{data:08X}");
+            assert!(got.iter().all(|d| d.data == with_checksum(data)), "{data:08X}");
         }
     }
 
@@ -322,12 +367,12 @@ mod tests {
             (0x6338_847B, 499, 3),
             (0x6338_847B, 201, 3),
             (0x6338_847B, 200, 2),
-            (0x6338_847A, 351, 3),
-            (0x6338_847A, 600, 3),
-            (0x6338_847A, 350, 2),
-            (0x6338_847A, 601, 3),
-            (0x6338_847A, 899, 3),
-            (0x6338_847A, 900, 2),
+            (0x6338_857A, 351, 3),
+            (0x6338_857A, 600, 3),
+            (0x6338_857A, 350, 2),
+            (0x6338_857A, 601, 3),
+            (0x6338_857A, 899, 3),
+            (0x6338_857A, 900, 2),
         ] {
             let mut w = on_air(data);
             w[64].duration_us = m;
@@ -417,7 +462,8 @@ mod tests {
             let wire = jitter(&on_air(data), &mut rng, 100);
             let got = feed_all(&mut FeronDecoder::new(), &wire);
             assert!(!got.is_empty(), "{data:08X}");
-            assert!(got.iter().all(|d| d.data == data));
+            // The encoder sets the low byte to the checksum, so the on-air frame always carries it.
+            assert!(got.iter().all(|d| d.data == with_checksum(data)));
         }
     }
 }

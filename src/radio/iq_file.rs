@@ -78,6 +78,10 @@ pub fn parse_name_hints(name: &str) -> NameHints {
     let mut h = NameHints::default();
     let is_freq = |v: f64| (24e6..=7.25e9).contains(&v);
     let is_rate = |v: f64| (100e3..=40e6).contains(&v);
+    // Bare numbers (gqrx) are deferred to a second pass: a token that carries a unit ("433.92M",
+    // "250k") must win over a bare number, whichever comes first in the name (a 10-digit field like
+    // Doitrand's `0001001010` otherwise read as a 1 MS/s rate and beat the real `250k`).
+    let mut bare: Vec<f64> = Vec::new();
     // '-' too: rtl_433 test files are named like "hcs362-pwm-button2-868.3M_1000k".
     for tok in stem.split(['_', ' ', ',', '-']) {
         if tok.is_empty() {
@@ -109,18 +113,26 @@ pub fn parse_name_hints(name: &str) -> NameHints {
                 Some(v) if v >= 24e6 => (Some(v), None),
                 v => (None, v),
             },
-            // Bare numbers (gqrx): big ones are frequencies, mid-size ones rates (not time stamps).
-            "" if !num.contains('.') && !looks_like_date_or_time(num) => match parse_scaled(num, 1.0) {
-                Some(v) if is_freq(v) => (Some(v), None),
-                Some(v) if v >= 200e3 && is_rate(v) => (None, Some(v)),
-                _ => (None, None),
-            },
+            // Bare numbers: deferred, so a unit-bearing token is read first.
+            "" if !num.contains('.') && !looks_like_date_or_time(num) => {
+                bare.extend(parse_scaled(num, 1.0));
+                (None, None)
+            }
             _ => (None, None),
         };
         if let Some(v) = freq.filter(|&v| is_freq(v)) {
             h.centre.get_or_insert(v.round() as u32);
         }
         if let Some(v) = rate.filter(|&v| is_rate(v)) {
+            h.rate.get_or_insert(v.round() as u32);
+        }
+    }
+    // The bare numbers fill only the gaps the unit-bearing tokens left (gqrx: big ones are
+    // frequencies, mid-size ones rates), in name order.
+    for v in bare {
+        if is_freq(v) {
+            h.centre.get_or_insert(v.round() as u32);
+        } else if v >= 200e3 && is_rate(v) {
             h.rate.get_or_insert(v.round() as u32);
         }
     }
@@ -448,6 +460,15 @@ mod tests {
         assert_eq!(parse_name_hints("capture.cs8"), NameHints::default());
         let h = parse_name_hints("hcs362-pwm-button2-868.3M_1000k.cu8");
         assert_eq!((h.centre, h.rate), (Some(868_300_000), Some(1_000_000)));
+        // A unit-bearing token wins over a bare 10-digit field whatever the order (rtl_433_tests
+        // names like Doitrand's and GM TPMS's; the bare number used to beat the real rate/freq).
+        let h = parse_name_hints("doitrand_0001001010_433.92M_250k.cu8");
+        assert_eq!((h.centre, h.rate), (Some(433_920_000), Some(250_000)));
+        let h = parse_name_hints("gm_1111111111_315M_1000k.cu8");
+        assert_eq!((h.centre, h.rate), (Some(315_000_000), Some(1_000_000)));
+        // With no unit-bearing token, bare numbers still fill both (gqrx order: freq then rate).
+        let h = parse_name_hints("gqrx_433920000_2000000.raw");
+        assert_eq!((h.centre, h.rate), (Some(433_920_000), Some(2_000_000)));
     }
 
     #[test]

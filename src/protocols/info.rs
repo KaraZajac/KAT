@@ -130,6 +130,7 @@ pub static ALL: &[&ProtocolInfo] = &[
     // its entries directly below its own anchor line.
     // [gate-info: G5 KeeLoq family]
     &super::belkorn::INFO,
+    &super::ppa::INFO,
     &super::beninca_arc::INFO,
     &super::kinggates_stylo_4k::INFO,
     &super::jarolift::INFO,
@@ -327,7 +328,7 @@ pub(super) const NO_CHECKSUM: &[&str] = &[
     "Doitrand", "Dooya", "Elplast", "GateTX", "Holtek", "Holtek_HT12X", "Hormann HSM", "Linear",
     "LinearDelta3", "Marantec24", "Mastercode", "MegaCode", "Nero Radio", "Nero Sketch", "Nice FLO",
     "Princeton", "Revers_RB2", "Roger", "SMC5326", "Telcoma/Cardin EDGE", "Urmet", "Freezer", "Faac TM",
-    "Proteco",
+    "Proteco", "PPA",
     // Home / key-finder remotes without a check (Magellan has a CRC-8, X10 complement bytes).
     "Legrand", "Doorbell32", "Intertechno_V3", "KeyFinder", "Feron", "KeyFinder2", "Treadmill37", "Nord ICE",
     // Rolling codes the references decode without a check.

@@ -43,7 +43,6 @@ fiat/more/fiat_v1_quantum_breeky.sub | 433920000 | key | Fiat V1 | data=175E1D62
 fiat/more/fiatv1_100_close.sub | 433940000 | Fiat V1 | x54 | 54 distinct | fnv=DE1FBC77BEFB73FA
 fiat/more/fiatv1_100_open.sub | 433940000 | Fiat V1 | x67 | 67 distinct | fnv=CB732CCE2695ED8E
 fiat/more/fiatv1_100_trunk.sub | 433940000 | Fiat V1 | x64 | 64 distinct | fnv=554E906CD258764C
-fiat/more/fiatv1_100_trunk.sub | 433940000 | Holtek_HT12X | x8 | 2 distinct | fnv=24C667D991E7AC8D
 fiat/more/giulietta_close.sub | 433920000 | Fiat V1 | x50 | 20 distinct | fnv=07731A97A8D07FEE
 fiat/more/giulietta_open.sub | 433920000 | Fiat V1 | x50 | 20 distinct | fnv=43F921206FBCA2C9
 fiat/more/giulietta_trunk.sub | 433920000 | Fiat V1 | x55 | 20 distinct | fnv=B42276E86F601617
@@ -91,7 +90,6 @@ gates/more/alutech_at_4n_raw.sub | 433920000 | Alutech AT-4N | x4 | 4 distinct |
 gates/more/ansonic.sub | 433920000 | key | Ansonic | data=55A/12 sn=- btn=1 cnt=55A crc=0 tx=1
 gates/more/ansonic_raw.sub | 433920000 | Ansonic | x12 | 1 distinct | fnv=47A2066F5D38689D
 gates/more/beninca.sub | 433920000 | KeeLoq (Beninca) | x27 | 4 distinct | fnv=CCE2D6F9A11A5AC7
-gates/more/beninca.sub | 433920000 | Feron | x1 | 1 distinct | fnv=5587757DC9944E52
 gates/more/beninca.sub | 433920000 | Microchip-HCS361 [KeeLoq (Unknown)] | x1 | 1 distinct | fnv=DF26BBF717DB9E45
 gates/more/bett.sub | 433920000 | key | BETT | data=B8B8/18 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/bett_raw.sub | 433920000 | BETT | x14 | 1 distinct | fnv=CB5DDEF9D7B81D61
@@ -400,7 +398,7 @@ misc/more/test_random_raw.sub | 433920000 | Magellan | x8 | 1 distinct | fnv=88B
 misc/more/test_random_raw.sub | 433920000 | Clemsa | x22 | 1 distinct | fnv=31462752A721DAA5
 misc/more/test_random_raw.sub | 433920000 | Ansonic | x12 | 1 distinct | fnv=47A2066F5D38689D
 misc/more/test_random_raw.sub | 433920000 | SMC5326 | x9 | 2 distinct | fnv=E47015F5E42D5C45
-misc/more/test_random_raw.sub | 433920000 | Holtek_HT12X | x20 | 3 distinct | fnv=AFA59FF22FDFC8C8
+misc/more/test_random_raw.sub | 433920000 | Holtek_HT12X | x19 | 3 distinct | fnv=0CDEA431148012EC
 misc/more/test_random_raw.sub | 433920000 | LinearDelta3 | x53 | 1 distinct | fnv=F10E4594A809C8F2
 misc/more/test_random_raw.sub | 433920000 | Dooya | x5 | 2 distinct | fnv=E4B9D47581E86EF0
 misc/more/test_random_raw.sub | 433920000 | Alutech AT-4N | x4 | 4 distinct | fnv=179342067B32119A

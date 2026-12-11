@@ -11,7 +11,7 @@ types; Momentum's adds none). Code: `src/protocols/add_manually.rs` (types, para
 
 ## Using it
 
-- `:new` opens the type picker: the 114 types in the references' menu order, under the headings
+- `:new` opens the type picker: the 116 types in the references' menu order, under the headings
   Rolling code, KeeLoq manufacturers (KL:), Nice, CAME, Fixed code and Security+. Each row shows the
   protocol (KeeLoq: the manufacturer key), frequency and preset; doctor-firmware-only types say
   "doctor", RogueMaster's ten "RM" and FoxFW's two "Fox", types KAT cannot create "✗ n/a" (the reason takes the two

@@ -340,9 +340,14 @@ remote made with `:new` worked once after pairing.
   otherwise today's decode of the recording wins, as for any `.fob` an older KAT wrote.
 
 - Only rolling codes change (the counter moved). Fixed codes keep their capture, also after Send button…; so
-  do encoders that replay the captured frame because no key verifies it (Fiat V0, and Fiat V1 / V2 and
-  Renault V1 without a verified key send it byte for byte, as the references do; a key saved in
-  `hitag2_keys.txt`, e.g. by [Recover key (HiTag2)](hitag2_hell.md), verifies theirs).
+  do encoders that replay the captured frame because no key verifies it (Fiat V0 sends it byte for byte,
+  as the references do).
+- **A HiTag2 remote KAT can only replay** (Fiat V1, Fiat V2 and Renault V1 without a verified key, a Fiat
+  V2 frame in the FCA fobs' or the Maserati keys' layout, Renault V1 (ARF)) is offered **Replay** only.
+  Its encoder sends the captured frame byte for byte whatever button is asked, as the references do, so
+  TX Lock / Unlock / Trunk / Panic would not send what they name; `:lock` and the other commands refuse
+  it. A key saved in `hitag2_keys.txt`, e.g. by [Recover key (HiTag2)](hitag2_hell.md), verifies theirs
+  and brings the commands back. Up to v1.44.1 the commands were offered and sent the captured press.
 - **Replay** sends the recorded pulses and changes nothing.
 - KAT learns the frame sent by reading the upload with the protocol's own decoder (`sent_frame`). Encoder
   state the air does not carry stays the capture's: FAAC SLH's seed, with which the protocol re-reads the

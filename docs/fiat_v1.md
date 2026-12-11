@@ -33,7 +33,7 @@ below, which KAT also has). What they add, and KAT therefore also does:
 | Hitag2Hell key recovery (L5) | — | on demand, needs 2 captures for a unique key | — | on demand: **Recover key (HiTag2)**, 2 captures ([HiTag2 key recovery](hitag2_hell.md)) |
 | UID → key database | — | yes | yes | yes (`hitag2_keys.txt`, same format) |
 | TX with a key | fresh frame | fresh frame | fresh frame | fresh frame |
-| TX without a key | refuses | byte-identical replay | replay ("Hitag2 replay only") | byte-identical replay |
+| TX without a key | refuses | byte-identical replay | replay ("Hitag2 replay only") | byte-identical replay, as **Replay** only (no car commands) |
 
 ## Timing
 
@@ -214,7 +214,10 @@ KAT runs them on every transmit.)
 **Without a key** ProtoPirate refuses; Flipper-ARF replays the captured 13-byte frame byte-for-byte
 (`TX(replay)`, any button), and doctor-firmware does the same under its "Hitag2 replay only" setting. KAT
 replays. ARF always uses variant-A timing for its upload; KAT keeps the captured variant, as
-doctor-firmware does (identical for variant-A captures such as the Panda).
+doctor-firmware does (identical for variant-A captures such as the Panda). KAT offers that only as
+**Replay**: a remote whose key it does not know gets no TX Lock / Unlock / Trunk / Panic, which would send
+the captured press whatever button they name, and `:lock` and the other commands refuse it. A key file's
+capture, which has no recorded pulses, replays its encoder's rebuild of the captured frame.
 
 **Waveform** (all paths): lead HIGH (2033 µs A / 850 µs B), 104 Manchester bits at the variant's short TE,
 LOW gap (3252 µs A / 1230 µs B), adjacent levels merged — repeated 6 times (all three references).

@@ -325,9 +325,10 @@ pub use psa::{
     SEARCH_LABEL_ALL as PSA_SEARCH_LABEL_ALL, UNCHECKED_NAME as PSA_UNCHECKED_NAME,
 };
 
-/// Whether KAT already sends fresh frames of this HITAG2 capture (Fiat V1, Renault V1, Fiat V2: a
+/// Whether KAT knows the key of this HITAG2 capture (Fiat V1, Renault V1, Fiat V2, Hitag2: a
 /// known, saved or serial-derived key reproduces its hop), so "Recover key (HiTag2)" has nothing
-/// left to find. False for other protocols.
+/// left to find. False for other protocols. Whether KAT sends fresh frames of it is
+/// [`hitag2_replay_only`].
 pub fn hitag2_key_known(protocol: &str, signal: &DecodedSignal) -> bool {
     match protocol {
         "Fiat V1" => fiat_v1::FiatV1Decoder::has_key(signal),
@@ -336,6 +337,35 @@ pub fn hitag2_key_known(protocol: &str, signal: &DecodedSignal) -> bool {
         "Hitag2" => hitag2_rke::Hitag2RkeDecoder::has_key(signal),
         _ => false,
     }
+}
+
+/// Whether KAT's encoder can only replay this HITAG2 capture: it cannot build the remote's next
+/// frame, so it sends the captured frame unchanged whatever button is asked (Flipper-ARF's and
+/// doctor-firmware's replay), while the capture still counts as encoder-capable. Fiat V1 and
+/// Renault V1 without a known, saved or serial-derived key; Fiat V2 without one, or in the FCA
+/// fobs' or the Maserati keys' layout, which KAT never recomputes; Renault V1 (ARF) always. A car
+/// command or "Send next code" would send the captured press, not what it says, so the apps offer
+/// Replay (and "Recover key (HiTag2)") for these instead. False for other protocols.
+pub fn hitag2_replay_only(protocol: &str, signal: &DecodedSignal) -> bool {
+    match protocol {
+        "Fiat V1" => !fiat_v1::FiatV1Decoder::has_key(signal),
+        "Renault V1" => !renault_v1::RenaultV1Decoder::has_key(signal),
+        "Fiat V2" => !fiat_v2::FiatV2Decoder::recomputes(signal),
+        // Its decodes are named "Renault V1 (ARF) [<frame type>]".
+        _ => protocol.starts_with("Renault V1 (ARF)"),
+    }
+}
+
+/// Test support: a Fiat V1 decode, its key known or not ([`fiat_v1::FiatV1Decoder::test_signal`]).
+#[cfg(test)]
+pub(crate) fn fiat_v1_test_signal(uid: u32, button: u8, control: u16, known: bool) -> DecodedSignal {
+    fiat_v1::FiatV1Decoder::test_signal(uid, button, control, known)
+}
+
+/// Test support: the Fiat V1 frames read in `signal`.
+#[cfg(test)]
+pub(crate) fn fiat_v1_test_decode(signal: &[LevelDuration]) -> Vec<DecodedSignal> {
+    fiat_v1::FiatV1Decoder::test_decode(signal)
 }
 
 use crate::capture::Capture;
@@ -1883,6 +1913,30 @@ mod tests {
     use crate::export::flipper::import_sub_raw;
     use crate::radio::LevelDuration;
     use std::path::Path;
+
+    /// Renault V1 (ARF)'s encoder only replays, under each name its decodes carry; other
+    /// protocols are not replay-only here (Fiat V1, Renault V1 and Fiat V2 are tested with their
+    /// keys in their own modules).
+    #[test]
+    fn hitag2_replay_only_by_name() {
+        let frame = DecodedSignal {
+            serial: Some(0x1234_5678),
+            button: Some(1),
+            counter: Some(1),
+            crc_valid: true,
+            data: 0x1234_5678_9ABC,
+            data_count_bit: 82,
+            encoder_capable: true,
+            extra: None,
+            protocol_display_name: None,
+        };
+        for name in ["Renault V1 (ARF)", "Renault V1 (ARF) [0x04]", "Renault V1 (ARF) [Dynamic 0x2A]"] {
+            assert!(hitag2_replay_only(name, &frame), "{name}");
+        }
+        for name in ["KeeLoq", "Hitag2", "Kia V5", "Renault V0"] {
+            assert!(!hitag2_replay_only(name, &frame), "{name}");
+        }
+    }
 
     #[test]
     fn ford_v0_decodes_imports_ford_unlock_sub() {

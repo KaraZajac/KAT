@@ -8,8 +8,10 @@
 //! - **Signal menu**: captures without raw pairs (key files, `.fob` files saved without pairs)
 //!   cannot be replayed, exported as RAW `.sub` or timing-analysed, so those actions are hidden
 //!   ([`App::adjust_signal_actions`]); TX Lock/Unlock/Trunk/Panic and "Send next code" re-encode
-//!   from the fields and work as for any capture. "Export Flipper key" appears for every capture
-//!   whose protocol writes key files.
+//!   from the fields and work as for any capture. A HiTag2 remote KAT can only replay (its key
+//!   unknown) is the exception: no car commands, and Replay sends its encoder's rebuild of the
+//!   captured frame. "Export Flipper key" appears for every capture whose protocol writes key
+//!   files.
 //! - **Export**: [`App::export_flipper_key`] / [`App::complete_flipper_key_export`] write
 //!   `<name>_key.sub` (so it does not take the RAW export's name) with the protocol's
 //!   `to_flipper_key` (its reference's `serialize`), never over an existing file.
@@ -69,7 +71,13 @@ impl App {
     /// capture with no recorded pulses).
     pub(super) fn adjust_signal_actions(&self, actions: &mut Vec<SignalAction>) {
         if let Some(c) = self.signal_menu_capture() {
+            let replay = actions.contains(&SignalAction::Replay);
             fit_signal_actions(actions, c.has_raw_data(), self.can_export_flipper_key(c));
+            // Without pulses, a remote KAT can only replay keeps Replay: its encoder rebuilds the
+            // captured frame (app.rs `replay_from_fields`).
+            if replay && !c.has_raw_data() && super::replay_from_fields(&self.protocols, c).is_some() {
+                actions.insert(0, SignalAction::Replay);
+            }
         }
     }
 

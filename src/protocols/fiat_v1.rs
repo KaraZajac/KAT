@@ -1072,6 +1072,25 @@ pub(crate) fn saved_key_any_epoch(uid: u32, button: u8, control: u16, hop: u32) 
     })
 }
 
+/// Test support for other modules (the apps' transmit decisions).
+#[cfg(test)]
+impl FiatV1Decoder {
+    /// The decode of a variant-A frame signed with the first embedded key (`known`), or with a hop
+    /// no key reproduces: a remote whose key KAT does not know.
+    pub(crate) fn test_signal(uid: u32, button: u8, control: u16, known: bool) -> DecodedSignal {
+        let hop = if known { hitag2::fiat_bcm_authenticator(uid, button, control, &KNOWN_KEYS[0], 0) } else { 0xDEAD_BEEF };
+        let raw = Self::build_raw(uid, button, control, hop, 2);
+        assert!(Self::frame_valid(&raw));
+        Self::decoded_signal(&raw, VARIANT_A)
+    }
+
+    /// The frames a Fiat V1 decoder reads in `signal`.
+    pub(crate) fn test_decode(signal: &[LevelDuration]) -> Vec<DecodedSignal> {
+        let mut dec = Self::new();
+        signal.iter().filter_map(|ld| dec.feed(ld.level, ld.duration_us)).collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1462,6 +1481,7 @@ mod tests {
                 None
             );
             assert!(sig.encoder_capable, "replay is always possible");
+            assert!(crate::protocols::hitag2_replay_only("Fiat V1", &sig), "and nothing but a replay");
             let one = upload(&raw, variant);
             let expected: Vec<LevelDuration> = (0..ENC_REPEAT).flat_map(|_| one.clone()).collect();
             let enc = FiatV1Decoder::new();
@@ -1490,9 +1510,11 @@ mod tests {
             let sig = FiatV1Decoder::decoded_signal(&raw, VARIANT_A);
             assert_eq!(FiatV1Decoder::resolve_key(&FiatV1Decoder::fields(&raw)), None);
             assert!(!FiatV1Decoder::has_key(&sig));
+            assert!(crate::protocols::hitag2_replay_only("Fiat V1", &sig));
             hitag2_keys::tests::remember_for_test(uid, stored);
             assert_eq!(FiatV1Decoder::resolve_key(&FiatV1Decoder::fields(&raw)), Some((fiat_key, 0)));
             assert!(FiatV1Decoder::has_key(&sig));
+            assert!(!crate::protocols::hitag2_replay_only("Fiat V1", &sig));
             let dec = FiatV1Decoder::new();
             let tx = decode_all(&mut FiatV1Decoder::new(), &dec.encode(&sig, 0x01).unwrap()).remove(0);
             assert_eq!((tx.serial, tx.button, tx.counter), (Some(uid), Some(BUTTON_LOCK), Some(0x156)));

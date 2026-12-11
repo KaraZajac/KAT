@@ -108,7 +108,8 @@ shows any other low nibble as "Other" (ARF: "??").
 ## Encoder
 
 A byte-identical **replay**, as ARF does (it disables the D-pad for these frames; any button replays the
-capture). The frame must still classify; the preamble is the stored one, or the type's default.
+capture). KAT offers it as **Replay** only, with no car commands. The frame must still classify; the
+preamble is the stored one, or the type's default.
 
 Upload per frame (`renault_v1_build_upload`), 3 bursts: HIGH 1000 µs; the preamble 1-bits and the 82
 frame bits through ARF's two-state emitter (state 1: bit 1 → LOW te + HIGH te, bit 0 → LOW 2·te and state

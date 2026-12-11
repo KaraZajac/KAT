@@ -1169,6 +1169,11 @@ impl App {
             self.last_error = Some(receive_only_reason(protocol_name));
             return Ok(());
         }
+        // A remote KAT can only replay: its encoder would send the captured press, not this button.
+        if let Some(why) = replay_only_refusal(&capture) {
+            self.last_error = Some(why);
+            return Ok(());
+        }
 
         // Create a DecodedSignal from the capture (with its display name: KeeLoq encodes with the
         // manufacturer it names, as Flipper-ARF does with a key file's `Manufacture`)
@@ -1223,26 +1228,34 @@ impl App {
             }
         };
 
-        if capture.raw_pairs.is_empty() {
-            self.last_error = Some("No raw signal to replay (capture has no level/duration data)".to_string());
-            return Ok(());
-        }
-
-        let signal: Vec<LevelDuration> = capture
-            .raw_pairs
-            .iter()
-            .map(|p| LevelDuration::new(p.level, p.duration_us))
-            .collect();
-        let pair_count = signal.len();
+        // Without recorded pulses (a key file), Replay works only for a remote KAT can only replay:
+        // its encoder rebuilds the captured frame.
+        let (signal, what) = if capture.raw_pairs.is_empty() {
+            match replay_from_fields(&self.protocols, capture) {
+                Some(signal) => (signal, "the captured frame, rebuilt from its fields".to_string()),
+                None => {
+                    self.last_error = Some("No raw signal to replay (capture has no level/duration data)".to_string());
+                    return Ok(());
+                }
+            }
+        } else {
+            let signal: Vec<LevelDuration> = capture
+                .raw_pairs
+                .iter()
+                .map(|p| LevelDuration::new(p.level, p.duration_us))
+                .collect();
+            let pairs = format!("{} pairs", signal.len());
+            (signal, pairs)
+        };
         let frequency = capture.heard_frequency();
         let (preset, modulation) = capture.tx_preset();
         let at = heard_note(capture);
 
         self.queue_transmit(signal, frequency, modulation);
         self.status_message = Some(format!(
-            "Replayed #{:02} ({} pairs, {}, {}){}",
+            "Replayed #{:02} ({}, {}, {}){}",
             id,
-            pair_count,
+            what,
             modulation,
             preset.label(),
             at
@@ -1290,6 +1303,11 @@ impl App {
 
         if !protocol.supports_encoding() {
             self.last_error = Some(receive_only_reason(protocol_name));
+            return Ok(());
+        }
+        // A remote KAT can only replay: its encoder would send the captured press, not a new one.
+        if let Some(why) = replay_only_refusal(&capture) {
+            self.last_error = Some(why);
             return Ok(());
         }
 
@@ -1454,8 +1472,9 @@ impl App {
     fn signal_actions_base(&self) -> Vec<SignalAction> {
         let has_tx = self.tx_radio().is_some();
         let selected = self.signal_menu_capture();
-        let encoder_capable = selected
-            .is_some_and(|c| c.status == crate::capture::CaptureStatus::EncoderCapable);
+        // A remote KAT can only replay (a HiTag2 key it does not know) is offered Replay, not the
+        // car commands or "Send next code", which would send the captured press whatever they ask.
+        let encoder_capable = selected.is_some_and(builds_codes);
         // Gate/garage/barrier remotes (and KeeLoq barrier/alarm manufacturers) get the replay /
         // next-code menu instead of the car commands.
         let is_non_car_keeloq = selected.is_some_and(|c| {
@@ -2275,6 +2294,113 @@ fn receive_only_reason(protocol_name: &str) -> String {
         _ => {
             format!("{protocol_name} is receive-only — it's an encrypted code, so a captured press can't be replayed")
         }
+    }
+}
+
+/// Whether KAT's encoder builds this capture's codes, which the car commands and "Send next code"
+/// send: the capture is encoder-capable and not one KAT can only replay
+/// ([`crate::protocols::hitag2_replay_only`]: a HiTag2 remote whose key KAT does not know).
+fn builds_codes(c: &Capture) -> bool {
+    c.status == crate::capture::CaptureStatus::EncoderCapable
+        && !crate::protocols::hitag2_replay_only(c.protocol_name(), &c.decoded_signal())
+}
+
+/// Why a car command or "Send next code" is not sent for `c`: KAT can only replay it
+/// ([`crate::protocols::hitag2_replay_only`]), so its encoder would send the captured press, not
+/// what was asked. None when the encoder builds the remote's codes.
+fn replay_only_refusal(c: &Capture) -> Option<String> {
+    let signal = c.decoded_signal();
+    if !crate::protocols::hitag2_replay_only(c.protocol_name(), &signal) {
+        return None;
+    }
+    // Renault V1 (ARF)'s decodes carry their frame type: "Renault V1 (ARF) [0x04]".
+    let name = crate::protocols::info::strip_variant(c.protocol_name());
+    Some(if crate::protocols::hitag2_key_known(name, &signal) || name == "Renault V1 (ARF)" {
+        format!("KAT can only replay this {name} remote (Replay)")
+    } else {
+        format!("{name} key unknown: KAT can only replay this remote (Replay) until Recover key (HiTag2) finds it")
+    })
+}
+
+/// Replay of a capture without recorded pulses (a Flipper key file, a `.fob` saved without them)
+/// that KAT can only replay ([`crate::protocols::hitag2_replay_only`]): its encoder rebuilds the
+/// captured frame unchanged, at the protocol's own timing. None for any other capture.
+fn replay_from_fields(protocols: &ProtocolRegistry, c: &Capture) -> Option<Vec<LevelDuration>> {
+    let signal = crate::protocols::DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
+    if c.has_raw_data() || !crate::protocols::hitag2_replay_only(c.protocol_name(), &signal) {
+        return None;
+    }
+    let protocol = protocols.get(c.protocol_name()).filter(|p| p.supports_encoding())?;
+    crate::protocols::transmission(protocol, &signal, None, c.key_repeat, None)
+}
+
+#[cfg(test)]
+mod replay_only_tests {
+    use super::{builds_codes, replay_from_fields, replay_only_refusal};
+    use crate::capture::{Capture, CaptureStatus, StoredLevelDuration};
+    use crate::protocols::{DecodedSignal, ProtocolRegistry};
+
+    /// A Fiat V1 capture of frame `signal`, encoder-capable as every Fiat V1 decode is, with no
+    /// recorded pulses (a key file) or with some.
+    fn fiat_v1(signal: &DecodedSignal, pulses: bool) -> Capture {
+        let pairs = if pulses {
+            vec![StoredLevelDuration { level: true, duration_us: 200 }, StoredLevelDuration { level: false, duration_us: 200 }]
+        } else {
+            Vec::new()
+        };
+        let mut c = Capture::from_pairs(1, 433_920_000, pairs);
+        c.protocol = Some("Fiat V1".to_string());
+        c.serial = signal.serial;
+        c.button = signal.button;
+        c.counter = signal.counter;
+        c.crc_valid = signal.crc_valid;
+        c.data = signal.data;
+        c.data_count_bit = signal.data_count_bit;
+        c.data_extra = signal.extra;
+        c.status = CaptureStatus::EncoderCapable;
+        c
+    }
+
+    /// A Fiat V1 remote whose key KAT does not know gets Replay, not the car commands: TX Lock
+    /// would send the captured press. With an embedded key it builds the remote's codes.
+    #[test]
+    fn an_unknown_hitag2_key_is_replay_only() {
+        let unknown = crate::protocols::fiat_v1_test_signal(0x5EED_0F41, 0x08, 0x101, false);
+        let c = fiat_v1(&unknown, true);
+        assert!(!builds_codes(&c));
+        let why = replay_only_refusal(&c).expect("refused");
+        assert!(why.starts_with("Fiat V1 key unknown") && why.contains("Recover key (HiTag2)"), "{why}");
+
+        let known = fiat_v1(&crate::protocols::fiat_v1_test_signal(0x5EED_0F42, 0x08, 0x101, true), true);
+        assert!(builds_codes(&known));
+        assert_eq!(replay_only_refusal(&known), None);
+
+        // Renault V1 (ARF) is only ever replayed; other protocols keep their encoder.
+        let mut arf = Capture::from_pairs(2, 433_920_000, Vec::new());
+        arf.protocol = Some("Renault V1 (ARF) [Dynamic 0x2A]".to_string());
+        arf.status = CaptureStatus::EncoderCapable;
+        assert!(!builds_codes(&arf));
+        assert_eq!(replay_only_refusal(&arf).as_deref(), Some("KAT can only replay this Renault V1 (ARF) remote (Replay)"));
+        let mut keeloq = arf.clone();
+        keeloq.protocol = Some("KeeLoq (DoorHan)".to_string());
+        assert!(builds_codes(&keeloq));
+        assert_eq!(replay_only_refusal(&keeloq), None);
+    }
+
+    /// Without recorded pulses (a key file), Replay of such a remote is its encoder's rebuild of
+    /// the captured frame, which decodes as that same frame; a remote whose codes KAT builds, or
+    /// a capture with pulses, is not rebuilt.
+    #[test]
+    fn a_key_file_replay_is_the_captured_frame() {
+        let protocols = ProtocolRegistry::new();
+        let unknown = crate::protocols::fiat_v1_test_signal(0x5EED_0F43, 0x08, 0x101, false);
+        let signal = replay_from_fields(&protocols, &fiat_v1(&unknown, false)).expect("rebuilt");
+        let heard = crate::protocols::fiat_v1_test_decode(&signal);
+        assert!(!heard.is_empty());
+        assert!(heard.iter().all(|d| (d.data, d.extra) == (unknown.data, unknown.extra)), "{heard:?}");
+        assert!(replay_from_fields(&protocols, &fiat_v1(&unknown, true)).is_none(), "its pulses are replayed");
+        let known = crate::protocols::fiat_v1_test_signal(0x5EED_0F44, 0x08, 0x101, true);
+        assert!(replay_from_fields(&protocols, &fiat_v1(&known, false)).is_none(), "TX builds its codes");
     }
 }
 

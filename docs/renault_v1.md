@@ -26,7 +26,8 @@ worked out from the key's firmware.
 Some remotes derive their HITAG2 key from the serial. For those, ProtoPirate's "Hitag2 BF" recovers the
 hidden IV bits (counter bits 10-15 and a 12-bit seed) and can then sign fresh frames. KAT runs the same
 search automatically on every decoded frame, so such remotes are transmittable straight away; any other
-frame is replayed byte-for-byte as doctor-firmware does.
+frame is replayed byte-for-byte as doctor-firmware does, and KAT offers it as **Replay** only: no car
+commands, which would send the captured press whatever button they name.
 
 | Capability | ProtoPirate | doctor-firmware | KAT |
 |---|---|---|---|
@@ -36,7 +37,7 @@ frame is replayed byte-for-byte as doctor-firmware does.
 | TX with recovered seed | fresh frame | fresh frame | fresh frame (ProtoPirate upload) |
 | TX with typed-in "Hitag2 Key" (+ epoch, key DB) | yes (epoch 0) | yes (8-epoch search, UID key DB) | UID key DB (`hitag2_keys.txt`, 8-epoch search) and the `Hitag2 Key` line of a loaded key file; no prompt |
 | HiTag2 key recovery (Hitag2Hell) | — | — (qDoctor app) | on demand: **Recover key (HiTag2)**, 2 captures ([HiTag2 key recovery](hitag2_hell.md)) |
-| TX without key or seed | refuses | byte-identical replay | byte-identical replay (doctor upload) |
+| TX without key or seed | refuses | byte-identical replay | byte-identical replay (doctor upload), as **Replay** only |
 
 **Flipper-ARF:** its bundled ProtoPirate app ships this exact `renault_v1.c`. ARF's own firmware
 `lib/subghz/protocols/renault_v1.c` is a different decoder registered under the same name: the old

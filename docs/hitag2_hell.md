@@ -36,7 +36,8 @@ with the requested button and the next counter.
 2. Select one and press `Enter`: the signal menu offers **Recover key (HiTag2)** for a Fiat V1,
    Renault V1, Fiat V2 or Hitag2 RKE frame whose key KAT does not know. KAT pairs it with another capture of the
    same remote (same UID, another hop): one with another button first, then the newest. With no second
-   press in the list, it says so.
+   press in the list, it says so. Until the key is known, the menu offers such a remote Replay but not
+   TX Lock / Unlock / Trunk / Panic, which would send the captured press whatever button they name.
 3. The search runs in the background on every core. The status bar's title shows its progress and the
    longest it can still take; **Cancel key recovery** in either capture's menu stops it, and quitting
    asks first. PSA key searches (`autobf`) keep running beside it, so PSA frames keep showing up.

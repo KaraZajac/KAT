@@ -198,7 +198,9 @@ Frame content from Flipper-ARF, waveform from doctor-firmware:
   ([HiTag2 key recovery](hitag2_hell.md#the-key-file)). KAT's Fiat V2 key files carry no `Hitag2 Key` line, and
   KAT does not read the one Flipper-ARF writes.
 - **Replay:** otherwise (every capture in IMPORTS — no known key matches them in ARF either) the 14
-  captured bytes are replayed unchanged, as ARF and doctor-firmware do.
+  captured bytes are replayed unchanged, as ARF and doctor-firmware do. KAT offers such a remote
+  **Replay** only: no car commands, which would send the captured press whatever button they name. So
+  is a frame in the FCA fobs' or the Maserati keys' layout, which KAT replays even when a key verifies it.
 - **Waveform:** a frame is doctor-firmware's: LOW 2000 µs, then the 112 bits as (!b, b) half-bits of
   210 µs, then a HIGH 210 µs stop pulse if the last half-bit was LOW, then LOW 2000 µs, with same-level runs
   merged. This polarity matches the real captures; Flipper-ARF's upload is inverted behind a 2033 µs

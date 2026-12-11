@@ -392,10 +392,28 @@ impl FiatV2Decoder {
         })
     }
 
-    /// Whether `encode()` sends fresh frames of this decode (a key verifies) instead of replaying
-    /// it: "Recover key (HiTag2)" has nothing left to find.
+    /// Whether a key verifies this decode's hop: "Recover key (HiTag2)" has nothing left to find.
+    /// `encode()` then sends fresh frames, unless the frame is in a layout it only replays
+    /// ([`Self::recomputes`]).
     pub(super) fn has_key(decoded: &DecodedSignal) -> bool {
         Self::key_of(decoded).is_some()
+    }
+
+    /// Whether `encode()` sends fresh frames of this decode instead of replaying it unchanged: a
+    /// key verifies its hop and the frame is in the layout KAT recomputes ([`Self::fresh_key`]).
+    pub(super) fn recomputes(decoded: &DecodedSignal) -> bool {
+        Self::raw_from_signal(decoded).is_some_and(|raw| Self::frame_valid(&raw) && Self::fresh_key(&raw).is_some())
+    }
+
+    /// The key and IV combo `encode()` recomputes the hop with ([`Self::find_key`]). None for a
+    /// frame in the FCA fobs' layout or the Maserati keys' HiTag2 frame, which are always
+    /// replayed: the recompute's fields are the C's (and it would leave the HiTag2 frame's check
+    /// as it was).
+    fn fresh_key(raw: &[u8; WIRE_BYTES]) -> Option<([u8; 6], u8)> {
+        if Self::fca_fields(raw).is_some() || Self::hitag2_fields(raw).is_some() {
+            return None;
+        }
+        Self::find_key(raw)
     }
 
     /// The HITAG2 key [`Self::find_key`] finds for this decode, in Fiat V1's byte order: the key
@@ -678,11 +696,9 @@ impl ProtocolDecoder for FiatV2Decoder {
             return None;
         }
         // Flipper-ARF hop recompute when a known or saved key reproduces the captured hop;
-        // otherwise the captured frame is replayed unchanged. A frame in the FCA fobs' layout or
-        // the Maserati keys' HiTag2 frame is always replayed: the recompute's fields are the C's
-        // (and it would leave the HiTag2 frame's check as it was).
-        let own_layout = Self::fca_fields(&raw).is_some() || Self::hitag2_fields(&raw).is_some();
-        if let Some((key, combo)) = Self::find_key(&raw).filter(|_| !own_layout) {
+        // otherwise, and always in the FCA fobs' or the Maserati keys' layout
+        // ([`Self::fresh_key`]), the captured frame is replayed unchanged.
+        if let Some((key, combo)) = Self::fresh_key(&raw) {
             let selector = match button {
                 0x01 => SEL_LOCK,
                 0x02 => SEL_UNLOCK,
@@ -959,6 +975,7 @@ mod tests {
             FiatV2Decoder::patch_hop(&mut raw, hop);
             let original = FiatV2Decoder::build_signal(&raw);
             assert_eq!(FiatV2Decoder::find_known_key(&raw).map(|(_, c)| c), Some(combo));
+            assert!(!crate::protocols::hitag2_replay_only("Fiat V2", &original));
             for (button, selector) in [(0x01u8, SEL_LOCK), (0x02, SEL_UNLOCK), (0x04, SEL_TRUNK), (0x08, raw[7] >> 6)] {
                 let signal = FiatV2Decoder::new().encode(&original, button).unwrap();
                 let out = decode(&signal);
@@ -979,7 +996,10 @@ mod tests {
         assert!(FiatV2Decoder::find_known_key(&raw).is_some() && FiatV2Decoder::fca_fields(&raw).is_some());
         let original = FiatV2Decoder::build_signal(&raw);
         let out = decode(&FiatV2Decoder::new().encode(&original, 0x01).unwrap());
-        assert_eq!(out, vec![original]);
+        assert_eq!(out, vec![original.clone()]);
+        // The key is known, so there is nothing to recover, but KAT can only replay the frame.
+        assert!(FiatV2Decoder::has_key(&original) && !FiatV2Decoder::recomputes(&original));
+        assert!(crate::protocols::hitag2_replay_only("Fiat V2", &original));
     }
 
     /// A key saved for the remote (`hitag2_keys.txt`, Fiat V1's byte order, e.g. by "Recover key
@@ -998,9 +1018,11 @@ mod tests {
         let original = FiatV2Decoder::build_signal(&raw);
         assert_eq!(FiatV2Decoder::find_key(&raw), None);
         assert!(!FiatV2Decoder::has_key(&original));
+        assert!(crate::protocols::hitag2_replay_only("Fiat V2", &original));
         hitag2_keys::tests::remember_for_test(uid, key);
         assert_eq!(FiatV2Decoder::find_key(&raw), Some((key, 1)));
         assert!(FiatV2Decoder::has_key(&original));
+        assert!(!crate::protocols::hitag2_replay_only("Fiat V2", &original));
         let out = decode(&FiatV2Decoder::new().encode(&original, 0x02).unwrap());
         let got = FiatV2Decoder::raw_from_signal(&out[0]).unwrap();
         assert_eq!((got[7] >> 6, FiatV2Decoder::counter(&got)), (SEL_UNLOCK, original.counter.unwrap() + 1));

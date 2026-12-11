@@ -2,6 +2,23 @@
 
 All notable changes to KAT are documented here.
 
+## [1.44.2] - 2026-12-11
+
+A HiTag2 remote whose key KAT does not know is offered Replay, not car commands that would send its captured
+press.
+
+### Fixed
+
+- **TX Lock, Unlock, Trunk and Panic no longer replay a HiTag2 remote whose key KAT does not know.** Without a
+  known, saved or serial-derived key, KAT's Fiat V1, Fiat V2 and Renault V1 encoders send the captured frame byte
+  for byte, whatever button is asked, as the references do. The signal menu still offered the car commands, so
+  TX Lock could send a captured Unlock press and report Lock sent. Such a remote is now offered Replay and
+  Recover key (HiTag2), and `:lock` and the other commands refuse it and say why; once its key is known, the
+  commands send fresh codes again. Renault V1 (ARF) frames, which KAT only replays, and Fiat V2 frames in the
+  FCA fobs' or the Maserati keys' layout, which it replays even with a known key, get Replay only too. A key
+  file's capture of such a remote, which has no recorded pulses, replays its encoder's rebuild of the captured
+  frame (docs/transmit.md).
+
 ## [1.44.1] - 2026-12-10
 
 Two Hyundai remotes' boot buttons, as users read them from their own remotes: named Trunk, and TX Trunk sends

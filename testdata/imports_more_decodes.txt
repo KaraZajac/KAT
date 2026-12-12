@@ -15,6 +15,8 @@ bmw/more/mini_k2_20unlock.sub | 434190000 | PSA | x1 | 1 distinct | fnv=C09AA529
 fiat/more/2012_2021_maserati_levante_lock_possibly_damaged.sub | 433920000 | (none)
 fiat/more/2012_2021_maserati_levante_trunk_possibly_damaged.sub | 433920000 | (none)
 fiat/more/2012_2021_maserati_levante_unlock_possibly_damaged.sub | 433920000 | (none)
+fiat/more/2015_fiat_fiorino_close.sub | 433920000 | key | Fiat V1 | data=1DA94E72B155D/104 extra=11B70BFFEE0 sn=DA94E72B btn=1 cnt=157 crc=1 tx=1
+fiat/more/2015_fiat_fiorino_trunk.sub | 433920000 | key | Fiat V1 | data=1DA94E72B255A/104 extra=1BB77718ECE sn=DA94E72B btn=2 cnt=156 crc=1 tx=1
 fiat/more/2016_2021_maserati_ghibli_lock.sub | 433920000 | Fiat V2 | x87 | 20 distinct | fnv=447D64D646C02A4A
 fiat/more/2016_2021_maserati_ghibli_lock_2.sub | 433920000 | Fiat V2 | x56 | 10 distinct | fnv=962CBE74EB795353
 fiat/more/2016_2021_maserati_ghibli_trunk.sub | 433920000 | Fiat V2 | x78 | 20 distinct | fnv=325127490CFC85EF

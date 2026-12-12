@@ -8,9 +8,13 @@
 //! (it is inside a call that has not returned). A GPU given up is set aside until KAT exits
 //! ([`super::give_up`]).
 //!
-//! A search sweeps its range dispatch by dispatch, in increasing order ([`sweep`]), each sized to
-//! take about [`TARGET_DISPATCH`] ([`next_chunk`]), far below the 2 s after which Windows resets a
-//! busy GPU (TDR) even on a slow integrated GPU. Each dispatch is read back before the next one,
+//! A search sweeps its range dispatch by dispatch, in increasing order ([`sweep`]), each sized so
+//! its GPU compute takes about [`TARGET_DISPATCH`] ([`next_chunk`]), far below the 2 s after which
+//! Windows resets a busy GPU (TDR) even on a slow integrated GPU. The size follows compute, not
+//! wall-clock: [`sweep`] subtracts the fixed per-dispatch round-trip it measures, so a high-latency
+//! GPU — a phone, whose round-trip dwarfs a small dispatch's compute — grows its batch to amortise
+//! that round-trip instead of shrinking to one candidate per round-trip with the GPU all but idle.
+//! Each dispatch is read back before the next one,
 //! and its result is trusted once the GPU has answered a later submission: a GPU that Windows
 //! resets during a dispatch can report it finished with a stale read, and the next submission
 //! shows the lost device. What the GPU got through and trusted ([`Trusted`]) is where the CPU goes
@@ -260,6 +264,10 @@ pub(crate) fn sweep(
     let mut pos = range.start / quantum * quantum;
     let end = range.end.div_ceil(quantum) * quantum;
     let mut chunk = chunks.first.max(quantum);
+    // The least a full dispatch has taken: the fixed per-dispatch overhead (buffer writes, submit,
+    // the read-back round-trip), which `next_chunk` subtracts so it sizes on GPU compute time. On a
+    // phone this round-trip is large and would otherwise collapse the dispatch size to one candidate.
+    let mut overhead = Duration::MAX;
     let mut reads = Reads::default();
     while pos < end {
         if shared.stop.load(Ordering::Relaxed) {
@@ -278,7 +286,9 @@ pub(crate) fn sweep(
         }
         reads.read(shared, hi.saturating_sub(range.start), found);
         if n == chunk {
-            chunk = next_chunk(chunk, started.elapsed(), chunks.max, quantum);
+            let took = started.elapsed();
+            overhead = overhead.min(took);
+            chunk = next_chunk(chunk, took.saturating_sub(overhead), chunks.max, quantum);
         }
         pos += n;
     }
@@ -287,14 +297,22 @@ pub(crate) fn sweep(
     Ok(Sweep::Done)
 }
 
-/// The size of the next dispatch after one of `n` took `took`: twice as many below half
-/// [`TARGET_DISPATCH`], half as many above twice it, within `quantum..=max`, a multiple of
-/// `quantum`.
-pub(crate) fn next_chunk(n: u64, took: Duration, max: u64, quantum: u64) -> u64 {
+/// The size of the next dispatch after one of `n` whose GPU compute took `compute`: twice as many
+/// below half [`TARGET_DISPATCH`], half as many above twice it, within `quantum..=max`, a multiple
+/// of `quantum`.
+///
+/// `compute` is the dispatch's wall-clock time with the fixed per-dispatch overhead (buffer writes,
+/// submit, the read-back round-trip) taken out — [`sweep`] measures that overhead as the least a
+/// dispatch has taken and subtracts it. Sizing on compute, not wall-clock, is what keeps a
+/// high-latency GPU usable: on a phone one round-trip can dwarf a small dispatch's compute, so on
+/// wall-clock every dispatch looks "too slow" and the size collapses to one candidate per
+/// round-trip (the GPU all but idle); on compute the size grows until the batch amortises the
+/// round-trip. On a desktop the overhead is ~0 and this is the wall-clock rule unchanged.
+pub(crate) fn next_chunk(n: u64, compute: Duration, max: u64, quantum: u64) -> u64 {
     let quantum = quantum.max(1);
-    if took < TARGET_DISPATCH / 2 {
+    if compute < TARGET_DISPATCH / 2 {
         n.saturating_mul(2).min(max).max(quantum)
-    } else if took > TARGET_DISPATCH * 2 {
+    } else if compute > TARGET_DISPATCH * 2 {
         (n / 2 / quantum).max(1) * quantum
     } else {
         n
@@ -609,5 +627,39 @@ mod tests {
         assert_eq!(next_chunk(32, slow, 1 << 20, 32), 32);
         assert_eq!(next_chunk(96, slow, 1 << 20, 32), 32);
         assert_eq!(next_chunk(64, TARGET_DISPATCH, 1 << 20, 32), 64);
+    }
+
+    /// Sizing on compute time (wall-clock minus the fixed round-trip, as [`sweep`] measures it)
+    /// keeps a high-latency GPU — a phone — from collapsing to one candidate per round-trip.
+    #[test]
+    fn sizing_amortises_a_high_round_trip() {
+        // The batch sizes a sweep steps through on a GPU with a fixed `overhead` per dispatch and
+        // `per_candidate` of compute, `on_compute` as the fix does (wall-clock minus the least a
+        // dispatch has taken, mirroring `sweep`) or on raw wall-clock as the old rule did.
+        fn sizes(overhead: Duration, per_candidate: Duration, on_compute: bool) -> Vec<u64> {
+            let (max, quantum) = (512u64, 1u64);
+            let mut chunk = 4u64;
+            let mut floor = Duration::MAX;
+            (0..24)
+                .map(|_| {
+                    let took = overhead + per_candidate * chunk as u32;
+                    floor = floor.min(took);
+                    let seen = if on_compute { took.saturating_sub(floor) } else { took };
+                    chunk = next_chunk(chunk, seen, max, quantum);
+                    chunk
+                })
+                .collect()
+        }
+
+        // A phone: a 400 ms round-trip dwarfs a small batch's compute (10 µs/candidate).
+        let (overhead, per_candidate) = (Duration::from_millis(400), Duration::from_micros(10));
+        // The old rule read every dispatch as "too slow" and the batch collapsed to one candidate.
+        assert_eq!(*sizes(overhead, per_candidate, false).last().unwrap(), 1);
+        // The fix grows the batch to the cap, amortising the round-trip over real work.
+        assert_eq!(*sizes(overhead, per_candidate, true).last().unwrap(), 512);
+
+        // A desktop is unaffected: negligible overhead, so it settles where compute ≈ the target.
+        let desktop = sizes(Duration::from_micros(50), Duration::from_micros(600), true);
+        assert!((128..=512).contains(desktop.last().unwrap()), "{desktop:?}");
     }
 }

@@ -2,6 +2,14 @@
 
 All notable changes to KAT are documented here.
 
+## [1.47.1] - 2026-12-12
+
+GPU key recovery no longer stalls on a high-latency GPU.
+
+### Fixed
+
+- **A GPU key search sized its dispatches by wall-clock time, which starves a high-latency GPU.** The HiTag2 and KeeLoq GPU searches size each dispatch to a target time; measuring wall-clock, a GPU whose fixed per-dispatch CPU↔GPU round-trip dwarfs a small dispatch's compute — a phone, over KAT Mobile — read every dispatch as "too slow" and shrank the batch to a single candidate per round-trip, leaving the GPU all but idle and stretching a search of minutes to tens of hours. Sizing now follows GPU compute time (wall-clock minus the measured round-trip), so the batch grows to amortise the round-trip and keep the GPU busy. Desktops, whose round-trip is negligible, are unchanged.
+
 ## [1.47.0] - 2026-12-12
 
 Nice FloR-S and Nice One transmit out of the box.

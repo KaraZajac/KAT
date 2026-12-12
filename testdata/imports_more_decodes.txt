@@ -188,9 +188,9 @@ gates/more/nero_radio_raw.sub | 433920000 | Nero Radio | x19 | 2 distinct | fnv=
 gates/more/nero_sketch_raw.sub | 433920000 | Nero Sketch | x30 | 1 distinct | fnv=487509482578DA0B
 gates/more/nice_flo.sub | 433920000 | key | Nice FLO | data=2FEC4/24 sn=- btn=- cnt=- crc=0 tx=1
 gates/more/nice_flo_raw.sub | 433920000 | Nice FLO | x7 | 2 distinct | fnv=97D25A06C8E6DBA5
-gates/more/nice_flor_s_raw.sub | 433920000 | Nice FloR-S | x10 | 10 distinct | fnv=D38CE5EAAB633684
+gates/more/nice_flor_s_raw.sub | 433920000 | Nice FloR-S | x10 | 10 distinct | fnv=4AC6F1123F261832
 gates/more/nice_mhouse.sub | 433920000 | KeeLoq (NICE_MHOUSE) | x11 | 4 distinct | fnv=AA7AB1D53921EB61
-gates/more/nice_one_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=6C75A286C06380A4
+gates/more/nice_one_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=8FBB8A8C33A26B2A
 gates/more/orlen_off.sub | 433920000 | key | KeeLoq (Elmes_Poland) | data=8D9518A73848ED42/64 sn=2B7121C btn=4 cnt=48 crc=1 tx=1
 gates/more/orlen_on.sub | 433920000 | key | KeeLoq (Elmes_Poland) | data=DA8FF0433848ED44/64 sn=2B7121C btn=2 cnt=50 crc=1 tx=1
 gates/more/phoenix_v2.sub | 433920000 | key | Phoenix_V2 | data=F0FBD7E7F10AE/52 sn=7EBDF0F0 btn=E cnt=42AA crc=0 tx=1
@@ -376,7 +376,7 @@ misc/more/test_random_raw.sub | 433920000 | CAME Atomo | x4 | 4 distinct | fnv=A
 misc/more/test_random_raw.sub | 433920000 | KeeLoq (DoorHan) | x17 | 5 distinct | fnv=73AEA42E9AD294F5
 misc/more/test_random_raw.sub | 433920000 | KeeLoq (Stilmatic) | x3 | 1 distinct | fnv=3B264E939E757A01
 misc/more/test_random_raw.sub | 433920000 | Princeton | x9 | 4 distinct | fnv=E2C96BFE204D8B07
-misc/more/test_random_raw.sub | 433920000 | Nice FloR-S | x2 | 2 distinct | fnv=5317F7DDD9D6EAFE
+misc/more/test_random_raw.sub | 433920000 | Nice FloR-S | x2 | 2 distinct | fnv=69474FD8D1C10B12
 misc/more/test_random_raw.sub | 433920000 | CAME | x6 | 1 distinct | fnv=068C146F63FFB509
 misc/more/test_random_raw.sub | 433920000 | KeeLoq (AN-Motors) | x5 | 1 distinct | fnv=3D4B7E727FC94EA9
 misc/more/test_random_raw.sub | 433920000 | GateTX | x20 | 2 distinct | fnv=A107A86468BFFEC1
@@ -402,7 +402,7 @@ misc/more/test_random_raw.sub | 433920000 | Holtek_HT12X | x19 | 3 distinct | fn
 misc/more/test_random_raw.sub | 433920000 | LinearDelta3 | x53 | 1 distinct | fnv=F10E4594A809C8F2
 misc/more/test_random_raw.sub | 433920000 | Dooya | x5 | 2 distinct | fnv=E4B9D47581E86EF0
 misc/more/test_random_raw.sub | 433920000 | Alutech AT-4N | x4 | 4 distinct | fnv=179342067B32119A
-misc/more/test_random_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=6C75A286C06380A4
+misc/more/test_random_raw.sub | 433920000 | Nice One | x13 | 13 distinct | fnv=8FBB8A8C33A26B2A
 misc/more/test_random_raw.sub | 433920000 | KingGates Stylo4k | x12 | 1 distinct | fnv=CE166B40BAE95A2D
 misc/more/unknown_433_princeton.sub | 433920000 | key | Princeton | data=A77108/24 extra=1E000000C8 sn=A7710 btn=8 cnt=- crc=0 tx=1
 misc/more/vag_1_2_3_4_kia_0_1_3_4_5.sub | 434420000 | VAG | x4 | 4 distinct | fnv=DC1B61BA6C1B16FB

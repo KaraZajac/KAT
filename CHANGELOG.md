@@ -2,6 +2,23 @@
 
 All notable changes to KAT are documented here.
 
+## [1.47.0] - 2026-12-12
+
+Nice FloR-S and Nice One transmit out of the box.
+
+### Added
+
+- **Nice FloR-S / Nice One transmit**: KAT now ships the decrypted 32-byte Nice "rainbow table", so Nice
+  FloR-S and Nice One remotes decode their serial, button and counter and transmit — **Send next code** (the
+  captured press's successor) and **Replay** (the captured press re-sent unchanged, all 16 parcels at its own
+  counter) — out of the box, the way doctor-firmware does on a Flipper whose secure enclave decrypts the
+  firmware asset. The table is the public one published in rtl_433 (`src/devices/nice_flor_s.c` `leaf_node[]`),
+  verified against the Flipper firmware's own worked example (frame `0x1C5783607F7B3` → serial `0436C682`,
+  counter `0444`). Before this KAT could only decode these frames, with the fields blank, unless the table was
+  supplied as `~/.config/KAT/nice_flor_s.bin`; that file still overrides the embedded one. "Add Manually"
+  creates Nice FloR-S and Nice One remotes too (92 of the 116 types). doctor's Nice O-Code keys, captured with
+  their installer code, transmit as before; creating O-Code remotes from scratch is still not ported.
+
 ## [1.45.0] - 2026-12-11
 
 The PPA gate/garage protocol from Unleashed, and a set of fixes from a sweep of the reference firmwares.

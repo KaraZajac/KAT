@@ -42,7 +42,7 @@ Its 170 protocol decoders follow [ProtoPirate](https://protopirate.net/ProtoPira
 - **Gate and garage remotes** — **Send next code**, and **Send button…** with any of the remote's native buttons.
 - **Replay** any capture as recorded.
 - **The references' modulation** — FM protocols go out as continuous-phase 2-FSK at the references' deviation, OOK ones as OOK, at a configurable TX power ([docs/transmit.md](docs/transmit.md)).
-- **Add Manually** — `:new` creates a new gate or garage remote to pair with a receiver: any of Flipper-ARF's, doctor-firmware's, RogueMaster's, FoxFW's and Unleashed's 116 types (89 available in KAT), with a fresh serial, the manufacturer key and a first code computed as the references do ([docs/add_manually.md](docs/add_manually.md)).
+- **Add Manually** — `:new` creates a new gate or garage remote to pair with a receiver: any of Flipper-ARF's, doctor-firmware's, RogueMaster's, FoxFW's and Unleashed's 116 types (92 available in KAT), with a fresh serial, the manufacturer key and a first code computed as the references do ([docs/add_manually.md](docs/add_manually.md)).
 
 **Recover keys**
 
@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.45.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.45.0-x86_64-linux.tar.gz
-./kat-v1.45.0-x86_64-linux/kat
+sha256sum -c kat-v1.47.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.47.0-x86_64-linux.tar.gz
+./kat-v1.47.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.45.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.45.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.45.0-x86_64-windows.zip .
-.\kat-v1.45.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.47.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.47.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.47.0-x86_64-windows.zip .
+.\kat-v1.47.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -348,7 +348,7 @@ On first start KAT creates its folder and a commented `config.ini`:
 └── import/               # .fob and .sub files imported at startup
 ```
 
-Nice FloR-S and Alutech AT-4N need their tables there to decode and transmit fully (`nice_flor_s.bin`, `alutech_at_4n.bin`; see their docs).
+Alutech AT-4N needs its rainbow table there to decode and transmit fully (`alutech_at_4n.bin`; see its doc). Nice FloR-S / Nice One ship with KAT's embedded table and work out of the box; `nice_flor_s.bin` (32 raw bytes) overrides it (see [docs/nice_flor_s.md](docs/nice_flor_s.md)).
 
 Example `config.ini` (all keys optional; defaults are used if missing):
 
@@ -516,7 +516,7 @@ Ported from Flipper-ARF's garage app (`applications/system/subghz_garage`, its n
 | Beninca ARC | PWM | AM | AES-128 | 433.92 MHz | next code |
 | Hörmann BiSecur (Momentum / RogueMaster) | Manchester | FM | AES-128 (frame CRC-8 checked) | 868 MHz | re-sends the stored frame (as the C) |
 | Cardin S508 (RogueMaster) | Manchester | FM | AES-128 | 868 MHz | decode only (as in the C) |
-| Nice FloR-S / Nice One (+ doctor's Nice O-Code keys) | PWM | AM | Rolling Code (needs `~/.config/KAT/nice_flor_s.bin`) | 433.92 / 868 MHz | next code with the table |
+| Nice FloR-S / Nice One (+ doctor's Nice O-Code keys) | PWM | AM | Rolling Code | 433.92 / 868 MHz | next code + replay (embedded table) |
 | CAME Atomo | Manchester | AM | Rolling Code | 433.92 / 868 MHz | next code |
 | Alutech AT-4N | PWM | AM | TEA-style (needs `~/.config/KAT/alutech_at_4n.bin`) | 433.92 MHz | next code with the table |
 | Ditec GOL4 | PWM | AM | Rolling Code | 433.92 MHz | next code |

@@ -25,9 +25,11 @@
 //! `k8 ‖ (hold ^ k << 4) 4 ‖ crc8`, `k = n ^ (n < 4 ? 0x8F : 0x80)`, `hold` = 0 on the first
 //! parcel; the CRC-8 (reflected poly 0x97, init 0xFF) covers the 64 bits before it.
 //!
-//! **Fields need the table** (see `g6_common.rs`): without `~/.config/KAT/nice_flor_s.bin` the C
-//! reports the frame with serial/button/counter 0 (KAT: `None`) and KAT does not transmit (the C
-//! would send `enc` = 0). With it: `serial`, `button`, `counter` as the C decrypts them.
+//! **Fields need the table** (see `g6_common.rs`): KAT ships the decrypted rainbow table
+//! ([`EMBEDDED_TABLE`]), so `serial`, `button` and `counter` decode and the frame transmits out of
+//! the box, as doctor-firmware does with the Flipper's enclave-decrypted asset. A user's
+//! `~/.config/KAT/nice_flor_s.bin` overrides it. On a Flipper without the asset the C reports
+//! serial/button/counter 0 and will not transmit; `with_table(None)` is KAT's model of that.
 //!
 //! **KAT packing**: 52-bit frames: `data` = the frame. 72-bit frames: `data` = the first 64 wire
 //! bits (`frame52 << 12 | tail20 >> 8`), `extra` bits 0..7 = the last 8 wire bits (= the Nice One
@@ -95,10 +97,27 @@ const MASK_52: u64 = (1 << 52) - 1;
 /// `extra` bit 32: the decode carries an O-Code IC (bits 16..31).
 const EXTRA_O_CODE: u64 = 1 << 32;
 
-/// The plaintext table from `~/.config/KAT/nice_flor_s.bin`, read once.
+/// The Nice FloR-S / Nice One decryption table (the Flipper's `subghz/assets/nice_flor_s` rainbow
+/// table, which every firmware ships AES-encrypted and decrypts in the secure enclave at runtime).
+/// KAT ships the decrypted 32 bytes so Nice FloR-S and Nice One decode their serial and counter and
+/// transmit out of the box, as doctor-firmware does on a Flipper. The bytes are the public table
+/// published in rtl_433 (`src/devices/nice_flor_s.c` `leaf_node[]`, GPL); verified here against the
+/// firmware's own worked example (`nice_flor_s.c`: frame `0x1C5783607F7B3` → serial `0436C682`,
+/// counter `0444`). A user's `~/.config/KAT/nice_flor_s.bin` overrides it.
+const EMBEDDED_TABLE: Table = [
+    0x19, 0x05, 0x3F, 0x61, 0xCB, 0x6D, 0x45, 0x0A, 0x03, 0x07, 0x40, 0x05, 0x47, 0x86, 0xB4, 0x4A,
+    0x29, 0x9E, 0x66, 0xC7, 0x5D, 0x76, 0xAF, 0x65, 0x3C, 0x4D, 0x8F, 0xAE, 0x67, 0x94, 0x1D, 0x55,
+];
+
+/// The plaintext table from `~/.config/KAT/nice_flor_s.bin`, read once (a user override).
 fn config_table() -> Option<Table> {
     static TABLE: OnceLock<Option<Table>> = OnceLock::new();
     *TABLE.get_or_init(|| g6_common::read_config_table("nice_flor_s.bin"))
+}
+
+/// The table KAT decodes and encodes with: the user's file if present, else [`EMBEDDED_TABLE`].
+fn default_table() -> Table {
+    config_table().unwrap_or(EMBEDDED_TABLE)
 }
 
 /// `subghz_protocol_decoder_nice_flor_s_magic_xor`: bytes 1..5 ^= k.
@@ -367,9 +386,20 @@ impl Frame {
 
     /// `subghz_protocol_encoder_nice_flor_s_get_upload` after deserialize: 16 parcels, with
     /// `encrypt(plain, ic)` as the cipher.
+    /// "Send next code": the press after the captured one (counter + 1 per `CounterMode`).
     fn upload(&self, encrypt: impl Fn(u64, u16) -> u64, fields: Fields, button: u8) -> Vec<LevelDuration> {
+        self.upload_cnt(encrypt, fields, button, self.next_counter(fields.counter))
+    }
+
+    /// "Replay": the captured press itself, at its own counter — the remote's real airframe for it
+    /// (every parcel, not just the one captured). Re-emits the captured code unchanged.
+    fn upload_replay(&self, encrypt: impl Fn(u64, u16) -> u64, fields: Fields, button: u8) -> Vec<LevelDuration> {
+        self.upload_cnt(encrypt, fields, button, fields.counter)
+    }
+
+    /// The whole multi-parcel transmission at counter `cnt`.
+    fn upload_cnt(&self, encrypt: impl Fn(u64, u16) -> u64, fields: Fields, button: u8, cnt: u16) -> Vec<LevelDuration> {
         let btn = if (1..=0x0F).contains(&button) { button } else { fields.button };
-        let cnt = self.next_counter(fields.counter);
         let plain = encrypt((u64::from(fields.serial) << 16) | u64::from(cnt), IC_PLAIN);
         let mut out = Vec::with_capacity(PARCELS as usize * 148);
         for n in 0..PARCELS {
@@ -421,9 +451,10 @@ pub(super) fn create_data(serial: u32, btn: u8, cnt: u16, nice_one: bool, table:
     key
 }
 
-/// The user's table (`~/.config/KAT/nice_flor_s.bin`), if present.
+/// The table "Add Manually" creates Nice FloR-S / Nice One remotes with: the embedded table, or the
+/// user's `~/.config/KAT/nice_flor_s.bin` override.
 pub(super) fn user_table() -> Option<Table> {
-    config_table()
+    Some(default_table())
 }
 
 /// The low `count` bits of `value`, MSB first, as PWM pairs.
@@ -462,9 +493,9 @@ pub struct NiceFlorSDecoder {
 }
 
 impl NiceFlorSDecoder {
-    /// A decoder with the user's table, if `~/.config/KAT/nice_flor_s.bin` exists.
+    /// A decoder with the embedded table (or the user's `~/.config/KAT/nice_flor_s.bin` override).
     pub fn new() -> Self {
-        Self::with_table(config_table())
+        Self::with_table(Some(default_table()))
     }
 
     /// A decoder with the given plaintext table (None: as a Flipper without the asset file).
@@ -598,6 +629,16 @@ impl ProtocolDecoder for NiceFlorSDecoder {
         let frame = Frame::from_decoded(decoded)?;
         let fields = frame.fields(Some(table))?;
         Some(frame.upload(|plain, ic| encrypt_ic(plain, ic, table), fields, button))
+    }
+
+    /// Replay the captured press: its own counter, its own button — the code KAT received. Used
+    /// for a key file with no recorded pulses (`app::replay_from_fields`), so Nice FloR-S / Nice
+    /// One re-send a saved capture as well as building the next code.
+    fn encode_captured(&self, decoded: &DecodedSignal) -> Option<Vec<LevelDuration>> {
+        let table = self.table.as_ref()?;
+        let frame = Frame::from_decoded(decoded)?;
+        let fields = frame.fields(Some(table))?;
+        Some(frame.upload_replay(|plain, ic| encrypt_ic(plain, ic, table), fields, 0))
     }
 
     /// The garage decoder's deserialize (`Bit` 52 or 72, `Data` for 72, `CounterMode`) + doctor's
@@ -815,6 +856,33 @@ mod tests {
                                 assert_eq!((fields.serial, fields.counter, fields.button), (0x0ABC_DEF1 & 0x0FFF_FFFF, to, want));
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Replay (`encode_captured`) re-emits the captured counter and button unchanged, where "Send
+    /// next code" (`encode`) advances — so a saved Nice FloR-S / Nice One capture replays as itself.
+    #[test]
+    fn replay_re_emits_the_captured_press() {
+        for bits in [52u8, 72] {
+            for ic in [None, Some(0x5A3Cu16)] {
+                for mode in [0u8, 1, 2] {
+                    let key = frame_with(0x0ABC_DEF1 & 0x0FFF_FFFF, 0x1233, 0x2, 0, ic);
+                    let tail = if bits == 72 { nice_one_tail(key, 0, 0) >> 4 } else { 0 };
+                    let src = signal(Frame { key, tail, bits, counter_mode: mode, ic }, Some(&TABLE));
+                    let dec = NiceFlorSDecoder::with_table(Some(TABLE));
+                    let wire = dec.encode_captured(&src).expect("encode_captured");
+                    let mut rx = NiceFlorSDecoder::with_table(Some(TABLE));
+                    let got = decode_all(&mut rx, &wire);
+                    assert_eq!(got.len(), PARCELS as usize, "bits {bits} ic {ic:?} mode {mode}");
+                    for d in &got {
+                        let f = Frame { ic, ..Frame::from_decoded(d).unwrap() };
+                        let fields = f.fields(Some(&TABLE)).unwrap();
+                        // The captured counter 0x1233 and button 0x2, unchanged by the counter mode
+                        // (`encode` would send 0x1234 / the mode's successor).
+                        assert_eq!((fields.serial, fields.counter, fields.button), (0x0ABC_DEF1 & 0x0FFF_FFFF, 0x1233, 0x2));
                     }
                 }
             }

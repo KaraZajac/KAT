@@ -12,14 +12,19 @@ layout: default
 ## Overview
 
 Nice FloR-S gate remotes (and the Nice One, which adds 20 bits) send a 52-bit rolling-code frame whose
-serial and counter are encrypted with a 32-byte secret "rainbow table". The Flipper firmwares read that
-table from `subghz/assets/nice_flor_s`, which ships encrypted with the Flipper's device key, so neither
-the references nor KAT have it. KAT reads an optional plaintext copy the user provides:
-**`~/.config/KAT/nice_flor_s.bin`, exactly 32 raw bytes** (the first 32 bytes of the asset's decrypted
-payload, what the C reads with `subghz_keystore_raw_get_data(file, 0, buffer, 32)`; the cipher indexes it
-with `p0 & 0x1F` and `p0 >> 3`). Without it KAT decodes what a Flipper without the asset decodes: every
-frame, with serial/button/counter unknown (the C shows 0), and does not transmit (the C would send an
-all-zero cipher text).
+serial and counter are encrypted with a 32-byte "rainbow table". The Flipper firmwares read that table
+from `subghz/assets/nice_flor_s`, which ships encrypted with the Flipper's device key and is decrypted in
+the secure enclave at runtime — so a Flipper running doctor-firmware decodes and emulates Nice FloR-S,
+while a desktop tool without the enclave cannot read the asset. **KAT ships the decrypted 32 bytes**
+(`EMBEDDED_TABLE` in `nice_flor_s.rs`): the public table published in rtl_433 (`src/devices/nice_flor_s.c`
+`leaf_node[]`), verified against the firmware's own worked example (frame `0x1C5783607F7B3` → serial
+`0436C682`, counter `0444`). So Nice FloR-S and Nice One decode their serial, button and counter and
+transmit (next code and replay) out of the box, as doctor-firmware does on a Flipper. A user who has their
+own plaintext copy can override it with **`~/.config/KAT/nice_flor_s.bin`, exactly 32 raw bytes** (the
+first 32 bytes of the asset's decrypted payload, what the C reads with
+`subghz_keystore_raw_get_data(file, 0, buffer, 32)`; the cipher indexes it with `p0 & 0x1F` and `p0 >> 3`).
+With no table at all (`with_table(None)`, how KAT models a Flipper missing the asset) KAT decodes every
+frame with serial/button/counter unknown (the C shows 0) and does not transmit.
 
 Displayed as **Nice One** for 72-bit frames and **Nice O-Code** for keys carrying an `IC`, as the C does.
 
@@ -57,7 +62,7 @@ serial is XORed with a per-parcel 28-bit mask and the IC with a 16-bit mask (`ni
 
 - **Encoding:** PWM (1 = HIGH 1000 + LOW 500, 0 = HIGH 500 + LOW 1000)
 - **RF modulation:** AM (OOK), 433.92 / 868 MHz (no frequency filter)
-- **Encryption:** rolling code, Nice table cipher (table required)
+- **Encryption:** rolling code, Nice table cipher (table shipped embedded; see Overview)
 
 ## Decoder Steps
 
@@ -73,12 +78,17 @@ bits equal the previous frame's (its "skip O-Code" filter), i.e. every second pa
 
 ## Encoder
 
-`deserialize` + `get_upload` (table required): decrypt the key, counter + 1 (`CounterMode` 1: 0xFFFE ↔ 1,
+`deserialize` + `get_upload`: decrypt the key, counter + 1 (`CounterMode` 1: 0xFFFE ↔ 1,
 2: 1 ↔ 0), button = the requested native nibble (1..15, else the captured one), then 16 parcels
 n = 0..15, each `LOW 18500, HIGH 1500, LOW 1500, 52 bits[, 20 Nice One bits with hold = n], HIGH 1500`;
 one copy. O-Code keys re-encrypt each parcel with its mask. (The garage app's TX plugin is built without
 its custom-button and firmware-extension flags, so it sends button 0 and the "OFEX" counter
 0 → 1 → 0xFFFE → 0xFFFF → 0; KAT does not copy that build artefact.)
+
+KAT's "Send next code" sends this counter + 1. **Replay** (`encode_captured`, for a saved key file with
+no recorded pulses) re-encrypts the same 16-parcel airframe at the *captured* counter instead — the exact
+press KAT received, unchanged — so a saved Nice FloR-S / Nice One capture can be re-sent as well as
+advanced. Both need the table (embedded; see Overview).
 
 ## Key file
 

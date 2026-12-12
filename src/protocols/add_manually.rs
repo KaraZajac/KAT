@@ -48,9 +48,9 @@
 //!
 //! RogueMaster's Prastel type is made with its `subghz_protocol_prastel_create_data` ([prastel_key]).
 //!
-//! **Not available** ([availability]): RogueMaster's three Nice O-Code types (its O-Code key maker is not ported); Nice FloR-S / Nice One and Alutech AT-4N
-//! without the user's rainbow table (`~/.config/KAT/nice_flor_s.bin`, `alutech_at_4n.bin`: the C
-//! would create a useless key); KeeLoq types whose manufacturer has no usable key in KAT's keystore
+//! **Not available** ([availability]): RogueMaster's three Nice O-Code types (its O-Code key maker is not ported); Alutech AT-4N
+//! without the user's rainbow table (`~/.config/KAT/alutech_at_4n.bin`: the C would create a useless
+//! key — Nice FloR-S / Nice One create with KAT's embedded table); KeeLoq types whose manufacturer has no usable key in KAT's keystore
 //! (the C saves an all-zero key) — doctor's Erreka (and RogueMaster's Erreka 868), Superrollo,
 //! HomeGate, Pujol, Pujol Vario, ET Blue (Mix), ATA PTX4, Seav, Wisniowski, Fadini, Mc Garcia,
 //! Clemsa Mutancode, Doormatic, Elvox and Verex, and RogueMaster's Phantom/Hiland, unless the user

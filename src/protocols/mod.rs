@@ -462,6 +462,15 @@ pub trait ProtocolDecoder: Send + Sync {
     /// Encode a signal with the given button command
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>>;
 
+    /// Replay the captured press unchanged — its own rolling counter, not the next — for a key
+    /// file with no recorded pulses (the app's `replay_from_fields`, Mobile's `rebuilt_replay`). By
+    /// default None: Replay then needs recorded pulses, or the HiTag2 replay-only path. A rolling
+    /// encoder that can rebuild the captured press overrides it (Nice FloR-S / Nice One re-emit the
+    /// captured counter's whole airframe), so a saved capture can be re-sent as well as advanced.
+    fn encode_captured(&self, _decoded: &DecodedSignal) -> Option<Vec<LevelDuration>> {
+        None
+    }
+
     /// The next code of the captured button ("Send next code"). By default `encode` with the
     /// captured button; an encoder whose own button codes overlap KAT's generic ones (0x01 Lock,
     /// 0x02 Unlock, 0x04 Trunk, 0x08 Panic), and so cannot tell the captured button from a request

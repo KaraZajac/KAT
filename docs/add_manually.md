@@ -103,10 +103,10 @@ there.
   serializers write (Flipper-ARF's form).
 - **Not created** (listed with the reason): RogueMaster's three Nice O-Code types (RogueMaster's
   O-Code key maker — installer code, receiver-certificate enrolment — is not ported;
-  KAT re-sends captured O-Code keys whose IC is known, see `nice_flor_s.md`); Nice FloR-S /
-  Nice One and Alutech AT-4N without the user's rainbow table (`~/.config/KAT/nice_flor_s.bin`,
-  `alutech_at_4n.bin`, see `nice_flor_s.md` / `alutech_at_4n.md`; the C would save a key encrypted
-  with nothing); KeeLoq manufacturers without a usable key in KAT's keystore (the C saves an all-zero
+  KAT re-sends captured O-Code keys whose IC is known, see `nice_flor_s.md`); Alutech AT-4N without
+  the user's rainbow table (`~/.config/KAT/alutech_at_4n.bin`, see `alutech_at_4n.md`; the C would
+  save a key encrypted with nothing — Nice FloR-S / Nice One create with KAT's embedded Nice table,
+  see `nice_flor_s.md`); KeeLoq manufacturers without a usable key in KAT's keystore (the C saves an all-zero
   key; Erreka 433 / 868 and RogueMaster's Phantom/Hiland among them) — they become available when
   `~/.config/KAT/keeloq_mfcodes_user` adds the key. doctor's KEY and Dorcas are created since November
   2026, with doctor-firmware's / RogueMaster's KeeLoq discriminators (KEY 0x2FF; Monarch 0x280 kept in the
@@ -246,8 +246,8 @@ the detail panel, whose row is already labelled Btn, shows the code alone ("Btn:
 | KL: Genius Bravo 433MHz | KeeLoq (Genius_Bravo) | 433.92 | AM650 | serial `r & 0x00FFFFFF`, button `0x06`, counter `0x03` | both | ✓ |
 | KL: Mhouse 433MHz | KeeLoq (NICE_MHOUSE) | 433.92 | AM650 | serial `r & 0x00FFFFFF`, button `0x09`, counter `0x03` | both | ✓ |
 | KL: Nice Smilo 433MHz | KeeLoq (NICE_Smilo) | 433.92 | AM650 | serial `r & 0x00FFFFFF`, button `0x02`, counter `0x03` | both | ✓ |
-| Nice FloR-S 433MHz | Nice FloR-S | 433.92 | AM650 | serial `r & 0x0FFFFFFF`, button `0x01`, counter `0x03` | both | ✗ needs `nice_flor_s.bin` |
-| Nice One 433MHz | Nice FloR-S | 433.92 | AM650 | serial `r & 0x0FFFFFFF`, button `0x01`, counter `0x03`, Nice One (72 bits) | both | ✗ needs `nice_flor_s.bin` |
+| Nice FloR-S 433MHz | Nice FloR-S | 433.92 | AM650 | serial `r & 0x0FFFFFFF`, button `0x01`, counter `0x03` | both | ✓ (embedded table) |
+| Nice One 433MHz | Nice FloR-S | 433.92 | AM650 | serial `r & 0x0FFFFFFF`, button `0x01`, counter `0x03`, Nice One (72 bits) | both | ✓ (embedded table) |
 | Nice O-Code 433MHz | Nice FloR-S (O-Code) | 433.92 | AM650 | serial `r & 0x0FFFFFFF`, button `0x01`, counter `0xC089`, installer code `(uint16_t)` 4th `rand()` | RogueMaster | ✗ RogueMaster's O-Code key maker not ported |
 | Nice O-Code One 433MHz | Nice FloR-S (O-Code) | 433.92 | AM650 | as Nice O-Code, Nice One (72 bits) | RogueMaster | ✗ RogueMaster's O-Code key maker not ported |
 | Nice O-Code+Crt 433MHz | Nice FloR-S (O-Code) | 433.92 | AM650 | as Nice O-Code One, no installer code drawn: the gate's code and receiver certificate are asked for | RogueMaster | ✗ RogueMaster's O-Code key maker not ported |

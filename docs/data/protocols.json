@@ -7391,7 +7391,7 @@
    "category": "Gate",
    "coding": "Pwm",
    "decoder": "Nice FloR-S",
-   "encoder": false,
+   "encoder": true,
    "encryption": "Rolling Code",
    "frequencies": [
     0
@@ -22157,5 +22157,5 @@
    "te_short": null
   }
  ],
- "version": "1.45.0"
+ "version": "1.47.0"
 }

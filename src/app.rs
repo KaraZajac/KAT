@@ -2322,16 +2322,23 @@ fn replay_only_refusal(c: &Capture) -> Option<String> {
     })
 }
 
-/// Replay of a capture without recorded pulses (a Flipper key file, a `.fob` saved without them)
-/// that KAT can only replay ([`crate::protocols::hitag2_replay_only`]): its encoder rebuilds the
-/// captured frame unchanged, at the protocol's own timing. None for any other capture.
+/// Replay of a capture without recorded pulses (a Flipper key file, a `.fob` saved without them):
+/// its encoder rebuilds the captured frame unchanged, at the protocol's own timing. None for a
+/// capture no encoder can rebuild. Two encoders can: a HiTag2 remote KAT can only replay
+/// ([`crate::protocols::hitag2_replay_only`] — its encoder cannot re-encrypt, so it replays), and
+/// a rolling encoder that re-emits the captured counter ([`ProtocolDecoder::encode_captured`] —
+/// Nice FloR-S / Nice One, which also build the next code).
 fn replay_from_fields(protocols: &ProtocolRegistry, c: &Capture) -> Option<Vec<LevelDuration>> {
-    let signal = crate::protocols::DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
-    if c.has_raw_data() || !crate::protocols::hitag2_replay_only(c.protocol_name(), &signal) {
+    if c.has_raw_data() {
         return None;
     }
+    let signal = crate::protocols::DecodedSignal { encoder_capable: true, ..c.decoded_signal() };
     let protocol = protocols.get(c.protocol_name()).filter(|p| p.supports_encoding())?;
-    crate::protocols::transmission(protocol, &signal, None, c.key_repeat, None)
+    if crate::protocols::hitag2_replay_only(c.protocol_name(), &signal) {
+        return crate::protocols::transmission(protocol, &signal, None, c.key_repeat, None);
+    }
+    let out = protocol.encode_captured(&signal)?;
+    crate::protocols::repeated(protocol.name(), out, c.key_repeat)
 }
 
 #[cfg(test)]

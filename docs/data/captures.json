@@ -538,6 +538,64 @@
    "year": "2012–2021"
   },
   {
+   "bytes": 278,
+   "folder": "fiat",
+   "frequency": 433920000,
+   "key_bits": "102",
+   "key_protocol": "Fiat V1",
+   "make": "Fiat",
+   "model": "Fiorino",
+   "more": true,
+   "path": "fiat/more/2015_fiat_fiorino_close.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Fiat V1",
+     "serial": "DA94E72B",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2015"
+  },
+  {
+   "bytes": 278,
+   "folder": "fiat",
+   "frequency": 433920000,
+   "key_bits": "102",
+   "key_protocol": "Fiat V1",
+   "make": "Fiat",
+   "model": "Fiorino",
+   "more": true,
+   "path": "fiat/more/2015_fiat_fiorino_trunk.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Fiat V1",
+     "serial": "DA94E72B",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2015"
+  },
+  {
    "bytes": 132991,
    "folder": "fiat",
    "frequency": 433920000,
@@ -1153,11 +1211,6 @@
      "distinct": 64,
      "frames": 64,
      "protocol": "Fiat V1"
-    },
-    {
-     "distinct": 2,
-     "frames": 8,
-     "protocol": "Holtek_HT12X"
     }
    ],
    "seconds": 128.02,
@@ -2477,11 +2530,6 @@
      "distinct": 4,
      "frames": 27,
      "protocol": "KeeLoq (Beninca)"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Feron"
     },
     {
      "distinct": 1,
@@ -10187,7 +10235,7 @@
     },
     {
      "distinct": 3,
-     "frames": 20,
+     "frames": 19,
      "protocol": "Holtek_HT12X"
     },
     {

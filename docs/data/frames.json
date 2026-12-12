@@ -918,16 +918,6 @@
      "bits": 32,
      "button": null,
      "counter": null,
-     "data": "15276ECF",
-     "extra": null,
-     "file": "gates/more/beninca.sub",
-     "name": "Feron",
-     "serial": "1527"
-    },
-    {
-     "bits": 32,
-     "button": null,
-     "counter": null,
      "data": "6338847B",
      "extra": null,
      "file": "gates/more/feron.sub",
@@ -937,16 +927,16 @@
    ],
    "fields": {
     "serial": {
-     "frames": 105,
+     "frames": 104,
      "how": "",
      "offset": 16,
-     "values": 2,
+     "values": 1,
      "width": 16,
      "word": "data"
     }
    },
-   "files": 3,
-   "frames": 105
+   "files": 2,
+   "frames": 104
   },
   "Fiat V0": {
    "bits": 71,
@@ -1029,12 +1019,12 @@
     {
      "bits": 104,
      "button": 1,
-     "counter": "2D4",
-     "data": "13B09152C1B52",
-     "extra": "19231D52A1E",
-     "file": "fiat/more/2017_1_raw_fca_fiat_2024.sub",
+     "counter": "157",
+     "data": "1DA94E72B155D",
+     "extra": "11B70BFFEE0",
+     "file": "fiat/more/2015_fiat_fiorino_close.sub",
      "name": "Fiat V1",
-     "serial": "3B09152C"
+     "serial": "DA94E72B"
     },
     {
      "bits": 104,
@@ -1059,7 +1049,7 @@
    ],
    "fields": {
     "button": {
-     "frames": 6281,
+     "frames": 6283,
      "how": "",
      "offset": 12,
      "values": 4,
@@ -1067,7 +1057,7 @@
      "word": "data"
     },
     "counter": {
-     "frames": 6281,
+     "frames": 6283,
      "how": "",
      "offset": 2,
      "values": 783,
@@ -1075,16 +1065,16 @@
      "word": "data"
     },
     "serial": {
-     "frames": 6281,
+     "frames": 6283,
      "how": "",
      "offset": 16,
-     "values": 13,
+     "values": 14,
      "width": 32,
      "word": "data"
     }
    },
-   "files": 52,
-   "frames": 6281
+   "files": 54,
+   "frames": 6283
   },
   "Fiat V2": {
    "bits": 112,
@@ -1597,16 +1587,6 @@
    "examples": [
     {
      "bits": 12,
-     "button": 15,
-     "counter": "FF",
-     "data": "FFF",
-     "extra": "D4",
-     "file": "fiat/more/fiatv1_100_trunk.sub",
-     "name": "Holtek_HT12X",
-     "serial": null
-    },
-    {
-     "bits": 12,
      "button": 11,
      "counter": "FF",
      "data": "FFB",
@@ -1616,18 +1596,9 @@
      "serial": null
     }
    ],
-   "fields": {
-    "button": {
-     "frames": 47,
-     "how": "",
-     "offset": 0,
-     "values": 2,
-     "width": 4,
-     "word": "data"
-    }
-   },
-   "files": 4,
-   "frames": 47
+   "fields": {},
+   "files": 3,
+   "frames": 38
   },
   "Honda V0": {
    "bits": 72,
@@ -3725,33 +3696,33 @@
    "examples": [
     {
      "bits": 72,
-     "button": null,
-     "counter": null,
+     "button": 1,
+     "counter": "38A",
      "data": "1724A7D9A522F899",
      "extra": "D6",
      "file": "gates/more/nice_one_raw.sub",
      "name": "Nice One",
-     "serial": null
+     "serial": "51DD5A8"
     },
     {
      "bits": 72,
-     "button": null,
-     "counter": null,
+     "button": 1,
+     "counter": "38A",
      "data": "1424A7D9A522F8AB",
      "extra": "3",
      "file": "gates/more/nice_one_raw.sub",
      "name": "Nice One",
-     "serial": null
+     "serial": "51DD5A8"
     },
     {
      "bits": 72,
-     "button": null,
-     "counter": null,
+     "button": 1,
+     "counter": "38A",
      "data": "1524A7D9A522F8BA",
      "extra": "B0",
      "file": "misc/more/test_random_raw.sub",
      "name": "Nice One",
-     "serial": null
+     "serial": "51DD5A8"
     }
    ],
    "fields": {},

@@ -9,7 +9,7 @@ which signal, and how to tell on the spot whether a recording is worth keeping.
 
 ## Overview
 
-A decoder starts with a recording. KAT reads 611 of the library's 712 files. Of the other 101, six hold
+A decoder starts with a recording. KAT reads 613 of the library's 714 files. Of the other 101, six hold
 nothing (empty files, and key files with no real key in them), 15 hold a remote's signal (ten from which no frame
 has been read yet, and five of a Peugeot 208 that only PSA's key search reads), and 80 hold no data at all: a pass that looks for nothing but pulses of regular width finds stretches of carrier
 and noise in them, and no bits. Those remotes were recorded with a radio setting that could not hold their signal,

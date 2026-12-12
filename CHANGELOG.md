@@ -2,6 +2,19 @@
 
 All notable changes to KAT are documented here.
 
+## [1.48.0] - 2026-12-12
+
+Fiat V1 remotes can transmit every button, including Close.
+
+### Added
+
+- **"Send button…" for Fiat V1**: the signal menu now offers Fiat V1's four native buttons by name —
+  `0x1` Close, `0x2` Trunk, `0x4` Lock, `0x8` Unlock — and a typed hex code, next to the generic
+  Lock/Unlock/Trunk/Panic commands. Close, which no generic command could reach (`map_button` has no
+  code for it), is now sendable: the encoder signs the chosen native button straight (a new
+  `encode_button` path) instead of reading it as a car-command code. A remote whose key KAT does not
+  know stays replay-only and is not offered the menu.
+
 ## [1.47.1] - 2026-12-12
 
 GPU key recovery no longer stalls on a high-latency GPU.

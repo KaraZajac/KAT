@@ -311,7 +311,7 @@ mod mazda_infinity;
 pub use common::DecodedSignal;
 pub use rtl433::{is_keeloq_chip, redecode_keeloq_chip};
 pub use flipper_key::FlipperKey;
-pub use tx_copies::{repeated, transmission};
+pub use tx_copies::{repeated, transmission, transmission_native};
 pub(crate) use tx_copies::base_te;
 pub(crate) use fiat_v1::saved_key_any_epoch as fiat_v1_saved_key_any_epoch;
 pub use stream_locator::{LocatedFrame, StreamLocator};
@@ -461,6 +461,17 @@ pub trait ProtocolDecoder: Send + Sync {
 
     /// Encode a signal with the given button command
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>>;
+
+    /// Encode the next code of a chosen **native** button — the codes `gate_buttons::tx_buttons`
+    /// lists for the "Send button…" menu, not [`encode`]'s generic KAT command code (0x01 Lock /
+    /// 0x02 Unlock / 0x04 Trunk / 0x08 Panic). Default: [`encode`], which is right for gate/garage
+    /// encoders (their `encode` already takes native codes) and for car encoders whose generic →
+    /// native map is the identity (Renault V1). A car encoder whose map is not the identity (Fiat
+    /// V1: native 0x1 Close / 0x2 Trunk / 0x4 Lock / 0x8 Unlock) overrides this to sign the native
+    /// button straight, so every button — Close, which no generic command reaches — can be sent.
+    fn encode_button(&self, decoded: &DecodedSignal, native: u8) -> Option<Vec<LevelDuration>> {
+        self.encode(decoded, native)
+    }
 
     /// Replay the captured press unchanged — its own rolling counter, not the next — for a key
     /// file with no recorded pulses (the app's `replay_from_fields`, Mobile's `rebuilt_replay`). By

@@ -1326,7 +1326,15 @@ impl App {
 
         // "Send next code" (no native button chosen): the encoder's own next code of the captured
         // button, which it can tell from a generic command (`encode_next`).
-        let signal = match crate::protocols::transmission(protocol, &decoded, native_button, capture.key_repeat, capture.tx_clock(protocol, &decoded)) {
+        let clock = capture.tx_clock(protocol, &decoded);
+        let built = match native_button {
+            // "Send button…": a chosen native button (Fiat V1's Close/Trunk/Lock/Unlock), signed
+            // straight by the encoder rather than read as a generic command code.
+            Some(b) => crate::protocols::transmission_native(protocol, &decoded, b, capture.key_repeat, clock),
+            // "Send next code": the captured button's next rolling code.
+            None => crate::protocols::transmission(protocol, &decoded, None, capture.key_repeat, clock),
+        };
+        let signal = match built {
             Some(s) => s,
             None => {
                 self.last_error = Some(tx_failure(capture.key_repeat, "Failed to encode next code"));

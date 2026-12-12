@@ -361,8 +361,19 @@ impl App {
     /// menu with a transmitter) when the remote's encoder switches buttons.
     pub(super) fn add_send_button_action(&self, actions: &mut Vec<SignalAction>) {
         let Some(c) = self.signal_menu_capture() else { return };
-        let Some(at) = actions.iter().position(|a| *a == SignalAction::SendNextCode) else { return };
-        if !gate_buttons::tx_buttons(c.protocol_name(), &c.decoded_signal()).is_empty() {
+        if gate_buttons::tx_buttons(c.protocol_name(), &c.decoded_signal()).is_empty() {
+            return;
+        }
+        // Gate / garage: right after "Send next code". A car remote (Fiat V1) has no next-code
+        // action — put it after the car commands, which `signal_actions_base` shows only with a
+        // transmitter attached and a key that builds codes. Without them (no TX, or a replay-only
+        // capture) there is no anchor, so nothing is offered.
+        if let Some(at) = actions.iter().position(|a| *a == SignalAction::SendNextCode) {
+            actions.insert(at + 1, SignalAction::SendButton);
+        } else if let Some(at) = actions
+            .iter()
+            .rposition(|a| matches!(a, SignalAction::Lock | SignalAction::Unlock | SignalAction::Trunk | SignalAction::Panic))
+        {
             actions.insert(at + 1, SignalAction::SendButton);
         }
     }

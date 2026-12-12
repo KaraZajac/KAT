@@ -355,7 +355,9 @@ const BUTTON_CLOSE: u8 = 0x1;
 const BUTTON_TRUNK: u8 = 0x2;
 const BUTTON_LOCK: u8 = 0x4;
 const BUTTON_UNLOCK: u8 = 0x8;
-const BUTTONS: [u8; 4] = [BUTTON_CLOSE, BUTTON_TRUNK, BUTTON_LOCK, BUTTON_UNLOCK];
+/// The remote's native buttons, in the order the "Send button…" menu lists them
+/// (`gate_buttons::tx_buttons`).
+pub(super) const BUTTONS: [u8; 4] = [BUTTON_CLOSE, BUTTON_TRUNK, BUTTON_LOCK, BUTTON_UNLOCK];
 
 /// `fiat_v1_known_keys` — embedded HITAG2 keys (epoch 0).
 const KNOWN_KEYS: [[u8; 6]; 9] = [
@@ -941,32 +943,49 @@ impl ProtocolDecoder for FiatV1Decoder {
     }
 
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
+        // `button` is KAT's generic command code (0x01 Lock / 0x02 Unlock / 0x04 Trunk / 0x08
+        // Panic). Map it to the native button this remote carries, then sign that through the same
+        // path the "Send button…" menu uses for a native code. A code that does not map (Fiat has
+        // no Panic button) keeps the captured button, as before.
+        let (raw, _) = Self::raw_from_signal(decoded)?;
+        if !Self::frame_valid(&raw) {
+            return None;
+        }
+        let captured = Self::fields(&raw);
+        let mapped = if remote_tags::is_nissan(Some(captured.uid)) {
+            Self::map_nissan_button(button)
+        } else {
+            Self::map_button(button)
+        };
+        self.encode_button(decoded, mapped.unwrap_or(captured.button))
+    }
+
+    /// Sign a chosen **native** button (0x1 Close / 0x2 Trunk / 0x4 Lock / 0x8 Unlock) at the next
+    /// counter — the "Send button…" path. Unlike [`Self::encode`]'s generic command code this
+    /// reaches Close, which no generic command maps to.
+    fn encode_button(&self, decoded: &DecodedSignal, native: u8) -> Option<Vec<LevelDuration>> {
         let (raw, variant) = Self::raw_from_signal(decoded)?;
         if !Self::frame_valid(&raw) {
             return None;
         }
         let captured = Self::fields(&raw);
         let uid = captured.uid;
-        let next_control = || decoded.counter.unwrap_or(captured.control).wrapping_add(1) & 0x03FF;
+        let tx_control = decoded.counter.unwrap_or(captured.control).wrapping_add(1) & 0x03FF;
         let tx_raw = if remote_tags::is_nissan(Some(uid)) {
             // A tagged Nissan (Renault-Nissan Alliance) remote: sign with the no-epoch Renault
-            // schedule and the Nissan button map. Identical to the Fiat path below counter 1024.
+            // schedule. Identical to the Fiat path below counter 1024.
             match Self::resolve_nissan_key(&captured) {
                 Some(std_key) => {
-                    let tx_button = Self::map_nissan_button(button).unwrap_or(captured.button);
-                    let tx_control = next_control();
-                    let hop = hitag2::renault_authenticator(uid, tx_button, u32::from(tx_control), &std_key);
-                    Self::build_raw(uid, tx_button, tx_control, hop, captured.tail)
+                    let hop = hitag2::renault_authenticator(uid, native, u32::from(tx_control), &std_key);
+                    Self::build_raw(uid, native, tx_control, hop, captured.tail)
                 }
                 None => raw,
             }
         } else {
             match Self::resolve_key(&captured) {
                 Some((key, epoch)) => {
-                    let tx_button = Self::map_button(button).unwrap_or(captured.button);
-                    let tx_control = next_control();
-                    let hop = hitag2::fiat_bcm_authenticator(uid, tx_button, tx_control, &key, epoch);
-                    Self::build_raw(uid, tx_button, tx_control, hop, captured.tail)
+                    let hop = hitag2::fiat_bcm_authenticator(uid, native, tx_control, &key, epoch);
+                    Self::build_raw(uid, native, tx_control, hop, captured.tail)
                 }
                 // ProtoPirate refuses here; ARF replays the captured frame (any button).
                 None => raw,
@@ -1524,6 +1543,30 @@ mod tests {
             let text = text_of(&dec, &sig);
             assert!(text.contains("\nHitag2 Key: 4B 41 54 31 2E 38\nHitag2 Epoch: 0\n"), "{text}");
         }
+    }
+
+    /// "Send button…" (`encode_button`) signs the chosen native button at the next counter — every
+    /// one, Close (0x1) included, which `encode`'s generic command code cannot reach. The generic
+    /// Panic command (0x08) still has no Fiat button and falls back to the captured one.
+    #[test]
+    fn send_button_reaches_every_native_button() {
+        let uid = 0x468F_5D25;
+        let key_index = 0;
+        let captured = signed_frame(uid, BUTTON_LOCK, 0x200, key_index, VARIANT_A);
+        assert!(FiatV1Decoder::has_key(&captured), "an embedded key resolves");
+        let enc = FiatV1Decoder::new();
+        for native in BUTTONS {
+            let tx = decode_all(&mut FiatV1Decoder::new(), &enc.encode_button(&captured, native).unwrap()).remove(0);
+            assert_eq!(tx.button, Some(native), "native {native:#X} round-trips");
+            assert_eq!(tx.counter, Some(0x201), "native {native:#X} advances the counter");
+            let (tx_raw, _) = FiatV1Decoder::raw_from_signal(&tx).unwrap();
+            let fresh = hitag2::fiat_bcm_authenticator(uid, native, 0x201, &KNOWN_KEYS[key_index], 0);
+            assert_eq!(FiatV1Decoder::fields(&tx_raw).hop, fresh, "native {native:#X} signed with the key");
+        }
+        assert_eq!(BUTTONS[0], BUTTON_CLOSE, "Close is on the list");
+        // Panic (generic 0x08) maps to no Fiat button, so it keeps the captured press (Lock).
+        let panic = decode_all(&mut FiatV1Decoder::new(), &enc.encode(&captured, 0x08).unwrap()).remove(0);
+        assert_eq!(panic.button, Some(BUTTON_LOCK), "Panic command → captured button");
     }
 
     /// A UID the user tags as Nissan (`remote_tags`) signs fresh frames with the no-epoch Renault

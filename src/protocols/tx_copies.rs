@@ -200,6 +200,24 @@ pub fn transmission(
     repeated(p.name(), out, repeat)
 }
 
+/// [transmission] for a chosen **native** button (the "Send button…" menu): the encoder's
+/// [`super::ProtocolDecoder::encode_button`], so a car encoder signs the native button instead of
+/// reading it as a generic command code. Clock-scaled and copied like [transmission]. (Native
+/// encoders do not override `encode_at_clock`, so the clock is applied by `scale_to_clock` here.)
+pub fn transmission_native(
+    p: &dyn ProtocolDecoder,
+    decoded: &DecodedSignal,
+    native: u8,
+    repeat: Option<u32>,
+    measured_te_us: Option<f32>,
+) -> Option<Vec<LevelDuration>> {
+    let mut out = p.encode_button(decoded, native)?;
+    if let Some(te) = measured_te_us {
+        scale_to_clock(&mut out, te);
+    }
+    repeated(p.name(), out, repeat)
+}
+
 /// The encoder `name`'s upload `out` as [transmission] sends it: [TxCopies::default] copies, or
 /// `repeat` (a key file's `Repeat` line) where the reference reads that line; None for `Repeat: 0`.
 /// `kat --emit-next` writes this, so its file carries what "Send next code" transmits.

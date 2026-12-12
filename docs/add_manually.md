@@ -168,6 +168,13 @@ save the last code sent); the list stays open. The button column shows "Btn 0xN"
 protocols without button names (KAT's car labels Lock/Unlock/Trunk/Panic are for car remotes only);
 the detail panel, whose row is already labelled Btn, shows the code alone ("Btn: 0x09").
 
+**Fiat V1** is the one car remote with this menu. Its car commands number the buttons KAT's generic
+way (Lock `0x01` / Unlock `0x02` / Trunk `0x04` / Panic `0x08`), which cannot reach Fiat's native
+`0x1` **Close**; **Send button…** lists the four native buttons instead — `0x1` Close, `0x2` Trunk,
+`0x4` Lock, `0x8` Unlock — and a typed code, and the encoder signs the chosen one straight
+(`encode_button`) rather than reading it as a car command. A remote whose key KAT does not know is
+replay-only and is not offered the menu.
+
 ## Types
 
 | Type (menu name) | Protocol (manufacturer key) | MHz | Preset | Parameters (`r` = `rand()`) | Menu | KAT |

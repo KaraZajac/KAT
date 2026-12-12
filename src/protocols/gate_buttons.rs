@@ -25,6 +25,10 @@ pub fn tx_buttons(protocol: &str, decoded: &DecodedSignal) -> Vec<u8> {
         // KeeLoq (barrier and alarm manufacturers; car keyfobs keep their Lock/Unlock menu): the
         // 4-bit function code, 1..F (BFT/Aprimatic/Dea_Mio: 0xF = programming mode).
         "KeeLoq" if super::is_keeloq_non_car(protocol) => range(0x1..=0xF),
+        // Fiat V1 (a car keyfob, the exception to the note above): its four native buttons, so
+        // "Send button…" can send 0x1 Close, which no generic command reaches (`fiat_v1::encode`
+        // maps only Lock/Unlock/Trunk). The encoder signs any of them straight (`encode_button`).
+        "Fiat V1" => super::fiat_v1::BUTTONS.to_vec(),
         // Beninca ARC: any 8-bit code; the C's custom buttons cycle 0x02 / 0x04 / 0x00.
         "Beninca ARC" => vec![0x02, 0x04, 0x00],
         // KingGates Stylo4k: 4 bits; the C's custom buttons cycle 0xE / 0xD / 0xB / 0x7.
@@ -132,6 +136,14 @@ mod tests {
         assert_eq!(name("Kia V0", 0x2), "Unlock");
         assert_eq!(name("KeeLoq (Star Line)", 0x1), "Lock");
         assert_eq!(name("Unknown", 0x8), "Panic");
+        // Fiat V1 (the car-keyfob exception) lists its four native buttons for "Send button…",
+        // Close first, and names each — so 0x1 Close, which no generic command reaches, is sendable.
+        let mut fiat = crate::capture::Capture::from_pairs(1, 433_920_000, Vec::new());
+        fiat.protocol = Some("Fiat V1".to_string());
+        assert_eq!(tx_buttons("Fiat V1", &fiat.decoded_signal()), vec![0x1, 0x2, 0x4, 0x8]);
+        assert_eq!(button_label("Fiat V1", 0x1), "Close");
+        assert_eq!(button_label("Fiat V1", 0x8), "Unlock");
+        assert_eq!(name("Fiat V1", 0x1), "Close");
     }
 
     /// Every listed button of every "Add Manually" remote KAT creates (and of a few captured ones)
@@ -159,7 +171,10 @@ mod tests {
                 continue;
             }
             for code in buttons {
-                let Some(upload) = reg.get(&name).unwrap().encode(&d, code) else {
+                // "Send button…" signs native codes through `encode_button` (default: `encode`),
+                // so a car encoder whose `encode` takes a generic command code (Fiat V1) is driven
+                // the same way the menu drives it.
+                let Some(upload) = reg.get(&name).unwrap().encode_button(&d, code) else {
                     failures.push(format!("{name}: button {code:#x} does not encode"));
                     continue;
                 };

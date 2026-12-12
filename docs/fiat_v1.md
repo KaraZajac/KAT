@@ -205,7 +205,7 @@ KAT runs them on every transmit.)
 **With a key** (ProtoPirate's encoder + emulate plugin; ARF and doctor-firmware build the same frame), a
 **fresh** frame is built:
 
-- **Button:** KAT Lock → `0x4`, Unlock → `0x8`, Trunk → `0x2`; Panic (no Fiat V1 code) keeps the captured button.
+- **Button:** KAT Lock → `0x4`, Unlock → `0x8`, Trunk → `0x2`; Panic (no Fiat V1 code) keeps the captured button. The signal menu's **Send button…** (`docs/add_manually.md`) lists the four native buttons instead and signs the chosen one straight (`encode_button`), so `0x1` **Close** — which no car command maps to — can also be sent.
 - **Counter:** captured control + 1, masked to 10 bits (ProtoPirate's emulate plugin increments `Cnt` per
   press; ARF/doctor add the rolling multiplier, 1).
 - **Hop:** `fiat_bcm_authenticator(uid, button, control, key, epoch)` with the resolved key and epoch; tail

@@ -59,6 +59,8 @@ again:
 | Unleashed | `c7fd9ff` | 2026-12-11 | added to the reference set for its PPA protocol (2026-12-11), now in KAT ([PPA](ppa.md)); its decoder, encoder and Add Manually types match the C bit for bit |
 | rtl_433 | `0c85f7a` | 2026-11-08 | 14 commits: doc comments in 25 decoders, and code in four that KAT does not port (Bresser garden, Elsys ERS, Neptune R900, Omni) |
 
+For [v1.45.0](https://github.com/KaraZajac/KAT/releases/tag/v1.45.0) (2026-12-11) the firmwares were swept once more and their newest copies pulled: doctor-firmware `305b896e` (2026-12-03), RogueMaster `e6c9431a` (2026-12-11) and rtl_433 `58a94555` (2026-12-09); ProtoPirate, Flipper-ARF, Momentum and FoxFW were unchanged. Beyond Unleashed's PPA (the row above), the changes read were fixes to existing decoders to match the reference C — the [Security+ 1.0](secplus_v1.md) start pulse, the [Feron](feron.md) checksum, a false [Holtek HT12X](holtek_ht12x.md) repeat and the [Nice O-Code](nice_flor_s.md) counter — so no new car-fob or gate decoder beyond PPA was called for. rtl_433's changes since are weather and other sensors KAT does not port.
+
 A few decoders are KAT's own, worked out from recordings where no reference reads the signal:
 [Honda V6](honda_v6.md), [Kia Mobis](kia_mobis.md), [Kia Denso](kia_denso.md), [Kia Forte](kia_forte.md),
 [GM RFA](gm_rfa.md), [Isuzu Rolling](isuzu_rolling.md), [Isuzu Static](isuzu_static.md),

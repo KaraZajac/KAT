@@ -2,6 +2,25 @@
 
 All notable changes to KAT are documented here.
 
+## [1.49.0] - 2026-12-13
+
+A new decoder and encoder for the 2023 Land Rover Defender key fob, and a research report on it.
+
+### Added
+
+- **JLR V2 (2023 Land Rover Defender)**: a new KAT-own decoder and encoder for the Defender (L663)
+  keyless fob's RKE button messages — Ford V1's 433.92 MHz, 65/130 µs 2-FSK Manchester framing with
+  an 18-byte frame (`docs/jlr_v2.md`). KAT reads the button, counter and the key's ID, and can build
+  the next code (`--emit-next`, "Send next code"). The frame carries **no cryptographic
+  authentication**: the button and counter are only XOR-masked with the fob's own identity, which
+  travels in the clear in the same frame, under an unkeyed CRC-16 — so one captured press determines
+  every future code. The finding is written up as a [research report](reports.md). Credited with
+  Tomasz Drewczynski. An independent decoder of the same frame appeared the same day in a
+  doctor-firmware fork; KAT takes its "JLR V2" name and reads the counter and the repeat/release
+  frames it leaves out.
+- The `--emit-next` frame picker now builds on the newest code a capture holds that KAT can resend,
+  skipping a trailing read-only frame (a JLR V2 capture ends on a "release" frame).
+
 ## [1.48.0] - 2026-12-12
 
 Fiat V1 remotes can transmit every button, including Close.

@@ -53,6 +53,7 @@ mod subaru_v2;
 mod ford_v0;
 mod ford_v1;
 pub(crate) mod jlr;
+mod jlr_v2;
 mod ford_v2;
 mod ford_v3;
 mod honda_static;
@@ -747,6 +748,10 @@ impl ProtocolRegistry {
             // Ford V1: distinct 65/130µs Manchester (vs V0 250/500, V2 200/400, V3 240/480) and
             // CRC16-gated, so placement in the Ford group is safe (won't steal V0/V2/V3 captures).
             Box::new(ford_v1::FordV1Decoder::new()),
+            // JLR V2 (KAT's own; the 2023 Land Rover Defender's fob): Ford V1's 65/130µs Manchester
+            // with an 18-byte frame, gated on its 40-bit header D3 74 54 0E 27 and its CRC-16, so it
+            // takes no Ford V1 frame (sync D3 95, 17 bytes) and Ford V1 takes none of it.
+            Box::new(jlr_v2::JlrV2Decoder::new()),
             // Ford V3: EU 240/480µs Manchester path (≥30-short preamble, 104 bits, ungated as in
             // the C) + US half-bit-cell path gated on 0xFF header / sane serial / button 1|2|6|7
             // (the C's flag-bit-7 and 1|2-only checks are dropped: real 2022 Escape frames fail
@@ -2874,7 +2879,7 @@ mod tests {
             // pulse widths, less than the frame's block.
             let foxfw = ["LDV V0", "Lexus V0", "Mazda V1", "Nissan V0", "Honda V6"].contains(&name);
             // KAT's own decoders from recordings write none either: no firmware has a key format for them.
-            let own = ["Kia Mobis", "Kia Denso", "Kia Forte", "GM RFA", "Isuzu Rolling", "Isuzu Static", "Suzuki TS002", "Opel Rolling", "Renault 1-Button", "Volvo S40", "Lexus UX", "PSA 2-Button", "VW-1", "BMW FZV", "Subaru V2", "HT680"].contains(&name);
+            let own = ["Kia Mobis", "Kia Denso", "Kia Forte", "GM RFA", "Isuzu Rolling", "Isuzu Static", "Suzuki TS002", "Opel Rolling", "Renault 1-Button", "Volvo S40", "Lexus UX", "PSA 2-Button", "VW-1", "BMW FZV", "Subaru V2", "HT680", "JLR V2"].contains(&name);
             let listed = written.iter().any(|&(_, dec)| dec == name) || name == "Renault V1 (ARF)" || name == "Toyota (FoxFW)" || name == "HondaV2&V3" || foxfw || own;
             assert!(listed, "{name}: no key-file name listed");
         }

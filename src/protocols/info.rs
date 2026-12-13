@@ -91,6 +91,7 @@ pub static ALL: &[&ProtocolInfo] = &[
     &super::vag::INFO,
     &super::ford_v0::INFO,
     &super::ford_v1::INFO,
+    &super::jlr_v2::INFO,
     &super::ford_v3::INFO,
     &super::ford_v2::INFO,
     &super::honda_v5::INFO,

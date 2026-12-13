@@ -30,7 +30,7 @@ Its 170 protocol decoders follow [ProtoPirate](https://protopirate.net/ProtoPira
 
 **Decode**
 
-- **170 protocols** — 97 car key fob and alarm protocols and 73 garage door, gate, barrier, shutter, doorbell, sensor and key-finder remote protocols ([the full list](#supported-protocols)), and Flipper-ARF's MARELLI key files.
+- **171 protocols** — 98 car key fob and alarm protocols and 73 garage door, gate, barrier, shutter, doorbell, sensor and key-finder remote protocols ([the full list](#supported-protocols)), and Flipper-ARF's MARELLI key files.
 - **KeeLoq keystore fallback** — a signal no protocol claims is tried as KeeLoq with every manufacturer key in the embedded keystore and in your own `keeloq_mfcodes_user` ([docs/keeloq.md](docs/keeloq.md)).
 - **Signal detail** — encoding, RF modulation, encryption, serial, button, counter, key data, CRC (OK or FAIL where the protocol has a check KAT verifies; "none" where it has not: the fixed-code gate remotes, Fiat V0/V2, Ford V2/V3, Mercedes V0, Mitsubishi V0, Subaru, Subaru V2, a KeeLoq frame no key identifies, Faac SLH without its seed, Scher-Khan's non-PRO variants …), frequency and the raw level/duration pairs.
 - **Unknown signals** (listed by default) — unidentified signals are listed too, ready to analyze (`a`); `show_unknown_signals = false` lists only decoded ones.
@@ -92,18 +92,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.48.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.48.0-x86_64-linux.tar.gz
-./kat-v1.48.0-x86_64-linux/kat
+sha256sum -c kat-v1.49.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v1.49.0-x86_64-linux.tar.gz
+./kat-v1.49.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.48.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.48.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.48.0-x86_64-windows.zip .
-.\kat-v1.48.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v1.49.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v1.49.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v1.49.0-x86_64-windows.zip .
+.\kat-v1.49.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.
@@ -426,6 +426,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Kia V7 | Manchester | FM | Rolling Code (CRC8; encoder: counter + 1) | 315 / 433.92 MHz |
 | Ford V0 | Manchester | AM | Rolling Code (7-bit matrix CRC) | 315 / 433.92 MHz |
 | Ford V1 | Manchester | FM | Rolling Code (descramble + CRC16) | 315 / 433.92 MHz |
+| JLR V2 (2023 Land Rover Defender; KAT's own) | Manchester | FM | Rolling Code, not encrypted: button and counter XORed with the key's ID, CRC-16 (encoder: counter + 1) | 315 / 433.92 MHz |
 | Ford V2 | Manchester | FM | Rolling Code (plaintext 16-bit counter; encoder: counter + 1) | 315 / 433.92 MHz |
 | Ford V3 (EU + US) | Manchester | AM/FM | Rolling Code (decode-only) | 315 / 433.92 MHz |
 | Chrysler V0 (Dodge/Jeep) | PWM | AM | Rolling Code, not encrypted: a 16-bit counter, its low byte XORed into fixed bytes, sum check | 315 / 433.92 MHz |

@@ -940,7 +940,12 @@ fn emit_source(reg: &mut ProtocolRegistry, path: &Path) -> Result<EmitSource, St
                 .ok_or("no remote KAT can resend decoded from this RAW capture")?;
             let own: Vec<&DecodedSignal> =
                 decoded.iter().filter(|(n, d)| *n == name && d.serial == serial).map(|(_, d)| d).collect();
-            let mut d = (*own.last().expect("the first decode is its own")).clone();
+            // Build on the newest code the remote sent that KAT can actually resend: the newest
+            // `encoder_capable` decode, else the newest of all (emit_one then reports why it can't).
+            // Matters when the last decode of a remote is one KAT does not resend but an earlier one
+            // is — a JLR V2 capture ends on a read-only "release" frame after the button press.
+            let newest = own.iter().rev().find(|d| d.encoder_capable).or_else(|| own.last());
+            let mut d = (*newest.expect("the first decode is its own")).clone();
             // A PSA TEA frame decodes undecrypted (no serial); with autobf on, recover its key in
             // line — the brute force `--decode` runs in `decode_one` — so it is encoder-capable and
             // its next code can be built. XOR/older/non-PSA come back `NotNeeded`, unchanged.

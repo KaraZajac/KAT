@@ -2,6 +2,24 @@
 
 All notable changes to KAT are documented here.
 
+## [1.50.0] - 2026-12-13
+
+Save files carry more, and the UI shows it.
+
+### Added
+
+- **Richer `.fob` save files (format 2.1)**: every capture now records, alongside the decoded
+  frame, the **capture time**, the raw **SubGHz pulses**, and — for a capture from an SDR or an IQ
+  recording — the burst's raw **IQ** samples, embedded Base64 so the file is self-contained. When a
+  capture is tagged with a **location** (an IQ recording's sidecar on desktop; a phone's GPS on KAT
+  Mobile), that is saved too. A location is written only into the file; KAT never sends it anywhere.
+  The receive pipeline keeps each burst's IQ window; old 2.0 / v1 files still read. (`docs/jlr_v2.md`
+  aside — see the [glossary](glossary.md).)
+- **Analyze shows it**: where a capture was heard ("Heard at: …") and the burst's raw IQ
+  ("Raw IQ: N samples …"), when the capture carries them.
+- **"What's new" popup**: when a newer KAT is found, its changelog (the GitHub release notes) is
+  shown in a popup — once when found, and on `:whatsnew` (or `:changelog`) any time.
+
 ## [1.49.0] - 2026-12-13
 
 A new decoder and encoder for the 2023 Land Rover Defender key fob, and a research report on it.

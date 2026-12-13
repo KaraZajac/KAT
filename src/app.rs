@@ -228,6 +228,9 @@ pub enum InputMode {
     /// The key "Recover key (HiTag2)" found, in the byte orders the other tools take
     /// (app/hitag2_bf.rs), scrolled and closed like the help
     Hitag2Key,
+    /// The notes of a newer KAT GitHub release ("what's new"), scrolled and closed like the help
+    /// (app/updates.rs). Shown once when an update is found, and reopenable with `:whatsnew`.
+    UpdateNotes,
 }
 
 /// Export format being used
@@ -639,6 +642,9 @@ pub struct App {
     add_manually: add_manually::AddManuallyState,
     /// A newer KAT from GitHub, and `:update` installing it (app/updates.rs)
     update: updates::UpdateState,
+    /// Whether the "what's new" popup has been shown for the available update this session (so it
+    /// opens once when found, not every tick). Reset when a different version is found.
+    update_notes_auto_shown: bool,
 }
 
 impl App {
@@ -789,6 +795,7 @@ impl App {
             radio_open_error,
             add_manually: add_manually::AddManuallyState::default(),
             update: updates::UpdateState::default(),
+            update_notes_auto_shown: false,
         };
         if let Some(why) = &app.radio_open_error {
             tracing::warn!("No radio: {why}");
@@ -971,6 +978,7 @@ impl App {
             },
             "txpower" => self.txpower_command(&args),
             "update" => self.update_command(&args),
+            "whatsnew" | "changelog" => self.show_update_notes(),
             _ => {
                 self.last_error = Some(format!("Unknown command: {typed} (:help lists commands)"));
             }

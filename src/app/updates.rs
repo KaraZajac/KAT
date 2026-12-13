@@ -130,12 +130,16 @@ impl App {
                             // bar's title keeps it.
                             if self.status_message.is_none() && self.last_error.is_none() {
                                 self.status_message = Some(format!(
-                                    "KAT {} is out (this is {}): type :update to install it",
+                                    "KAT {} is out (this is {}): :whatsnew to see it, :update to install",
                                     release.version,
                                     Version::current()
                                 ));
                             }
                             self.update = UpdateState::Available(release);
+                            // Show the changelog once, now, if the user is not busy; otherwise it
+                            // waits for `:whatsnew` (the bar keeps the hint).
+                            self.update_notes_auto_shown = false;
+                            self.maybe_show_update_notes();
                         }
                     }
                     Ok(release) => {
@@ -176,12 +180,61 @@ impl App {
             }
             _ => {}
         }
+        // Open the "what's new" popup once, as soon as the user is back at a quiet screen (the
+        // check may have landed while a menu or prompt was open).
+        self.maybe_show_update_notes();
+    }
+
+    /// The newer release's notes (the changelog it was published with), for the "what's new"
+    /// popup; None unless an update is available with notes.
+    pub(crate) fn update_notes(&self) -> Option<&str> {
+        match &self.update {
+            UpdateState::Available(release) if !release.notes.is_empty() => Some(&release.notes),
+            _ => None,
+        }
+    }
+
+    /// The title of the "what's new" popup (the available version).
+    pub(crate) fn update_notes_title(&self) -> String {
+        match &self.update {
+            UpdateState::Available(release) => format!("KAT {} is available — what's new", release.version),
+            _ => "What's new".to_string(),
+        }
+    }
+
+    /// Open the "what's new" popup automatically the first time an update is found, but only from
+    /// a quiet Normal screen (never interrupting a menu, a prompt or typing).
+    fn maybe_show_update_notes(&mut self) {
+        if !self.update_notes_auto_shown
+            && self.input_mode == crate::app::InputMode::Normal
+            && self.update_notes().is_some()
+        {
+            self.update_notes_auto_shown = true;
+            self.open_update_notes();
+        }
+    }
+
+    /// `:whatsnew`: open the available update's changelog popup, or say there is none.
+    pub(crate) fn show_update_notes(&mut self) {
+        if self.update_notes().is_some() {
+            self.open_update_notes();
+        } else if matches!(self.update, UpdateState::Newest) {
+            self.status_message = Some(format!("KAT {} is the newest release", Version::current()));
+        } else {
+            self.status_message = Some("No update available (or its notes have not loaded yet)".to_string());
+        }
+    }
+
+    fn open_update_notes(&mut self) {
+        self.update_notes_auto_shown = true;
+        self.overlay_scroll = 0;
+        self.input_mode = crate::app::InputMode::UpdateNotes;
     }
 
     /// The status bar title's word on it: a newer KAT, the download, the restart it waits for.
     pub fn update_notice(&self) -> Option<String> {
         match &self.update {
-            UpdateState::Available(release) => Some(format!("KAT {} is out: type :update", release.version)),
+            UpdateState::Available(release) => Some(format!("KAT {} is out: :whatsnew · :update", release.version)),
             UpdateState::Installing { release, got, size, .. } => {
                 let (got, size) = (got.load(Ordering::Relaxed), size.load(Ordering::Relaxed));
                 Some(match got.checked_mul(100).and_then(|g| g.checked_div(size)) {

@@ -167,6 +167,12 @@ pub fn draw_ui(frame: &mut Frame, app: &App) {
         let max = super::text_overlay::render_preformatted_overlay(frame, app, "Flipper Zero", &app.flipper_overview);
         app.overlay_scroll_max.set(max);
     }
+    if app.input_mode == InputMode::UpdateNotes {
+        let title = app.update_notes_title();
+        let notes = app.update_notes().unwrap_or("No update notes.");
+        let max = super::text_overlay::render_preformatted_overlay(frame, app, &title, notes);
+        app.overlay_scroll_max.set(max);
+    }
 
     // Session restore prompt, :clear confirmation, Analyze overlay
     super::app_prompts::render_app_overlays(frame, app);
@@ -650,6 +656,7 @@ fn help_bar_text(
         | InputMode::Radios
         | InputMode::Flipper
         | InputMode::Hitag2Key
+        | InputMode::UpdateNotes
         | InputMode::ConfirmQuit
         | InputMode::ConfirmDeleteAll => super::app_prompts::help_texts(mode),
         InputMode::NewRemote | InputMode::NewRemoteEdit | InputMode::SendButton => {

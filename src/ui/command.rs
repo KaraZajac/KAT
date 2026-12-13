@@ -64,6 +64,7 @@ pub fn render_command_line(frame: &mut Frame, area: Rect, app: &App) {
         | InputMode::Radios
         | InputMode::Flipper
         | InputMode::Hitag2Key
+        | InputMode::UpdateNotes
         | InputMode::ConfirmQuit
         | InputMode::ConfirmDeleteAll => {
             let (label, style) = super::app_prompts::mode_label(app.input_mode);

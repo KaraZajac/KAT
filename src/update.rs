@@ -92,6 +92,9 @@ pub struct Release {
     /// This platform's archive; None when the release has none (yet: its builds are uploaded
     /// a few minutes after it is published).
     archive: Option<Archive>,
+    /// The release notes GitHub holds for it (the changelog KAT published with the release), for
+    /// the "what's new" popup; empty when the release has none.
+    pub notes: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -133,6 +136,8 @@ fn parse_release(json: &str, platform: Option<&str>) -> Result<Release> {
         prerelease: bool,
         #[serde(default)]
         assets: Vec<Asset>,
+        #[serde(default)]
+        body: String,
     }
     #[derive(Deserialize)]
     struct Asset {
@@ -156,7 +161,15 @@ fn parse_release(json: &str, platform: Option<&str>) -> Result<Release> {
         let checksum_file = json.assets.iter().any(|a| a.name == format!("{name}.sha256"));
         Some(Archive { name, digest, checksum_file })
     });
-    Ok(Release { version, archive })
+    Ok(Release { version, archive, notes: clean_notes(&json.body) })
+}
+
+/// The release notes for the popup: GitHub's CRLF line endings normalised, and KAT's trailing
+/// "Generated with Claude Code" attribution dropped (it is not news to the reader).
+fn clean_notes(body: &str) -> String {
+    let body = body.replace("\r\n", "\n");
+    let body = body.split("\n🤖").next().unwrap_or(&body);
+    body.trim().to_string()
 }
 
 /// A SHA-256 in hex (64 digits).
@@ -714,6 +727,16 @@ mod tests {
         ] {
             assert!(parse_release(&json, Some("x86_64-linux")).is_err(), "{json}");
         }
+    }
+
+    #[test]
+    fn release_notes_are_parsed_and_cleaned() {
+        // CRLF is normalised and the trailing Claude Code attribution is dropped.
+        let json = r#"{"tag_name":"v1.43.0","draft":false,"prerelease":false,"assets":[],"body":"A fix.\r\n\r\nAnother line.\r\n\r\n🤖 Generated with [Claude Code](https://x)\r\n\r\nhttps://x"}"#;
+        let notes = parse_release(json, None).unwrap().notes;
+        assert_eq!(notes, "A fix.\n\nAnother line.");
+        // A release with no body gives empty notes.
+        assert_eq!(parse_release(RELEASE_JSON, None).unwrap().notes, "");
     }
 
     #[test]

@@ -108,6 +108,31 @@ fn protocol_timings(protocols: &ProtocolRegistry, name: &str) -> Vec<ProtocolTim
         .unwrap_or_default()
 }
 
+/// The "Heard at" line for a capture's GPS fix (Analyze header): latitude, longitude, accuracy
+/// and source. KAT keeps this only in the save file; it is shown here, never sent anywhere.
+fn location_line(g: &crate::capture::GpsFix) -> String {
+    let mut s = format!("Heard at: {:.6}, {:.6}", g.latitude, g.longitude);
+    if let Some(a) = g.accuracy_m {
+        s.push_str(&format!(" (±{} m)", a.round() as i64));
+    }
+    if let Some(alt) = g.altitude_m {
+        s.push_str(&format!(", {} m", alt.round() as i64));
+    }
+    s.push_str(&format!(" [{}]", g.source));
+    s
+}
+
+/// The "Raw IQ" line for a capture's kept IQ (Analyze header): sample count, format and rate.
+fn iq_line(q: &crate::capture::BurstIq) -> String {
+    let bps = match q.format.as_str() {
+        "cf32" => 8,
+        "cs16" | "cu16" => 4,
+        _ => 2,
+    };
+    let samples = q.samples.len() / bps.max(1);
+    format!("Raw IQ: {} samples ({} @ {:.3} MS/s)", samples, q.format, q.sample_rate as f64 / 1e6)
+}
+
 /// Where a capture's pulses came from and what is known of the RF side (its sibling on the other
 /// demodulator path is the list's to find: [`App::analysis_source`]).
 fn source_of(c: &Capture) -> Source {
@@ -228,14 +253,23 @@ impl App {
             }
             (None, None) => String::new(),
         };
+        let mut header = vec![
+            format!("Signal #{:02}  {}", c.id, c.protocol_name()),
+            format!("{} MHz", crate::radio::hopper::format_mhz(c.frequency)),
+            c.timestamp_full(),
+            from,
+        ];
+        // Where it was heard (a phone's GPS, or a recording's sidecar), and the burst's raw IQ,
+        // when the capture carries them (saved in its .fob).
+        if let Some(g) = &c.location {
+            header.push(location_line(g));
+        }
+        if let Some(q) = &c.iq {
+            header.push(iq_line(q));
+        }
         let mut view = AnalyzeView::new(
             format!("Analyze: #{:02} {} ({})", c.id, c.protocol_name(), report.headline()),
-            vec![
-                format!("Signal #{:02}  {}", c.id, c.protocol_name()),
-                format!("{} MHz", crate::radio::hopper::format_mhz(c.frequency)),
-                c.timestamp_full(),
-                from,
-            ],
+            header,
             report,
         );
         view.capture = id;

@@ -5,6 +5,7 @@
 
 mod analysis;
 mod app;
+mod b64;
 mod capture;
 mod export;
 #[cfg(feature = "gpu")]

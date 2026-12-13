@@ -103,6 +103,12 @@ pub struct FobCapture {
     pub raw_pairs: Option<Vec<FobPair>>,
     #[serde(default)]
     pub raw_pair_count: usize,
+    /// Where the signal was heard (a phone's GPS, or an IQ recording's sidecar).
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub location: Option<FobLocation>,
+    /// The burst's raw IQ, when the capture came from an SDR or an IQ recording.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub iq: Option<FobIq>,
 }
 
 /// A single level+duration pair in the .fob file
@@ -110,6 +116,43 @@ pub struct FobCapture {
 pub struct FobPair {
     pub level: bool,
     pub duration_us: u32,
+}
+
+/// Where the signal was heard (mirrors [crate::capture::GpsFix]).
+#[derive(Serialize, Deserialize)]
+pub struct FobLocation {
+    pub latitude: f64,
+    pub longitude: f64,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub altitude_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub accuracy_m: Option<f32>,
+    /// When the fix was taken, RFC 3339.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub fix_time: Option<String>,
+    #[serde(default)]
+    pub source: String,
+}
+
+/// The burst's raw IQ embedded in the .fob (Base64 of the device bytes).
+#[derive(Serialize, Deserialize)]
+pub struct FobIq {
+    /// "cs8" (HackRF), "cu8" (RTL-SDR) or "cf32".
+    pub format: String,
+    pub sample_rate: u32,
+    pub center_frequency: u32,
+    /// Number of IQ samples (for a reader; `data_base64` decodes to `sample_count * bytes/sample`).
+    pub sample_count: usize,
+    pub data_base64: String,
+}
+
+/// Bytes per IQ sample for a format name (defaults to 2 for the 8-bit formats).
+fn iq_bytes_per_sample(format: &str) -> usize {
+    match format {
+        "cf32" => 8,
+        "cs16" | "cu16" => 4,
+        _ => 2,
+    }
 }
 
 /// Export a capture to .fob format with optional user metadata
@@ -170,9 +213,30 @@ pub fn export_fob(
         None
     };
 
+    // Where it was heard, and the burst's raw IQ (embedded as Base64 when raw is included).
+    let location = capture.location.as_ref().map(|g| FobLocation {
+        latitude: g.latitude,
+        longitude: g.longitude,
+        altitude_m: g.altitude_m,
+        accuracy_m: g.accuracy_m,
+        fix_time: g.fix_time.map(|t| t.to_rfc3339()),
+        source: g.source.clone(),
+    });
+    let iq = if include_raw {
+        capture.iq.as_ref().map(|q| FobIq {
+            format: q.format.clone(),
+            sample_rate: q.sample_rate,
+            center_frequency: q.center_frequency,
+            sample_count: q.samples.len() / iq_bytes_per_sample(&q.format).max(1),
+            data_base64: crate::b64::encode(&q.samples),
+        })
+    } else {
+        None
+    };
+
     let preset = capture.export_preset();
     let fob = FobFile {
-        version: "2.0".to_string(),
+        version: "2.1".to_string(),
         format: "kat-fob".to_string(),
         signal: FobSignalInfo {
             protocol: protocol_name.clone(),
@@ -214,6 +278,8 @@ pub fn export_fob(
             raw_data_hex: Some(capture.data_hex()),
             raw_pair_count: capture.raw_pairs.len(),
             raw_pairs,
+            location,
+            iq,
         },
     };
 
@@ -386,6 +452,26 @@ fn import_fob_v2(fob: &FobFile, next_id: u32) -> Result<Capture> {
         radio: None,
         own_tx: None,
         measured: None,
+        location: cap.location.as_ref().map(|l| crate::capture::GpsFix {
+            latitude: l.latitude,
+            longitude: l.longitude,
+            altitude_m: l.altitude_m,
+            accuracy_m: l.accuracy_m,
+            fix_time: l
+                .fix_time
+                .as_deref()
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .map(|t| t.with_timezone(&chrono::Utc)),
+            source: if l.source.trim().is_empty() { "sidecar".to_string() } else { l.source.clone() },
+        }),
+        iq: cap.iq.as_ref().and_then(|q| {
+            crate::b64::decode(&q.data_base64).map(|samples| crate::capture::BurstIq {
+                format: q.format.clone(),
+                sample_rate: q.sample_rate,
+                center_frequency: q.center_frequency,
+                samples,
+            })
+        }),
     })
 }
 
@@ -465,6 +551,8 @@ fn import_fob_v1(fob: &FobFileV1, next_id: u32) -> Result<Capture> {
         radio: None,
         own_tx: None,
         measured: None,
+        location: None,
+        iq: None,
     })
 }
 
@@ -525,6 +613,74 @@ mod tests {
         assert_eq!(imported.data_count_bit, 80);
         assert_eq!(imported.data_extra, Some(0xFEDC_BA98_7654_3210));
         assert_eq!(imported.status, CaptureStatus::EncoderCapable);
+    }
+
+    /// The capture time, the heard location (GPS) and the burst's raw IQ survive an export → import
+    /// round trip, with the IQ embedded Base64 in the file.
+    #[test]
+    fn fob_roundtrip_preserves_location_and_iq() {
+        use crate::capture::{BurstIq, GpsFix};
+        let mut capture = Capture::from_pairs_with_rf(3, 433_920_000, Vec::new(), None);
+        capture.protocol = Some("JLR V2".to_string());
+        capture.data = 0x8B35_A775_80F2_98CE;
+        capture.data_count_bit = 144;
+        capture.timestamp =
+            chrono::DateTime::parse_from_rfc3339("2026-12-13T21:30:00Z").unwrap().with_timezone(&chrono::Utc);
+        capture.location = Some(GpsFix {
+            latitude: 51.4769,
+            longitude: -0.0005,
+            altitude_m: Some(12.0),
+            accuracy_m: Some(4.5),
+            fix_time: Some(capture.timestamp),
+            source: "android".to_string(),
+        });
+        let samples: Vec<u8> = (0..4096u32).map(|i| (i * 7) as u8).collect();
+        capture.iq = Some(BurstIq {
+            format: "cs8".to_string(),
+            sample_rate: 2_000_000,
+            center_frequency: 433_670_000,
+            samples: samples.clone(),
+        });
+
+        let path = std::env::temp_dir().join(format!("kat_fob_loc_iq_{}.fob", std::process::id()));
+        export_fob(&capture, &path, true, None).expect("export");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let imported = import_fob(&path, 42).expect("import");
+        let _ = std::fs::remove_file(&path);
+
+        // The file carries the version, a timestamp, a location and Base64 IQ.
+        assert!(text.contains("\"version\": \"2.1\""), "version: {text:.0}");
+        assert!(text.contains("2026-12-13T21:30:00"), "timestamp");
+        assert!(text.contains("\"data_base64\""), "iq embedded");
+
+        let loc = imported.location.expect("location");
+        assert!((loc.latitude - 51.4769).abs() < 1e-9 && (loc.longitude - -0.0005).abs() < 1e-9);
+        assert_eq!((loc.altitude_m, loc.accuracy_m, loc.source.as_str()), (Some(12.0), Some(4.5), "android"));
+        assert_eq!(loc.fix_time, Some(capture.timestamp));
+        let iq = imported.iq.expect("iq");
+        assert_eq!((iq.format.as_str(), iq.sample_rate, iq.center_frequency), ("cs8", 2_000_000, 433_670_000));
+        assert_eq!(iq.samples, samples);
+        assert_eq!(imported.timestamp, capture.timestamp);
+    }
+
+    /// IQ is only embedded when raw is included (an export without raw stays small).
+    #[test]
+    fn fob_without_raw_omits_iq() {
+        use crate::capture::BurstIq;
+        let mut capture = Capture::from_pairs_with_rf(1, 433_920_000, Vec::new(), None);
+        capture.protocol = Some("Ford V1".to_string());
+        capture.data_count_bit = 136;
+        capture.iq = Some(BurstIq {
+            format: "cs8".to_string(),
+            sample_rate: 2_000_000,
+            center_frequency: 433_920_000,
+            samples: vec![1, 2, 3, 4],
+        });
+        let path = std::env::temp_dir().join(format!("kat_fob_noraw_{}.fob", std::process::id()));
+        export_fob(&capture, &path, false, None).expect("export");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert!(!text.contains("data_base64"), "no IQ without raw: {text}");
     }
 
     /// Files written before `data_extra` existed must still import (field absent → None).

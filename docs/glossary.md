@@ -237,8 +237,13 @@ are `.sub` files.
 
 ### .fob file
 
-KAT's own file for a saved remote: the decoded frame and what KAT knows about the car
-([Sessions and saved fobs](session.md)).
+KAT's own file for a saved remote (JSON, format `kat-fob`): the decoded frame, the signal's radio
+details and preset, and what KAT knows about the car ([Sessions and saved fobs](session.md)). It also
+records **when** the signal was captured, the raw **SubGHz pulses** (level + duration), and — for a
+capture from an SDR or an IQ recording — the burst's raw **IQ** samples, embedded as Base64 so the
+file is self-contained. When the capture is tagged with a **location** (a phone's GPS, or an IQ
+recording's sidecar), that is saved too. A location is written only into this file on your own
+device; KAT never sends it anywhere.
 
 ### Reference
 

@@ -36,7 +36,7 @@ pub const MAX_FILE_RATE: u32 = 40_000_000;
 const MIN_SIDECAR_CENTRE: u32 = 24_000_000;
 
 /// Frequency / rate hints found in a file name.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct NameHints {
     /// Centre frequency of the samples (Hz).
     pub centre: Option<u32>,
@@ -44,6 +44,9 @@ pub struct NameHints {
     pub rate: Option<u32>,
     /// Target the recording was made for, if not the centre (KAT's `rx<target>Hz`).
     pub target: Option<u32>,
+    /// Where the recording was made, from a PortaPack/Mayhem sidecar's `latitude`/`longitude`.
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
 }
 
 fn parse_scaled(num: &str, scale: f64) -> Option<f64> {
@@ -193,7 +196,15 @@ pub fn parse_sidecar(text: &str) -> NameHints {
     let mut hints = NameHints::default();
     for line in text.trim_start_matches('\u{feff}').lines() {
         let Some((key, value)) = line.split_once('=') else { continue };
-        let Some(value) = value.trim().parse::<u32>().ok().filter(|&v| v > 0) else { continue };
+        let value = value.trim();
+        // Location lines are signed decimals (Mayhem writes them when a GPS module is fitted); a
+        // 0/0 fix is "no fix" and is ignored. These come before the u32-only frequency parse below.
+        match key.trim() {
+            "latitude" => hints.latitude = value.parse::<f64>().ok().filter(|v| *v != 0.0 && v.abs() <= 90.0),
+            "longitude" => hints.longitude = value.parse::<f64>().ok().filter(|v| *v != 0.0 && v.abs() <= 180.0),
+            _ => {}
+        }
+        let Some(value) = value.parse::<u32>().ok().filter(|&v| v > 0) else { continue };
         match key.trim() {
             "center_frequency" if value >= MIN_SIDECAR_CENTRE => hints.centre = Some(value),
             "sample_rate" => hints.rate = Some(value),
@@ -231,6 +242,9 @@ pub struct IqFileSpec {
     /// Channel to decode (tag for the captures); equals the centre unless the name says otherwise.
     pub target_hz: u32,
     pub sample_rate: u32,
+    /// Where the recording was made, from its sidecar's `latitude`/`longitude`; stamped on every
+    /// capture the file produces.
+    pub location: Option<crate::capture::GpsFix>,
 }
 
 impl IqFileSpec {
@@ -258,7 +272,15 @@ impl IqFileSpec {
         if sample_rate > MAX_FILE_RATE {
             return Err(format!("Sample rate {sample_rate} S/s is too high (KAT takes up to 40 MS/s)"));
         }
-        Ok(Self { path, format, centre_hz: centre, target_hz: target, sample_rate })
+        let location = side.latitude.zip(side.longitude).map(|(lat, lon)| crate::capture::GpsFix {
+            latitude: lat,
+            longitude: lon,
+            altitude_m: None,
+            accuracy_m: None,
+            fix_time: None,
+            source: "sidecar".to_string(),
+        });
+        Ok(Self { path, format, centre_hz: centre, target_hz: target, sample_rate, location })
     }
 
     /// Seconds of IQ in `bytes` bytes.
@@ -373,8 +395,9 @@ fn run(
                 b.offset_hz / 1e3,
                 b.deviation_hz
             );
-            for cap in burst_captures(&b, session, fs) {
+            for mut cap in burst_captures(&b, session, fs) {
                 n_caps += 1;
+                cap.location = spec.location.clone();
                 if events.send(RadioEvent::SignalCaptured(cap)).is_err() {
                     return false;
                 }
@@ -450,9 +473,9 @@ mod tests {
     #[test]
     fn name_hints() {
         let h = parse_name_hints("kat_433670000Hz_2000000sps_rx433920000Hz_20261104-153000.cs8");
-        assert_eq!(h, NameHints { centre: Some(433_670_000), rate: Some(2_000_000), target: Some(433_920_000) });
+        assert_eq!(h, NameHints { centre: Some(433_670_000), rate: Some(2_000_000), target: Some(433_920_000), latitude: None, longitude: None });
         let h = parse_name_hints("g001_433.92M_250k.cu8");
-        assert_eq!(h, NameHints { centre: Some(433_920_000), rate: Some(250_000), target: None });
+        assert_eq!(h, NameHints { centre: Some(433_920_000), rate: Some(250_000), target: None, latitude: None, longitude: None });
         let h = parse_name_hints("gqrx_20231104_120000_433920000_2000000_fc.raw");
         assert_eq!((h.centre, h.rate), (Some(433_920_000), Some(2_000_000)));
         let h = parse_name_hints("fob 315MHz 2.4M.cs8");
@@ -519,15 +542,15 @@ mod tests {
     fn portapack_captures() {
         // Mayhem's file, with the lines it adds when it has a position.
         let text = "center_frequency=433650000\nsample_rate=1000000\nlatitude=1.2345678\nlongitude=2.3456789\n";
-        assert_eq!(parse_sidecar(text), NameHints { centre: Some(433_650_000), rate: Some(1_000_000), target: None });
-        assert_eq!(parse_sidecar("sample_rate = 500000 \r\n"), NameHints { centre: None, rate: Some(500_000), target: None });
+        assert_eq!(parse_sidecar(text), NameHints { centre: Some(433_650_000), rate: Some(1_000_000), target: None, latitude: Some(1.2345678), longitude: Some(2.3456789) });
+        assert_eq!(parse_sidecar("sample_rate = 500000 \r\n"), NameHints { centre: None, rate: Some(500_000), target: None, latitude: None, longitude: None });
         for junk in ["", "notes about this fob", "center_frequency=\nsample_rate=0\n", "sample_rate=fast", "sample_rate=-5"] {
             assert_eq!(parse_sidecar(junk), NameHints::default(), "{junk:?}");
         }
         // Saved again by an editor (a byte-order mark first); a centre no radio tunes is ignored.
         let bom = "\u{feff}center_frequency=433650000\r\nsample_rate=1000000\r\n";
-        assert_eq!(parse_sidecar(bom), NameHints { centre: Some(433_650_000), rate: Some(1_000_000), target: None });
-        assert_eq!(parse_sidecar("center_frequency=1\nsample_rate=1000000\n"), NameHints { centre: None, rate: Some(1_000_000), target: None });
+        assert_eq!(parse_sidecar(bom), NameHints { centre: Some(433_650_000), rate: Some(1_000_000), target: None, latitude: None, longitude: None });
+        assert_eq!(parse_sidecar("center_frequency=1\nsample_rate=1000000\n"), NameHints { centre: None, rate: Some(1_000_000), target: None, latitude: None, longitude: None });
 
         let dir = std::env::temp_dir().join(format!("kat-portapack-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

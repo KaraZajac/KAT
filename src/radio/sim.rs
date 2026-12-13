@@ -14,7 +14,7 @@
 
 use super::demodulator::{Demodulator, FmDemodulator, LevelDuration};
 use super::dsp::IqFormat;
-use super::pipeline::{Burst, RxPipeline};
+use super::pipeline::{Burst, RxPipeline, IQ_GUARD_S};
 use crate::capture::{Capture, RfModulation, StoredLevelDuration};
 use crate::export::flipper::import_sub_raw;
 use crate::protocols::{DecodedSignal, ProtocolRegistry};
@@ -446,6 +446,30 @@ fn no_am_fm_twins() {
             Modu::Ook => assert!(b.am.is_some() && b.fm.is_none(), "{} OOK: {b:?}", c.proto),
             Modu::Fsk(_) => assert!(b.fm.is_some() && b.am.is_none(), "{} FSK: {b:?}", c.proto),
         }
+    }
+}
+
+/// A burst carries its raw input IQ, sliced from the pipeline's rolling buffer: the samples are
+/// `cs8` at the input rate and long enough to span the burst (within the guard window), so the
+/// capture can embed the exact signal in its `.fob`.
+#[test]
+fn a_burst_keeps_its_raw_iq() {
+    for (c, modu) in [(short(&kia_v1()), Modu::Ook), (short(&kia_v5()), Modu::Fsk(47_600.0))] {
+        let spec = Spec::live(modu, 25e3, 12.0);
+        let bursts = run_pipeline(&synth(&c.truth, &spec, &mut seed(2)), &spec, c.freq);
+        assert_eq!(bursts.len(), 1, "{}", c.proto);
+        let iq = bursts[0].iq.as_ref().unwrap_or_else(|| panic!("{}: no IQ kept", c.proto));
+        assert_eq!(iq.format, "cs8");
+        assert_eq!(iq.sample_rate, spec.fs as u32);
+        // cs8 = 2 bytes/sample; the window is at least the burst duration and no more than it plus
+        // the guard on both sides (plus a sample of rounding).
+        let got = (iq.samples.len() / 2) as u64;
+        let burst = bursts[0].duration_us as f64 * spec.fs / 1e6;
+        let guard = 2.0 * IQ_GUARD_S * spec.fs;
+        assert!(!iq.samples.is_empty() && iq.samples.len() % 2 == 0, "{}: {} bytes", c.proto, iq.samples.len());
+        assert!((got as f64) >= burst - 2.0 && (got as f64) <= burst + guard + 4.0, "{}: {got} samples vs burst {burst:.0} guard {guard:.0}", c.proto);
+        // The centre is the device LO (target − offset tune), not the fob channel.
+        assert_eq!(iq.center_frequency, (c.freq as f64 - spec.tune).round() as u32, "{}", c.proto);
     }
 }
 

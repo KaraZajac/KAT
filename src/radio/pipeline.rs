@@ -194,6 +194,9 @@ pub struct Burst {
     pub offset_hz: f32,
     /// Measured FSK deviation (half the tone separation), when the burst is FSK.
     pub deviation_hz: Option<f32>,
+    /// The burst's raw input IQ (device bytes), sliced from the pipeline's rolling buffer; None if
+    /// the samples had already scrolled out, or for a very long burst past the per-burst cap.
+    pub iq: Option<crate::capture::BurstIq>,
 }
 
 /// One decimation stage: taps + factor.
@@ -673,7 +676,22 @@ pub struct RxPipeline {
     last_burst_end: u64,
     rssi_peak: f32,
     out: Vec<Burst>,
+    /// Rolling buffer of recent *processed* input bytes (blanked samples excluded), to slice out
+    /// each burst's raw IQ. `iq_ring_start` is the processed-input-sample index of its first sample
+    /// (the same clock [Burst::start_sample] counts in); `iq_format` is the format of these bytes.
+    /// Capped at [IQ_RING_MAX_BYTES].
+    iq_ring: VecDeque<u8>,
+    iq_ring_start: u64,
+    iq_format: IqFormat,
 }
+
+/// Most input IQ kept for burst extraction (≈6 s at 2 MS/s `cs8`); older samples scroll out.
+const IQ_RING_MAX_BYTES: usize = 24 * 1024 * 1024;
+/// Most IQ samples kept for one burst, so a stuck carrier cannot bloat a `.fob` without bound.
+const IQ_MAX_BURST_SAMPLES: u64 = 8 * 1024 * 1024;
+/// Guard kept either side of a burst's IQ window (the FIR group delay means `start_sample` is
+/// only approximate), in seconds.
+pub(crate) const IQ_GUARD_S: f64 = 2e-3;
 
 impl RxPipeline {
     /// Pipeline for input at `sample_rate` S/s where the target (`frequency`, used to tag bursts)
@@ -733,6 +751,9 @@ impl RxPipeline {
             last_burst_end: 0,
             rssi_peak: 0.0,
             out: Vec::new(),
+            iq_ring: VecDeque::new(),
+            iq_ring_start: 0,
+            iq_format: IqFormat::Cs8,
         }
     }
 
@@ -836,7 +857,9 @@ impl RxPipeline {
         let whole = data.len() / bps * bps;
         self.process_whole(&data[..whole], format);
         self.carry.extend_from_slice(&data[whole..]);
-        std::mem::take(&mut self.out)
+        let mut out = std::mem::take(&mut self.out);
+        self.attach_iq(&mut out);
+        out
     }
 
     /// End of input (file): close the open bursts now.
@@ -849,7 +872,38 @@ impl RxPipeline {
             let b = self.bursts.remove(0);
             self.close(b, end);
         }
-        std::mem::take(&mut self.out)
+        let mut out = std::mem::take(&mut self.out);
+        self.attach_iq(&mut out);
+        out
+    }
+
+    /// Slice each burst's raw input IQ out of the rolling buffer (if the samples are still held).
+    fn attach_iq(&self, bursts: &mut [Burst]) {
+        let bps = self.iq_format.bytes_per_sample() as u64;
+        if bps == 0 || self.iq_ring.is_empty() {
+            return;
+        }
+        let ring_end = self.iq_ring_start + self.iq_ring.len() as u64 / bps;
+        let guard = (IQ_GUARD_S * self.fs_in) as u64;
+        let center = (self.frequency as f64 - self.offset_hz).round().max(0.0) as u32;
+        for b in bursts.iter_mut() {
+            let dur = (b.duration_us as f64 * self.fs_in / 1e6) as u64;
+            let start = b.start_sample.saturating_sub(guard).max(self.iq_ring_start);
+            let end = (b.start_sample + dur + guard).min(ring_end).min(start + IQ_MAX_BURST_SAMPLES);
+            if end <= start {
+                continue;
+            }
+            let (byte0, byte1) = (((start - self.iq_ring_start) * bps) as usize, ((end - self.iq_ring_start) * bps) as usize);
+            let samples: Vec<u8> = self.iq_ring.iter().take(byte1).skip(byte0).copied().collect();
+            if !samples.is_empty() {
+                b.iq = Some(crate::capture::BurstIq {
+                    format: self.iq_format.extension().to_string(),
+                    sample_rate: self.fs_in as u32,
+                    center_frequency: center,
+                    samples,
+                });
+            }
+        }
     }
 
     /// Switch to another target frequency: open bursts are closed (and returned), the noise floor
@@ -921,6 +975,15 @@ impl RxPipeline {
                 if skip as u64 == n {
                     continue;
                 }
+            }
+            // Keep the processed input (blanked samples excluded) for burst IQ extraction; this
+            // shares `start_sample`'s clock, since both count only processed input samples.
+            self.iq_format = format;
+            self.iq_ring.extend(chunk[skip * bps..].iter().copied());
+            if self.iq_ring.len() > IQ_RING_MAX_BYTES {
+                let drop = (self.iq_ring.len() - IQ_RING_MAX_BYTES).next_multiple_of(bps);
+                self.iq_ring.drain(..drop.min(self.iq_ring.len()));
+                self.iq_ring_start += (drop / bps) as u64;
             }
             let mut cur = std::mem::take(&mut self.conv);
             cur.clear();
@@ -1342,6 +1405,7 @@ impl RxPipeline {
             snr_db: s.snr_db,
             offset_hz: (carrier - self.target_w() + s.offset_hz as f64) as f32,
             deviation_hz: s.deviation_hz,
+            iq: None, // filled from the IQ ring in `attach_iq` once the burst is returned
         };
         Some((burst, s.last_gap.map(|g| g.max(0.0) as u64)))
     }

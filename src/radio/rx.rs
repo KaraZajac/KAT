@@ -73,6 +73,8 @@ pub fn burst_captures(b: &Burst, session: u64, sample_rate: f64) -> Vec<Capture>
             let length: u64 = p.iter().map(|x| u64::from(x.duration_us)).sum();
             capture.on_air = Some(OnAir { session, start_us, end_us: start_us + length });
             capture.measured = measured;
+            // The burst's raw IQ, so the exact signal is kept with the capture (saved in the .fob).
+            capture.iq = b.iq.clone();
             out.push(capture);
         }
     }

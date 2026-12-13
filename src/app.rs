@@ -2258,6 +2258,8 @@ impl App {
             radio: None,
             own_tx: None,
             measured: None,
+            location: None,
+            iq: None,
         };
         self.next_capture_id += 1;
         self.captures.push(capture);

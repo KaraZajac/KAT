@@ -36,6 +36,43 @@ pub struct StoredLevelDuration {
     pub duration_us: u32,
 }
 
+/// Where a signal was heard: a GPS fix recorded with the capture. Set on a phone with location
+/// tagging turned on, or read from an IQ recording's sidecar (`latitude`/`longitude`); None
+/// otherwise. This is local to the save file only — KAT never sends it anywhere.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GpsFix {
+    pub latitude: f64,
+    pub longitude: f64,
+    /// Metres above sea level, when the source gives it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub altitude_m: Option<f64>,
+    /// Horizontal accuracy in metres, when the source gives it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accuracy_m: Option<f32>,
+    /// When the fix was taken (it can differ slightly from the capture time).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fix_time: Option<DateTime<Utc>>,
+    /// How it was obtained: "android" (a phone's fused location), "sidecar" (an IQ recording's
+    /// metadata), or "manual".
+    pub source: String,
+}
+
+/// The raw IQ of the burst a capture was decoded from, kept so the exact signal can be re-examined
+/// or re-transmitted. Only for captures from an SDR or an IQ recording — a Flipper reports pulses,
+/// not IQ. Large, so it is held in memory and embedded in the `.fob` (Base64), not written to
+/// session state ([Capture::iq] is `#[serde(skip)]`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BurstIq {
+    /// Sample format, as the device delivers it: "cs8", "cu8" or "cf32".
+    pub format: String,
+    /// Samples per second of these samples (the device or recording rate, before KAT's decimation).
+    pub sample_rate: u32,
+    /// Centre frequency the samples were taken at (Hz).
+    pub center_frequency: u32,
+    /// The raw bytes, exactly as the device delivers them (so they rewrite a faithful recording).
+    pub samples: Vec<u8>,
+}
+
 /// A captured keyfob signal
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Capture {
@@ -113,6 +150,13 @@ pub struct Capture {
     /// IQ file); None for a file of pulses and for a Flipper, which reports pulses only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub measured: Option<RfMeasurement>,
+    /// Where the signal was heard (a phone's GPS or an IQ recording's sidecar). Saved in the `.fob`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<GpsFix>,
+    /// The burst's raw IQ (SDR / IQ-file captures only). Held in memory and embedded in the `.fob`;
+    /// deliberately kept out of session state, which stores only the decoded pulses (it is large).
+    #[serde(skip)]
+    pub iq: Option<BurstIq>,
 }
 
 /// The RF side of a received burst, as KAT's receive pipeline measured it (`radio::pipeline`). The
@@ -259,6 +303,8 @@ impl Capture {
             radio: None,
             own_tx: None,
             measured: None,
+            location: None,
+            iq: None,
         }
     }
 

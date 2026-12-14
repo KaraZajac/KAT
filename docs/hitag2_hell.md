@@ -155,6 +155,23 @@ card reported a candidate that the CPU did not confirm: the CPU then searches th
 An integrated card can be slower than the CPU: Mesa on an Intel UHD 630 took 0.7–1.2 s for 128
 candidates (about 67 minutes for a whole search, against about 20 on 16 CPU threads).
 
+When KAT sets a card aside, the log says what the card was doing: the step it never finished ("compiling
+the kernel for 60.0 s", "running dispatch 37 (128 candidates) for 15.0 s"), how its dispatches went before
+that (", after 36 dispatches of 180 ms–920 ms"), and what the driver reported, such as a lost device. KAT
+Mobile shows the same line under the search's progress, since a phone has no log to read.
+
+### OpenCL
+
+The search also runs on OpenCL, with the same kernel written in OpenCL C (`src/gpu/hitag2.cl`), checked
+against the same known keys as the Vulkan one. KAT loads the system's OpenCL library when a search starts,
+so there is nothing to install, and a machine without one is unaffected. The desktop keeps `wgpu` unless
+`KAT_GPU_BACKEND=opencl` is set (`vulkan` and `auto` are the other values). KAT Mobile tries OpenCL first
+on a phone whose GPU is a Qualcomm Adreno: on an Adreno 750 the Vulkan path stopped answering partway
+through a search ([KAT Mobile #15](https://github.com/KaraZajac/KAT-Mobile/issues/15)), and on those
+phones OpenCL is a separate driver, the compute API Qualcomm tunes its GPUs for. Each backend is set aside
+on its own, so a search can still use the other one. The KeeLoq search has no OpenCL kernel and keeps
+`wgpu`.
+
 ## The key file
 
 `hitag2_keys.txt` in KAT's config folder (`~/.config/KAT/`, on Windows

@@ -89,6 +89,30 @@ pub(crate) struct Shared {
     pub scanned: AtomicU64,
     /// What the GPU's reads have confirmed so far ([`Reads`]).
     trusted: Mutex<Trusted>,
+    /// What the GPU thread is doing, for the watcher's reason when it gives up ([`Activity`]).
+    activity: Mutex<Activity>,
+}
+
+/// What the GPU thread was last doing and how its dispatches went. The watcher's reason for giving
+/// up says this — the phase the GPU never left, and the dispatches before it — since on a phone the
+/// reason is all there is to tell a driver that hangs compiling from one that hangs running
+/// (KAT-Mobile #15).
+#[derive(Default)]
+struct Activity {
+    what: String,
+    since: Option<Instant>,
+    dispatches: u64,
+    fastest: Option<Duration>,
+    slowest: Option<Duration>,
+}
+
+/// A duration for a reason: milliseconds below a second, else seconds.
+fn short(d: Duration) -> String {
+    if d < Duration::from_secs(1) {
+        format!("{} ms", d.as_millis())
+    } else {
+        format!("{:.1} s", d.as_secs_f64())
+    }
 }
 
 impl Shared {
@@ -100,6 +124,48 @@ impl Shared {
 
     fn trusted(&self) -> Trusted {
         self.trusted.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    fn activity(&self) -> std::sync::MutexGuard<'_, Activity> {
+        self.activity.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The GPU thread starts `what` ("opening the GPU", "compiling the kernel").
+    pub(crate) fn doing(&self, what: &str) {
+        let mut a = self.activity();
+        a.what = what.to_string();
+        a.since = Some(Instant::now());
+    }
+
+    /// A dispatch of `n` candidates starts ([`sweep`]).
+    fn dispatching(&self, n: u64) {
+        let mut a = self.activity();
+        a.what = format!("running dispatch {} ({n} candidates)", a.dispatches + 1);
+        a.since = Some(Instant::now());
+    }
+
+    /// The dispatch [`Shared::dispatching`] started finished, in `took`.
+    fn dispatched(&self, took: Duration) {
+        let mut a = self.activity();
+        a.dispatches += 1;
+        a.fastest = Some(a.fastest.map_or(took, |f| f.min(took)));
+        a.slowest = Some(a.slowest.map_or(took, |s| s.max(took)));
+    }
+
+    /// What the GPU thread was doing at `now`, e.g. "compiling the kernel for 60.0 s" or "running
+    /// dispatch 37 (128 candidates) for 15.0 s, after 36 dispatches of 180 ms–920 ms".
+    pub(crate) fn report(&self, now: Instant) -> String {
+        let a = self.activity();
+        let mut out = match (a.what.as_str(), a.since) {
+            ("", _) => "before it began".to_string(),
+            (what, Some(t)) => format!("{what} for {}", short(now.saturating_duration_since(t))),
+            (what, None) => what.to_string(),
+        };
+        if let (Some(fastest), Some(slowest)) = (a.fastest, a.slowest) {
+            let s = if a.dispatches == 1 { "" } else { "es" };
+            out += &format!(", after {} dispatch{s} of {}–{}", a.dispatches, short(fastest), short(slowest));
+        }
+        out
     }
 }
 
@@ -189,7 +255,7 @@ pub(crate) fn watch<T: Send + 'static>(
             Ok(result) => return end(Watched::Done(result)),
             // Ended without an answer: it panicked (wgpu panics when the device is lost).
             Err(mpsc::RecvTimeoutError::Disconnected) => {
-                let why = "search thread panicked".to_string();
+                let why = format!("search thread panicked ({})", shared.report(Instant::now()));
                 return stuck(Watched::Stalled(why.clone()), &why);
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
@@ -198,7 +264,7 @@ pub(crate) fn watch<T: Send + 'static>(
             shared.stop.store(true, Ordering::Relaxed);
             return match rx.recv_timeout(watchdog.cancel_grace) {
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    let why = "did not stop when its search was cancelled".to_string();
+                    let why = format!("did not stop when its search was cancelled ({})", shared.report(Instant::now()));
                     stuck(Watched::CancelledStuck(why.clone()), &why)
                 }
                 _ => end(Watched::Cancelled),
@@ -219,7 +285,7 @@ pub(crate) fn watch<T: Send + 'static>(
         let (limit, what) = if seen == 0 { (watchdog.startup, "did not start") } else { (watchdog.stall, "stopped answering") };
         if now.duration_since(last_change) > limit {
             shared.stop.store(true, Ordering::Relaxed);
-            let why = format!("{what}: no dispatch finished in {} s", limit.as_secs_f64());
+            let why = format!("{what}: no dispatch finished in {} s ({})", limit.as_secs_f64(), shared.report(now));
             return stuck(Watched::Stalled(why.clone()), &why);
         }
     }
@@ -274,10 +340,13 @@ pub(crate) fn sweep(
             return Ok(Sweep::Stopped);
         }
         let n = chunk.min(end - pos);
+        shared.dispatching(n);
         let started = Instant::now();
         let Some(found) = dispatch(pos, n)? else {
             return Ok(Sweep::Stopped);
         };
+        let took = started.elapsed();
+        shared.dispatched(took);
         let (lo, hi) = (pos.max(range.start), (pos + n).min(range.end));
         shared.scanned.fetch_add(hi.saturating_sub(lo), Ordering::Relaxed);
         if early && !found.is_empty() {
@@ -286,12 +355,12 @@ pub(crate) fn sweep(
         }
         reads.read(shared, hi.saturating_sub(range.start), found);
         if n == chunk {
-            let took = started.elapsed();
             overhead = overhead.min(took);
             chunk = next_chunk(chunk, took.saturating_sub(overhead), chunks.max, quantum);
         }
         pos += n;
     }
+    shared.doing("checking the GPU after the last dispatch");
     settle()?;
     reads.settle(shared);
     Ok(Sweep::Done)
@@ -450,6 +519,72 @@ mod tests {
         );
         assert!(matches!(ended.how, Watched::Stalled(ref why) if why.starts_with("stopped answering")), "{ended:?}");
         assert_eq!(progress.load(Ordering::Relaxed), 4);
+    }
+
+    /// A GPU that never starts is given up with the phase it never left: what tells a driver that
+    /// hangs compiling from one that hangs running, when the reason is all a phone shows.
+    #[test]
+    fn a_stall_says_what_the_gpu_was_doing() {
+        let (cancel, progress) = (AtomicBool::new(false), AtomicU64::new(0));
+        let exited = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&exited);
+        let ended = watch(
+            move |shared: &Shared| {
+                shared.doing("compiling the kernel");
+                hang(shared, &flag);
+                Ok(())
+            },
+            &cancel,
+            &progress_in(&progress),
+            &|| {},
+            TEST_WATCHDOG,
+        );
+        let Watched::Stalled(why) = &ended.how else { panic!("{ended:?}") };
+        assert!(why.starts_with("did not start: no dispatch finished in 0.3 s (compiling the kernel for "), "{why}");
+    }
+
+    /// A sweep that hangs partway is given up naming the dispatch it hung in and the ones before.
+    #[test]
+    fn a_stall_in_a_sweep_names_the_dispatch() {
+        let (cancel, progress) = (AtomicBool::new(false), AtomicU64::new(0));
+        let exited = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&exited);
+        let ended = watch(
+            move |shared: &Shared| {
+                let mut calls = 0;
+                let chunks = Chunks { first: 4, max: 4, quantum: 1 };
+                sweep(0..1000, chunks, shared, false, |_, _| {
+                    calls += 1;
+                    if calls < 3 {
+                        std::thread::sleep(Duration::from_millis(5));
+                        return Ok(Some(Vec::new()));
+                    }
+                    hang(shared, &flag);
+                    Ok(None)
+                }, || Ok(()))
+                .map(|_| ())
+            },
+            &cancel,
+            &progress_in(&progress),
+            &|| {},
+            TEST_WATCHDOG,
+        );
+        let Watched::Stalled(why) = &ended.how else { panic!("{ended:?}") };
+        assert!(why.starts_with("stopped answering: no dispatch finished in 0.2 s (running dispatch 3 (4 candidates) for "), "{why}");
+        assert!(why.contains(", after 2 dispatches of "), "{why}");
+        assert_eq!(progress.load(Ordering::Relaxed), 8);
+    }
+
+    #[test]
+    fn a_report_reads_well_before_anything_and_after_one_dispatch() {
+        let shared = Shared::default();
+        assert_eq!(shared.report(Instant::now()), "before it began");
+        shared.dispatching(16);
+        shared.dispatched(Duration::from_millis(1500));
+        shared.dispatching(32);
+        let report = shared.report(Instant::now());
+        assert!(report.starts_with("running dispatch 2 (32 candidates) for "), "{report}");
+        assert!(report.ends_with(", after 1 dispatch of 1.5 s–1.5 s"), "{report}");
     }
 
     /// A panic on the GPU thread (wgpu's answer to a lost device) ends the watch at once.

@@ -2,6 +2,26 @@
 
 All notable changes to KAT are documented here.
 
+## [1.52.0] - 2026-12-14
+
+GPU key recovery: an OpenCL backend for the HiTag2 search, and a GPU that stops answering says where.
+
+### Added
+
+- **OpenCL for the HiTag2 search**: the HiTag2 Hell kernel now also runs on OpenCL
+  (`src/gpu/hitag2.cl`, checked bit-exact against the same known keys as the Vulkan kernel). KAT
+  loads the system's OpenCL library when a search starts, so there is nothing to install, and a
+  machine without one is unaffected. The desktop keeps Vulkan, Metal or DirectX 12 unless
+  `KAT_GPU_BACKEND=opencl` is set. KAT Mobile uses OpenCL first on a Qualcomm Adreno, whose Vulkan
+  path stopped answering partway through a search
+  ([KAT Mobile #15](https://github.com/KaraZajac/KAT-Mobile/issues/15)). When a backend fails, only
+  that backend is set aside. See [HiTag2 Hell](docs/hitag2_hell.md#opencl).
+- **A stalled GPU says where it stalled**: when KAT sets a card aside, the reason now names the step
+  the card never finished ("compiling the kernel for 60.0 s", "running dispatch 37 (128 candidates)
+  for 15.0 s"), the dispatches before it, and what the driver reported, such as a lost device.
+
+KAT and KAT Mobile are both 1.52.0: KAT skips 1.51.0 so the two version numbers match again.
+
 ## [1.50.0] - 2026-12-13
 
 Save files carry more, and the UI shows it.

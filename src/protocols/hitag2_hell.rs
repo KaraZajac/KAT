@@ -1510,6 +1510,48 @@ mod tests {
         assert_eq!(recover_range(&[known_request(&KNOWN[0])], cand + 1..cand + 129, Width::W256), BruteForceOutcome::NotFound);
     }
 
+    /// [`gpu_recovers_known_frames`] on OpenCL (feature `opencl`, hitag2.cl): the same keys and
+    /// candidates, and the search still on the GPU at the end — a hit the CPU had to take over
+    /// would pass on the key alone — so the OpenCL kernel is bit-exact with the WGSL one and the
+    /// CPU. Needs an OpenCL device (`KAT_OPENCL_ALLOW_CPU=1` takes PoCL's); run it on its own, as
+    /// it chooses the backend for the whole process:
+    /// `cargo test -- --ignored --exact protocols::hitag2_hell::tests::opencl_recovers_known_frames`.
+    #[cfg(feature = "opencl")]
+    #[test]
+    #[ignore]
+    fn opencl_recovers_known_frames() {
+        crate::gpu::set_backend(crate::gpu::Backend::OpenCl);
+        match crate::gpu::opencl::device() {
+            Ok(device) => eprintln!("OpenCL device: {} ({}; {})", device.name, device.vendor, device.version),
+            Err(why) => {
+                eprintln!("no OpenCL device ({why}); skipping opencl_recovers_known_frames");
+                return;
+            }
+        }
+        let on_the_gpu = |ctl: &BruteForceControl| {
+            let engine = ctl.engine.load(Ordering::Relaxed);
+            assert_eq!(engine, ENGINE_GPU, "the CPU took over (engine {engine}): {:?}", crate::gpu::last_problem());
+        };
+        for k in &KNOWN {
+            let (key, .., cand) = *k;
+            let req = known_request(k);
+            let ctl = BruteForceControl::default();
+            match recover_with(&kernel(req.hop, Width::W256), &[req], cand.saturating_sub(64)..cand + 64, &ctl) {
+                BruteForceOutcome::Found(r) => {
+                    assert_eq!(r.key, key, "key for candidate {cand}");
+                    assert_eq!(r.candidate, cand, "candidate index");
+                }
+                other => panic!("OpenCL did not recover the frame at {cand}: {other:?} ({:?})", crate::gpu::last_problem()),
+            }
+            on_the_gpu(&ctl);
+        }
+        let req = known_request(&KNOWN[0]);
+        let cand = KNOWN[0].6;
+        let ctl = BruteForceControl::default();
+        assert_eq!(recover_with(&kernel(req.hop, Width::W256), &[req], cand + 1..cand + 129, &ctl), BruteForceOutcome::NotFound);
+        on_the_gpu(&ctl);
+    }
+
     /// The scalar cipher is qDoctor's (`hitag2hell_authenticator` vectors from the C) and is
     /// hitag2.rs's Renault authenticator with [`key_bytes`] and its Fiat BCM authenticator with
     /// [`fiat_bcm_key`] (epoch = counter bits 10+).

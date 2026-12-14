@@ -76,9 +76,13 @@ pub fn filter(frames: &[Frame], learning: u32, range: Range<u64>, ctl: &Control)
         .collect();
     let swept = range.start..end;
     // The context comes up on the GPU thread too: opening the adapter is a driver call as well.
-    let work = move |shared: &Shared| match super::context() {
-        Some(ctx) => pollster::block_on(run(ctx, &gpu_frames, shift, width, swept, shared)),
-        None => Err(()),
+    let work = move |shared: &Shared| {
+        super::using(super::InUse::Wgpu);
+        shared.doing("opening the GPU");
+        match super::context() {
+            Some(ctx) => pollster::block_on(run(ctx, &gpu_frames, shift, width, swept, shared)),
+            None => Err(()),
+        }
     };
     filter_with(work, learning, range.start..end, ctl, watch::WATCHDOG)
 }
@@ -128,6 +132,7 @@ async fn run(
     let device = &ctx.device;
     let queue = &ctx.queue;
 
+    shared.doing("compiling the kernel");
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("keeloq-bf"),
         source: wgpu::ShaderSource::Wgsl(include_str!("keeloq.wgsl").into()),

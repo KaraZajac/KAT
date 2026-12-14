@@ -64,6 +64,8 @@ no file says which button was pressed.
 
 - Hyundai i40 ("VF"): 95430-3Z522, by Daedong, engraved `433-EU-VF-TP-T/L-3BT`, `SCK-SEKS-VF123BTX`; three
   buttons, 0x1 Lock, 0x2 Unlock, 0x5 boot (issue #11). It has no "VF" sticker on its board.
+- Kia Ceed ("JD"): 95430-A2100, by Daedong, engraved `433-EU`, `DD3TX1302-JD`; a second Kia V5 remote, a
+  different model and board code from the i40 ("VF") above (issue #11).
 
 ## RF
 

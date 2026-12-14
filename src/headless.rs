@@ -676,7 +676,9 @@ pub fn jlr_recover(opts: &JlrRecoverOptions) -> i32 {
     eprintln!("swept 2^32 in {:.0} s", start.elapsed().as_secs_f64());
     match found.as_slice() {
         [] => {
-            println!("No key found. The presses may be from more than one fob, or not this scheme.");
+            println!(
+                "No key found: nothing in the 32-bit key space fits fob {folded:04X}'s presses. This car most likely uses a full-entropy key (2016 and newer, Hitag-Pro / ID49), which cannot be recovered from radio captures — it lives only in the module's memory dump. (If you captured more than one remote, record a single fob and retry.)"
+            );
             1
         }
         [key] => {

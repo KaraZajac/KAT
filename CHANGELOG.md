@@ -2,6 +2,22 @@
 
 All notable changes to KAT are documented here.
 
+## [1.53.0] - 2026-12-14
+
+A clearer answer when a JLR car key cannot be recovered.
+
+### Changed
+
+- **"Recover key (JLR)" explains a full-entropy car**: when a search of the whole 32-bit key space
+  finds nothing for a fob whose presses were confirmed to be one remote, the message now says why —
+  the car most likely uses a **full-entropy key** (2016 and newer, Hitag-Pro / ID49), which cannot
+  be recovered from radio captures and lives only in the module's memory dump. Before, the desktop
+  suggested the presses might be "from more than one fob, or not this scheme" (both already ruled
+  out before the search runs), and KAT Mobile told users to "capture another press and try again",
+  which can never help for such a car. See [Ford V1 (JLR)](docs/ford_v1_jlr.md).
+
+KAT and KAT Mobile are both 1.53.0.
+
 ## [1.52.0] - 2026-12-14
 
 GPU key recovery: an OpenCL backend for the HiTag2 search, and a GPU that stops answering says where.

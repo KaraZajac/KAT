@@ -119,6 +119,11 @@ seen, so it carries **64 bits**, not 128. It is not derived from the VIN by any 
 was of an unconfigured unit: its record is all zero there, and that module's fob frames decipher under the all-zero
 key, which is a clean confirmation of where the key sits. The key bytes themselves are not given here.
 
+Newer cars — roughly **2016 and later**, with an **ID49 Hitag-Pro** transponder — instead use a **full-entropy**
+key with no such mirrored structure, so it carries the full 128 bits. Their fobs read and replay exactly the same
+way, and the folded ID still shows, but the key cannot be found from captured frames: it is recoverable only from
+the module's D-Flash dump. When KAT searches a fob's presses and finds no key, this is the usual reason.
+
 ### The key table
 
 All modules keep their learned fobs the same way. The EEE holds the key record twice, at offsets 0x000 and 0x080,

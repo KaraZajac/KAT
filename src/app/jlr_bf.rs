@@ -140,7 +140,7 @@ impl App {
                         c.key_recovery = Some(KeyRecovery::NotFound(LABEL.to_string()));
                     }
                     self.last_error = Some(format!(
-                        "No 32-bit JLR key fits the presses of fob {:04X} (searched in {took}); the presses may be from more than one fob",
+                        "No key fits fob {:04X} (searched in {took}). This car most likely uses a full-entropy key (2016 and newer, Hitag-Pro), which can't be recovered from captures — only from the module's memory dump.",
                         job.folded
                     ));
                 }

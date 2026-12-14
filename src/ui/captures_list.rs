@@ -633,6 +633,24 @@ fn signal_detail_lines(
     };
     lines.extend(detail_row(vec![("Key/Data:", key)], max));
 
+    // A DIP-switch remote: its switches as marked on it, to check against the remote itself, then the
+    // symbol it sends after them, which is not a switch (docs/chamberlain_code.md). Only `+` and `0`
+    // may be a two-position remote's: say which of them is on.
+    if let Some((dips, after)) = capture.dip_switches() {
+        let n = dips.chars().count();
+        let on = if dips.contains('-') { "" } else { ", + = on" };
+        lines.extend(detail_row(
+            vec![(
+                "DIP:",
+                vec![
+                    Span::styled(format!("{dips} {after}"), accent_style),
+                    Span::styled(format!("  (switches 1–{n}{on} · then symbol {})", n + 1), dim),
+                ],
+            )],
+            max,
+        ));
+    }
+
     // The older PSA code: the remote's type is in the frame's header (separate fields, so a narrow
     // panel wraps between them rather than cutting the part number off).
     if let Some((ty, remote)) = older_code {
@@ -1129,6 +1147,29 @@ mod tests {
 
     /// A PSA frame of the older code (GitHub issue #6): all 80 bits on the Key/Data row (it showed
     /// key1's 64, "128 bits"), the remote its header names, and its CRC as unread, not failed.
+    #[test]
+    fn the_detail_shows_a_dip_remotes_switches() {
+        let text = |c: &Capture| -> Vec<String> {
+            signal_detail_lines(c, None, false, None, 200).iter().map(|l| l.spans.iter().map(|s| s.content.as_ref()).collect()).collect()
+        };
+        let row = |c: &Capture| text(c).into_iter().find(|l| l.trim_start().starts_with("DIP:")).unwrap_or_default();
+        let value = |digits: [u64; 10]| digits.iter().fold(0, |v, &d| v * 3 + d);
+        let mut capture = Capture::from_pairs(1, 390_000_000, Vec::new());
+        capture.protocol = Some("Cham_Tristate".to_string());
+        capture.data_count_bit = 10;
+        // Switches 1–9 at - 0 + 0 - + + 0 -: symbols (digit 0 = -, 1 = +, 2 = 0) in the order sent,
+        // switches 1–6 then 9, 8, 7, then the end symbol.
+        capture.data = value([0, 2, 1, 2, 0, 1, 0, 2, 1, 2]);
+        assert!(row(&capture).contains("-0+0-++0- 0  (switches 1–9 · then symbol 10)"), "{:?}", text(&capture));
+        // A two-position remote (+ and 0 only): which is on. Its 10th symbol as sent (here -).
+        capture.data = value([1, 2, 2, 1, 2, 2, 2, 1, 2, 0]);
+        assert!(row(&capture).contains("+00+000+0 -  (switches 1–9, + = on · then symbol 10)"), "{:?}", text(&capture));
+        // Another protocol: no DIP row.
+        capture.protocol = Some("Cham_Code".to_string());
+        (capture.data, capture.data_count_bit) = (0x165, 9);
+        assert!(!text(&capture).iter().any(|l| l.contains("DIP:")));
+    }
+
     #[test]
     fn the_detail_shows_a_psa_frame_whole_and_its_remote() {
         let text = |c: &Capture, max: usize| -> Vec<String> {

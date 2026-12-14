@@ -461,6 +461,12 @@ impl Capture {
         crate::protocols::psa_older_code(self.protocol_name(), self.serial, self.data)
     }
 
+    /// A DIP-switch remote's switches as marked on it (`+`, `0`, `-`), from switch 1, and the symbol
+    /// it sends after them ([crate::protocols::dip_switches]).
+    pub fn dip_switches(&self) -> Option<(String, char)> {
+        crate::protocols::dip_switches(self.protocol_name(), self.data, self.data_count_bit)
+    }
+
     /// The protocol's metadata (line coding, RF, encryption, make, buttons, TX presets), resolved
     /// from the protocol / display name ([crate::protocols::info]). None for unknown protocols.
     pub fn protocol_info(&self) -> Option<&'static crate::protocols::ProtocolInfo> {

@@ -2,6 +2,31 @@
 
 All notable changes to KAT are documented here.
 
+## [1.54.0] - 2026-12-14
+
+Old Chamberlain remotes whose clock runs off now read, and a DIP remote's switches show on screen.
+
+### Fixed
+
+- **Chamberlain / LiftMaster DIP remotes with an off clock** (`Cham_Code`, `Cham_Tristate`): the decoder
+  took the time unit as exactly 1 ms (± 200 µs per pulse or gap, as the Flipper original does), so a remote
+  whose oscillator runs fast or slow read as nothing. A 1983 Chamberlain G-3494 (390 MHz, 12-way DIP)
+  runs at 932 µs per unit, 7 % fast, and had never decoded. KAT now measures each frame's own unit (750 to
+  1250 µs accepted) and reads every pulse in it, as strictly as before. No decode in the recordings library
+  changed.
+
+### Added
+
+- **DIP switches in the detail panel** for a tri-state Chamberlain / LiftMaster remote (`DIP:`): switches
+  1–9 as marked on the remote (`+`, `0`, `-`; on a two-position switch `+` is on and `0` off), then the
+  frame's 10th symbol, which is not a switch — for example `DIP: -0+0-++0- 0`. The layout was checked
+  against two remotes' own switches (a 9-switch three-position remote and the G-3494) and a published
+  teardown: the last three switches are sent in reverse. The 10th symbol varies between remotes (most
+  likely the button of a multi-button remote; on the G-3494 probably its switches 10–12, not yet
+  confirmed). See [Chamberlain Code](docs/chamberlain_code.md).
+
+KAT and KAT Mobile are both 1.54.0.
+
 ## [1.53.0] - 2026-12-14
 
 A clearer answer when a JLR car key cannot be recovered.

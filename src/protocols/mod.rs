@@ -1926,6 +1926,17 @@ pub fn psa_older_code(protocol: &str, serial: Option<u32>, data: u64) -> Option<
     Some((psa::older_code_type(data)?, psa::older_code_remote(data)))
 }
 
+/// A fixed-code DIP remote's switches as marked on it, one character per switch from switch 1, and
+/// the symbol sent after them that is not a switch: so far a tri-state Chamberlain / LiftMaster frame,
+/// switches 1–9 as `+`, `0` or `-` (a two-position switch's on is `+`, off `0`) and its 10th symbol
+/// ([`chamberlain_code::tristate_dip_switches`]). None for the others.
+pub fn dip_switches(protocol: &str, data: u64, bits: usize) -> Option<(String, char)> {
+    if protocol == chamberlain_code::TRISTATE_NAME && bits == 10 {
+        return chamberlain_code::tristate_dip_switches(data);
+    }
+    None
+}
+
 /// Helper macro for duration comparison (matches protopirate's DURATION_DIFF)
 #[macro_export]
 macro_rules! duration_diff {

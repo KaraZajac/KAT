@@ -7535,13 +7535,197 @@
    ],
    "title": "Jaguar XJ RFA body module (2017)",
    "make": "Jaguar / Land Rover",
-   "module": "RFA (Remote Function Actuator), BJ32 platform",
+   "module": "RFA (Remote Function Actuator), part FK72-19H440-BF",
    "chip": "NXP MC9S12 (S12X)",
    "protocols": [
     "ford_v1_jlr"
    ],
    "source": "tester",
    "note": "The module of the 2017 Jaguar XJ whose two fobs are in the recording library. The VIN, the RKE key and both fobs' IDs are blanked, and so are the runs the program flash copies from the data flash."
+  },
+  {
+   "slug": "jlr-rfa-ah22",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-ah22/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 262144,
+     "sha256": "42320779ad8f7457703ce56895579a61ad41cf6dc6a2c7054a53cf6804d0b79b",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (AH22)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers AH22-14C104-AE, AH22-14C250-AB, AH42-14C488-AB",
+   "chip": "NXP MC9S12XE family (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Program flash only: no data flash or EEE came with it, so it holds no VIN, key or fob ID. The same image as AH42's but for its 14C250 part number (two bytes)."
+  },
+  {
+   "slug": "jlr-rfa-ah42",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-ah42/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 262144,
+     "sha256": "d18b0cac9f8f0044426b5f78cd7c503da9ab838016c637337fac23226be6ab1e",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (AH42)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers AH22-14C104-AE, AH42-14C250-AC, AH42-14C488-AB",
+   "chip": "NXP MC9S12XE family (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Program flash only. The same image as AH22's but for its 14C250 part number (two bytes)."
+  },
+  {
+   "slug": "jlr-rfa-bj32",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-bj32/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 262144,
+     "sha256": "7da8d2c95cbec38c7386a85a24a4ad8ae7d99e3aa55aa8080a4283762831c8d1",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (BJ32)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers BJ32-14C104-AE, BJ32-14C250-BC, AH42-14C488-AB",
+   "chip": "NXP MC9S12XE family (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Program flash only: no data flash or EEE came with it, so it holds no VIN, key or fob ID."
+  },
+  {
+   "slug": "jlr-rfa-dpla-c",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-dpla-c/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 262144,
+     "sha256": "7352c80e755f7de59acda802086a2c85f7fa7d732fade88b0f68dbcdc89f9ae0",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (DPLA), read C",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers DPLA-14C104-AG, DPLA-14C250-BA, DPLA-14C488-AA",
+   "chip": "NXP MC9S12XET256 (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Program flash only, of a third DPLA module, with a later application (14C104-AG). Where reads A and B carry a 14C105 calibration part number, this one has the text DEFAULTCALIBRATION."
+  },
+  {
+   "slug": "jlr-rfa-fk72",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-fk72/pflash.bin",
+     "region": "P-Flash (program)",
+     "size": 393216,
+     "sha256": "be08d3a865f3e916b87d33a6e81a36d569ba178fd680d3b13256a13df84031fe",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (FK72)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator); part numbers FK72-14C104-AF, FK72-14C250-BC, FK72-14C488-AB",
+   "chip": "NXP MC9S12XE family (S12X)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Program flash only, 384 KB, of the 2017 XJ's module family: the same 14C250-BC, earlier 14C104 and 14C488 revisions (AF and AB, the XJ's AM and AC). Its calibration area has the text DEFAULTCALIBRATION."
+  },
+  {
+   "slug": "jlr-rfa-j9c3",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-j9c3/cflash.bin",
+     "region": "C-Flash (code)",
+     "size": 786432,
+     "sha256": "bf574e09fcb5496a30e8a6cd4ffdf483b81ee4b670181ef85756a9472799c7df",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (J9C3)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator), J9C3-19H440-BF; part numbers J9C3-14C104-AE, J9C3-14C250-BE, J9C3-14C488-BC",
+   "chip": "ST SPC560B (Power Architecture e200z0, VLE)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Code flash of the newer RFA, an ST SPC560B where the older ones have an S12X; no data flash came with it, so it holds no VIN, key or fob ID. It has the keyless-entry check's constant block (A6 C3 2B 91 50 FE 47 DD) and AES tables without an inverse S-box, as the S12X modules do; its button routine is not traced yet."
+  },
+  {
+   "slug": "jlr-rfa-jpla",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-jpla/cflash.bin",
+     "region": "C-Flash (code)",
+     "size": 786432,
+     "sha256": "c4e334734eea27c39ce6aa2fd7228b3e16989bec83da6455aefdd3d06190c26a",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (JPLA)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator), JPLA-19H440-CE; part numbers JPLA-14C104-AE, JPLA-14C250-CE, JPLA-14C488-BC",
+   "chip": "ST SPC560B (Power Architecture e200z0, VLE)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Code flash of the newer RFA (ST SPC560B), with the same boot block as J9C3's (14C488-BC), the same keyless-entry constant block and the same AES tables. No data flash came with it: no VIN, key or fob ID."
+  },
+  {
+   "slug": "jlr-rfa-k8d2",
+   "kind": "module",
+   "remotes": [],
+   "files": [
+    {
+     "href": "firmware/jaguar-land-rover/jlr-rfa-k8d2/cflash.bin",
+     "region": "C-Flash (code)",
+     "size": 1048576,
+     "sha256": "228e0b3b71c070916522efb1e5356ca897716809ca111c7eb1821bbbb9ce9104",
+     "redactions": []
+    }
+   ],
+   "title": "JLR RFA body module (K8D2)",
+   "make": "Jaguar / Land Rover",
+   "module": "RFA (Remote Function Actuator), K8D2-19H440-BB; part numbers K8D2-14C104-AB, K8D2-14C250-BA, K8D2-14C488-AA",
+   "chip": "ST SPC560B (Power Architecture e200z0, VLE)",
+   "protocols": [
+    "ford_v1_jlr"
+   ],
+   "source": "tester",
+   "note": "Code flash of the newer RFA (ST SPC560B), 1 MB, with the same keyless-entry constant block and AES tables as J9C3 and JPLA. No data flash came with it: no VIN, key or fob ID."
   },
   {
    "slug": "fiat-bsi-delphi-2024",
@@ -9067,14 +9251,14 @@
    "note": "Parts sellers list Land Rover part 5E0U40247 as the 433 MHz five-button smart key of the Range Rover, Range Rover Sport and Evoque from 2010, of the design filed as FCC ID KOBJTF10A, with an NXP PCF7953P.",
    "files": [
     {
-     "href": "firmware/land-rover/tp-5e0u40247/eeprom.bin",
+     "href": "firmware/jaguar-land-rover/tp-5e0u40247/eeprom.bin",
      "region": "EEPROM (virgin)",
      "size": 1024,
      "sha256": "85295b041b21f74a7747accdfb24d0babd84895fd42f3f1cfa2053c43aa4d168",
      "redactions": []
     },
     {
-     "href": "firmware/land-rover/tp-5e0u40247/erom.bin",
+     "href": "firmware/jaguar-land-rover/tp-5e0u40247/erom.bin",
      "region": "EROM (firmware)",
      "size": 8192,
      "sha256": "923ac4b8ffd32e4bf4a6c266a56fc0e0bc229eb1b9c4e133c22840057bcf5987",
@@ -11485,14 +11669,14 @@
    "note": "Virgin renewal template.",
    "files": [
     {
-     "href": "firmware/land-rover/tp-ywx000061/eeprom.bin",
+     "href": "firmware/jaguar-land-rover/tp-ywx000061/eeprom.bin",
      "region": "EEPROM (virgin)",
      "size": 512,
      "sha256": "ec461789840c08f50128fc0221a182a1ee96e6de341e19ca1282b8e61168b229",
      "redactions": []
     },
     {
-     "href": "firmware/land-rover/tp-ywx000061/erom.bin",
+     "href": "firmware/jaguar-land-rover/tp-ywx000061/erom.bin",
      "region": "EROM (firmware)",
      "size": 4096,
      "sha256": "49399fece88f554be9df305eb85fb1669d1207fb4b108ecbe21c1fdeed7e7f4d",
@@ -11519,14 +11703,14 @@
    "note": "Virgin renewal template.",
    "files": [
     {
-     "href": "firmware/land-rover/tp-ywx000071/eeprom.bin",
+     "href": "firmware/jaguar-land-rover/tp-ywx000071/eeprom.bin",
      "region": "EEPROM (virgin)",
      "size": 512,
      "sha256": "5d03dede458854a8efe583b3843564cf75f6c6ed37f4e21f59b2c7b67e8b1676",
      "redactions": []
     },
     {
-     "href": "firmware/land-rover/tp-ywx000071/erom.bin",
+     "href": "firmware/jaguar-land-rover/tp-ywx000071/erom.bin",
      "region": "EROM (firmware)",
      "size": 4096,
      "sha256": "49399fece88f554be9df305eb85fb1669d1207fb4b108ecbe21c1fdeed7e7f4d",

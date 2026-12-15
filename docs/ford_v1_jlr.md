@@ -107,6 +107,9 @@ part **FK72-19H440-BF** from the 2017 XJ the library recordings come from, and *
 DPLA modules read as full P-Flash by the specialist. Key programmers read three images from such a module: the
 program flash (P-Flash), 4 KB of data flash (D-Flash) and 2 KB of emulated EEPROM (EEE). The images hold the car's
 VIN and RKE key: [Firmware](firmware.html#fw-jaguar-land-rover) has them with both blanked, and the fobs' IDs too.
+It also has eight more modules' program images alone, which hold neither: five more S12X modules (part-number
+prefixes AH22, AH42, BJ32, DPLA, FK72) and three of a newer RFA built on an ST **SPC560B** (Power Architecture)
+controller (J9C3, JPLA, K8D2), whose code carries the same keyless-entry constant block and AES tables (below).
 
 ### The key
 
@@ -216,5 +219,6 @@ only when the frame deciphers to a button and an ID whose fold matches the heade
 - From a JLR key specialist: more modules' D-Flash, EEE and (later) full P-Flash reads, one module before and after
   adding key 2 to it, and Lock, Unlock and Trunk recordings of key 2 after each learning (not in the library). Their
   statements quoted above are theirs; the rest was checked against the images.
+- From a tester: the program images of eight more modules, on the Firmware page.
 - Tools: Ghidra 12.2 with its HCS12X language, a small XGATE disassembler, and the scripts that diff, check, search
   and decipher — kept with KAT's local reference material, not in the repository.

@@ -2,6 +2,25 @@
 
 All notable changes to KAT are documented here.
 
+## [1.55.0] - 2026-12-15
+
+The HiTag2 key search on Qualcomm Adreno GPUs (OpenCL) holds the GPU at full clock and runs leaner.
+
+### Changed
+
+- **Adreno OpenCL HiTag2 search** (KAT-Mobile #15): on a Qualcomm Adreno the OpenCL key search ran
+  well below the phone's own CPU. Two causes, both addressed. The GPU's governor clocks down in the
+  gaps between dispatches, so KAT now opens the OpenCL context with Qualcomm's `cl_qcom_perf_hint`
+  (high) to hold the clocks up for the compute, and asks for an explicit work-group size (the device's
+  preferred 64, clamped to what the kernel's register use allows) instead of leaving it to the driver.
+  The kernel held a 32-word keystream-mask array that spills to slow private memory on an Adreno's
+  small register file; that array is gone, each mask now computed inline from the scalar hop. The host
+  also reads back only the survivor count when a batch has no hit, not the full slot buffer. The search
+  and its result are bit-for-bit unchanged (verified on both the OpenCL and Vulkan backends); a driver
+  without the perf-hint extension opens the context as before, and the desktop Vulkan path is untouched.
+
+KAT and KAT Mobile are both 1.55.0.
+
 ## [1.54.0] - 2026-12-14
 
 Old Chamberlain remotes whose clock runs off now read, and a DIP remote's switches show on screen.

@@ -40,6 +40,13 @@ const CL_MEM_READ_ONLY: ClUlong = 1 << 2;
 const CL_TRUE: ClUint = 1;
 const CL_EVENT_COMMAND_EXECUTION_STATUS: ClUint = 0x11D3;
 const CL_COMPLETE: ClInt = 0;
+const CL_KERNEL_WORK_GROUP_SIZE: ClUint = 0x11B0;
+/// `cl_qcom_perf_hint`: hold high GPU clocks for a compute context, so the Adreno governor does not
+/// downclock in the gaps between dispatches — the main reason the Adreno search ran far below the
+/// phone's own CPU (KAT-Mobile #15). Passed as context properties only on an Adreno; a driver
+/// without the extension rejects them and the context is opened again without them.
+const CL_CONTEXT_PERF_HINT_QCOM: isize = 0x40C2;
+const CL_PERF_HINT_HIGH_QCOM: isize = 0x40C3;
 
 /// How often a dispatch's completion is polled ([`wait`]), as [`super::watch`]'s wgpu wait does.
 const POLL_PAUSE: Duration = Duration::from_millis(1);
@@ -57,6 +64,8 @@ type BuildProgram =
     unsafe extern "system" fn(Handle, ClUint, *const Handle, *const c_char, *const c_void, *mut c_void) -> ClInt;
 type GetProgramBuildInfo = unsafe extern "system" fn(Handle, Handle, ClUint, usize, *mut c_void, *mut usize) -> ClInt;
 type CreateKernel = unsafe extern "system" fn(Handle, *const c_char, *mut ClInt) -> Handle;
+type GetKernelWorkGroupInfo =
+    unsafe extern "system" fn(Handle, Handle, ClUint, usize, *mut c_void, *mut usize) -> ClInt;
 type CreateBuffer = unsafe extern "system" fn(Handle, ClUlong, usize, *mut c_void, *mut ClInt) -> Handle;
 type SetKernelArg = unsafe extern "system" fn(Handle, ClUint, usize, *const c_void) -> ClInt;
 type EnqueueWriteBuffer = unsafe extern "system" fn(
@@ -100,6 +109,7 @@ struct Api {
     build_program: BuildProgram,
     get_program_build_info: GetProgramBuildInfo,
     create_kernel: CreateKernel,
+    get_kernel_work_group_info: GetKernelWorkGroupInfo,
     create_buffer: CreateBuffer,
     set_kernel_arg: SetKernelArg,
     enqueue_write_buffer: EnqueueWriteBuffer,
@@ -172,6 +182,7 @@ impl Api {
                 build_program: sym!("clBuildProgram"),
                 get_program_build_info: sym!("clGetProgramBuildInfo"),
                 create_kernel: sym!("clCreateKernel"),
+                get_kernel_work_group_info: sym!("clGetKernelWorkGroupInfo"),
                 create_buffer: sym!("clCreateBuffer"),
                 set_kernel_arg: sym!("clSetKernelArg"),
                 enqueue_write_buffer: sym!("clEnqueueWriteBuffer"),
@@ -216,6 +227,7 @@ fn error_name(code: ClInt) -> &'static str {
         -52 => "CL_INVALID_KERNEL_ARGS",
         -54 => "CL_INVALID_WORK_GROUP_SIZE",
         -63 => "CL_INVALID_GLOBAL_WORK_SIZE",
+        -64 => "CL_INVALID_PROPERTY",
         -1001 => "CL_PLATFORM_NOT_FOUND_KHR",
         _ => "an OpenCL error",
     }
@@ -247,6 +259,14 @@ fn info_string(query: impl Fn(usize, *mut c_void, *mut usize) -> ClInt) -> Strin
 fn is_adreno(vendor: &str, name: &str) -> bool {
     let both = format!("{vendor} {name}").to_ascii_lowercase();
     both.contains("qualcomm") || both.contains("adreno")
+}
+
+/// A work-group size for the HiTag2 kernel given the most its register use allows (`max_wg`): the
+/// Adreno preferred multiple (64), or the largest power of two below it. Each divides the search's
+/// n×1024 global size, so the dispatch is always valid. `None` (the driver chooses) when `max_wg`
+/// is 0 — the device could not say.
+fn pick_local(max_wg: usize) -> Option<usize> {
+    [64usize, 32, 16, 8, 4, 2, 1].into_iter().find(|&c| c <= max_wg)
 }
 
 /// The OpenCL device a search runs on, with its context and in-order queue.
@@ -317,10 +337,23 @@ fn open() -> Result<Device, String> {
         let query = |param: ClUint| info_string(|n, v, r| unsafe { (api.get_device_info)(device, param, n, v, r) });
         let (name, vendor) = (query(CL_DEVICE_NAME), query(CL_DEVICE_VENDOR));
         let version = format!("{}, driver {}", query(CL_DEVICE_VERSION), query(CL_DRIVER_VERSION));
+        // On an Adreno, open the context asking the governor to hold high clocks for compute
+        // (`cl_qcom_perf_hint`). A terminating 0 ends the property list; a driver without the
+        // extension rejects it (CL_INVALID_PROPERTY), so the context is then opened without it.
+        let perf_hint: [isize; 3] = [CL_CONTEXT_PERF_HINT_QCOM, CL_PERF_HINT_HIGH_QCOM, 0];
+        let props: *const isize =
+            if is_adreno(&vendor, &name) { perf_hint.as_ptr() } else { std::ptr::null() };
         let mut err: ClInt = 0;
-        // SAFETY: one device, no properties, no callback.
-        let context =
-            unsafe { (api.create_context)(std::ptr::null(), 1, &device, std::ptr::null(), std::ptr::null_mut(), &mut err) };
+        // SAFETY: one device, the Qualcomm perf-hint properties (or none), no callback.
+        let mut context =
+            unsafe { (api.create_context)(props, 1, &device, std::ptr::null(), std::ptr::null_mut(), &mut err) };
+        if err != CL_SUCCESS && !props.is_null() {
+            err = 0;
+            // SAFETY: the same, now with no properties.
+            context = unsafe {
+                (api.create_context)(std::ptr::null(), 1, &device, std::ptr::null(), std::ptr::null_mut(), &mut err)
+            };
+        }
         check(err, "clCreateContext")?;
         let queue = unsafe { (api.create_command_queue)(context, device, 0, &mut err) };
         if err != CL_SUCCESS {
@@ -367,7 +400,26 @@ impl Device {
         let name = CString::new(entry).map_err(|_| "kernel name has a NUL".to_string())?;
         let kernel = unsafe { (api.create_kernel)(program.handle, name.as_ptr(), &mut err) };
         check(err, "clCreateKernel")?;
-        Ok(Kernel { device: self, kernel: Owned { api, handle: kernel, release: api.release_kernel }, _program: program })
+        // The work-group size the dispatch will ask for: the most the kernel's register use allows
+        // ([`pick_local`]). NULL (the driver's own choice) if the query fails.
+        let mut max_wg: usize = 0;
+        let rc = unsafe {
+            (api.get_kernel_work_group_info)(
+                kernel,
+                self.device,
+                CL_KERNEL_WORK_GROUP_SIZE,
+                std::mem::size_of::<usize>(),
+                (&mut max_wg as *mut usize).cast(),
+                std::ptr::null_mut(),
+            )
+        };
+        let local = if rc == CL_SUCCESS { pick_local(max_wg) } else { None };
+        Ok(Kernel {
+            device: self,
+            kernel: Owned { api, handle: kernel, release: api.release_kernel },
+            _program: program,
+            local,
+        })
     }
 
     /// A device buffer of `bytes`, read-only to the kernel or not.
@@ -425,11 +477,15 @@ impl Device {
         check(code, "clEnqueueReadBuffer")
     }
 
-    /// Queue `kernel` over `global` work items (the driver picks the work-group size) and send it to
-    /// the GPU; the [`Event`] says when it is done ([`wait`]).
+    /// Queue `kernel` over `global` work items (at its chosen work-group size, or the driver's
+    /// choice) and send it to the GPU; the [`Event`] says when it is done ([`wait`]).
     pub fn run(&self, kernel: &Kernel<'_>, global: usize) -> Result<Event<'_>, String> {
         let mut event: Handle = std::ptr::null_mut();
-        // SAFETY: a 1-D range with no offset and no local size; the event is ours to release.
+        let local = kernel.local;
+        let local_ptr = local.as_ref().map_or(std::ptr::null(), |l| l as *const usize);
+        // SAFETY: a 1-D range with no offset; an explicit local size that divides `global` (always
+        // a multiple of 1024) and fits the kernel, or NULL for the driver to choose; the event is
+        // ours to release.
         let code = unsafe {
             (self.api.enqueue_nd_range_kernel)(
                 self.queue,
@@ -437,7 +493,7 @@ impl Device {
                 1,
                 std::ptr::null(),
                 &global,
-                std::ptr::null(),
+                local_ptr,
                 0,
                 std::ptr::null(),
                 &mut event,
@@ -477,6 +533,8 @@ pub struct Kernel<'a> {
     device: &'a Device,
     kernel: Owned<'a>,
     _program: Owned<'a>,
+    /// The work-group size to dispatch with ([`pick_local`]), or `None` for the driver's choice.
+    local: Option<usize>,
 }
 
 impl Kernel<'_> {
@@ -574,6 +632,24 @@ mod tests {
         assert!(!names.is_empty());
         if cfg!(target_os = "linux") && std::env::var_os("KAT_OPENCL_LIB").is_none() {
             assert_eq!(names, ["libOpenCL.so.1", "libOpenCL.so"]);
+        }
+    }
+
+    #[test]
+    fn pick_local_fits_the_kernel_and_divides_the_global_size() {
+        assert_eq!(pick_local(0), None, "no answer from the device → let the driver choose");
+        assert_eq!(pick_local(1), Some(1));
+        assert_eq!(pick_local(50), Some(32), "largest power of two that fits");
+        assert_eq!(pick_local(64), Some(64));
+        assert_eq!(pick_local(1024), Some(64), "capped at the Adreno preferred multiple");
+        // Whatever it returns divides every n×1024 global size, so the dispatch is always valid.
+        for max_wg in 1..=4096usize {
+            if let Some(local) = pick_local(max_wg) {
+                assert!(local <= max_wg);
+                for n in [1u64, 2, 4, 7, 511, 512] {
+                    assert_eq!((n * 1024) % local as u64, 0, "{n}×1024 not divisible by {local}");
+                }
+            }
         }
     }
 

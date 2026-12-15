@@ -5,8 +5,10 @@
 // src/protocols/hitag2_hell.rs (the known-frames tests run both backends).
 //
 // Differences from the WGSL, none of them in the arithmetic:
-// - The state arrays' helpers are macros, so every index into s[] and ks[] is a constant and a
-//   compiler can keep them in registers (a pointer argument can push them out to private memory).
+// - The state array's helpers are macros, so every index into s[] is a constant and a compiler can
+//   keep it in registers (a pointer argument can push it out to private memory).
+// - WGSL's `ks[32]` keystream-mask array is gone; KSV(k) recomputes each mask from the scalar
+//   `hop` at its use. The 32 private words it held were spilling on an Adreno (KAT-Mobile #15).
 // - The search loops say `#pragma unroll 1`: unrolled, their bodies multiply many times over, and a
 //   compiler tuned for graphics may try (Adreno's, the reason this backend exists).
 // - OpenCL C does not zero-initialise private arrays as WGSL does, so s[] is cleared by its
@@ -140,15 +142,18 @@ void try_emit(uint2 raw, uint cand_index, uint hop, uint poly_lo, uint poly_hi, 
   }
 }
 
-// ks[k] = splat(hop bit 31-k == 1 ? 0 : 1)
-#define KS(k) ks[k] = ((((hop) >> (31u - (k))) & 1u) == 1u ? 0u : 0xFFFFFFFFu)
+// KSV(k) = splat(hop bit 31-k == 1 ? 0 : 1): the keystream-bit mask, computed from the scalar
+// `hop` at each use rather than held in a 32-word array `ks[]` as hitag2.wgsl does. `hop` is a
+// loop-invariant kernel argument the compiler keeps in a register, so this is a shift and a select;
+// the array it replaces was 32 private words that an Adreno spills to slow private memory.
+#define KSV(k) ((((hop) >> (31u - (k))) & 1u) == 1u ? 0u : 0xFFFFFFFFu)
 #define SC(i, b) s[i] = splat((candidate >> (b)) & 1u)
 #define SH(i, b) s[i] = splat((cand_hi >> (b)) & 1u)
 #define LO(j) lo = lo | (((s[2 + (j)] >> lane) & 1u) << (j))
 #define HI(j) hi = hi | (((s[34 + (j)] >> lane) & 1u) << (j))
 // Filters 18..31, each after the LFSR bit it needs: s[64 + k - 18] = LFSR_BS(k - 2).
 #define TAIL(k) s[64 + (k) - 18] = LFSR_BS((k) - 2); \
-                if (ok) { r = r & (FC(k) ^ ks[k]); ok = r != 0u; }
+                if (ok) { r = r & (FC(k) ^ KSV(k)); ok = r != 0u; }
 
 __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, uint n_reqs,
                           uint base_idx, __global const uint *cands, __global const Req *reqs,
@@ -161,11 +166,6 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
   uint candidate = cands[cand_index * 2u];
   uint cand_hi = cands[cand_index * 2u + 1u];
 
-  uint ks[32];
-  KS(0); KS(1); KS(2); KS(3); KS(4); KS(5); KS(6); KS(7); KS(8); KS(9); KS(10); KS(11); KS(12);
-  KS(13); KS(14); KS(15); KS(16); KS(17); KS(18); KS(19); KS(20); KS(21); KS(22); KS(23); KS(24);
-  KS(25); KS(26); KS(27); KS(28); KS(29); KS(30); KS(31);
-
   uint s[80] = {0};   // as WGSL's zero-initialisation; an aggregate initialiser keeps the offsets constant
   SC(2,0); SC(3,1); SC(4,2); SC(5,3); SC(6,4); SC(7,5); SC(8,6); SC(9,7); SC(10,8); SC(11,9);
   SC(12,10); SC(13,11); SC(14,12); SC(15,13); SC(16,14); SC(17,15); SC(18,16); SC(19,17);
@@ -177,7 +177,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
   s[18] = guess(i1, 0u); s[22] = guess(i1, 1u); s[24] = guess(i1, 2u); s[27] = guess(i1, 3u); s[30] = guess(i1, 4u);
   s[32] = guess(i1, 5u); s[35] = guess(i1, 6u); s[45] = guess(i1, 7u); s[47] = guess(i1, 8u); s[48] = guess(i1, 9u);
 
-  uint results1 = FC(1) ^ ks[1];
+  uint results1 = FC(1) ^ KSV(1);
   if (results1 == 0u) { return; }
   // hoisted sub-filters (candidate/lane/i1 only)
   uint filter2_0 = G0(2); uint filter2_3 = G3(2);
@@ -189,7 +189,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
   for (uint i2 = 0u; i2 < 32u; i2++) {
     s[10] = guess(i2,0u); s[19] = guess(i2,1u); s[25] = guess(i2,2u); s[36] = guess(i2,3u); s[49] = guess(i2,4u);
     uint filter2 = f_c(filter2_0, G1(2), G2(2), filter2_3, G4(2));
-    uint results2 = results1 & (filter2 ^ ks[2]);
+    uint results2 = results1 & (filter2 ^ KSV(2));
     if (results2 == 0u) { continue; }
     s[50] = LFSR_BS(2);
     uint filter3_3 = G3(3); uint filter4_0 = G0(4); uint filter4_1 = G1(4); uint filter4_2 = G2(4);
@@ -200,7 +200,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
     for (uint i3 = 0u; i3 < 8u; i3++) {
       s[11] = guess(i3,0u); s[20] = guess(i3,1u); s[37] = guess(i3,2u);
       uint filter3 = f_c(filter3_0, G1(3), G2(3), filter3_3, G4(3));
-      uint results3 = results2 & (filter3 ^ ks[3]);
+      uint results3 = results2 & (filter3 ^ KSV(3));
       if (results3 == 0u) { continue; }
       s[51] = LFSR_BS(3); s[52] = LFSR_BS(4); s[53] = LFSR_BS(5); s[54] = LFSR_BS(6); s[55] = LFSR_BS(7);
       uint filter4_3 = G3(4); uint filter5_0 = G0(5); uint filter5_1 = G1(5); uint filter6_0 = G0(6);
@@ -211,7 +211,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
       for (uint i4 = 0u; i4 < 2u; i4++) {
         s[38] = guess(i4,0u);
         uint filter4 = f_c(filter4_0, filter4_1, filter4_2, filter4_3, G4(4));
-        uint results4 = results3 & (filter4 ^ ks[4]);
+        uint results4 = results3 & (filter4 ^ KSV(4));
         if (results4 == 0u) { continue; }
         s[56] = LFSR_BS(8);
         uint filter5_3 = G3(5); uint filter10_4 = G4(10); uint filter12_2 = G2(12);
@@ -219,7 +219,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
         for (uint i5 = 0u; i5 < 2u; i5++) {
           s[39] = guess(i5,0u);
           uint filter5 = f_c(filter5_0, filter5_1, filter5_2, filter5_3, G4(5));
-          uint results5 = results4 & (filter5 ^ ks[5]);
+          uint results5 = results4 & (filter5 ^ KSV(5));
           if (results5 == 0u) { continue; }
           s[57] = LFSR_BS(9);
           uint filter6_3 = G3(6); uint filter11_4 = G4(11); uint filter13_2 = G2(13);
@@ -227,7 +227,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
           for (uint i6 = 0u; i6 < 2u; i6++) {
             s[40] = guess(i6,0u);
             uint filter6 = f_c(filter6_0, filter6_1, filter6_2, filter6_3, G4(6));
-            uint results6 = results5 & (filter6 ^ ks[6]);
+            uint results6 = results5 & (filter6 ^ KSV(6));
             if (results6 == 0u) { continue; }
             s[58] = LFSR_BS(10);
             uint filter7_3 = G3(7); uint filter12_4 = G4(12); uint filter14_2 = G2(14); uint filter17_2 = G2(17);
@@ -235,7 +235,7 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
             for (uint i7 = 0u; i7 < 2u; i7++) {
               s[41] = guess(i7,0u);
               uint filter7 = f_c(filter7_0, filter7_1, filter7_2, filter7_3, G4(7));
-              uint results7 = results6 & (filter7 ^ ks[7]);
+              uint results7 = results6 & (filter7 ^ KSV(7));
               if (results7 == 0u) { continue; }
               s[59] = LFSR_BS(11);
               uint filter8_3 = G3(8);
@@ -246,28 +246,28 @@ __kernel void hitag2_hell(uint n_cands, uint hop, uint poly_lo, uint poly_hi, ui
               for (uint i8 = 0u; i8 < 2u; i8++) {
                 s[42] = guess(i8,0u);
                 uint filter8 = f_c(filter8_0, filter8_1, filter8_2, filter8_3, G4(8));
-                uint r = results7 & (filter8 ^ ks[8]);
+                uint r = results7 & (filter8 ^ KSV(8));
                 if (r == 0u) { continue; }
                 uint filter9 = f_c(filter9_0, filter9_1, filter9_2, G3(9), filter9_4);
-                r = r & (filter9 ^ ks[9]); if (r == 0u) { continue; }
-                r = r & (filter10 ^ ks[10]); if (r == 0u) { continue; }
+                r = r & (filter9 ^ KSV(9)); if (r == 0u) { continue; }
+                r = r & (filter10 ^ KSV(10)); if (r == 0u) { continue; }
                 uint filter11 = f_c(filter11_0, filter11_1, filter11_2, G3(11), filter11_4);
-                r = r & (filter11 ^ ks[11]); if (r == 0u) { continue; }
-                r = r & (filter12 ^ ks[12]); if (r == 0u) { continue; }
+                r = r & (filter11 ^ KSV(11)); if (r == 0u) { continue; }
+                r = r & (filter12 ^ KSV(12)); if (r == 0u) { continue; }
                 uint filter13 = f_c(filter13_0, filter13_1, filter13_2, G3(13), filter13_4);
-                r = r & (filter13 ^ ks[13]); if (r == 0u) { continue; }
+                r = r & (filter13 ^ KSV(13)); if (r == 0u) { continue; }
                 s[60] = LFSR_BS(12);
                 uint filter14 = f_c(filter14_0, filter14_1, filter14_2, G3(14), G4(14));
-                r = r & (filter14 ^ ks[14]); if (r == 0u) { continue; }
+                r = r & (filter14 ^ KSV(14)); if (r == 0u) { continue; }
                 s[61] = LFSR_BS(13);
                 uint filter15 = f_c(filter15_0, filter15_1, filter15_2, filter15_3, G4(15));
-                r = r & (filter15 ^ ks[15]); if (r == 0u) { continue; }
+                r = r & (filter15 ^ KSV(15)); if (r == 0u) { continue; }
                 s[62] = LFSR_BS(14);
                 uint filter16 = f_c(filter16_0, filter16_1, G2(16), filter16_3, G4(16));
-                r = r & (filter16 ^ ks[16]); if (r == 0u) { continue; }
+                r = r & (filter16 ^ KSV(16)); if (r == 0u) { continue; }
                 s[63] = LFSR_BS(15);
                 uint filter17 = f_c(filter17_0, filter17_1, filter17_2, filter17_3, G4(17));
-                r = r & (filter17 ^ ks[17]); if (r == 0u) { continue; }
+                r = r & (filter17 ^ KSV(17)); if (r == 0u) { continue; }
                 bool ok = true;
                 TAIL(18) TAIL(19) TAIL(20) TAIL(21) TAIL(22) TAIL(23) TAIL(24)
                 TAIL(25) TAIL(26) TAIL(27) TAIL(28) TAIL(29) TAIL(30) TAIL(31)

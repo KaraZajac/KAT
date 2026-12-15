@@ -373,8 +373,15 @@ impl OpenClSearch {
             if !super::opencl::wait(&done, &shared.stop).map_err(fail)? {
                 return Ok(None);
             }
-            device.read(&self.out, bytemuck::cast_slice_mut(&mut words)).map_err(fail)?;
-            Ok(Some(parse_survivors(&words)?.map(u64::from).into_iter().collect()))
+            // Read the survivor count first; most dispatches have none, so the 16 KiB of slots is
+            // not copied back over the bus for them. `need` is clamped to the buffer, so an
+            // overflowed count (which `parse_survivors` then rejects) cannot read past the end.
+            device.read(&self.out, bytemuck::cast_slice_mut(&mut words[..1])).map_err(fail)?;
+            let need = (1 + words[0] as usize).min(words.len());
+            if need > 1 {
+                device.read(&self.out, bytemuck::cast_slice_mut(&mut words[..need])).map_err(fail)?;
+            }
+            Ok(Some(parse_survivors(&words[..need])?.map(u64::from).into_iter().collect()))
         };
         let swept = u64::from(range.start)..u64::from(range.end);
         match watch::sweep(swept, CHUNKS, shared, true, dispatch, || device.finish().map_err(fail))? {

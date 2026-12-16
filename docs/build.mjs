@@ -108,6 +108,8 @@ const VARIANTS = data('variants.json');
 // Firmware and memory images of key fobs and of the car modules that receive them: data/firmware.json, written by
 // REFERENCES/tools/scripts/firmware-publish/build_catalog.py from sanitized dumps (the files are in KAT-Dumps' firmware/).
 const FW = data('firmware.json');
+// Key-programmer tool reference library (Autel MaxiIM, Keydiy), hosted as-is in KAT-Dumps' key-tool-data/.
+const KT = data('key_tool_data.json');
 const fwByProto = new Map();
 for (const e of FW.entries) for (const p of e.protocols ?? []) (fwByProto.get(p) ?? fwByProto.set(p, []).get(p)).push(e);
 const fwByRemote = new Map();
@@ -1320,8 +1322,24 @@ ${captureTable(s.list.slice().sort(byCar), { folder: true, ids: true })}`;
   const mods = FW.entries.filter((e) => e.kind === 'module'), fobs = FW.entries.filter((e) => e.kind === 'fob');
   const ecus = FW.entries.filter((e) => e.kind === 'ecu'), reads = FW.entries.filter((e) => e.kind === 'transponder');
   const toc = [{ depth: 2, id: 'prepared', text: 'How these were prepared' }, { depth: 2, id: 'sources', text: 'Sources' },
-    ...makes.map((m) => ({ depth: 2, id: `fw-${anchor(m)}`, text: m }))];
+    ...makes.map((m) => ({ depth: 2, id: `fw-${anchor(m)}`, text: m })), { depth: 2, id: 'key-tool', text: 'Key-programmer tool data' }];
   const order = (a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title) : a.kind === 'module' ? -1 : 1);
+  const KT_KIND = { PublicImmo: 'IMMO & module library', BrushData: 'flash / clone data', CAS4ChangeData: 'CAS4 change data', bcpclone: 'BDC / CAS clone' };
+  const KT_MAKE = { LandRover: 'Land Rover', GmChina: 'GM China', Bmw: 'BMW', bwm: 'BMW', gm: 'GM', test: 'test files' };
+  const ktUrl = (rel) => `${KT.repo}/tree/${KT.branch}/${KT.folder}/${rel}`;
+  const ktRows = KT.tools.flatMap((t) => t.groups.map((g) => {
+    const seg = g.label.split('/'), last = seg[seg.length - 1];
+    const make = KT_MAKE[last] ?? last, region = seg.length > 1 ? seg[0] : '';
+    const kind = g.categories.map((c) => KT_KIND[c] ?? c).join(', ') || '–';
+    return `<tr><td>${esc(t.tool)}</td><td><a href="${ktUrl(g.rel)}" title="Open the folder in KAT-Dumps">${esc(make)}</a>${region ? ` <span class="dim">${esc(region)}</span>` : ''}</td><td>${esc(kind)}</td><td class="num">${g.fileCount.toLocaleString('en-US')}</td><td class="num" data-v="${g.bytes}">${size(g.bytes)}</td></tr>`;
+  })).join('\n');
+  const ktSection = `<h2 id="key-tool">Key-programmer tool data<a class="h-anchor" href="#key-tool" aria-label="Link to this section">#</a></h2>
+<p>Separate from the sanitized images above: the reference firmware and memory images that two commercial key-programmer tools — Autel's MaxiIM and Keydiy — carry built in for module renewal, all-keys-lost and cloning. ${KT.fileCount.toLocaleString('en-US')} files (${size(KT.bytes)}) from <a href="${esc(KT.source.url)}">${esc(KT.source.name)}</a>, rehosted as they were given, with nothing blanked: a tool's own library, not anyone's car. They are kept in <a href="${KT.repo}/tree/${KT.branch}/${KT.folder}"><code>key-tool-data/</code></a> of <a href="${KT.repo}">KAT-Dumps</a>; <a href="${KT.repo}/blob/${KT.branch}/${KT.folder}/MANIFEST.tsv"><code>MANIFEST.tsv</code></a> lists every file's size, SHA‑256 and original name. The eight Jaguar Land Rover RFA images above are drawn from this same Autel library.</p>
+<div class="table-wrap"><table class="data sortable">
+<thead><tr><th>Tool</th><th>Make</th><th>Kind</th><th class="num">Files</th><th class="num">Size</th></tr></thead>
+<tbody>
+${ktRows}
+</tbody></table></div>`;
   const body = `<p class="lead">Firmware and memory images of key fobs, of the car modules that receive them, of engine ECUs and of key transponders: ${plural(mods.length, 'module')}, ${plural(fobs.length, 'fob')}, ${plural(ecus.length, 'ECU or immobiliser dump')} and ${plural(reads.length, 'transponder read')}, ${files.length} files (${size(files.reduce((n, f) => n + f.size, 0))}). They sit beside the protocols, pictures and recordings KAT already has, so a remote can be followed from the radio frame down to the code that makes it.</p>
 <h2 id="prepared">How these were prepared<a class="h-anchor" href="#prepared" aria-label="Link to this section">#</a></h2>
 <p>No published image leads to a car. A module image carries the car it came from, so before publication each is run through a sanitizer that blanks what could identify it: VINs are overwritten with <code>X</code>, remote keys and fob IDs with zero bytes, and so is anything a program image copies from the module's data. Where two cars' images of the same module exist, every byte that differs between them is blanked. A module whose layout is not mapped yet keeps only its structure and text. Engine-ECU and immobiliser dumps belong to no known car: with the VIN gone, their PINs and immobiliser codes are kept. The <em>Blanked</em> column says what was taken out of each image, and <code>data/firmware.json</code> gives the offset and length of every change. The files are kept in <a href="${DUMPS_REPO}/tree/main/firmware"><code>firmware/</code></a> of <a href="${DUMPS_REPO}">KAT-Dumps</a>, KAT's firmware library: a file's name here downloads it from there. Hover it for its SHA‑256.</p>
@@ -1329,13 +1347,15 @@ ${captureTable(s.list.slice().sort(byCar), { folder: true, ids: true })}`;
 <h2 id="sources">Sources<a class="h-anchor" href="#sources" aria-label="Link to this section">#</a></h2>
 <ul>${Object.values(FW.sources).map((s) => `<li>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : `<strong>${esc(s.name)}</strong>`}: ${esc(s.note)}</li>`).join('\n')}</ul>
 ${makes.map((m) => `<h2 id="fw-${anchor(m)}">${esc(m)}<a class="h-anchor" href="#fw-${anchor(m)}" aria-label="Link to this section">#</a></h2>
-${fwTable(byMake.get(m).slice().sort(order), { ids: true, source: true })}`).join('\n')}`;
+${fwTable(byMake.get(m).slice().sort(order), { ids: true, source: true })}`).join('\n')}
+${ktSection}`;
   html.set('firmware.html', wikiPage({
     file: 'firmware.html', title: 'Firmware', wide: true,
     description: `${mods.length} car-module, ${fobs.length} key-fob and ${ecus.length} ECU firmware and memory images, sanitized, with their chips, radios and sources.`,
     trail: [['./', 'KAT']], side: tocList(toc) + indexSide('firmware.html'), body,
   }, parts));
   for (const e of FW.entries) search.push({ t: e.title, u: `firmware.html#${e.slug}`, k: 'Firmware', d: `${e.module}; ${e.chip}`, x: e.make });
+  search.push({ t: 'Key-programmer tool data', u: 'firmware.html#key-tool', k: 'Firmware', d: `${KT.fileCount} Autel and Keydiy reference files`, x: 'autel keydiy maxiim immo clone tool as-is' });
 }
 
 // --- ecu_files.html and ecu-files-<make>.html: the ECU tuning-file library (data/ecu_files.json, written by

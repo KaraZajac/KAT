@@ -34,6 +34,9 @@ Tomasz are behind much of KAT's key and immobiliser work — the Jaguar Land Rov
 - [@0magicinside](https://github.com/0magicinside) — hardening across KAT: a safer HackRF driver lifecycle, a
   more reliable RTL-SDR receive path, and recovery from unplugged radios, stuck drivers and bad files (pull
   requests #7 to #10); and RTL-SDR support in KAT Mobile.
+- [ash](https://github.com/whatthefxck) — an early decoder of the 2023 Land Rover Defender key frame in a
+  doctor-firmware fork, which KAT's own [JLR V2](jlr_v2.html) decoder takes its name from; and a library of
+  key-programmer tool firmware (Autel and Keydiy reference images) now hosted on the [Firmware](firmware.html) page.
 
 ### Testers
 

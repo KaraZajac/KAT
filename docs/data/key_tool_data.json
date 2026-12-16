@@ -1,0 +1,152 @@
+{
+ "note": "Reference firmware and memory images from two commercial key-programmer tools, rehosted as they were given, with nothing left out. Not personal car reads: a tool's built-in library of module, IMMO, clone and EEPROM images.",
+ "repo": "https://github.com/KaraZajac/KAT-Dumps",
+ "branch": "main",
+ "folder": "key-tool-data",
+ "source": {
+  "name": "ash",
+  "url": "https://github.com/whatthefxck"
+ },
+ "fileCount": 504,
+ "bytes": 61532326,
+ "tools": [
+  {
+   "tool": "Autel",
+   "label": "Autel MaxiIM IMMO library",
+   "fileCount": 474,
+   "bytes": 60970872,
+   "groups": [
+    {
+     "label": "Asia/Toyota",
+     "rel": "Autel/Asia/Toyota",
+     "fileCount": 7,
+     "bytes": 236456,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "Domestic/Conqueror",
+     "rel": "Autel/Domestic/Conqueror",
+     "fileCount": 20,
+     "bytes": 19258028,
+     "categories": [
+      "BrushData"
+     ]
+    },
+    {
+     "label": "Domestic/GmChina",
+     "rel": "Autel/Domestic/GmChina",
+     "fileCount": 26,
+     "bytes": 1122764,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "Europe/Bmw",
+     "rel": "Autel/Europe/Bmw",
+     "fileCount": 3,
+     "bytes": 69632,
+     "categories": [
+      "CAS4ChangeData"
+     ]
+    },
+    {
+     "label": "Europe/Fiat",
+     "rel": "Autel/Europe/Fiat",
+     "fileCount": 20,
+     "bytes": 4243978,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "Europe/LandRover",
+     "rel": "Autel/Europe/LandRover",
+     "fileCount": 229,
+     "bytes": 7488768,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "Europe/Opel",
+     "rel": "Autel/Europe/Opel",
+     "fileCount": 85,
+     "bytes": 17518097,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "Europe/Peugeot",
+     "rel": "Autel/Europe/Peugeot",
+     "fileCount": 29,
+     "bytes": 4805468,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "USA/Chrysler",
+     "rel": "Autel/USA/Chrysler",
+     "fileCount": 20,
+     "bytes": 6104489,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "USA/Ford",
+     "rel": "Autel/USA/Ford",
+     "fileCount": 13,
+     "bytes": 61920,
+     "categories": [
+      "PublicImmo"
+     ]
+    },
+    {
+     "label": "USA/GM",
+     "rel": "Autel/USA/GM",
+     "fileCount": 22,
+     "bytes": 61272,
+     "categories": [
+      "PublicImmo"
+     ]
+    }
+   ]
+  },
+  {
+   "tool": "Keydiy",
+   "label": "Keydiy clone and EEPROM data",
+   "fileCount": 30,
+   "bytes": 561454,
+   "groups": [
+    {
+     "label": "bwm",
+     "rel": "Keydiy/bwm",
+     "fileCount": 23,
+     "bytes": 487424,
+     "categories": [
+      "bcpclone"
+     ]
+    },
+    {
+     "label": "gm",
+     "rel": "Keydiy/gm",
+     "fileCount": 6,
+     "bytes": 8494,
+     "categories": []
+    },
+    {
+     "label": "test",
+     "rel": "Keydiy/test",
+     "fileCount": 1,
+     "bytes": 65536,
+     "categories": []
+    }
+   ]
+  }
+ ]
+}

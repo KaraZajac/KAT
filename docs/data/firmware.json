@@ -13,6 +13,11 @@
    "name": "a KAT tester",
    "note": "Sent in by a tester for KAT's research, sanitized by KAT before publication."
   },
+  "ash": {
+   "name": "ash",
+   "url": "https://github.com/whatthefxck",
+   "note": "Jaguar Land Rover RFA program images provided by ash, from the key-programmer tool library on this page; checked before publication, nothing needed blanking."
+  },
   "ecu-set": {
    "name": "KAT's ECU reference set",
    "note": "Engine ECU and immobiliser dumps behind KAT's ECU pages. They belong to no known car: VINs are blanked, PINs and immobiliser data are kept."
@@ -7563,7 +7568,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Program flash only: no data flash or EEE came with it, so it holds no VIN, key or fob ID. The same image as AH42's but for its 14C250 part number (two bytes)."
   },
   {
@@ -7586,7 +7591,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Program flash only. The same image as AH22's but for its 14C250 part number (two bytes)."
   },
   {
@@ -7609,7 +7614,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Program flash only: no data flash or EEE came with it, so it holds no VIN, key or fob ID."
   },
   {
@@ -7632,7 +7637,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Program flash only, of a third DPLA module, with a later application (14C104-AG). Where reads A and B carry a 14C105 calibration part number, this one has the text DEFAULTCALIBRATION."
   },
   {
@@ -7655,7 +7660,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Program flash only, 384 KB, of the 2017 XJ's module family: the same 14C250-BC, earlier 14C104 and 14C488 revisions (AF and AB, the XJ's AM and AC). Its calibration area has the text DEFAULTCALIBRATION."
   },
   {
@@ -7678,7 +7683,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Code flash of the newer RFA, an ST SPC560B where the older ones have an S12X; no data flash came with it, so it holds no VIN, key or fob ID. It has the keyless-entry check's constant block (A6 C3 2B 91 50 FE 47 DD) and AES tables without an inverse S-box, as the S12X modules do; its button routine is not traced yet."
   },
   {
@@ -7701,7 +7706,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Code flash of the newer RFA (ST SPC560B), with the same boot block as J9C3's (14C488-BC), the same keyless-entry constant block and the same AES tables. No data flash came with it: no VIN, key or fob ID."
   },
   {
@@ -7724,7 +7729,7 @@
    "protocols": [
     "ford_v1_jlr"
    ],
-   "source": "tester",
+   "source": "ash",
    "note": "Code flash of the newer RFA (ST SPC560B), 1 MB, with the same keyless-entry constant block and AES tables as J9C3 and JPLA. No data flash came with it: no VIN, key or fob ID."
   },
   {

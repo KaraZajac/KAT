@@ -219,6 +219,6 @@ only when the frame deciphers to a button and an ID whose fold matches the heade
 - From a JLR key specialist: more modules' D-Flash, EEE and (later) full P-Flash reads, one module before and after
   adding key 2 to it, and Lock, Unlock and Trunk recordings of key 2 after each learning (not in the library). Their
   statements quoted above are theirs; the rest was checked against the images.
-- From a tester: the program images of eight more modules, on the Firmware page.
+- From [ash](https://github.com/whatthefxck): the program images of eight more modules, on the Firmware page.
 - Tools: Ghidra 12.2 with its HCS12X language, a small XGATE disassembler, and the scripts that diff, check, search
   and decipher — kept with KAT's local reference material, not in the repository.

@@ -2,6 +2,14 @@
 
 All notable changes to KAT are documented here.
 
+## [1.56.0] - 2026-12-16
+
+KAT and KAT Mobile stay in lockstep, so KAT takes 1.56.0 alongside
+[KAT Mobile 1.56.0](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v1.56.0) — a personalizable
+workspace, an IQ player, a USB connection panel and a live RX-health view, all in the Android app. The
+KAT program itself is unchanged from 1.55.0; the repository's only changes since are to the website (a
+key-programmer tool-data library credited to ash, and Discord community links).
+
 ## [1.55.0] - 2026-12-15
 
 The HiTag2 key search on Qualcomm Adreno GPUs (OpenCL) holds the GPU at full clock and runs leaner.

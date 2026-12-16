@@ -426,7 +426,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Kia V7 | Manchester | FM | Rolling Code (CRC8; encoder: counter + 1) | 315 / 433.92 MHz |
 | Ford V0 | Manchester | AM | Rolling Code (7-bit matrix CRC) | 315 / 433.92 MHz |
 | Ford V1 | Manchester | FM | Rolling Code (descramble + CRC16) | 315 / 433.92 MHz |
-| JLR V2 (2023 Land Rover Defender; KAT's own) | Manchester | FM | Rolling Code, not encrypted: button and counter XORed with the key's ID, CRC-16 (encoder: counter + 1) | 315 / 433.92 MHz |
+| JLR V2 (2023 Land Rover Defender, 2021 Range Rover Velar; KAT's own) | Manchester | FM | Rolling Code: an open key's frame (type 27) is not encrypted — button and counter XORed with the key's ID, CRC-16 (encoder: counter + 1); a locked key's (type 24, "JLR V2 (encrypted)") is encrypted, decode-only | 315 / 433.92 MHz |
 | Ford V2 | Manchester | FM | Rolling Code (plaintext 16-bit counter; encoder: counter + 1) | 315 / 433.92 MHz |
 | Ford V3 (EU + US) | Manchester | AM/FM | Rolling Code (decode-only) | 315 / 433.92 MHz |
 | Chrysler V0 (Dodge/Jeep) | PWM | AM | Rolling Code, not encrypted: a 16-bit counter, its low byte XORed into fixed bytes, sum check | 315 / 433.92 MHz |

@@ -2,6 +2,27 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **JLR V2 reads a locked key's encrypted frame.** A 2021 Range Rover Velar ultra-wideband smart key sends the JLR
+  V2 envelope around an encrypted 8-byte payload: sync `D3 2C F4`, type `24`, the same flags, folded ID and
+  CRC-16. KAT now lists it as **JLR V2 (encrypted)**, decode-only: the folded ID as its serial, no button or
+  counter, and no code built from it. The working assumption, from KAT's specialist: an open key (its transponder
+  unlocked, or an aftermarket key) sends the cleartext form, type `27`, which KAT reads in full and re-encodes as
+  before; a locked key sends type `24`. Each sync is accepted only with the type it was recorded with. The JLR V2
+  page now says so, including beside the Defender report, whose key was on this assumption an open one. See
+  [JLR V2](docs/jlr_v2.md#two-forms-open-and-locked-keys).
+
+### Changed
+
+- **The Defender report is updated.** The research report on the 2023 Land Rover Defender
+  ([reports](docs/reports.md)) has an update box under its abstract and an addendum: on the working assumption
+  above, the fob it describes was an open key, while a genuine locked key of the same family (the 2021 Range Rover
+  Velar) sends the frame encrypted. Whether a vehicle with only genuine, locked keys accepts a cleartext message
+  is not known. The original findings stand as published; the reports page notes the update.
+
 ## [1.56.0] - 2026-12-16
 
 KAT and KAT Mobile stay in lockstep, so KAT takes 1.56.0 alongside

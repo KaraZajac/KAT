@@ -736,6 +736,12 @@ KAT is developed by **Kara Zajac (.kara)**. KAT would not be possible without [P
 
 ---
 
+## Community
+
+Questions and ideas are welcome in this project's thread in [The Abyss](https://discord.gg/TGh8Ww2acj), my Discord server for cybersecurity, geopolitics, elections and privacy.
+
+---
+
 ## License
 
 KAT's own code is released under the [BSD 3-Clause License](LICENSE).

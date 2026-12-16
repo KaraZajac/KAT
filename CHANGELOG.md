@@ -2,7 +2,11 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [1.57.0] - 2026-12-16
+
+JLR V2 reads a locked Jaguar Land Rover key's encrypted frame, decode-only, and the Defender report is updated: on a
+working assumption, open keys send their button messages in the clear and locked keys encrypt them. KAT Mobile is
+1.57.0 too, with the same decoder.
 
 ### Added
 

@@ -958,7 +958,9 @@
    "te_short": 65
   },
   {
-   "aliases": [],
+   "aliases": [
+    "JLR V2 (encrypted)"
+   ],
    "bits": 144,
    "buttons": [
     [
@@ -981,7 +983,7 @@
    "name": "JLR V2",
    "order": 10,
    "page": "jlr_v2",
-   "prefix": null,
+   "prefix": "JLR V2",
    "presets": [
     "F4"
    ],
@@ -22192,5 +22194,5 @@
    "te_short": null
   }
  ],
- "version": "1.56.0"
+ "version": "1.57.0"
 }

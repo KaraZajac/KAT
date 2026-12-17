@@ -67,6 +67,7 @@ const REPORTS = [
   { slug: 'subaru-v1', dir: '2026-subaru-rke-cwtwb1u811', title: 'Subaru V1: a plaintext rolling code', page: 'subaru_v1', protocolPage: 'subaru_v1' },
   { slug: 'psa-2button-valeo', dir: '2026-psa-2button-valeo', title: 'PSA 2-Button: a cipher recovered from captures', page: 'psa_two_button', protocolPage: 'psa_two_button' },
   { slug: 'jlr-defender', dir: '2026-jlr-defender-rke-l663', title: 'Land Rover Defender (2023): an unauthenticated rolling code', page: 'jlr_v2', protocolPage: 'jlr_v2' },
+  { slug: 'fca-hardened-hitag2', dir: '2026-fca-hardened-hitag2-rke', title: 'Hardened HiTag2 RKE (FCA): a per-session key', page: 'fiat_v2', protocolPage: 'fiat_v2' },
 ];
 // protocol-table page -> its report, for the "report" link in the table and on the protocol row.
 const reportByProtocolPage = new Map(REPORTS.map((r) => [r.protocolPage, r]));

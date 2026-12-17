@@ -139,15 +139,19 @@ and KAT 1.23 would have read it in that layout. An FCA fob's frame passes the ch
 2048 frames; none in IMPORTS does. A frame without the check is read as before, and no frame is dropped for lacking
 it. `serial`, `data`, the key file and the replay are unchanged.
 
-### The hop is not decoded
+### The hop (hardened HiTag2)
 
-This frame is 7 bits longer than the references' Fiat V2 frame, and its 32 cipher-output (hop) bits do not sit at
-the references' offset: fixed bits fall at 69 and 101, leaving 31 varying bits (70..100) between the counter and
-the check, and the C's hop window (`raw[9..12]` = bits 72..103) runs into the fixed bit and the check. KAT does
-**not** read a hop from these frames; it uses only the button, the counter and the XOR check, none of which need
-it. So these frames are never forward-encoded, and [Recover key (HiTag2)](hitag2_hell.md) does not take them.
-Reading the hop — which would let the HiTag2 key be recovered as for the other Fiat/Renault remotes — needs its
-bit layout in this frame worked out, and is left undone.
+This frame is 7 bits longer than the references' Fiat V2 frame. Its 32-bit cipher output — the HiTag2 keystream —
+is at the inverted bits 69–100 (most-significant first; the counter, at the inverted bits 59–68 read the same way,
+calibrates the ordering), with a fixed `1` at bit 101 and the XOR check at 102–109. The references' byte-aligned
+hop window (`raw[9..12]`) misses it, which is why they never recover this frame's key.
+
+The frame is *hardened*: a random 18-bit mask occupies the high bits of the cipher's IV (where Fiat V1's epoch
+would be) and the vehicle re-randomises it, which defeats the standard HiTag2 attack. KAT recovers the key anyway,
+as a **per-session equivalent key**, from two presses of one button that share the mask — see
+[HiTag2 Hell § Hardened RKE](hitag2_hell.md#hardened-rke-fca--maserati) and the
+[report](reports/fca-hardened-hitag2.pdf). These frames are not yet forward-encoded (KAT does not transmit them);
+the recovered key decodes the session's codes and, per the report, could forge them.
 
 On air, a bit b is sent as half-bits (!b, b) (LOW/HIGH = 1). Every genuine frame in IMPORTS uses this polarity,
 which the C reaches through its inverted try.

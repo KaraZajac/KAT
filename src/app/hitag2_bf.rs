@@ -112,7 +112,7 @@ fn mark_recovered(captures: &mut [Capture], uid: u32) -> usize {
 fn key_order(remote: Hitag2Remote) -> KeyOrder {
     match remote {
         Hitag2Remote::RenaultV1 | Hitag2Remote::Hitag2Rke => KeyOrder::Standard,
-        Hitag2Remote::FiatV1 | Hitag2Remote::FiatV2 => KeyOrder::FiatBcm,
+        Hitag2Remote::FiatV1 | Hitag2Remote::FiatV2 | Hitag2Remote::FiatV2Hardened => KeyOrder::FiatBcm,
     }
 }
 

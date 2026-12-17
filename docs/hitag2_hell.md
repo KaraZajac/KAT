@@ -66,7 +66,8 @@ The attack needs a frame's UID, counter, button and 32-bit hop, as qDoctor reads
 |---|---|---|---|---|
 | [Fiat V1](fiat_v1.md) | frame bytes 2–5 | 10-bit counter, 4-bit button | 32 bits | exactly qDoctor's fields |
 | [Renault V1](renault_v1.md) | same 13-byte frame | same | same | a frame whose serial-derived seed KAT recovers is not offered: KAT already transmits it |
-| [Fiat V2](fiat_v2.md) | frame bytes 2–5 | Flipper-ARF's 10-bit counter, with both of ARF's button readings in one search | 32 bits | no reference has confirmed this IV against a real key; a wrong one finds nothing. Not offered for a Maserati key's frame, the HiTag2 remotes' frame with its check: its hop bit-layout in that 7-bit-longer frame is not decoded ([Fiat V2](fiat_v2.md#the-hop-is-not-decoded)) |
+| [Fiat V2](fiat_v2.md) | frame bytes 2–5 | Flipper-ARF's 10-bit counter, with both of ARF's button readings in one search | 32 bits | no reference has confirmed this IV against a real key; a wrong one finds nothing |
+| Fiat V2 (hardened) | frame bytes 2–5 | 10-bit counter; IV button 0 (the one-hot button folds into the key) | inverted bits 69–100, MSB-first | the longer, XOR-checked HiTag2 frame (Maserati, and the FCA cars — Chrysler, Dodge, Ram); **a per-session equivalent key**, see [Hardened RKE](#hardened-rke-fca--maserati) |
 | [Hitag2](hitag2_rke.md) (Hitag2 RKE) | the frame's 32-bit UID | `lctr` (the counter's low 10 bits) and the 4-bit button, as Renault V1's IV | the 32-bit keystream | since 1.17.0; the IV is assumed and no recording holds two presses of one remote, so it is not verified on a real key |
 
 Fiat V1 and Renault V1 share frame and cipher, so their captures pair: the header alone decides which
@@ -95,6 +96,26 @@ The key found is the one that works with the counter's upper bits (Fiat V1's "ep
 and up) at zero: the remote's key when its epoch is 0, otherwise an equivalent key that works while the
 epoch stays the same. The attack's counter must fit in 10 bits; Fiat V1 and Renault V1 frames carry
 exactly that.
+
+## Hardened RKE (FCA / Maserati)
+
+The longer HiTag2 frame that [Fiat V2](fiat_v2.md) reads from the Maserati keys and the US FCA cars
+(Chrysler 300, Dodge Durango, Ram 1500) is *hardened*: a random 18-bit mask sits in the cipher's IV
+where Fiat V1's epoch would be, and the vehicle re-randomises it on resynchronisation (and once per 1024
+presses as the counter wraps). Fed to the plain attack it yields no key — the search's assumption that
+the IV's high bits are a small, guessable number is void. This is the hardening Benadjila et al.
+documented (WOOT 2017); KAT's [report](reports/fca-hardened-hitag2.pdf) confirms it on US vehicles.
+
+HiTag2's equivalent-key property defeats the mask anyway: zeroing the unknown mask turns it into the
+same epoch-0 search above, over an *equivalent* key that reproduces the keystream for as long as the
+mask is unchanged. So two presses of the **same button** that share the mask — captured in one burst,
+before the vehicle next resynchronises — recover a **per-session equivalent key**. The frame maps in as
+the keystream at the inverted bits 69–100 (MSB-first; the counter, the inverted bits 59–68 read the same
+way, calibrates the ordering), the IV `counter<<4 | 0` (the one-hot button folds into the key, so a key
+is recovered per button), and the mask folded from the high IV bits by the same step Fiat V1 uses for
+its epoch. The recovered key signs every code of that mask session and no others; "Recover key (HiTag2)"
+offers it and the overlay names it a per-session key, since it stops working once the vehicle
+re-randomises the mask.
 
 ## How long it takes
 

@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{nosep,leftmargin=1.4em}
+\newcommand{\hex}[1]{\texttt{#1}}
+\newcommand{\msk}{\textsc{msk}}
+\newcommand{\cntrl}{\textsc{cntrl}}
+\newcommand{\cntrh}{\textsc{cntrh}}
+\newcommand{\btn}{\textsc{btn}}
+\newcommand{\ks}{\textsc{ks}}
+\newcommand{\uid}{\textsc{uid}}
+\title{Recovering Keys from Hardened Hitag-2 Remote Keyless Entry\\[2pt]
+\large A random-mask countermeasure, and how two same-session presses defeat it\\[2pt]
+\large Stellantis/FCA keyless fobs, 433.92\,MHz (Chrysler, Dodge, Ram)}
+\author{Kara Zajac\,(KAT --- Keyfob Analysis Toolkit) \qquad Tomasz Drewczynski\,(Poland)\\[2pt]
+\small \href{mailto:kara@soulstone.org}{kara@soulstone.org}\\[3pt]
+\small \textit{Fob recordings and vehicle data: T.~Drewczynski. \; Reverse-engineering, attack and implementation: K.~Zajac.}}
+\date{16 December 2026 \\[4pt] \small\textbf{KAT Report --- Keyfob Analysis Toolkit}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The remote keyless entry (RKE) fobs of several current Stellantis/FCA vehicles --- examined here on a Dodge Durango, a Ram~1500 and a Chrysler~300 --- send a rolling code built with the Hitag-2 stream cipher in a \emph{hardened} configuration. A random 18-bit mask, which we call \msk{} after Benadjila et~al., is mixed into the cipher's initialisation vector and is re-randomised by the vehicle on resynchronisation; it is never transmitted. This mask is a deliberate countermeasure, and it defeats the standard Hitag-2 key-recovery attack (the correlation / optimised brute force of Garcia et~al.): applied directly, that attack finds no key, which is exactly the behaviour Benadjila et~al. documented for a European Hitag-2 RKE system in 2017. We confirm the same hardened scheme on US-market FCA vehicles, give the exact over-the-air frame layout, and show that the mask does \emph{not} prevent key recovery: because Hitag-2 has an equivalent-key property, two presses that share the same mask (two codes from one button, captured in one burst, before the vehicle resynchronises) yield an \emph{equivalent key} that reproduces every code of that session. KAT's Hitag-2 ``Hell'' recovery engine, given the correct frame mapping and the mask folded out of the high nonce bits, recovers such a key in seconds on a commodity GPU; the recovered key forges all further codes of the session without ever learning the real 48-bit key. We observe the mask rotating directly in the capture data --- a key recovered from one burst signs a contiguous run of presses and then stops --- which confirms the countermeasure is live. No real key, fob identity or VIN is published. An on-vehicle acceptance test was not performed and should be confirmed by the vendor; the passive-entry and immobiliser channels are out of scope.
+\end{abstract}
+
+\section{Affected products}
+\begin{itemize}
+\item \textbf{Vendor:} Stellantis (FCA US: Chrysler, Dodge, Ram, and --- by shared platform --- likely Jeep).
+\item \textbf{Product:} the remote keyless entry (lock/unlock/panic/remote-start) button channel of the keyless fob, 433.92\,MHz, built on an NXP Hitag-2 (PCF79xx-family) transponder. Analysed fobs: a Dodge Durango (model years approx.\ 2014--2019), a Ram~1500, and a Chrysler~300 (approx.\ 2011--2023). The fob's physical buttons send the messages analysed here; the vehicle's body/radio module receives and acts on them.
+\item \textbf{Examined:} three fobs, over the air only, 40 captured presses each. No vehicle firmware was examined and no vehicle was accessed.
+\item \textbf{Scope to be confirmed by the vendor.} Three fobs on one air format were analysed. The frame carries a 4-bit field that differs per vehicle in our sample; whether the scheme, and in particular the mask-rotation policy, is identical across the model years, the wider FCA range and the North-American 315\,MHz variants is not established here and should be confirmed by Stellantis.
+\item \textbf{Not covered:} passive entry and the engine immobiliser, which use a challenge--response on the key's transponder and a separate secret. This report concerns only the one-way RKE button channel.
+\end{itemize}
+
+\section{Method}
+The analysis is black-box and passive: button presses recorded over the air (Flipper~Zero and PortaPack captures, 433.92\,MHz, OOK/ASK, Manchester line coding), decoded to bits, and reasoned about from the public description of Hitag-2 RKE. The key-recovery step is KAT's bit-sliced Hitag-2 ``Hell'' engine, an optimised exhaustive search inspired by the \texttt{hitag2hell} work, run on a commodity GPU. No proprietary tool, vehicle firmware, VIN or physical access is used. The contribution of this report is the frame mapping and the demonstration that the hardened scheme is recoverable; the cipher and the search are prior art.
+
+\section{Technical analysis}
+
+\subsection{Radio and frame}
+Each press transmits a 112-bit frame (repeated identically several times per press). All fields after the 16-bit preamble are carried bit-\emph{inverted} on the wire. Reading the inverted bits, the frame is:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bits & Field & Notes \\
+\midrule
+0--15   & \textsc{sync}  & preamble \hex{0x0001} \\
+16--47  & \uid{}         & 32-bit fob identity (matches the key programmer's serial) \\
+48--51  & vehicle nibble & 4 bits, constant per vehicle in our sample \\
+52--58  & \btn{}         & button, 7-bit \emph{one-hot} (lock, unlock, panic, remote start, \dots) \\
+59--68  & \cntrl{}       & 10-bit low counter, $+1$ per press \\
+69--100 & \ks{}          & \textbf{32-bit Hitag-2 keystream (authenticator)} \\
+101     & ---            & fixed \hex{1} \\
+102--109& \textsc{chk}   & 8-bit checksum: XOR of the frame bytes from bit~16 to bit~101 \\
+110--111& ---            & fixed \hex{10} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent This matches the canonical Hitag-2 PCF79xx RKE packet of Garcia et~al.\ (preamble, \uid, \btn, low counter, 32-bit keystream, checksum), with a seven-bit-wider flag region before the button. The checksum is error detection, not a signature. KAT already decoded these frames --- identity, button and counter --- before this work; the open part was the keystream and the key.
+
+\subsection{Hitag-2 RKE and the hardened mask}
+In a Hitag-2 RKE the keystream \ks{} is the 32-bit authenticator produced by initialising the cipher with the 48-bit key $k$, the identity $id=\uid$, and a 32-bit initialisation vector $iv$. In the scheme documented by Garcia et~al., $iv$ is formed from the button and a 28-bit counter whose low 10 bits (\cntrl) are sent over the air and whose high 18 bits (\cntrh) are secret and inferred from the vehicle's age. Only two input/output pairs are needed to recover $k$ by an optimised search, because 32 keystream bits leave on average $2^{48-32}=2^{16}$ candidate keys and a second pair disambiguates.
+
+Benadjila et~al.\ (WOOT~2017) found a Hitag-2 RKE system on which this attack \emph{fails even with hundreds of packets}. The cause is a hardening countermeasure: the 18 unknown high bits of $iv$ are not a slowly-advancing counter but a \emph{random mask} \msk, re-randomised by the ECU whenever it resynchronises with the key (and once per 1024 presses as the low counter wraps). Because the unknown part of $iv$ no longer tracks the age of the car, the search's assumption --- that the high bits are a small, guessable number --- is void, and the correlation attack is starved of the variation it needs. We reproduce exactly this: feeding the FCA captures to the unmodified Garcia-style search yields no key, across every bit order and both polarities of the keystream.
+
+\subsection{The mask does not prevent recovery}
+Benadjila et~al.\ also showed the hardening is not sufficient, and the same holds here. Hitag-2 has an \emph{equivalent-key} property: for any 32-bit mask $M$,
+\[
+\ks(k,\,id,\,iv)\;=\;\ks\bigl(k\oplus(0^{16}\Vert M),\;id,\;iv\oplus M\bigr).
+\]
+Choosing $M$ to zero the unknown \msk{} turns an unknown-$iv$ problem into a known-$iv$ one over an \emph{equivalent} key $\hat k = k\oplus(0^{16}\Vert \msk)$, which produces the same keystream as $k$ for as long as \msk{} is unchanged. Two captured presses that share the same \msk{} --- two codes of the same button from one burst, before the vehicle resynchronises --- therefore suffice: the search recovers $\hat k$, and $\hat k$ reproduces every code of that mask session. The real 48-bit key is never learned, but it is not needed: the equivalent key forges all further codes of the session.
+
+Concretely, the frame maps to KAT's Hitag-2 engine as follows. The keystream is read as the inverted bits 69--100, most-significant first (the counter calibrates this ordering: the inverted bits 59--68, read the same way, equal the decoded counter on every frame). The nonce is $\cntrl\ll 4 \mathbin{|} \btn$, i.e.\ the engine's standard construction, with the 18-bit \msk{} occupying the high nonce bits; the engine's equivalent-key step, which folds those high bits into the key, is exactly the fold required here. The one-hot button is likewise absorbed into the equivalent key, so a separate key is recovered per button. No change to the Hitag-2 cipher or search was needed --- only the correct frame mapping.
+
+\subsection{The mask rotation is visible}
+The countermeasure can be watched operating in the capture data. For each button we recover a key from the two lowest-counter presses and then test which of that button's presses the key signs:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Recovered from & Signs (of that button's captured presses) & Mask session \\
+\midrule
+Durango, lock   & all five & one unbroken session \\
+Durango, unlock & the first three, \emph{not} the last two & re-randomised mid-capture \\
+Ram, lock       & the first two only & re-randomised after the pair \\
+Chrysler, lock  & six of ten, in two runs with a gap & the mask toggles between two values \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A recovered key signs a contiguous run of presses and then stops abruptly: the vehicle had been operated between the captures, the ECU resynchronised, and \msk{} changed. This is a direct, over-the-air observation of the anti-replay mask of Benadjila et~al., and it confirms that key recovery is bounded to one mask session --- which is sufficient to clone, since an attacker captures within one session by construction.
+
+\section{Verification}
+The attack is reproduced in KAT and shipped in it (``Recover key (HiTag2)'', its hardened path). For a fob and button we form two requests from two presses and run the Hitag-2 Hell search with the mapping above; on a hit the recovered key is checked against every captured press of that button with the Hitag-2 authenticator. All three fobs yield a key: the Durango lock session recovers in about ten seconds on a commodity GPU and signs all five of its captured presses. Where the two chosen presses do not share the mask the search simply reports no key, never a false one; the Chrysler's two lowest-counter presses fall either side of a mask change, and a different pair of its presses recovers a key that signs the run they share. A recovered key signs exactly the presses that share its mask and no others, as the equivalent-key property predicts. Nothing that identifies a key is printed, stored or published; the test asserts only how many presses a recovered key signs.
+
+\section{Impact}
+Two button presses of the same key, captured over the air in one burst (before the vehicle is next operated), are enough to compute an equivalent key and generate every further valid code of that session --- a working clone for the duration of the mask, with no key extraction, no vehicle firmware, no VIN and no physical access. The hardening raises the bar from the one-to-eight-press, age-guessing attack of the original scheme to a two-press, same-session attack, but it does not close it. Capture is passive and silent; the vehicle cannot distinguish a forged same-session code from a genuine one. The underlying cipher has been known broken for over a decade.
+
+\section{Prior work}
+The Hitag-2 cipher and its RKE packet structure were reverse-engineered by Garcia, Oswald, Kasper and Pavlid\`es, \textit{Lock It and Still Lose It} (USENIX Security 2016), who gave the correlation attack recovering the key from four to eight presses. The hardened variant --- the random mask and the two-press equivalent-key attack that defeats it --- is due to Benadjila, Renard, Lopes-Esteves and Kasmi, \textit{One Car, Two Frames: Attacks on Hitag-2 Remote Keyless Entry Systems Revisited} (USENIX WOOT 2017), on a European vehicle. Earlier Hitag-2 cryptanalysis includes Courtois et~al.\ (2009) and Verdult, Garcia and Balasch, \textit{Gone in 360 Seconds} (USENIX Security 2012). The present report contributes the confirmation of the hardened scheme on US-market Stellantis/FCA vehicles, the exact frame layout, the mapping into a commodity GPU recovery engine, and the direct observation of the mask rotation in capture data. The recovery engine follows the bit-sliced \texttt{hitag2hell} approach.
+
+\section{Recommendations}
+\begin{itemize}
+\item Retire Hitag-2 for authentication. It is a 48-bit cipher broken since 2009; no deployment configuration makes it sound. Move the RKE rolling code to a modern authenticated construction with a per-vehicle key of adequate length.
+\item The random mask is a worthwhile delay but not a fix: it reduces the attack to two same-session presses, which an attacker obtains by capturing a single burst. Resynchronising the mask \emph{every} time the vehicle starts (not only on detected inconsistency) would shorten the usable window materially.
+\item Add physical-layer defences against capture-and-replay / relay on the RKE channel (e.g.\ distance bounding, RF fingerprinting), and user-visible logging of unlock events.
+\end{itemize}
+
+\section{Disclosure}
+This report builds entirely on published academic work (Garcia et~al.\ 2016; Benadjila et~al.\ 2017) and on a cipher public since the 2000s. It is released as security research. It contains no real cryptographic key, fob identity or VIN, and the recovery tooling never prints or stores a recovered key. KAT welcomes contact from Stellantis or NXP regarding affected-scope confirmation and remediation.
+\end{document}

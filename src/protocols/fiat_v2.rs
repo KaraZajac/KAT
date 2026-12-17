@@ -316,10 +316,17 @@ impl FiatV2Decoder {
         Some((buttons.trailing_zeros() as u8 + 1, ((flags & 0x1F) << 5) | u16::from(t[8] >> 3)))
     }
 
-    /// Whether a frame is in the Maserati keys' HiTag2 frame, whose hop KAT does not decode in this
-    /// longer frame, so the key search cannot take it (`hitag2_hell.rs`).
-    pub(super) fn sends_hitag2_frame(raw: &[u8; WIRE_BYTES]) -> bool {
-        Self::hitag2_fields(raw).is_some()
+    /// The hardened HiTag2 frame's 32-bit keystream (KS): inverted bits 69..=100, most-significant
+    /// first. The counter (inverted bits 59..=68, read the same way) calibrates this ordering — it
+    /// equals the decoded counter on every captured frame (`docs/hitag2_hell.md`, hardened RKE).
+    pub(super) fn hitag2_keystream(raw: &[u8; WIRE_BYTES]) -> u32 {
+        let t = raw.map(|b| !b);
+        (69..=100).fold(0u32, |v, i| (v << 1) | u32::from((t[i / 8] >> (7 - i % 8)) & 1))
+    }
+    /// For the hardened HiTag2 frame: (one-hot button number, 10-bit counter, 32-bit keystream),
+    /// the inputs [`hitag2_hell`](super::hitag2_hell) recovers the per-session equivalent key from.
+    pub(super) fn hardened_fields(raw: &[u8; WIRE_BYTES]) -> Option<(u8, u16, u32)> {
+        Self::hitag2_fields(raw).map(|(btn, cnt)| (btn, cnt, Self::hitag2_keystream(raw)))
     }
 
     /// fiat_v2_hop: raw[10..=13] for FCA frames, raw[9..=12] otherwise.
@@ -1364,8 +1371,9 @@ mod tests {
         let panic = hitag2_frame(PANIC, 0x1C5);
         assert_eq!(FiatV2Decoder::hitag2_fields(&panic), Some((PANIC, 0x1C5)));
         assert_eq!((panic[7] >> BTN_SHIFT, FiatV2Decoder::counter(&panic)), (SEL_UNLOCK, 0x5C5));
-        // "Recover key (HiTag2)" would read the C's hop: it does not take the frame.
-        assert!(crate::protocols::hitag2_hell::frame_of("Fiat V2", &d).is_err());
+        // "Recover key (HiTag2)" reads the hardened frame (keystream at the inverted bits 69..=100).
+        let hardened = crate::protocols::hitag2_hell::frame_of("Fiat V2", &d).unwrap();
+        assert_eq!(hardened.remote, crate::protocols::hitag2_hell::Hitag2Remote::FiatV2Hardened);
         let mut not_hitag2 = raw;
         not_hitag2[13] ^= 0x80;
         assert!(crate::protocols::hitag2_hell::frame_of("Fiat V2", &FiatV2Decoder::build_signal(&not_hitag2)).is_ok());

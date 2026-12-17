@@ -30,6 +30,7 @@ fn protocol_name(remote: Hitag2Remote) -> &'static str {
         Hitag2Remote::FiatV1 => "Fiat V1",
         Hitag2Remote::RenaultV1 => "Renault V1",
         Hitag2Remote::FiatV2 => "Fiat V2",
+        Hitag2Remote::FiatV2Hardened => "Fiat V2 (hardened)",
         Hitag2Remote::Hitag2Rke => "Hitag2",
     }
 }
@@ -51,6 +52,10 @@ fn notes(remote: Hitag2Remote) -> (&'static str, Option<&'static str>) {
             "The order qDoctor and doctor-firmware write a HITAG2 key in.",
             Some("As the remote's line in hitag2_keys.txt has it."),
         ),
+        Hitag2Remote::FiatV2Hardened => (
+            "The order qDoctor and doctor-firmware write a HITAG2 key in. A per-session equivalent key: valid until the vehicle re-randomises its mask.",
+            Some("As the remote's line in hitag2_keys.txt has it."),
+        ),
         Hitag2Remote::Hitag2Rke => (
             "The order qDoctor and doctor-firmware write a HITAG2 key in, and the remote's line in hitag2_keys.txt.",
             None,
@@ -64,6 +69,8 @@ fn effect(report: &Hitag2KeyReport) -> String {
     let captures = format!("{n} capture{}", crate::plural(n));
     if report.remote == Hitag2Remote::Hitag2Rke {
         format!("{captures} now carry the key (decode only: KAT does not transmit Hitag2 RKE).")
+    } else if report.remote == Hitag2Remote::FiatV2Hardened {
+        format!("A per-session equivalent key: it signs {captures} of this mask session and forges its further codes, until the vehicle re-randomises the mask.")
     } else {
         format!("{captures} can now send fresh codes.")
     }

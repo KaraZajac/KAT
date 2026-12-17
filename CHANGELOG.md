@@ -2,6 +2,32 @@
 
 All notable changes to KAT are documented here.
 
+## [1.58.0] - 2026-12-16
+
+Hardened HiTag2 RKE: KAT recovers the key of Stellantis/FCA keyless fobs (Chrysler, Dodge, Ram, and the Maserati
+keys) whose longer HiTag2 frame carries a random mask that had defeated the standard attack. A new research report
+documents the scheme, sourcing the 2016 and 2017 academic work. KAT Mobile is 1.58.0 too, with the same recovery.
+
+### Added
+
+- **HiTag2 Hell (hardened): key recovery for the FCA / Maserati HiTag2 frame.** The longer, XOR-checked HiTag2 frame
+  that `fiat_v2` reads from Chrysler 300, Dodge Durango and Ram 1500 fobs (and the Maserati keys) hides its 32-bit
+  keystream behind a random 18-bit mask that the vehicle re-randomises — the hardening of Benadjila et al. (WOOT
+  2017) — which stops the plain Garcia-2016 search cold. KAT now reads that keystream (the inverted bits 69–100,
+  most-significant first) and recovers a **per-session equivalent key** from two presses of the **same button** that
+  share the mask (captured in one burst, before the vehicle resynchronises): the one-hot button and the mask fold
+  into the key, and the equivalent key signs every code of that mask session. "Recover key (HiTag2)" offers it like
+  any other HiTag2 remote; the overlay names it a per-session key, since it stops working once the vehicle
+  re-randomises the mask. On a commodity GPU a key drops out in seconds. See the new report and
+  [HiTag2 Hell](docs/hitag2_hell.md).
+
+### Reports
+
+- **[Recovering Keys from Hardened HiTag2 RKE](reports/2026-fca-hardened-hitag2-rke/report.pdf)** — the FCA hardened
+  HiTag2 scheme on US vehicles, the over-the-air frame layout, the equivalent-key recovery and the direct
+  observation of the mask rotating in capture data, with Tomasz Drewczynski. Sources Garcia et al. (2016) and
+  Benadjila et al. (2017).
+
 ## [1.57.0] - 2026-12-16
 
 JLR V2 reads a locked Jaguar Land Rover key's encrypted frame, decode-only, and the Defender report is updated: on a

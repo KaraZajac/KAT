@@ -398,8 +398,11 @@ impl FordV1Decoder {
     fn encode_jlr(decoded: &DecodedSignal, requested: u8) -> Option<Vec<LevelDuration>> {
         let id = decoded.serial?;
         let (key, last_counter, captured) = super::keys::get_keystore().jlr_fob(id)?;
+        // Keep the captured fob's generation flag (bit 7): a 2016+ full-entropy fob sets it on every
+        // press, so its next code must carry it too (an Unlock is 0x82, not 0x02); a 2015-2018 fob
+        // never has it. The captured button (the `_` arm) already carries the right flag.
         let button = match requested {
-            0x01 | 0x02 | 0x04 => requested,
+            0x01 | 0x02 | 0x04 => requested | (captured & 0x80),
             _ => captured,
         };
         let counter = (last_counter.wrapping_add(2)) & 0x00FF_FFFF;
@@ -1015,6 +1018,27 @@ mod tests {
         let sent_payload: u64 = g.extra.unwrap();
         assert_ne!(sent_payload, f.extra.unwrap(), "a fresh code, not the captured one");
 
+        crate::protocols::keys::get_keystore_mut().load_jlr_keys(vec![]);
+    }
+
+    /// A changed button on a 2016+ fob keeps its generation flag: asking for Unlock gives 0x82, not
+    /// 0x02, so the car (which sets 0x80 on every press) accepts it. Synthetic full-entropy key and
+    /// ID only (no real car data), per the JLR_Decode handoff.
+    #[test]
+    fn encode_keeps_the_2016_generation_flag() {
+        use crate::protocols::jlr::Press;
+        let key: [u8; 16] = core::array::from_fn(|i| (i as u8).wrapping_mul(0x1F) ^ 0x4C);
+        let id = 0x1A2B_3C4Du32;
+        // A 2016+ Lock press: button byte 0x81 (0x80 generation flag | 0x01 Lock).
+        let raw = build_jlr_frame(&key, Press { button: 0x81, counter: 0x00_2000, id }, 0x00);
+        crate::protocols::keys::get_keystore_mut().load_jlr_keys(vec![("test".into(), key)]);
+        let f = feed_all(&burst_wave(&raw, ENC_GAP_REPEAT_US)).pop().expect("CRC-valid");
+        assert_eq!(f.button, Some(0x81), "decoded as a 2016+ Lock");
+        // Ask for a different action (Unlock): the generation flag must be kept → 0x82, not 0x02.
+        let burst = FordV1Decoder::new().encode(&f, 0x02).expect("the fob's next code");
+        let g = feed_all(&burst).last().cloned().expect("the next code decodes");
+        assert_eq!(g.button, Some(0x82), "Unlock on a 2016+ fob keeps the generation flag");
+        assert_eq!(g.counter, Some(0x2002), "counter advanced by 2");
         crate::protocols::keys::get_keystore_mut().load_jlr_keys(vec![]);
     }
 

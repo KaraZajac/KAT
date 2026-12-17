@@ -171,8 +171,11 @@ fn parse_plain(plain: &[u8; 8]) -> Press {
 }
 
 /// Button code → name for a deciphered JLR press (`0` means no key / not deciphered).
+/// The name of a deciphered press's button. 2016+ (full-entropy) fobs set bit 7 (0x80) as a
+/// generation flag on every press — a 2016+ Lock is 0x81, Unlock 0x82, and so on — so it is masked
+/// off before matching; pre-2016 fobs never set it (see `docs/ford_v1_jlr.md`).
 pub fn button_name(code: u8) -> Option<&'static str> {
-    match code {
+    match code & 0x7F {
         0x01 => Some("Lock"),
         0x02 => Some("Unlock"),
         0x04 => Some("Trunk"),
@@ -486,6 +489,34 @@ mod tests {
         let press = Press { button: 0x04, counter: 0x12_3456, id: 0x2F47_AB35 };
         let payload = encipher(&plain_bytes(press), &key);
         assert_eq!(try_decipher(&payload, fold_id(press.id), &key), Some(press));
+    }
+
+    /// 2016+ fobs set bit 7 of the button as a generation flag; `button_name` masks it, so a 2016+
+    /// Lock (0x81) names the same as a pre-2016 Lock (0x01). The flag alone is not a button.
+    #[test]
+    fn button_name_masks_the_generation_flag() {
+        for (bit, name) in [(0x01u8, "Lock"), (0x02, "Unlock"), (0x04, "Trunk"), (0x08, "Light"), (0x10, "Panic")] {
+            assert_eq!(button_name(bit), Some(name), "pre-2016 {name}");
+            assert_eq!(button_name(bit | 0x80), Some(name), "2016+ {name}");
+        }
+        assert_eq!(button_name(0x80), None, "the generation flag alone is not a button");
+        assert_eq!(button_name(0x00), None);
+    }
+
+    /// A 2016+ full-entropy fob (a key that is NOT the weak X‖~X shape) round-trips every button:
+    /// each enciphered 0x8_ button byte deciphers back to the same fields and resolves to a name.
+    /// Synthetic key and ID only (no real car data), per the JLR_Decode handoff.
+    #[test]
+    fn full_entropy_fob_round_trips_every_2016_button() {
+        let key: [u8; 16] = core::array::from_fn(|i| (i as u8).wrapping_mul(0x1F) ^ 0x4C);
+        assert_ne!(key, candidate_key(u32::from_be_bytes([key[0], key[1], key[2], key[3]])), "not a weak X‖~X key");
+        let (id, counter) = (0x0A1B_2C3Du32, 0x00_1234u32);
+        for button in [0x81u8, 0x82, 0x84, 0x88, 0x90] {
+            let press = Press { button, counter, id };
+            let payload = encipher(&plain_bytes(press), &key);
+            assert_eq!(parse_plain(&decipher(&payload, &key)), press, "button {button:#04X} round-trips");
+            assert!(button_name(button).is_some(), "button {button:#04X} names");
+        }
     }
 }
 

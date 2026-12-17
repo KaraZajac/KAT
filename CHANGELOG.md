@@ -2,6 +2,22 @@
 
 All notable changes to KAT are documented here.
 
+## [1.60.1] - 2026-12-17
+
+Jaguar Land Rover: KAT now labels 2016-and-newer keyless fobs' buttons correctly, and keeps a fob's
+generation flag when you change the button on a code it builds — so a newer fob's next code is one its
+car accepts. KAT Mobile is 1.60.1 too.
+
+### Fixed
+
+- **Ford V1 (JLR): 2016+ fobs' buttons.** A 2016-and-newer full-entropy JLR fob sets bit 7 of its
+  button byte as a generation flag on every press (Lock is `0x81`, Unlock `0x82`, and so on). KAT now
+  masks that flag when naming the button — so it reads "Lock"/"Unlock" instead of "Other" — and, when
+  a loaded car key lets it build the next code, keeps the flag on a changed button (Unlock stays
+  `0x82`, not `0x02`), so the frame the fob's own car expects goes out. 2015-2018 fobs are unaffected;
+  the cipher and the car key are unchanged (a full-entropy key still comes only from the keyless
+  module's memory, never the radio).
+
 ## [1.60.0] - 2026-12-17
 
 A Fiat V1 remote whose counter has wrapped far past its saved key's epoch now re-fits on its own — the step that

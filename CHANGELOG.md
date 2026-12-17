@@ -2,6 +2,22 @@
 
 All notable changes to KAT are documented here.
 
+## [1.60.0] - 2026-12-17
+
+A Fiat V1 remote whose counter has wrapped far past its saved key's epoch now re-fits on its own — the step that
+was behind "Recover key" happens automatically as the capture arrives, so the remote keeps sending fresh codes with
+nothing to tap. KAT Mobile is 1.60.0 too.
+
+### Changed
+
+- **Fiat V1: a saved key re-fits to the counter's epoch automatically.** When a capture arrives whose counter has
+  wrapped two or more times past the epoch its saved key was stored at — too far for the passive one-wrap retry —
+  KAT now runs the full epoch sweep by itself (`refit_fiat_v1_epochs`, ~0.2 s, no search and no second press),
+  re-saves the key at the new epoch, and the remote's captures can send fresh codes without "Recover key" being
+  needed. A remote KAT has no saved key for costs nothing (the sweep returns at once) and is never swept; a saved
+  key that fits no epoch is swept once, then left alone until the saved keys change. "Recover key (HiTag2)" still
+  runs the identical sweep as its first step, so it keeps working if you reach for it.
+
 ## [1.59.0] - 2026-12-17
 
 The hardened-HiTag2 report now cites the HiTag2 Hell paper (Verstegen et al., WOOT 2018) that KAT's recovery engine

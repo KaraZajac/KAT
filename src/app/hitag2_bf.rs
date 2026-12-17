@@ -10,6 +10,7 @@
 //! candidates, about 20 minutes on a 16-thread CPU with AVX2 (an hour without), and stops at the
 //! key, so half that on average; it runs only when asked, never through `autobf`.
 
+use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Instant;
@@ -84,10 +85,10 @@ fn offered(c: &Capture) -> bool {
 /// The second press to pair with capture `first` (frame `f1`): another capture of the same remote
 /// (same UID and protocol family) with another hop; one with another button first (with Fiat V2
 /// that proves the key for both buttons), then the newest.
-fn partner_of(captures: &[Capture], first: &Capture, f1: &Hitag2Frame) -> Option<(u32, Hitag2Frame)> {
+fn partner_of(captures: &[Capture], first_id: u32, f1: &Hitag2Frame) -> Option<(u32, Hitag2Frame)> {
     captures
         .iter()
-        .filter(|c| c.id != first.id && is_hitag2_remote(c))
+        .filter(|c| c.id != first_id && is_hitag2_remote(c))
         .filter_map(|c| frame_of(c).ok().map(|f| (c.id, f)))
         .filter(|(_, f)| hell::requests_for(f1, Some(f)).is_ok())
         .max_by_key(|&(id, f)| (f.btn != f1.btn, id))
@@ -105,6 +106,21 @@ fn mark_recovered(captures: &mut [Capture], uid: u32) -> usize {
         }
     }
     fresh
+}
+
+/// The remotes a Fiat V1 epoch re-fit pass should sweep: one frame per UID among the captures
+/// newer than `mark` that decode as Fiat V1 with no key known the fast way, skipping UIDs a sweep
+/// has already failed on (`failed`). Deduped by UID, so a burst of presses of one remote is swept
+/// once, not once per press.
+fn refit_targets(captures: &[Capture], mark: u32, failed: &HashSet<u32>) -> Vec<Hitag2Frame> {
+    let mut seen = HashSet::new();
+    captures
+        .iter()
+        .filter(|c| c.id > mark && c.protocol_name() == "Fiat V1")
+        .filter(|c| !crate::protocols::hitag2_key_known(c.protocol_name(), &c.decoded_signal()))
+        .filter_map(|c| frame_of(c).ok())
+        .filter(|f| !failed.contains(&f.uid) && seen.insert(f.uid))
+        .collect()
 }
 
 /// The byte order the remote's cipher takes the key in, which is the order its firmwares save it
@@ -198,23 +214,18 @@ impl App {
         // Fiat V1 first step: a key may already be saved for this remote but at an epoch two or more
         // counter wraps have moved past, so `resolve_saved_key`'s one-wrap retry missed it and the
         // menu offered a search. A full epoch sweep of the saved key re-fits it in ~0.2 s — the same
-        // key, a new Epoch — with no brute force and no second press needed (`docs/fiat_v1.md`).
-        if f1.remote == Hitag2Remote::FiatV1 {
-            if let Some((key, epoch)) = crate::protocols::fiat_v1_saved_key_any_epoch(f1.uid, f1.btn, f1.cnt as u16, f1.hop) {
-                let saved = match hitag2_keys::save_key(self.storage.config_dir(), f1.uid, key, epoch) {
-                    Ok(path) => format!("saved in {}", path.display()),
-                    Err(e) => format!("not saved ({e}), usable until KAT exits"),
-                };
-                let fresh = mark_recovered(&mut self.captures, f1.uid);
-                self.status_message = Some(format!(
-                    "Remote {:08X}: its saved HiTag2 key fits at Epoch {epoch} after a counter wrap — no search needed ({saved}); {fresh} capture{} can now send fresh codes",
-                    f1.uid,
-                    crate::plural(fresh)
-                ));
-                return;
-            }
+        // key, a new Epoch — with no brute force and no second press needed (`docs/fiat_v1.md`). The
+        // per-tick pass (`refit_fiat_v1_epochs`) runs the same sweep on new captures, so by the time
+        // the user reaches this menu it is usually already done and this is a no-op fast path.
+        if let Some((epoch, saved, fresh)) = self.sweep_fiat_v1_saved_key(&f1) {
+            self.status_message = Some(format!(
+                "Remote {:08X}: its saved HiTag2 key fits at Epoch {epoch} after a counter wrap — no search needed ({saved}); {fresh} capture{} can now send fresh codes",
+                f1.uid,
+                crate::plural(fresh)
+            ));
+            return;
         }
-        let Some((partner, f2)) = partner_of(&self.captures, capture, &f1) else {
+        let Some((partner, f2)) = partner_of(&self.captures, id, &f1) else {
             self.last_error = Some(format!(
                 "Recover key (HiTag2) needs a second press of remote {:08X}: capture it once more (any button) and try again",
                 f1.uid
@@ -242,6 +253,61 @@ impl App {
             started: Instant::now(),
             phase: std::cell::Cell::new((hell::ENGINE_CPU, Instant::now(), 0)),
         });
+    }
+
+    /// Full 2^18 epoch sweep of remote `f1`'s saved Fiat V1 key (~0.2 s, no brute force). On a hit
+    /// it persists the key at the found epoch and marks the remote's captures recovered, then
+    /// returns the epoch, how the save went, and how many captures became fresh. `None` when `f1`
+    /// is not Fiat V1, or no saved key fits any epoch — and for a UID with no saved key at all it
+    /// returns at once (the key list is empty), so sweeping an unknown remote costs nothing.
+    fn sweep_fiat_v1_saved_key(&mut self, f1: &Hitag2Frame) -> Option<(u32, String, usize)> {
+        if f1.remote != Hitag2Remote::FiatV1 {
+            return None;
+        }
+        let (key, epoch) = crate::protocols::fiat_v1_saved_key_any_epoch(f1.uid, f1.btn, f1.cnt as u16, f1.hop)?;
+        let saved = match hitag2_keys::save_key(self.storage.config_dir(), f1.uid, key, epoch) {
+            Ok(path) => format!("saved in {}", path.display()),
+            Err(e) => format!("not saved ({e}), usable until KAT exits"),
+        };
+        let fresh = mark_recovered(&mut self.captures, f1.uid);
+        Some((epoch, saved, fresh))
+    }
+
+    /// Re-fit the saved key of any new Fiat V1 capture whose counter has wrapped past the epoch a
+    /// decode's one-wrap retry can reach, so it resolves — and can send fresh codes — without the
+    /// user ever choosing "Recover key". Run each tick from `poll_app_extensions`; a capture-id
+    /// watermark limits it to captures not yet seen (RX, import and session restore all get ids
+    /// above it), and a per-UID failure set, cleared when the saved keys change, stops a remote
+    /// whose key fits no epoch from being swept again on every later press.
+    pub(super) fn refit_fiat_v1_epochs(&mut self) {
+        let Some(max_id) = self.captures.iter().map(|c| c.id).max() else {
+            return;
+        };
+        if max_id <= self.hitag2_refit_watermark {
+            return;
+        }
+        // A change to the saved keys may let a UID that fit no epoch before fit now.
+        let generation = hitag2_keys::generation();
+        if generation != self.hitag2_refit_failed_gen {
+            self.hitag2_refit_failed.clear();
+            self.hitag2_refit_failed_gen = generation;
+        }
+        let targets = refit_targets(&self.captures, self.hitag2_refit_watermark, &self.hitag2_refit_failed);
+        self.hitag2_refit_watermark = max_id;
+        for f in targets {
+            match self.sweep_fiat_v1_saved_key(&f) {
+                Some((epoch, _saved, fresh)) => {
+                    self.status_message = Some(format!(
+                        "Remote {:08X}: its saved HiTag2 key re-fit at Epoch {epoch} after a counter wrap — {fresh} capture{} can now send fresh codes",
+                        f.uid,
+                        crate::plural(fresh)
+                    ));
+                }
+                None => {
+                    self.hitag2_refit_failed.insert(f.uid);
+                }
+            }
+        }
     }
 
     /// Ask a running search to stop; false when none runs.
@@ -361,9 +427,16 @@ mod tests {
     use super::*;
     use crate::capture::CaptureStatus;
 
-    /// A Fiat V1 capture of remote `uid` (variant A, tail 2) signed with `key` (standard order).
+    /// A Fiat V1 capture of remote `uid` (variant A, tail 2) signed with `key` (standard order) at
+    /// epoch 0 — the usual case, where the frame's 10-bit counter is the whole counter.
     fn fiat_v1_capture(id: u32, uid: u32, btn: u8, ctrl: u16, key: u64) -> Capture {
-        let hop = hell::authenticator(key, uid, u32::from(ctrl), btn);
+        fiat_v1_capture_epoch(id, uid, btn, ctrl, key, 0)
+    }
+
+    /// As [`fiat_v1_capture`] but signed at a given `epoch` (the hidden high counter bits): the
+    /// remote has been pressed `epoch` × 1024 times, so a key saved at epoch 0 no longer fits.
+    fn fiat_v1_capture_epoch(id: u32, uid: u32, btn: u8, ctrl: u16, key: u64, epoch: u32) -> Capture {
+        let hop = crate::protocols::hitag2::fiat_bcm_authenticator(uid, btn, ctrl & 0x03FF, &hell::fiat_bcm_key(key), epoch);
         let mut raw = [0u8; 13];
         raw[1] = 0x01;
         raw[2..6].copy_from_slice(&uid.to_be_bytes());
@@ -403,11 +476,11 @@ mod tests {
         assert_eq!(shown(&captures[0]), None, "no key yet: no row in the detail panel");
         let f1 = frame_of(&captures[0]).unwrap();
         assert_eq!((f1.uid, f1.cnt, f1.btn), (UID, 0x101, 0x4));
-        let (partner, f2) = partner_of(&captures, &captures[0], &f1).unwrap();
+        let (partner, f2) = partner_of(&captures, captures[0].id, &f1).unwrap();
         assert_eq!((partner, f2.btn), (3, 0x8), "another button first");
-        assert_eq!(partner_of(&captures[..2], &captures[0], &f1).map(|(id, _)| id), Some(2));
+        assert_eq!(partner_of(&captures[..2], captures[0].id, &f1).map(|(id, _)| id), Some(2));
         let lone = &captures[3];
-        assert_eq!(partner_of(&captures, lone, &frame_of(lone).unwrap()), None, "no second press");
+        assert_eq!(partner_of(&captures, lone.id, &frame_of(lone).unwrap()), None, "no second press");
 
         crate::protocols::hitag2_keys::tests::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
         assert!(!offered(&captures[0]));
@@ -424,6 +497,66 @@ mod tests {
         assert_eq!(hitag2_keys::hex(&key.fiat_order().unwrap(), " "), "54 31 2E 38 4B 41");
         assert_eq!(shown(&captures[2]), Some(key), "every press of the remote");
         assert_eq!(shown(&captures[3]), None, "another remote");
+    }
+
+    /// A Fiat V1 capture whose counter has wrapped past the saved epoch so a decode's one-wrap
+    /// retry cannot resolve it — today "Recover key" is offered for it. The full epoch sweep (which
+    /// the per-tick pass and `start_hitag2_key_recovery` both run) re-fits the *same* saved key at
+    /// the far epoch with no brute force, and the capture then resolves on its own: the seamless path.
+    #[test]
+    fn a_far_epoch_capture_refits_without_a_search() {
+        // A UID no other test uses: the key database is global.
+        const UID: u32 = 0x5EED_0F2B;
+        const KEY: u64 = 0x4B41_5431_2E39;
+        const EPOCH: u32 = 5000; // many 10-bit wraps past 0, and not a one-wrap-reachable value
+        let cap = fiat_v1_capture_epoch(1, UID, 0x4, 0x111, KEY, EPOCH);
+
+        // The firmware saved this remote's key back when its epoch was 0 (e.g. recovered when new).
+        crate::protocols::hitag2_keys::tests::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
+        // The gap the feature closes: the saved key at epoch 0 (and the epochs one wrap can reach)
+        // does not reproduce a hop 5000 epochs on, so the capture is still only replayable.
+        assert!(offered(&cap), "a 2+-wrap gap: the one-wrap retry misses, so a search is still offered");
+
+        // The full sweep re-fits the same key at the counter's real epoch — no brute force.
+        let f = frame_of(&cap).unwrap();
+        let (key, epoch) = crate::protocols::fiat_v1_saved_key_any_epoch(f.uid, f.btn, f.cnt as u16, f.hop)
+            .expect("the saved key re-fits at some epoch");
+        assert_eq!(epoch, EPOCH, "re-fit at the counter's real epoch");
+        assert_eq!(key, saved_bytes(Hitag2Remote::FiatV1, KEY), "the same key, not a new one");
+
+        // Persisting it at the found epoch (what the tick's pass does) resolves the capture, with
+        // no "Recover key" needed and the key shown at its re-fit epoch.
+        crate::protocols::hitag2_keys::tests::remember_for_test_at(UID, key, epoch);
+        assert!(!offered(&cap), "after the auto re-fit the capture resolves on its own");
+        let shown = hitag2_keys::shown_key(cap.protocol_name(), &cap.decoded_signal()).expect("the key is shown");
+        assert_eq!(shown.epoch, EPOCH, "shown at the re-fit epoch");
+    }
+
+    /// `refit_targets` picks one frame per UID among the new captures (id above the watermark) that
+    /// are Fiat V1 with no key known the fast way, and skips other protocols, already-seen captures
+    /// and UIDs a sweep has failed on.
+    #[test]
+    fn refit_targets_are_new_deduped_and_unfailed() {
+        const A: u32 = 0x5EED_0F3C;
+        const B: u32 = 0x5EED_0F4D;
+        const KEY: u64 = 0x4B41_5431_2E40;
+        let mut other = Capture::from_pairs(9, 433_920_000, Vec::new());
+        other.protocol = Some("KeeLoq".to_string());
+        let captures = vec![
+            fiat_v1_capture_epoch(5, A, 0x4, 0x11, KEY, 4000), // new → A
+            fiat_v1_capture_epoch(6, A, 0x8, 0x12, KEY, 4000), // new, A again → deduped
+            fiat_v1_capture_epoch(7, B, 0x4, 0x13, KEY, 4000), // new → B
+            fiat_v1_capture_epoch(3, A, 0x4, 0x14, KEY, 4000), // id at/below the mark → skipped
+            other,                                             // not Fiat V1 → skipped
+        ];
+        // No key is saved for A or B, so none resolve the fast way: all new ones are candidates.
+        let none = HashSet::new();
+        let uids: Vec<u32> = refit_targets(&captures, 4, &none).iter().map(|f| f.uid).collect();
+        assert_eq!(uids, vec![A, B], "one frame per UID, only ids above the watermark, Fiat V1 only");
+
+        let failed_b: HashSet<u32> = [B].into_iter().collect();
+        let uids: Vec<u32> = refit_targets(&captures, 4, &failed_b).iter().map(|f| f.uid).collect();
+        assert_eq!(uids, vec![A], "a UID a sweep already failed on is skipped");
     }
 
     /// The key order the firmwares save: Renault V1 standard, Fiat V1 / V2 rotated (the orders of

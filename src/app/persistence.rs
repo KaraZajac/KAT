@@ -73,6 +73,7 @@ impl App {
     pub(super) fn poll_app_extensions(&mut self) {
         self.poll_saved_fob_index();
         self.match_new_captures();
+        self.refit_fiat_v1_epochs();
         self.session_tick();
     }
 

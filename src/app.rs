@@ -618,6 +618,14 @@ pub struct App {
     hitag2_key_report: Option<hitag2_bf::Hitag2KeyReport>,
     /// That overlay is still to open: the search finished while a menu, form or prompt was open.
     hitag2_key_report_due: bool,
+    /// Highest capture id the Fiat V1 epoch auto-refit has examined (app/hitag2_bf.rs): it re-fits
+    /// a saved key whose counter has wrapped past what a decode's one-wrap retry reaches, so a
+    /// capture resolves without the user asking. New captures (RX, import, restore) get ids above it.
+    hitag2_refit_watermark: u32,
+    /// UIDs whose saved key fit no epoch on a full sweep, and the key-store generation then: not
+    /// swept again (on each later press) until the saved keys change (app/hitag2_bf.rs).
+    hitag2_refit_failed: std::collections::HashSet<u32>,
+    hitag2_refit_failed_gen: u64,
 
     // -- :load file browser --
     /// Current directory in the load file browser
@@ -784,6 +792,9 @@ impl App {
             hitag2_key_memo: std::cell::Cell::new(None),
             hitag2_key_report: None,
             hitag2_key_report_due: false,
+            hitag2_refit_watermark: 0,
+            hitag2_refit_failed: std::collections::HashSet::new(),
+            hitag2_refit_failed_gen: 0,
             load_browser_cwd: PathBuf::new(),
             load_browser_selected: 0,
             load_browser_scroll: 0,

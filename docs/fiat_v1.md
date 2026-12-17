@@ -140,10 +140,13 @@ because `E ^ (E+1)` is always a run of trailing ones for the unknown real epoch 
 fits (`resolve_saved_key`). The **key stays the same and only its Epoch moves**, instead of a fresh search
 returning a different equivalent key. This runs only after the plain lookup fails, so the common path is
 untouched. Two or more wraps with no decode in between (a remote KAT recovered long ago and only sees again
-after a very long gap) are past that single step, so they no longer fit the passive retry and the menu offers a
-search — but **Recover key (HiTag2)**'s first step is then a full epoch sweep of the saved key (`0..2^18`, ~0.2 s,
-`saved_key_any_epoch`): if it fits at any epoch, KAT returns the same key at that Epoch with no brute force and
-no second press needed, and only a genuinely unknown key falls through to the Hitag2Hell search.
+after a very long gap) are past that single step, so they no longer fit the passive retry. KAT then runs a full
+epoch sweep of the saved key (`0..2^18`, ~0.2 s, `saved_key_any_epoch`) **by itself**, as soon as such a capture
+arrives (`refit_fiat_v1_epochs`, each tick, over captures newer than a watermark; a remote with no saved key
+costs nothing and is not swept again): if the key fits at any epoch, KAT re-saves it at that Epoch with no brute
+force and no second press, and the capture resolves on its own — no **Recover key (HiTag2)** needed. (That menu
+entry runs the identical sweep as its own first step, so it still works, but by the time you reach it the sweep
+is usually already done.) Only a genuinely unknown key falls through to the Hitag2Hell search.
 
 **Transmitting across the wrap itself.** The one frame KAT cannot sign is the first code *after* a wrap built
 from a capture taken *before* it: the car is now at `epoch + 1`, but the real epoch is not on the air, so KAT

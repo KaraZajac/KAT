@@ -93,7 +93,7 @@ mod vag;
 mod fiat_v0;
 mod fiat_marelli;
 mod fiat_v1;
-mod hitag2;
+pub(crate) mod hitag2;
 pub mod hitag2_hell;
 pub mod hitag2_keys;
 pub mod remote_tags;

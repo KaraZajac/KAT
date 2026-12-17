@@ -370,7 +370,11 @@ pub(crate) mod tests {
     /// Give remote `uid` a key for this test process (other tests must use other UIDs: the
     /// database is global, as the firmwares' file is).
     pub(crate) fn remember_for_test(uid: u32, key: [u8; 6]) {
-        remember(uid, Record { key: Some(key), epoch: 0, seed: None });
+        remember_for_test_at(uid, key, 0);
+    }
+
+    pub(crate) fn remember_for_test_at(uid: u32, key: [u8; 6], epoch: u32) {
+        remember(uid, Record { key: Some(key), epoch: epoch & EPOCH_MASK, seed: None });
     }
 
     /// Lines as `hitag2_key_db_format_line` writes them and `_parse_line` reads them.

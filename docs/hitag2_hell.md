@@ -11,8 +11,10 @@ key file), `src/app/hitag2_bf.rs` (the signal menu's action)
 `hitag2hell_kernel.inc`, `hitag2hell_f.inc`, `hitag2hell_cpu_kernel.c` (the CPU path KAT ports), and
 the Dart workflow that turns a capture into a request (`hitag2_sub.dart`); Flipper-ARF's "Hitag2 BF"
 L5 (`subghz_hitag2_hell.c`, the same attack) and its UID key database `hitag2_key_db.c` (from
-doctor-firmware); the paper: Verstegen, Verdult and Bokslag, *Hitag 2 Hell — Brutally Optimizing
-Guess-and-Determine Attacks*, WOOT 2018.
+doctor-firmware); the paper the attack is named after: Verstegen, Verdult and Bokslag, *Hitag 2
+Hell — Brutally Optimizing Guess-and-Determine Attacks* (USENIX WOOT 2018,
+[hitag2hell.com](http://www.hitag2hell.com/)), which builds on the Hitag-2 brute force of Immler
+(2012) and the bit-sliced GPU search of Benadjila et al. (2017).
 
 ## Overview
 
@@ -96,6 +98,13 @@ The key found is the one that works with the counter's upper bits (Fiat V1's "ep
 and up) at zero: the remote's key when its epoch is 0, otherwise an equivalent key that works while the
 epoch stays the same. The attack's counter must fit in 10 bits; Fiat V1 and Renault V1 frames carry
 exactly that.
+
+The real key never changes — only the rolling code (the hop and counter) does, once per press, and
+starting the car does not touch it. So a remote keeps one key within an epoch; KAT re-fits that key as
+the epoch advances (every 1024 presses, `saved_key_any_epoch`), so a remote captured at two epochs is
+still recognised as one even though its epoch-0 key *bytes* differ. Two saved keys that differ only in
+the 18-bit epoch<<14 region are therefore the same key at two epochs, not two keys — one remote, not
+two.
 
 ## Hardened RKE (FCA / Maserati)
 

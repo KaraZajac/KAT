@@ -2,6 +2,29 @@
 
 All notable changes to KAT are documented here.
 
+## [1.59.0] - 2026-12-17
+
+The hardened-HiTag2 report now cites the HiTag2 Hell paper (Verstegen et al., WOOT 2018) that KAT's recovery engine
+is named after and reimplements, and the key-recovery overlay spells out that a Fiat V1 / Renault V1 key is fixed —
+only the rolling code changes — so one remote keeps the same key across presses and car starts. KAT Mobile is 1.59.0
+too.
+
+### Changed
+
+- **"Recover key (HiTag2)" explains a Fiat V1 / Renault V1 key is fixed.** These remotes carry a hidden high counter
+  (the "epoch"): the real key never changes — only the rolling code (the hop and counter) does, once per press, and
+  starting the car does not touch it — and KAT re-fits the saved key as the epoch advances (every 1024 presses). So
+  one remote captured at two epochs is recognised as one even though its epoch-0 key *bytes* differ: two saved keys
+  that differ only in the 18-bit epoch<<14 region are the same key at two epochs, not two keys. The recovery overlay
+  and [HiTag2 Hell](docs/hitag2_hell.md) now say so.
+
+### Reports
+
+- **[Recovering Keys from Hardened HiTag2 RKE](reports/2026-fca-hardened-hitag2-rke/report.pdf)** now cites Verstegen,
+  Verdult and Bokslag, *Hitag 2 Hell — Brutally Optimizing Guess-and-Determine Attacks* (USENIX WOOT 2018) — the
+  guess-and-determine attack KAT's recovery engine is named after and reimplements — alongside the Garcia (2016) and
+  Benadjila (2017) work it already sourced.
+
 ## [1.58.0] - 2026-12-16
 
 Hardened HiTag2 RKE: KAT recovers the key of Stellantis/FCA keyless fobs (Chrysler, Dodge, Ram, and the Maserati

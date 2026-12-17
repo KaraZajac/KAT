@@ -67,12 +67,20 @@ fn notes(remote: Hitag2Remote) -> (&'static str, Option<&'static str>) {
 fn effect(report: &Hitag2KeyReport) -> String {
     let n = report.captures;
     let captures = format!("{n} capture{}", crate::plural(n));
-    if report.remote == Hitag2Remote::Hitag2Rke {
-        format!("{captures} now carry the key (decode only: KAT does not transmit Hitag2 RKE).")
-    } else if report.remote == Hitag2Remote::FiatV2Hardened {
-        format!("A per-session equivalent key: it signs {captures} of this mask session and forges its further codes, until the vehicle re-randomises the mask.")
-    } else {
-        format!("{captures} can now send fresh codes.")
+    match report.remote {
+        Hitag2Remote::Hitag2Rke => {
+            format!("{captures} now carry the key (decode only: KAT does not transmit Hitag2 RKE).")
+        }
+        Hitag2Remote::FiatV2Hardened => {
+            format!("A per-session equivalent key: it signs {captures} of this mask session and forges its further codes, until the vehicle re-randomises the mask.")
+        }
+        // Fiat V1 and Renault V1 carry a hidden high counter (the epoch): the real key never
+        // changes — only the rolling code does, each press — and KAT re-fits the saved key as the
+        // epoch advances, so one remote can show different key bytes at different epochs.
+        Hitag2Remote::FiatV1 | Hitag2Remote::RenaultV1 => {
+            format!("{captures} can now send fresh codes. The key is fixed — only the rolling code changes each press — and KAT re-fits it as the counter's hidden high bits (the epoch) advance.")
+        }
+        Hitag2Remote::FiatV2 => format!("{captures} can now send fresh codes."),
     }
 }
 
@@ -174,8 +182,9 @@ mod tests {
     #[test]
     fn a_fiat_key_is_shown_in_both_orders() {
         let got = text(&report(Hitag2Remote::FiatV1, KeyOrder::FiatBcm), 63);
+        // The key-order display must be exact: typed the wrong way into qDoctor, a key does not work.
         assert_eq!(
-            got,
+            got[..11].to_vec(),
             vec![
                 " Remote 2DF9F620 (Fiat V1), key found in 69 s",
                 "",
@@ -188,10 +197,14 @@ mod tests {
                 "   ProtoPirate and Flipper-ARF read the Hitag2 Key line.",
                 "",
                 " Saved in /home/user/.config/KAT/hitag2_keys.txt",
-                " 3 captures can now send fresh codes. The key stays in their",
-                " detail panel (HiTag2).",
             ]
         );
+        // The effect explains the key is fixed — the epoch is why one remote can show different bytes.
+        let tail: String = got[11..].join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(tail.contains("3 captures can now send fresh codes."), "{tail}");
+        assert!(tail.contains("The key is fixed — only the rolling code changes each press"), "{tail}");
+        assert!(tail.contains("re-fits it as the counter's hidden high bits (the epoch) advance."), "{tail}");
+        assert!(tail.contains("The key stays in their detail panel (HiTag2)."), "{tail}");
     }
 
     /// Renault V1 and Hitag2 RKE have one order everywhere; Hitag2 RKE is not transmitted.

@@ -2285,4 +2285,113 @@ mod tests {
         assert_eq!(signs, grp.len(), "the equivalent key did not sign the whole session");
         eprintln!("Durango hardened HiTag2: a per-session key signing all {} presses, found in {secs:.0} s", grp.len());
     }
+
+    /// A real Fiat V1 remote recorded across three buttons (open = Unlock, close = Lock, trunk):
+    /// one key recovered from two Unlock presses must sign every captured press of all three
+    /// buttons (the button is in the IV, so one key covers them all). No key is printed.
+    #[test]
+    #[ignore]
+    fn fiat_v1_one_key_signs_three_buttons() {
+        use crate::radio::demodulator::LevelDuration;
+        let dir = std::path::Path::new("REFERENCES/testers/2026-12-17_fiat_v1_3button");
+        if !dir.is_dir() {
+            eprintln!("Skip: recordings not present");
+            return;
+        }
+        let load = |file: &str| -> Vec<Hitag2Frame> {
+            let text = std::fs::read_to_string(dir.join(file)).unwrap();
+            let pulses: Vec<LevelDuration> = text
+                .lines()
+                .filter_map(|l| l.strip_prefix("RAW_Data:"))
+                .flat_map(|l| l.split_whitespace().map(|v| v.parse::<i64>().unwrap()).collect::<Vec<_>>())
+                .map(|v| LevelDuration::new(v > 0, v.unsigned_abs() as u32))
+                .collect();
+            let mut reg = crate::protocols::ProtocolRegistry::new();
+            reg.process_signal_stream(&pulses, 433_920_000)
+                .into_iter()
+                .filter(|(name, ..)| name == "Fiat V1")
+                .filter_map(|(name, d, _)| frame_of(&name, &d).ok())
+                .collect()
+        };
+        let (open, close, trunk) = (load("open.sub"), load("close.sub"), load("trunk.sub"));
+        assert!(open.len() > 10 && close.len() > 10 && trunk.len() > 10, "too few frames");
+        assert_eq!((open[0].btn, close[0].btn, trunk[0].btn), (8, 4, 2), "button map: open=Unlock, close=Lock, trunk=Trunk");
+        assert!(open.iter().chain(&close).chain(&trunk).all(|f| f.uid == open[0].uid), "one remote");
+
+        let reqs = requests_for(&open[0], Some(&open[1])).unwrap();
+        let (out, secs, _) = timed_recovery(&reqs);
+        let BruteForceOutcome::Found(got) = out else { panic!("no key recovered") };
+        let all: Vec<&Hitag2Frame> = open.iter().chain(&close).chain(&trunk).collect();
+        let signed = all.iter().filter(|f| authenticator(got.key, got.uid, f.cnt, f.btn) == f.hop).count();
+        assert_eq!(signed, all.len(), "the key did not sign every press");
+        eprintln!(
+            "Fiat V1 {:07X}: one key signs all {} presses across open/close/trunk ({}+{}+{}), found in {secs:.0} s",
+            got.uid, all.len(), open.len(), close.len(), trunk.len()
+        );
+    }
+
+    /// The "Ale" key files are one Fiat V1 remote (serial 0xD60E962A) captured across three buttons at
+    /// counters 517/558/577, with two *different* saved Hitag2 keys (Ale2 and Ale5; Ale4 has none).
+    /// Fiat V1's hop depends on a hidden high counter (the "epoch") the fob never transmits; by HiTag2's
+    /// equivalent-key property one real key signs every press, each at its own epoch, and KAT saves the
+    /// epoch-0 equivalent key — which differs per epoch. Through the Fiat BCM cipher this shows:
+    ///   (a) each saved key reproduces its own frame at epoch 0 (the cipher + byte order are right);
+    ///   (b) Ale2's key re-fits every press at some epoch (one remote, re-fit across epochs);
+    ///   (c) the two saved keys differ only in the epoch<<14 bits — the same real key.
+    /// Keys are read from the files (standard order on the `Hitag2 Key` line) and never printed.
+    #[test]
+    #[ignore]
+    fn ale_fiat_v1_one_key_across_epochs() {
+        use crate::protocols::hitag2::fiat_bcm_authenticator;
+        let dir = std::path::Path::new("REFERENCES/testers/2026-12-17_fiat_v1_ale");
+        if !dir.is_dir() {
+            eprintln!("Skip: Ale recordings not present");
+            return;
+        }
+        struct Ale { name: String, uid: u32, btn: u8, ctrl: u16, hop: u32, key_std: Option<[u8; 6]> }
+        let parse = |file: &str| -> Ale {
+            let text = std::fs::read_to_string(dir.join(file)).unwrap();
+            let field = |k: &str| text.lines().find_map(|l| l.strip_prefix(k).map(|v| v.trim().to_string()));
+            let hexs = |s: &str| -> [u8; 6] {
+                s.split_whitespace().map(|b| u8::from_str_radix(b, 16).unwrap()).collect::<Vec<_>>().try_into().unwrap()
+            };
+            Ale {
+                name: file.trim_end_matches(".sub").to_string(),
+                uid: field("Serial:").unwrap().parse().unwrap(),
+                btn: field("Btn:").unwrap().parse().unwrap(),
+                ctrl: field("Cnt:").unwrap().parse().unwrap(),
+                hop: field("Hop:").unwrap().parse().unwrap(),
+                key_std: field("Hitag2 Key:").map(|s| hexs(&s)),
+            }
+        };
+        // The `Hitag2 Key` line is in standard order; `fiat_bcm_authenticator` takes the Fiat BCM order
+        // (standard rotated by two bytes), exactly as `fiat_bcm_key` produces it.
+        let to_bcm = |k: [u8; 6]| [k[2], k[3], k[4], k[5], k[0], k[1]];
+        let as_u64 = |k: [u8; 6]| k.iter().fold(0u64, |a, &b| (a << 8) | b as u64);
+
+        let (ale2, ale4, ale5) = (parse("Ale2.sub"), parse("Ale4.sub"), parse("Ale5.sub"));
+        assert_eq!((ale2.uid, ale4.uid, ale5.uid), (0xD60E_962A, 0xD60E_962A, 0xD60E_962A), "one remote (serial)");
+        assert_eq!((ale2.btn, ale4.btn, ale5.btn), (4, 1, 2), "Lock / Close / Trunk");
+        let (k2, k5) = (to_bcm(ale2.key_std.expect("Ale2 saved key")), to_bcm(ale5.key_std.expect("Ale5 saved key")));
+
+        // (a) each saved key signs its own captured hop at epoch 0.
+        assert_eq!(fiat_bcm_authenticator(ale2.uid, ale2.btn, ale2.ctrl, &k2, 0), ale2.hop, "Ale2 key signs Ale2 at epoch 0");
+        assert_eq!(fiat_bcm_authenticator(ale5.uid, ale5.btn, ale5.ctrl, &k5, 0), ale5.hop, "Ale5 key signs Ale5 at epoch 0");
+
+        // (b) Ale2's key re-fits every press at some epoch — proof the three are one remote.
+        let refit = |k: &[u8; 6], a: &Ale| (0u32..(1 << 18)).find(|&e| fiat_bcm_authenticator(a.uid, a.btn, a.ctrl, k, e) == a.hop);
+        for a in [&ale2, &ale4, &ale5] {
+            let e = refit(&k2, a).unwrap_or_else(|| panic!("Ale2's key fit no epoch for {}", a.name));
+            eprintln!("  Ale2's key re-fits {} (cnt {}) at epoch {e:#06x}", a.name, a.ctrl);
+        }
+
+        // (c) the two saved keys are the same real key: they differ only in the 18-bit epoch<<14 field.
+        let xor = as_u64(ale2.key_std.unwrap()) ^ as_u64(ale5.key_std.unwrap());
+        assert_eq!(xor & 0x3FFF, 0, "low 14 bits differ — not the same real key");
+        assert_eq!(xor & !((0x3FFFF_u64) << 14), 0, "bits outside the epoch field differ — not the same real key");
+        eprintln!(
+            "=> Ale2 / Ale4 / Ale5 are ONE Fiat V1 remote; the two saved keys are the same real key at epochs differing by {:#x} (<<14).",
+            xor >> 14
+        );
+    }
 }

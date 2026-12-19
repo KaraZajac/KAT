@@ -2,6 +2,21 @@
 
 All notable changes to KAT are documented here.
 
+## [1.61.0] - 2026-12-19
+
+KAT and KAT Mobile stay in lockstep, so KAT takes 1.61.0 alongside
+[KAT Mobile 1.61.0](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v1.61.0) — IQ Studio tools
+for saved recordings, an RF Lab that finds the best HackRF gains for a remote, Dual / Triple RX on one
+HackRF, signal-group export and Elonics E4000 RTL-SDR dongles, all in the Android app. The KAT program
+itself changes one line of wording.
+
+### Changed
+
+- **Fiat V1: "(possible Nissan)" now reads "(Renault-Nissan? tag it)".** An untagged Fiat V1 remote's
+  signal detail carries a hint because Renault-Nissan Alliance remotes (a 2010 Nissan Qashqai's, for
+  one) send the same frame on air. The old wording read as if KAT had identified Fiat recordings as
+  Nissan ones; it is now a nudge to tag the remote in the signal menu if that is the car, not a claim.
+
 ## [1.60.1] - 2026-12-17
 
 Jaguar Land Rover: KAT now labels 2016-and-newer keyless fobs' buttons correctly, and keeps a fob's

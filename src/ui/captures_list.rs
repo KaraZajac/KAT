@@ -531,11 +531,12 @@ fn signal_detail_lines(
     let make = meta(&capture.make)
         .or_else(|| capture.remote_tag().map(|t| t.make().to_string()))
         .unwrap_or_else(|| capture.protocol_make().to_string());
-    // A tagged remote shows its tag name ("Nissan V1"); an untagged Fiat V1 remote is marked as a
-    // possible Renault-Nissan Alliance one (same frame on air; tag it in the signal menu).
+    // A tagged remote shows its tag name ("Nissan V1"); an untagged Fiat V1 remote gets a nudge that
+    // the same on-air frame is used by Renault-Nissan Alliance remotes (e.g. a Nissan Qashqai) — to
+    // tag it in the signal menu if that is the car, not a claim that it is one.
     let mut protocol_value = vec![Span::styled(capture.display_protocol_name().to_string(), accent_style)];
     if capture.remote_tag().is_none() && capture.protocol_name() == "Fiat V1" {
-        protocol_value.push(Span::styled("  (possible Nissan)", dim));
+        protocol_value.push(Span::styled("  (Renault-Nissan? tag it)", dim));
     }
     lines.extend(detail_row(
         vec![("Protocol:", protocol_value), ("Make:", value(make))],

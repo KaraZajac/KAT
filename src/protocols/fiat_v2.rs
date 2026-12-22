@@ -296,6 +296,13 @@ impl FiatV2Decoder {
         Some((buttons.trailing_zeros() as u8 + 1, !u16::from_be_bytes([raw[8], raw[9]]) >> 2))
     }
 
+    /// Whether the frame is a newer FCA fob's: the FCA fobs' layout ([Self::fca_fields]) or the C's
+    /// type `0xD`, which is that layout too, and not the Maserati keys' HiTag2 frame. Key suppliers
+    /// list those fobs as Hitag AES, and the HiTag2 search found no key for one (docs/fiat_v2.md).
+    pub(super) fn newer_fca_fob(raw: &[u8; WIRE_BYTES]) -> bool {
+        Self::hardened_fields(raw).is_none() && (Self::is_fca(raw) || Self::fca_fields(raw).is_some())
+    }
+
     /// The fields of a frame in the Maserati keys' HiTag2 frame (module doc): (button = the number
     /// of its one flag, as in [Self::fca_fields]; the 10-bit lctr). None for a frame without that
     /// frame's check: bit 101 and bits 110..=111, and the XOR in bits 102..=109.
@@ -1386,9 +1393,12 @@ mod tests {
         // "Recover key (HiTag2)" reads the hardened frame (keystream at the inverted bits 69..=100).
         let hardened = crate::protocols::hitag2_hell::frame_of("Fiat V2", &d).unwrap();
         assert_eq!(hardened.remote, crate::protocols::hitag2_hell::Hitag2Remote::FiatV2Hardened);
+        // Without its check it is read in the FCA fobs' layout: a newer FCA fob's frame (Hitag AES),
+        // which the search refuses.
         let mut not_hitag2 = raw;
         not_hitag2[13] ^= 0x80;
-        assert!(crate::protocols::hitag2_hell::frame_of("Fiat V2", &FiatV2Decoder::build_signal(&not_hitag2)).is_ok());
+        let refused = crate::protocols::hitag2_hell::frame_of("Fiat V2", &FiatV2Decoder::build_signal(&not_hitag2));
+        assert_eq!(refused.unwrap_err(), crate::protocols::hitag2_hell::NEWER_FCA_FOB);
     }
 
     /// A key recovered for a remote with the hardened frame is known afterwards (two presses made here

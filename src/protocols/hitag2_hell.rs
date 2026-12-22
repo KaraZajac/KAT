@@ -104,7 +104,7 @@
 //! |---|---|---|---|---|---|
 //! | Fiat V1 | raw\[2..6\] | raw\[7\]&3 ‖ raw\[8..11\] ‖ raw\[11\]>>2 | raw\[6\]&0xF ‖ raw\[7\]>>2 (10 bits) | raw\[6\]>>4 | `_parseFiatRaw` |
 //! | Renault V1 | same 13-byte frame | same | same | same | `_parseRenaultV1Frame` |
-//! | Fiat V2 | raw\[2..6\] | raw\[10..14\] (FCA) / raw\[9..13\] | 14 / 11-bit counter | raw\[7\]>>6 | `_parseFiatV2Raw` |
+//! | Fiat V2 | raw\[2..6\] | raw\[9..13\] | 11-bit counter | raw\[7\]>>6 | `_parseFiatV2Raw` |
 //!
 //! - Fiat V1 / Renault V1 (both 104-bit frames `00 01 uid btn/cnt hop tail xor`): exactly qDoctor's
 //!   fields. A Renault V1 frame the seed search recovers is refused (its key is serial-derived and
@@ -122,6 +122,10 @@
 //!   refused: that frame is 7 bits longer than the references' and its 32 hop bits do not sit at the
 //!   C's offset (fixed bits fall inside the region), so KAT has no hop to feed the search. Reading
 //!   the hop from that frame is an open task; see `fiat_v2.rs`.
+//! - Fiat V2 frames of the newer FCA fobs (`fiat_v2.rs`'s FCA fobs' layout, and the C's type `0xD`,
+//!   which is that layout) are refused ([`NEWER_FCA_FOB`]): key suppliers list those fobs as Hitag
+//!   AES, and a full search with 6 hop readings and 93 IV layouts found no key for one. qDoctor
+//!   reads most of them with the other layout's counter and hop, which are no fields of that frame.
 //! - Not mapped: Renault V1 (ARF) (82-bit type-table frames: no fixed 32-bit hop — ARF guesses three
 //!   slices — and a 24-bit serial instead of a 32-bit UID; KAT does not port ARF's hop model, see
 //!   `renault_v1_arf.rs`) and Datsun Lada (its key is fixed: 0x4606 + the serial, nothing to
@@ -1331,6 +1335,15 @@ fn frame14(signal: &DecodedSignal) -> Option<[u8; 14]> {
     (raw[0] == 0x00 && raw[1] == 0x01 && matches!(raw[7] >> 6, 1..=3)).then_some(raw)
 }
 
+/// Why [`frame_of`] refuses a newer FCA fob's Fiat V2 frame.
+pub const NEWER_FCA_FOB: &str =
+    "a newer FCA fob (Hitag AES, not HiTag2): its key cannot be recovered from recordings, so KAT replays its presses";
+
+/// Whether `signal` is a newer FCA fob's Fiat V2 frame, which [`frame_of`] refuses ([`NEWER_FCA_FOB`]).
+pub fn newer_fca_fob(protocol: &str, signal: &DecodedSignal) -> bool {
+    protocol == "Fiat V2" && frame14(signal).is_some_and(|raw| super::fiat_v2::FiatV2Decoder::newer_fca_fob(&raw))
+}
+
 /// A decoded frame of `protocol` (the capture's protocol name) as attack input — qDoctor's
 /// `Hitag2Sub` field extraction (`_parseFiatRaw`, `_parseRenaultV1Frame`, `_parseFiatV2Raw`).
 /// The error is a user-facing reason.
@@ -1355,14 +1368,11 @@ pub fn frame_of(protocol: &str, signal: &DecodedSignal) -> Result<Hitag2Frame, S
             let uid = u32::from_be_bytes([raw[2], raw[3], raw[4], raw[5]]);
             return Ok(Hitag2Frame { remote: Hitag2Remote::FiatV2Hardened, uid, hop, cnt: u32::from(cnt), btn });
         }
-        let fca = raw[6] & 0xF0 == 0xD0;
-        let (hop, cnt) = if fca {
-            let raw_cnt = (u32::from(raw[8]) << 6) | u32::from(raw[9] >> 2);
-            (u32::from_be_bytes([raw[10], raw[11], raw[12], raw[13]]), !raw_cnt & 0x3FFF)
-        } else {
-            let raw_cnt = (u32::from(raw[7] & 0x3F) << 5) | u32::from(raw[8] >> 3);
-            (u32::from_be_bytes([raw[9], raw[10], raw[11], raw[12]]), !raw_cnt & 0x7FF)
-        };
+        if super::fiat_v2::FiatV2Decoder::newer_fca_fob(&raw) {
+            return Err(NEWER_FCA_FOB.into());
+        }
+        let raw_cnt = (u32::from(raw[7] & 0x3F) << 5) | u32::from(raw[8] >> 3);
+        let (hop, cnt) = (u32::from_be_bytes([raw[9], raw[10], raw[11], raw[12]]), !raw_cnt & 0x7FF);
         let uid = u32::from_be_bytes([raw[2], raw[3], raw[4], raw[5]]);
         return Ok(Hitag2Frame { remote, uid, hop, cnt, btn: raw[7] >> 6 });
     }
@@ -1932,13 +1942,19 @@ mod tests {
         let reqs = requests_for(&v53, Some(&v57)).unwrap();
         assert_eq!(reqs.len(), 1);
         assert_eq!(reqs[0].second, Some(SecondFrame { hop: v57.hop, cnt: 0x57, btn: 1 }));
-        // stellantis-us/2019_chrysler_pacifica… (Fiat V2, non-FCA layout): selector 3, counter 0x09B.
-        let fca = frame_of("Fiat V2", &sig(0x0001_D737_A2C3_5EFB, 0x2023_5C16_7DE9, 112)).unwrap();
-        assert_eq!(fca, Hitag2Frame { remote: Hitag2Remote::FiatV2, uid: 0xD737_A2C3, hop: 0x235C_167D, cnt: 0x09B, btn: 3 });
-        let reqs = requests_for(&fca, None).unwrap();
+        // Fiat V2 in the C's other layout: the Pacifica frame below with the flag word's bit 2 cleared
+        // (no newer FCA fob's frame any more): selector 3, counter 0x01B, hop at raw[9..13].
+        let v2 = frame_of("Fiat V2", &sig(0x0001_D737_A2C3_5EFF, 0x2023_5C16_7DE9, 112)).unwrap();
+        assert_eq!(v2, Hitag2Frame { remote: Hitag2Remote::FiatV2, uid: 0xD737_A2C3, hop: 0x235C_167D, cnt: 0x01B, btn: 3 });
+        let reqs = requests_for(&v2, None).unwrap();
         let readings: Vec<_> = reqs.iter().map(|r| (r.cnt, r.btn)).collect();
-        assert_eq!(readings, [(0x09B, 3), (0x09B, 8)]);
+        assert_eq!(readings, [(0x01B, 3), (0x01B, 8)]);
         assert!(reqs.iter().all(|r| r.hop == 0x235C_167D && r.uid == 0xD737_A2C3));
+        // Newer FCA fobs (Hitag AES) are refused, with the reason: stellantis-us/2019_chrysler_pacifica…
+        // (the FCA fobs' layout), and the C's type 0xD (made-up UID; the flag word of a real one).
+        for (data, extra) in [(0x0001_D737_A2C3_5EFB, 0x2023_5C16_7DE9), (0x0001_1122_3344_DFBA, 0x0861_DEAD_BEEF)] {
+            assert_eq!(frame_of("Fiat V2", &sig(data, extra, 112)).unwrap_err(), NEWER_FCA_FOB, "{data:X}");
+        }
     }
 
     #[test]

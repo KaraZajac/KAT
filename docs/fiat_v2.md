@@ -102,6 +102,13 @@ such a frame is never forward-encoded with the other layouts' fields. KAT 1.22 r
 nibbles `0xA` and `0x8` (raw `0x5` and `0x7`), so the Stelvio's and the Wrangler's presses showed the C's
 fields: the raw button byte and one counter for the whole recording.
 
+**No key recovery.** Key suppliers list these fobs as Hitag AES (the 4A transponder), as they do the Jeep
+Compass and the Fiat 500X. A HiTag2 search on two presses of a fob in this layout (with the C's type `0xD`) found
+no key under 6 readings of the hop and 93 IV layouts, while the same search found a made-up key in frames built
+like them. So KAT does not offer [Recover key (HiTag2)](hitag2_hell.md) for a frame in this layout or of type
+`0xD`, and says why: it replays their presses. Up to 1.61.0 it offered the search, which ran for up to 20 minutes,
+and for every fob but type `0xD` it read the counter and the hop at the other layout's offsets.
+
 FoxFW's Jeep V0 (`jeep_v0.c`) reads the Renegade's frames this way, inverted, with the four codes that fob has
 (`0x8104` Unlock, `0x8044` Lock, `0x8804` Remote start, `0x8024` Panic); it takes the 16-bit word's high byte for
 a constant `0x07`, and so reads no other fob (not the Pacifica).

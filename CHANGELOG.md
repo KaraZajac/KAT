@@ -66,6 +66,11 @@ receivers and radios by reading, and random input into the decoders.
   4), counts down where the remote does (Chrysler, Toyota), and says why Fiat V1's code after 1023 cannot be made.
 - `--faac-seed-bf --save` saves the seed also when the newest frame is a programming frame. Two jobs in one command,
   or an option that belongs to another one, are errors instead of being ignored.
+- **Fiat V2: no key search for the newer FCA fobs.** Their frames (Jeep Renegade and Wrangler, Alfa Romeo Giulia
+  and Stelvio, Chrysler Pacifica, and others) come from Hitag AES fobs, whose key cannot be recovered from
+  recordings. KAT offered Recover key (HiTag2), read most of them with another layout's counter and hop, and
+  searched for up to 20 minutes for nothing. It now says why and replays them
+  ([fiat_v2.md](docs/fiat_v2.md#the-fca-fobs-layout-kats-from-the-captures)).
 - Only a Fiat V1 capture shows a remote's Nissan tag: another protocol's with the same serial did too.
 - A `config.ini` saved with a byte-order mark (some Windows editors) keeps the settings of its first section.
 

@@ -2384,6 +2384,9 @@ fn replay_only_refusal(c: &Capture) -> Option<String> {
     let name = crate::protocols::info::strip_variant(c.protocol_name());
     Some(if crate::protocols::hitag2_key_known(name, &signal) || name == "Renault V1 (ARF)" {
         format!("KAT can only replay this {name} remote (Replay)")
+    } else if crate::protocols::hitag2_hell::newer_fca_fob(name, &signal) {
+        // No key search can find its key: say why, not "until Recover key finds it".
+        format!("{name} key unknown: KAT can only replay this remote (Replay). It is a newer FCA fob (Hitag AES, not HiTag2), whose key cannot be recovered from recordings")
     } else {
         format!("{name} key unknown: KAT can only replay this remote (Replay) until Recover key (HiTag2) finds it")
     })
@@ -2448,6 +2451,15 @@ mod replay_only_tests {
         let known = fiat_v1(&crate::protocols::fiat_v1_test_signal(0x5EED_0F42, 0x08, 0x101, true), true);
         assert!(builds_codes(&known));
         assert_eq!(replay_only_refusal(&known), None);
+
+        // A newer FCA fob (stellantis-us/2019_chrysler_pacifica…, Hitag AES): no "until Recover key finds it".
+        let mut fca = fiat_v1(&unknown, true);
+        fca.protocol = Some("Fiat V2".to_string());
+        (fca.data, fca.data_count_bit, fca.data_extra) = (0x0001_D737_A2C3_5EFB, 112, Some(0x2023_5C16_7DE9));
+        if crate::protocols::hitag2_replay_only("Fiat V2", &fca.decoded_signal()) {
+            let why = replay_only_refusal(&fca).expect("refused");
+            assert!(why.contains("newer FCA fob") && !why.contains("until Recover key"), "{why}");
+        }
 
         // Renault V1 (ARF) is only ever replayed; other protocols keep their encoder.
         let mut arf = Capture::from_pairs(2, 433_920_000, Vec::new());

@@ -79,6 +79,9 @@ always true on emitted frames. Every genuine frame in `IMPORTS/FORD` passes. The
 = 0, on air a run of 1 bits) passes too: the matrix output is 0, and so are the low 7 bits of its CRC byte
 XOR 0x80 (0x80).
 
+**KAT deviation:** a frame of zeros is dropped. Its CRC fits, since the CRC of zeros is zero, and a run of equal
+bits in another remote's signal reads as one. All 141 Ford V0 frames in the library's recordings begin with `0x55`.
+
 ## Encoder
 
 Supported, ported from `subghz_protocol_encoder_ford_v0_get_upload`. Advances the counter by one per

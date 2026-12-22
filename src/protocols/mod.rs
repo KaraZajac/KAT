@@ -609,7 +609,12 @@ pub struct ProtocolRegistry {
 /// 240/480 µs behind 30 short pulses (the C checks nothing else), and an Xhorse Honda V0 remote
 /// sends exactly that kind of signal: on its recordings (`IMPORTS/honda/more/hondav0_xhorse_*`)
 /// Ford V3 read noise frames inside the presses and its hits reset Honda V0 mid-frame.
-pub(crate) const HELD_LIKE_PORTS: &[&str] = &["Ford V3"];
+///
+/// Renault/xHorse V4 (an 8-bit XOR), Hitag2 and Nissan V0 (12 fixed bits, no check) have gates that
+/// other remotes' damaged frames pass: in the 723 recordings of `IMPORTS/` they read nine frames,
+/// all of them in a Fiat V1, Renault V1, Opel Rolling or VW-1 remote's recording. (Two Hitag2 ones
+/// still stand, in the Opel one: no decoder reads the damaged presses they come from.)
+pub(crate) const HELD_LIKE_PORTS: &[&str] = &["Ford V3", "Renault/xHorse V4", "Hitag2", "Nissan V0"];
 
 /// The rtl_433 ports (receive only; registered last).
 pub(crate) const RTL433_PORTS: &[&str] = &[

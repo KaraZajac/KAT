@@ -1337,11 +1337,6 @@
      "distinct": 20,
      "frames": 55,
      "protocol": "Fiat V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 29.54,
@@ -1602,11 +1597,6 @@
      "distinct": 5,
      "frames": 156,
      "protocol": "Fiat V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Ford V0"
     }
    ],
    "seconds": 20.91,
@@ -1898,11 +1888,6 @@
      "distinct": 20,
      "frames": 52,
      "protocol": "Fiat V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Renault/xHorse V4"
     }
    ],
    "seconds": 19.66,
@@ -12170,19 +12155,9 @@
    "pulses": 464494,
    "reads": [
     {
-     "distinct": 299,
-     "frames": 598,
+     "distinct": 300,
+     "frames": 600,
      "protocol": "Renault V1"
-    },
-    {
-     "distinct": 1,
-     "frames": 2,
-     "protocol": "Renault/xHorse V4"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Hitag2"
     }
    ],
    "seconds": 377.8,
@@ -15696,11 +15671,6 @@
      "distinct": 311,
      "frames": 613,
      "protocol": "VW-1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Nissan V0"
     }
    ],
    "seconds": 195.74,
@@ -15726,11 +15696,6 @@
      "distinct": 307,
      "frames": 602,
      "protocol": "VW-1"
-    },
-    {
-     "distinct": 1,
-     "frames": 1,
-     "protocol": "Nissan V0"
     }
    ],
    "seconds": 138.26,

@@ -216,9 +216,12 @@ impl FordV0Decoder {
         false
     }
 
-    /// Build the decoded signal for a complete frame, or None if the CRC check fails.
+    /// Build the decoded signal for a complete frame, or None if the CRC check fails. A frame of
+    /// zeros is none either: its CRC fits (the CRC of zeros is zero), and a run of equal bits in
+    /// another remote's signal reads as one (`IMPORTS/fiat/more/unstable_fiat_v1_3.sub`, a Fiat V1
+    /// remote, listed a Ford V0 remote with serial 0). Every recorded frame begins with 0x55.
     fn frame_signal(key1: u64, key2: u16) -> Option<DecodedSignal> {
-        if !Self::verify_crc(key1, key2) {
+        if key1 == 0 || !Self::verify_crc(key1, key2) {
             return None;
         }
         Some(Self::key_signal(key1, key2))
@@ -774,6 +777,15 @@ pub(super) fn write_oracle_vector(name: &str, upload: &[LevelDuration], key: &Fl
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A frame of zeros passes the CRC (that of zeros is zero) but is no remote's.
+    #[test]
+    fn a_frame_of_zeros_is_no_frame() {
+        for key2 in [0x0000, 0x0080] {
+            assert!(FordV0Decoder::verify_crc(0, key2), "its CRC fits");
+            assert!(FordV0Decoder::frame_signal(0, key2).is_none());
+        }
+    }
     use crate::export::flipper::import_sub_raw;
     use crate::protocols::ProtocolRegistry;
     use std::collections::BTreeSet;

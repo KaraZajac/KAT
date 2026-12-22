@@ -20,7 +20,7 @@ see every pulse, in the C's order:
 
 Since the EU path checks nothing, KAT holds Ford V3's frames back in a recording or a received burst: a frame is
 listed unless another decoder reads the same signal, and a Ford V3 hit resets only the decoders held back this
-way (the rtl_433 ports and itself; see Validation).
+way (the rtl_433 ports, Renault/xHorse V4, Hitag2, Nissan V0 and itself; see Validation).
 
 Decode-only: the ProtoPirate encoder is NULL, so KAT does not transmit Ford V3 (Replay still works on the raw
 capture).

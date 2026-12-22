@@ -51,7 +51,6 @@ fiat/more/fiatv1_100_trunk.sub | 433940000 | Fiat V1 | x64 | 64 distinct | fnv=5
 fiat/more/giulietta_close.sub | 433920000 | Fiat V1 | x50 | 20 distinct | fnv=07731A97A8D07FEE
 fiat/more/giulietta_open.sub | 433920000 | Fiat V1 | x50 | 20 distinct | fnv=43F921206FBCA2C9
 fiat/more/giulietta_trunk.sub | 433920000 | Fiat V1 | x55 | 20 distinct | fnv=B42276E86F601617
-fiat/more/giulietta_trunk.sub | 433920000 | Renault/xHorse V4 | x1 | 1 distinct | fnv=C7EC4D98C112F8CC
 fiat/more/great_kot.sub | 433920000 | key | Fiat V1 | data=175E1D6282567/104 extra=184DC58567E sn=75E1D628 btn=2 cnt=159 crc=1 tx=1
 fiat/more/liquid_juzyk.sub | 433920000 | key | Fiat V1 | data=175E1D628156B/104 extra=18FD926C6A2 sn=75E1D628 btn=1 cnt=15A crc=1 tx=1
 fiat/more/ooo.sub | 433920000 | key | Fiat V1 | data=175E1D628255F/104 extra=1878E9CD653 sn=75E1D628 btn=2 cnt=157 crc=1 tx=1
@@ -64,9 +63,7 @@ fiat/more/raw_panda_trunk_4taps.sub | 433920000 | Fiat V1 | x25 | 4 distinct | f
 fiat/more/unstable_fiat_v1.sub | 433920000 | Fiat V1 | x289 | 17 distinct | fnv=95C3B6819A7DAD8C
 fiat/more/unstable_fiat_v1_2.sub | 433920000 | Fiat V1 | x198 | 11 distinct | fnv=26E3A6967192AD2E
 fiat/more/unstable_fiat_v1_3.sub | 433920000 | Fiat V1 | x156 | 5 distinct | fnv=B3EEEDF2A49F3A4E
-fiat/more/unstable_fiat_v1_3.sub | 433920000 | Ford V0 | x1 | 1 distinct | fnv=17D678BD94BC47CF
 ford/more/2010_ford_ka_open.sub | 433920000 | Fiat V1 | x52 | 20 distinct | fnv=CF65B8AC8CC63F69
-ford/more/2010_ford_ka_open.sub | 433920000 | Renault/xHorse V4 | x1 | 1 distinct | fnv=7F96556959142A88
 ford/more/2011_ford_2015_f3.sub | 433920000 | Ford V1 | x3 | 3 distinct | fnv=C104EE500346D4EE
 ford/more/2017_ford_c_max_key_lock.sub | 434254000 | key | Ford V3 | data=B1D311B832FE97/104 extra=3CC6F36AD0 sn=B1D311B8 btn=1 cnt=68C3 crc=0 tx=0
 ford/more/2017_ford_c_max_l10_u4.sub | 434250000 | Ford V3 | x28 | 14 distinct | fnv=066E5480C555C083
@@ -454,9 +451,7 @@ psa/more/citroen_key_unlock_preset_f4.sub | 433920000 | key | PSA | data=F95AC6B
 psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | PSA 2-Button | x303 | 303 distinct | fnv=E417F212F4A28D6C
 psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | Opel V1 | x1 | 1 distinct | fnv=598EF82AA0A8F705
 psa/more/citroen_two_button_valeo_key_unlock_x350.sub | 433910000 | PSA 2-Button | x318 | 318 distinct | fnv=8D4BEAA3EF3CFBE8
-renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault V1 | x598 | 299 distinct | fnv=EB984F1F2B21BE93
-renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Hitag2 | x1 | 1 distinct | fnv=0E03DB533624568B
-renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault/xHorse V4 | x2 | 1 distinct | fnv=0B22A2A4529949C5
+renault/more/2010_renault_duster_kd_300ulk.sub | 433920000 | Renault V1 | x600 | 300 distinct | fnv=55171AAECDFC9B2B
 renault/more/2010_renault_symbol_thalia_lock_x10.sub | 433920000 | Renault V1 | x18 | 10 distinct | fnv=8765FBDA38762676
 renault/more/kangoo_1.sub | 434176948 | Renault V1 | x18 | 7 distinct | fnv=7C94D0B700018A49
 renault/more/kangoo_2.sub | 433920000 | Renault V1 | x33 | 14 distinct | fnv=D7DA750984310C57
@@ -565,9 +560,7 @@ vag/more/fftr.sub | 434420000 | key | VAG | data=C01E87B3D168B438/80 extra=80000
 vag/more/jjjhf.sub | 434420000 | key | VAG | data=C00E8D59ECC90538/80 extra=800000DB01037A47 sn=B4EFE282 btn=4 cnt=5527 crc=1 tx=1
 vag/more/lock_vw.sub | 434420000 | VAG | x4 | 3 distinct | fnv=4CAC70A31F85AF48
 vag/more/old_vw_remote_lock_x300.sub | 433930000 | VW-1 | x613 | 311 distinct | fnv=388755F3EC811061
-vag/more/old_vw_remote_lock_x300.sub | 433930000 | Nissan V0 | x1 | 1 distinct | fnv=F06014C232E71430
 vag/more/old_vw_remote_unlock_x300.sub | 433930000 | VW-1 | x602 | 307 distinct | fnv=D7CAA00D3E7E4C2D
-vag/more/old_vw_remote_unlock_x300.sub | 433930000 | Nissan V0 | x1 | 1 distinct | fnv=34A9B59E2BB02AA2
 vag/more/passatb6.sub | 434420000 | VAG | x94 | 11 distinct | fnv=2C6EF81208DC34B7
 vag/more/passatb6_roundtrip.sub | 434420000 | VAG | x10 | 1 distinct | fnv=7764C32D6B5A9281
 vag/more/skoda_lock.sub | 434420000 | VAG | x25 | 5 distinct | fnv=5BFA1BA3E4D0DA8A

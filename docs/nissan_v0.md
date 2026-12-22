@@ -14,7 +14,9 @@ A 64-bit encrypted payload behind a differential Manchester at 500/1000 µs. Its
 "frame" in two Flipper-ARF unit-test captures that no Nissan fob made (`nice_one_raw.sub`, a Nice One gate
 remote, and `test_random_raw.sub`, random noise). In KAT the decoders before it (Nice One, Star Line) already
 read those files and keep them, so the corpus diff is empty; Nissan V0 is registered last of the FoxFW block so
-it only sees what every other decoder rejects. No capture of a real Nissan V0 fob exists.
+it only sees what every other decoder rejects, and its frames are held back as Ford V3's are
+([ford_v3.md](ford_v3.md)): one is listed only when no other decoder reads the same signal. Up to KAT 1.61.0 it
+listed two frames in the recordings of an old VW remote (VW-1). No capture of a real Nissan V0 fob exists.
 
 ## Line code and frame
 

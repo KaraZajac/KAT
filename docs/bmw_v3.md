@@ -140,7 +140,10 @@ applied.
 
 ## Not established
 
-- What the four buttons do (the CAS3 maps nibbles 1, 2, 4, 8 to four body functions; the firmware does not name them).
+- What button 1 does (the CAS3 maps nibbles 1, 2, 4, 8 to four body functions; the firmware does not name them, and
+  no recording has a 1). The other three are named from what was pressed in the recordings: 8 Lock and 4 Unlock and 2
+  Trunk on two Mini keys (`IMPORTS/bmw/more/mini_k1_*`, `mini_k2_*`), 8 Lock on the BMW E60. Up to 1.61.0 KAT showed
+  its generic names for these codes, so a Lock read as "Panic", an Unlock as "Trunk" and a Trunk as "Unlock".
 - The E60 capture is a 2004 car (CAS2): its `b4 b5` keep fixed bits over 7 presses (`1011 0x1x 011x x110`), so a CAS2
   key fills those bytes otherwise than with a HITAG2 output; its `b9` is the same XOR.
 - The HITAG2 part is proven against the CAS3's own code, not yet against a captured frame of a *known* key: no capture

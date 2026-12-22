@@ -151,6 +151,7 @@
   "Elplast": "Elplast",
   "Feron": "Feron",
   "Fiat V1": "Fiat V1",
+  "Fiat V2": "Fiat V2",
   "Fiat type 0": "Fiat V0",
   "Ford V3": "Ford V3",
   "Freezer": "Freezer",
@@ -177,7 +178,9 @@
   "Marantec24": "Marantec24",
   "Mastercode": "Mastercode",
   "MegaCode": "MegaCode",
+  "Mercedes V1": "Mercedes V1",
   "Nice FLO": "Nice FLO",
+  "PSA": "PSA",
   "Phoenix_V2": "Phoenix_V2",
   "Power Smart": "Power Smart",
   "Princeton": "Princeton",
@@ -15460,7 +15463,40 @@
   {
    "aliases": [],
    "bits": 64,
-   "buttons": [],
+   "buttons": [
+    [
+     0,
+     "Release"
+    ],
+    [
+     2,
+     "Trunk"
+    ],
+    [
+     4,
+     "Unlock"
+    ],
+    [
+     8,
+     "Lock"
+    ],
+    [
+     16,
+     "Release"
+    ],
+    [
+     18,
+     "Trunk"
+    ],
+    [
+     20,
+     "Unlock"
+    ],
+    [
+     24,
+     "Lock"
+    ]
+   ],
    "category": "Vehicle",
    "coding": "Manchester",
    "decoder": "BMW/Mini V3",
@@ -15469,7 +15505,7 @@
    "frequencies": [
     0
    ],
-   "generic_buttons": true,
+   "generic_buttons": false,
    "make": "BMW / Mini",
    "module": "bmw_v3",
    "name": "BMW/Mini V3",

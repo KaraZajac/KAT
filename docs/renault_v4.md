@@ -57,3 +57,9 @@ No capture exists. Against the FoxFW C decoder (host oracle) on made-up frames: 
 and `7`, 12 and 14 preamble bits) give identical `Key`, `Serial`, `Btn`, `Cnt` and `Data2`. A bad XOR, a
 flipped payload bit, a button nibble `C`, a wrong pad, an 87-bit frame, a 9-bit preamble and a 700 µs sync
 are rejected by both. Those vectors are the unit tests.
+
+KAT holds this decoder's frames back, as it does Ford V3's ([ford_v3.md](ford_v3.md)): a frame is listed unless
+another decoder reads the same signal. Its checks (an 8-bit XOR, the button nibble, two fixed bits) let damaged frames of
+other remotes through: up to KAT 1.61.0 it listed one in a recording of an Alfa Romeo Giulietta key, one in a Ford
+Ka's (both Fiat V1) and two in a Renault Duster's (Renault V1). No recording of a remote of this protocol is in the
+library.

@@ -43,6 +43,13 @@ receivers and radios by reading, and random input into the decoders.
 
 **Receiving and files**
 
+- **BMW/Mini V3 buttons have their own names.** A Lock was shown as "Panic", an Unlock as "Trunk" and a Trunk as
+  "Unlock": KAT's generic names for those codes. The names now are what was pressed in the recordings of two Mini
+  keys and a BMW E60; the telegram sent when a button is let go is "Release" ([bmw_v3.md](docs/bmw_v3.md#not-established)).
+- **Fewer remotes that are not there.** A damaged frame of a Fiat V1, Renault V1 or old VW remote could be listed as
+  a Renault/xHorse V4, Hitag2 or Nissan V0 remote, and hid the remote's own frames behind it. Those three decoders
+  check little, so their frames now give way when another decoder reads the same signal. Ford V0 no longer takes a
+  frame of zeros for a remote.
 - **What a file or burst decodes to no longer depends on what came before it.** Decoder state survived from one
   input to the next: the second `.fob` of one GateTX remote read as Princeton. A frame that ends with the file is
   read too, and a stored Mitsubishi V0 keeps its name.

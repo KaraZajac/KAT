@@ -89,3 +89,9 @@ the full search on two presses made with a known key and gets a key that reprodu
   the FoxFW C decoder (host oracle) and in KAT. A wrong check byte, a different marker, a 1 before the check, a zero UID,
   a zero counter with a zero keystream, and a short burst are rejected by both.
 - When the decoder was added (1.9.0), what KAT read from IMPORTS and the Flipper unit-test corpus did not change.
+
+KAT holds this decoder's frames back, as it does Ford V3's ([ford_v3.md](ford_v3.md)): a frame is listed unless
+another decoder reads the same signal. Up to KAT 1.61.0 it listed three frames in the library's recordings, none of them a
+Hitag2 remote's. One, in a Renault Duster key's recording, is gone. Two in
+`IMPORTS/opel/more/opel_two_button_remote_unlock_x300.sub` are still listed: they come from damaged presses which no
+decoder reads.

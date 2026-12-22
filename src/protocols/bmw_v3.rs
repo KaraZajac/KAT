@@ -97,9 +97,23 @@ pub(super) const INFO: ProtocolInfo = ProtocolInfo {
     encryption: "HITAG2 rolling (CAS3)",
     make: "BMW / Mini",
     category: Category::Vehicle,
-    buttons: None,
+    buttons: Some(native_buttons),
     presets: &[&FM476, &AM650],
 };
+
+/// The button nibble of `b1` (bits 3..0), for a key (type bits 7..5 = 0). Bit 4 is not part of it.
+/// The names are what was pressed in the recordings (`IMPORTS/bmw/more/`): Lock, Unlock and Trunk
+/// of two Mini keys, and Lock of a BMW E60. Without them KAT's generic names stood here, and a
+/// Lock read as "Panic", an Unlock as "Trunk" and a Trunk as "Unlock". Nothing records button 1.
+fn native_buttons(_name: &str, code: u8) -> Option<&'static str> {
+    Some(match (code >> 5, code & 0x0F) {
+        (0, 0x8) => "Lock",
+        (0, 0x4) => "Unlock",
+        (0, 0x2) => "Trunk",
+        (0, 0x0) => "Release",
+        _ => "Other",
+    })
+}
 
 const NAME: &str = "BMW/Mini V3";
 const TE_SHORT: u32 = 95;
@@ -552,6 +566,17 @@ pub(super) mod testing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The buttons are named as they were pressed in the recordings (`native_buttons`).
+    #[test]
+    fn buttons_are_named_as_recorded() {
+        let name = |code| crate::protocols::native_button_name(NAME, code);
+        assert_eq!([name(0x08), name(0x04), name(0x02)], [Some("Lock"), Some("Unlock"), Some("Trunk")]);
+        // the release telegram, and bit 4, which is not part of the button
+        assert_eq!([name(0x00), name(0x10), name(0x18)], [Some("Release"), Some("Release"), Some("Lock")]);
+        // no recording says what these are: never KAT's generic "Lock" for button 1
+        assert_eq!([name(0x01), name(0x48)], [Some("Other"), Some("Other")]);
+    }
     use crate::protocols::foxfw_common::test_support::*;
 
     const PAYLOAD_A: u64 = 0x04AB_CD12_3456_789A;

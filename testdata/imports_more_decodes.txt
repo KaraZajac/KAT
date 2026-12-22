@@ -365,6 +365,16 @@ mazda/more/mazdav1f4_oem2_300lck.sub | 433920000 | Mazda V2 | x616 | 310 distinc
 mazda/more/mazdav1f4_oem2_300ulk.sub | 433920000 | Mazda V2 | x597 | 300 distinct | fnv=9D41A0E6DA33CF73
 mazda/more/mazdav1f4_oem2_5lck_hold30s.sub | 433920000 | Mazda V2 | x285 | 275 distinct | fnv=6ADB1ED06798978F
 mazda/more/mazdav1f4_oem2_5ulk_hold30s.sub | 433920000 | Mazda V2 | x298 | 288 distinct | fnv=E38241806CF238C2
+mercedes/more/2013_mercedes_vito_unlock_01.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003900/122 extra=231C888E2AA97C3 sn=3AECE300 btn=1 cnt=80 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_02.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003940/122 extra=25003BC8A79E01F sn=3AECE300 btn=1 cnt=81 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_03.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003920/122 extra=24EC35E8AE07EC1 sn=3AECE300 btn=1 cnt=82 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_04.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003960/122 extra=2347B0AAECCADCD sn=3AECE300 btn=1 cnt=83 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_05.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003910/122 extra=23152C2D7AB22C5 sn=3AECE300 btn=1 cnt=84 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_06.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003950/122 extra=2671F77FBE2D9A1 sn=3AECE300 btn=1 cnt=85 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_07.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003930/122 extra=272DAC1D5EE80FF sn=3AECE300 btn=1 cnt=86 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_08.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003970/122 extra=2316CF8DA0D3DFB sn=3AECE300 btn=1 cnt=87 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_09.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003948/122 extra=2401C8811618B13 sn=3AECE300 btn=1 cnt=89 crc=1 tx=1
+mercedes/more/2013_mercedes_vito_unlock_10.sub | 433920000 | key | Mercedes V1 | data=C5073AECE3003918/122 extra=24FBF7D2BE54465 sn=3AECE300 btn=1 cnt=8C crc=1 tx=1
 mercedes/more/2015_mercedes_fbs3_lock.sub | 433920000 | (none)
 mercedes/more/2015_mercedes_fbs3_lock_2.sub | 433950000 | Mercedes V1 | x7 | 4 distinct | fnv=21A0A527912D7572
 mercedes/more/2015_mercedes_fbs3_unlock.sub | 433920000 | (none)

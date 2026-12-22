@@ -9941,6 +9941,356 @@
    "year": "2024"
   },
   {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_01.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_02.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_03.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_04.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_05.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_06.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_07.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_08.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_09.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
+   "bytes": 450,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "mercedes",
+   "frequency": 433920000,
+   "key_bits": "122",
+   "key_protocol": "Mercedes V1",
+   "make": "Mercedes-Benz",
+   "model": "Vito",
+   "more": true,
+   "path": "mercedes/more/2013_mercedes_vito_unlock_10.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Mercedes V1",
+     "serial": "3AECE300",
+     "serials": 1
+    }
+   ],
+   "type": "key",
+   "year": "2013"
+  },
+  {
    "bytes": 348522,
    "custom": {
     "bandwidth_hz": 270833,

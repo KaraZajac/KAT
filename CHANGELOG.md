@@ -4,6 +4,12 @@ All notable changes to KAT are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Recordings of a 2013 Mercedes-Benz Vito key**, from the key specialist
+  (`IMPORTS/mercedes/more/2013_mercedes_vito_unlock_01.sub` to `_10.sub`): ten saved Unlock presses of
+  one key, all read as Mercedes V1 ([mercedes_v1.md](docs/mercedes_v1.md#validation)).
+
 ### Fixed
 
 A bug hunt through KAT and KAT Mobile: every command, encoder and file format against the recordings, the

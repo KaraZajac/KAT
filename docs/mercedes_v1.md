@@ -101,6 +101,14 @@ volunteer's, so these are most likely the same recordings. The same key recorded
 433.92 MHz, so the receiver holds one level ([Unread recordings](unidentified_captures.md#mercedes-benz-2015-fbs3-key)).
 Record this key at 433.95 MHz.
 
+**A key specialist's 2013 Mercedes-Benz Vito key** (W639; `mercedes/more/2013_mercedes_vito_unlock_01.sub`
+to `..._10.sub`) came as ten saved key files, one press each, from a Flipper Zero at 433.92 MHz with a custom
+2-FSK setting. KAT loads all ten as Mercedes V1, and the field check passes on each. They are one key and
+one button: the button bit reads Unlock, as on the 2015 key's unlock recordings. The counters are 128–135,
+137 and 140, so three presses were not saved. Every bit outside the counter and the hop is the same on all
+ten. The 54-bit hop changes 24–31 bits between neighbouring counters, and 27.4 on average over all pairs,
+as it does on the 2015 key. That is a cipher's output, so KAT can replay these codes but not make new ones.
+
 The two `IMPORTS/mercedes` files from a GLE 350 do not decode:
 
 - **`2024_merc_gle350_lulu.sub` (434.075 MHz):** noise only (159 pulses; longest run of chip-valid pulses: 3).

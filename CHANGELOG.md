@@ -9,6 +9,11 @@ All notable changes to KAT are documented here.
 - **Recordings of a 2013 Mercedes-Benz Vito key**, from the key specialist
   (`IMPORTS/mercedes/more/2013_mercedes_vito_unlock_01.sub` to `_10.sub`): ten saved Unlock presses of
   one key, all read as Mercedes V1 ([mercedes_v1.md](docs/mercedes_v1.md#validation)).
+- **More of the key specialist's recordings:** an FCA fob of 2018 or later, make and model not given
+  (`IMPORTS/fiat/more/fca_fob_*`: one Lock, 10 Unlock and 10 Trunk presses, Fiat V2 in the newer FCA fobs'
+  layout), a Citroën key saved with two receive presets (`IMPORTS/psa/more/citroen_key_*`: F4's decrypts, F3's
+  does not; [psa.md](docs/psa.md#rf)) and a VW Transporter T5 key (`IMPORTS/vag/more/vw_transporter_t5_unlock.sub`,
+  VAG Type 2).
 
 ### Fixed
 

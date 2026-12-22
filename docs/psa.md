@@ -152,6 +152,11 @@ change from press to press and are no linear function of the counter and the but
 - **RF modulation:** AM and FM (all three references)
 - **Encryption:** XOR + nibble checksum (0x23) / TEA with serial-derived keys (0x36)
 - **Frequencies:** 315 MHz, 433.92 MHz
+- **Receive settings on a Flipper:** a key specialist's Citroën key files show the setting matters. Saved with
+  doctor-firmware's custom preset F4 (2-FSK, ±14.3 kHz deviation, 271 kHz filter), a press decrypts as BF2
+  (`psa/more/citroen_key_unlock_preset_f4.sub`); saved with F3 (±31.7 kHz, 102 kHz filter, DC filter off), it
+  decrypts under no mode (`citroen_key_preset_f3.sub`), and he reports F3 never reads that car's key. Only key
+  files were sent, so whether F3 got bits wrong is not shown.
 
 ## Decoder
 

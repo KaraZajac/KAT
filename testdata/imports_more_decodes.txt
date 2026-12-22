@@ -38,6 +38,9 @@ fiat/more/2022_fiat_panda_close.sub | 433920000 | Fiat V1 | x24 | 14 distinct | 
 fiat/more/2022_fiat_panda_open.sub | 433920000 | Fiat V1 | x37 | 15 distinct | fnv=F434D1E4F780169E
 fiat/more/2022_fiat_panda_trunk.sub | 433920000 | Fiat V1 | x35 | 15 distinct | fnv=0AD018A542FBACAC
 fiat/more/big_sidorovich.sub | 433920000 | key | Fiat V1 | data=175E1D628456F/104 extra=183D2463A6D sn=75E1D628 btn=4 cnt=15B crc=1 tx=1
+fiat/more/fca_fob_lock.sub | 433920000 | key | Fiat V2 | data=1D3CD5143FFBB/112 extra=F794A9EB68F9 sn=D3CD5143 btn=2 cnt=21A crc=0 tx=1
+fiat/more/fca_fob_trunk_x10.sub | 433920000 | Fiat V2 | x40 | 10 distinct | fnv=6D47B49D1B2F23C1
+fiat/more/fca_fob_unlock_x10.sub | 433920000 | Fiat V2 | x42 | 10 distinct | fnv=29FB5FDAB435B62C
 fiat/more/fiat_panda_raw_trunk.sub | 433920000 | Fiat V1 | x27 | 3 distinct | fnv=8F30EF5850F025CC
 fiat/more/fiat_v1_kurwa_aptechka.sub | 433920000 | key | Fiat V1 | data=175E1D6282393/104 extra=18089C6B2A7 sn=75E1D628 btn=2 cnt=E4 crc=1 tx=1
 fiat/more/fiat_v1_quantum_artefact.sub | 433889000 | key | Fiat V1 | data=175E1D628238F/104 extra=1899E3546A2 sn=75E1D628 btn=2 cnt=E3 crc=1 tx=1
@@ -446,6 +449,8 @@ psa/more/2016_peugeot_208_k3.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_ka1.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_silca_hu83r21_1.sub | 433920000 | (none)
 psa/more/2016_peugeot_208_silca_hu83r21_2.sub | 433920000 | (none)
+psa/more/citroen_key_preset_f3.sub | 433920000 | key | PSA | data=54FA1BEF23A4DE79/128 extra=F922 sn=- btn=- cnt=- crc=0 tx=0
+psa/more/citroen_key_unlock_preset_f4.sub | 433920000 | key | PSA | data=F95AC6B758754203/128 extra=9FAD sn=- btn=- cnt=- crc=0 tx=0
 psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | PSA 2-Button | x303 | 303 distinct | fnv=E417F212F4A28D6C
 psa/more/citroen_two_button_valeo_key_lock_x335.sub | 433910000 | Opel V1 | x1 | 1 distinct | fnv=598EF82AA0A8F705
 psa/more/citroen_two_button_valeo_key_unlock_x350.sub | 433910000 | PSA 2-Button | x318 | 318 distinct | fnv=8D4BEAA3EF3CFBE8
@@ -581,6 +586,7 @@ vag/more/vag_v4.sub | 434420000 | VAG | x50 | 15 distinct | fnv=7675E4EECFE7E993
 vag/more/vw.sub | 434420000 | key | VAG | data=C0446B3BDD5EE13B/80 extra=800000000204001D sn=7C8F963 btn=1 cnt=4EAD crc=1 tx=1
 vag/more/vw2.sub | 434420000 | key | VAG | data=C04BD2912006F9DB/80 extra=800000000204D02B sn=7C8F963 btn=2 cnt=4EA2 crc=1 tx=1
 vag/more/vw_07c8f963.sub | 434420000 | key | VAG | data=C09CEFB357ABD724/80 extra=800000010204BC2B sn=7C8F963 btn=2 cnt=4E58 crc=1 tx=1
+vag/more/vw_transporter_t5_unlock.sub | 434420000 | key | VAG | data=947983C778880D/80 extra=80000000FF02E81C sn=E2E7AEB5 btn=1 cnt=537B crc=1 tx=1
 vag/more/vw_vag_2_roundtrip.sub | 434420000 | VAG | x10 | 1 distinct | fnv=1DC80D83A7BA739B
 vag/more/yyyy.sub | 434420000 | key | VAG | data=C0A85B55AD5465B9/80 extra=8000000002040B1D sn=7C8F963 btn=1 cnt=4EA8 crc=1 tx=1
 volvo/more/volvo_lu.sub | 433657070 | (none)

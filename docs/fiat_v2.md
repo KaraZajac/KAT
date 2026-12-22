@@ -86,6 +86,10 @@ goes up by one with every press: on the Pacifica and the Renegade (below), and o
 | `stellantis-us/2022_jeep_renegade_ul2_l2_rs2_p2.sub` | Unlock `1F5` `1F6`, Lock `1F7` `1F8`, Remote start `1F9` `1FA`, Panic `1FB` `1FC` |
 | The Giulia's, the Stelvio's and the Wrangler's (`*_lock`, `*_unlock`, `*_trunk`) | 20 presses each, every one the button its recording is named after |
 
+A sixth fob reads the same way: a key specialist's FCA fob of 2018 or later, make and model not given
+(`fiat/more/fca_fob_lock.sub`, `fca_fob_unlock_x10.sub`, `fca_fob_trunk_x10.sub`, top nibble `0x0`). Its counter
+runs `21A` (Lock), `21C` … `225` (Unlock) and `226` … `22F` (Trunk): one press, `21B`, was not saved.
+
 The Pacifica's recording is named for two Panic presses, but the counter goes straight on from its one Panic
 press to the Trunk press after it: the fob sent one. KAT 1.22 took the whole 16-bit word for the counter, which
 went up by 1 to 7 from press to press.

@@ -153,7 +153,10 @@ buttons, counter wrap). `IMPORTS/vag/passat_b5_3bg.sub` (a decoded key file) is 
 ProtoPirate's lines: `Key` (Key1), `Key2`, `Type` (after parsing: 3 → 4 for key 3) and, for a decrypted frame,
 `Serial`, `Btn`, `Cnt` and `KeyIdx`. KAT loads `Type: 4` as the decoder parses every 500 µs frame (as Type 3,
 key 3 first); ProtoPirate's loader parses it strictly as Type 4 (dispatch 0x2B/0x1D/0x47 matching the button)
-and loses the frames that fail that. `Key_2` is read for `Key2` (`IMPORTS/vag/passat_b5_3bg.sub`). A file with `Bit: 0` (`IMPORTS/vag/more/vag_032.sub`, written by a tool that left the count at zero but
+and loses the frames that fail that. `Key_2` is read for `Key2` (`IMPORTS/vag/passat_b5_3bg.sub`). A Type 2 frame,
+which XTEA decrypts, has no AUT64 key, so its file says `KeyIdx: 255`: a key specialist's VW Transporter T5 key
+(`IMPORTS/vag/more/vw_transporter_t5_unlock.sub`) loads so with the check passing.
+A file with `Bit: 0` (`IMPORTS/vag/more/vag_032.sub`, written by a tool that left the count at zero but
 kept every other line) is read as 80 bits when its frame decrypts to the file's own `Serial`, `Btn` and `Cnt`;
 every reference's loader refuses it, as it wants exactly 80 bits. Serial, Btn
 or Cnt that differ from the decrypted fields rebuild the frame, as ProtoPirate's encoder transmits from them.

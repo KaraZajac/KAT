@@ -1058,6 +1058,69 @@
    "type": "key"
   },
   {
+   "bytes": 268,
+   "folder": "fiat",
+   "frequency": 433920000,
+   "key_bits": "112",
+   "key_protocol": "Fiat V2",
+   "more": true,
+   "path": "fiat/more/fca_fob_lock.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "Fiat V2",
+     "serial": "D3CD5143",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 116428,
+   "folder": "fiat",
+   "frequency": 433920000,
+   "more": true,
+   "path": "fiat/more/fca_fob_trunk_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 26319,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 40,
+     "protocol": "Fiat V2"
+    }
+   ],
+   "seconds": 18.79,
+   "type": "raw"
+  },
+  {
+   "bytes": 139524,
+   "folder": "fiat",
+   "frequency": 433920000,
+   "more": true,
+   "path": "fiat/more/fca_fob_unlock_x10.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "pulses": 31473,
+   "reads": [
+    {
+     "distinct": 10,
+     "frames": 42,
+     "protocol": "Fiat V2"
+    }
+   ],
+   "seconds": 21.65,
+   "type": "raw"
+  },
+  {
    "bytes": 25440,
    "folder": "fiat",
    "frequency": 433920000,
@@ -11846,6 +11909,58 @@
    "year": "2016"
   },
   {
+   "bytes": 470,
+   "custom": {
+    "bandwidth_hz": 101562,
+    "baud": 38383,
+    "deviation_hz": 31738,
+    "keying": "2-FSK"
+   },
+   "folder": "psa",
+   "frequency": 433920000,
+   "key_bits": "80",
+   "key_protocol": "PSA",
+   "make": "Citroën",
+   "more": true,
+   "path": "psa/more/citroen_key_preset_f3.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "PSA"
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 386,
+   "custom": {
+    "bandwidth_hz": 270833,
+    "baud": 38383,
+    "deviation_hz": 14282,
+    "keying": "2-FSK"
+   },
+   "folder": "psa",
+   "frequency": 433920000,
+   "key_bits": "80",
+   "key_protocol": "PSA",
+   "make": "Citroën",
+   "more": true,
+   "path": "psa/more/citroen_key_unlock_preset_f4.sub",
+   "pinned": true,
+   "preset": "Custom",
+   "reads": [
+    {
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "PSA"
+    }
+   ],
+   "type": "key"
+  },
+  {
    "bytes": 797636,
    "custom": {
     "bandwidth_hz": 203125,
@@ -16038,6 +16153,34 @@
      "frames": 1,
      "protocol": "VAG",
      "serial": "7C8F963",
+     "serials": 1
+    }
+   ],
+   "type": "key"
+  },
+  {
+   "bytes": 243,
+   "folder": "vag",
+   "frequency": 434420000,
+   "key_bits": "80",
+   "key_protocol": "VAG",
+   "make": "VW",
+   "model": "Transporter",
+   "more": true,
+   "path": "vag/more/vw_transporter_t5_unlock.sub",
+   "pinned": true,
+   "preset": "AM650",
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "encodable": true,
+     "frames": 1,
+     "protocol": "VAG",
+     "serial": "E2E7AEB5",
      "serials": 1
     }
    ],

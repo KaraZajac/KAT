@@ -4,7 +4,7 @@ layout: default
 
 # Renault V3 Protocol (not registered)
 
-**Rust module:** `src/protocols/renault_v3.rs`
+**Rust module:** `kat-core/src/protocols/renault_v3.rs`
 **Reference:** `FoxFW lib/subghz/protocols/renault_v3.c` (`"Renault V3"`)
 
 ## Status

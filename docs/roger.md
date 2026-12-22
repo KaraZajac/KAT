@@ -4,7 +4,7 @@ layout: default
 
 # Roger Protocol
 
-**Rust module:** `src/protocols/roger.rs`
+**Rust module:** `kat-core/src/protocols/roger.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/roger.c` (garage app copy,
 primary); doctor-firmware and Flipper-ARF `lib/subghz/protocols/roger.c` decode and transmit identically.
 

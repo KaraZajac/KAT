@@ -4,7 +4,7 @@ layout: default
 
 # Magellan Protocol
 
-**Rust module:** `src/protocols/magellan.rs`
+**Rust module:** `kat-core/src/protocols/magellan.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/magellan.c` (the stock Flipper protocol, registered by
 doctor, Momentum, RogueMaster and FoxFW). Flipper-ARF's `lib` and garage-app copies (both unregistered), Momentum's,
 RogueMaster's and FoxFW's (encoder in an SD plugin, `protocols_ext/enc_magellan.c`) decode, check and encode
@@ -87,4 +87,4 @@ Host builds of the references' C (`REFERENCES/tools/oracle/bin/subghz_oracle_{do
   five references; on the 304 real RAW files and the other protocols' fuzz files it decodes only its own captures.
 - Registry: the fuzz streams decode the same through KAT's whole registry as through doctor's.
 
-Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

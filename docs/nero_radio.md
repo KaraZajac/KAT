@@ -4,7 +4,7 @@ layout: default
 
 # Nero Radio Protocol
 
-**Rust module:** `src/protocols/nero_radio.rs`
+**Rust module:** `kat-core/src/protocols/nero_radio.rs`
 **Reference:** doctor-firmware `lib/subghz/protocols/nero_radio.c` (not in Flipper-ARF's `subghz_garage` RX groups;
 ARF's lib copy and the garage copy decode identically; ARF's lib copy adds button switching).
 

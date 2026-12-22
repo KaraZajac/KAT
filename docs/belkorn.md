@@ -4,7 +4,7 @@ layout: default
 
 # BelKorn Protocol
 
-**Rust module:** `src/protocols/belkorn.rs`
+**Rust module:** `kat-core/src/protocols/belkorn.rs`
 **Reference:** `REFERENCES/RogueMaster/lib/subghz/protocols/belkorn.c` (RogueMaster added it on 2026-11-13, from
 Unleashed; read at its `origin/420`) and FoxFW's `lib/subghz/protocols/belkorn.c` with the SD encoder plugin
 `applications/main/subghz/protocols_ext/enc_belkorn.c` (FoxFW v2.1.1, 2026-11-22). The two are the same function
@@ -138,7 +138,7 @@ for its new Kia V6.
   pulse split by a 60 µs glitch; with ±170 µs jitter on every pulse; and with the gaps cut to 2499/2500/2501 µs.
   KAT and the C give the same decodes in the same order in every file: 5759 decodes.
 
-Unit tests (`src/protocols/belkorn.rs`):
+Unit tests (`kat-core/src/protocols/belkorn.rs`):
 
 - the frame fields round trip;
 - the origin and counter solve back from all 65536 counters' frames;

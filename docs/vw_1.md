@@ -4,7 +4,7 @@ layout: default
 
 # VW-1 Protocol
 
-**Rust module:** `src/protocols/vw_1.rs` (KAT's own decoder and encoder)
+**Rust module:** `kat-core/src/protocols/vw_1.rs` (KAT's own decoder and encoder)
 **Reference:** none in KAT's set reads this signal. The scheme is the "VW-1" of a published study —
 Flavio D. Garcia, David Oswald, Timo Kasper and Pierre Pavlidès, *Lock It and Still Lose It — On the
 (In)Security of Automotive Remote Keyless Entry Systems*, USENIX Security 2016, §3.2.

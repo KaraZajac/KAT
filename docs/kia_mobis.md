@@ -4,7 +4,7 @@ layout: default
 
 # Kia Mobis Protocol
 
-**Rust module:** `src/protocols/kia_mobis.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/kia_mobis.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal. The name is KAT's: the smart keys Hyundai Mobis builds for Kia.
 
 ## Overview
@@ -51,7 +51,7 @@ No fob ID is in the clear. No checksum was found (CRC-8 of every polynomial over
 ## Decoder
 
 The decoder collects the half bits of a burst (pulses of one or two half bits) and reads the burst when a pulse
-of another length ends it (`src/protocols/burst.rs`). A frame needs:
+of another length ends it (`kat-core/src/protocols/burst.rs`). A frame needs:
 
 1. at least 6 one bits, then the word `0x6AC2`;
 2. 72 bits without one Manchester violation;

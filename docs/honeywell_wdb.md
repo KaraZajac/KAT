@@ -4,7 +4,7 @@ layout: default
 
 # Honeywell Protocol (wireless doorbells)
 
-**Rust module:** `src/protocols/honeywell_wdb.rs`
+**Rust module:** `kat-core/src/protocols/honeywell_wdb.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/honeywell_wdb.c` (`SUBGHZ_PROTOCOL_HONEYWELL_WDB_NAME`
 = "Honeywell"; frame layout from klohner's honeywell-wireless-doorbell), registered by doctor-firmware. Flipper-ARF's
 `lib` copy (unregistered there), its garage-app copy (not in the garage registry), Momentum's, RogueMaster's and
@@ -72,7 +72,7 @@ stored (the parity is not recomputed). No button to switch.
 ## Validation
 
 Reference oracles `subghz_oracle_{doctor,roguemaster,momentum,foxfw}` and `subghz_oracle_arf --registry all`; the
-decode dump is `hb_parity_decode_dump` in `src/protocols/nord_ice.rs`, the encode dump f_common's `F_KEYS`.
+decode dump is `hb_parity_decode_dump` in `kat-core/src/protocols/nord_ice.rs`, the encode dump f_common's `F_KEYS`.
 
 - Unit test `honeywell_wdb_raw.sub`: 49 frames through KAT's whole registry, key `00 00 56 A3 70 20 00 00`
   (serial 0x56A37), as every reference reports; nothing else decodes. `honeywell_wdb.sub` loads, encodes and decodes

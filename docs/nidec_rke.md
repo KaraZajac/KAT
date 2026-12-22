@@ -4,7 +4,7 @@ layout: default
 
 # Nidec RKE Protocol
 
-**Rust module:** `src/protocols/nidec_rke.rs`
+**Rust module:** `kat-core/src/protocols/nidec_rke.rs`
 **Reference:** FoxFW `lib/subghz/protocols/nidec_rke.c` (`NIDEC_RKE_PROTOCOL_NAME = "Nidec RKE"`), a pulse-by-pulse rewrite
 of rtl_433 `nidec_car_remote.c`.
 

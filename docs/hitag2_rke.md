@@ -4,7 +4,7 @@ layout: default
 
 # Hitag2 Protocol
 
-**Rust module:** `src/protocols/hitag2_rke.rs` (the cipher is in `hitag2.rs`, key recovery in `hitag2_hell.rs`)
+**Rust module:** `kat-core/src/protocols/hitag2_rke.rs` (the cipher is in `hitag2.rs`, key recovery in `hitag2_hell.rs`)
 **Reference:** FoxFW `lib/subghz/protocols/hitag2.c` (`SUBGHZ_PROTOCOL_HITAG2_NAME = "Hitag2"`), after Garcia et al.,
 "Lock It and Still Lose It", USENIX Security 2016, Figure 11.
 

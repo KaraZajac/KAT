@@ -4,7 +4,7 @@ layout: default
 
 # BMW Protocol
 
-**Rust module:** `src/protocols/bmw.rs`
+**Rust module:** `kat-core/src/protocols/bmw.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/bmw.c` (doctor-firmware ships the same wire protocol)
 
 ## Overview
@@ -32,7 +32,7 @@ any pulse ≥400 µs is a frame gap here, so slower Manchester streams never ent
 | Frame            | 128 bits       |                                               |
 
 Any other duration resets the decoder. With a HackRF or RTL-SDR (and for IQ files), KAT's receive chain
-(`src/radio/pipeline.rs`) keeps its first slicing pass for a frame whose element is under 100 µs: 20 µs averaging,
+(`kat-core/src/radio/pipeline.rs`) keeps its first slicing pass for a frame whose element is under 100 µs: 20 µs averaging,
 levels under 30 µs dropped, no per-frame coherent pass. Live capture of this 62 µs protocol therefore needs a
 clean, strong signal; raw `.sub` imports are unaffected.
 

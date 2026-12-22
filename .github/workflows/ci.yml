@@ -1,6 +1,6 @@
 # Build and test KAT on every push and pull request.
-# The test suite includes `imports_decode_golden`, which decodes every IMPORTS/*.sub capture and
-# compares all fields with testdata/imports_decodes.txt, so a decoder regression fails CI.
+# The decoders are kat-core's, whose own CI decodes every recording and compares all fields with its
+# pinned lists. The tests here are the program's: its radios, sessions, files and transmissions.
 name: CI
 
 on:

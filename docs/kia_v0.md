@@ -4,7 +4,7 @@ layout: default
 
 # Kia V0 Protocol (Kia V0 / Suzuki V0 / Honda V0 / Mitsubishi V0)
 
-**Rust module:** `src/protocols/kia_v0.rs` (a port; Honda V0's frame and every type's press follow the recordings, where they differ from the references)  
+**Rust module:** `kat-core/src/protocols/kia_v0.rs` (a port; Honda V0's frame and every type's press follow the recordings, where they differ from the references)  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v0.c` (also doctor-firmware `kia_v0.c`; Flipper-ARF
 `kia_v0.c` has the first three types). Its Kia type is the official Flipper firmware's "KIA" decoder of 2021;
 Honda V0 is the remote rtl_433 decodes as `nidec_car_remote.c` ([Sources](#sources)).

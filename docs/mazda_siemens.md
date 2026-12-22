@@ -4,7 +4,7 @@ layout: default
 
 # Mazda Siemens Protocol
 
-**Rust module:** `src/protocols/mazda_siemens.rs`
+**Rust module:** `kat-core/src/protocols/mazda_siemens.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/mazda_siemens.c`
 
 ## Overview

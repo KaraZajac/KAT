@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 UNIT_TESTS = os.path.join(REPO, 'REFERENCES', 'Flipper-ARF', 'applications', 'debug', 'unit_tests',
                           'resources', 'unit_tests', 'subghz')
-GOLDEN = os.path.join(REPO, 'testdata', 'imports_decodes.txt')
+GOLDEN = os.path.join(os.environ.get('KAT_CORE') or os.path.join(os.path.dirname(REPO), 'kat-core'), 'testdata', 'imports_decodes.txt')
 PROMPT = b'\r\n>: '
 # Protocols every Flipper firmware encodes (the unit-test corpus's key files); refreshed from the
 # corpus when it is present.
@@ -161,7 +161,7 @@ def collect(sources):
 
 
 def golden():
-    """IMPORTS file (relative to IMPORTS/) -> the protocols KAT decodes from it (testdata golden)."""
+    """IMPORTS file (relative to IMPORTS/) -> the protocols KAT decodes from it (kat-core's pinned list)."""
     table = {}
     if os.path.exists(GOLDEN):
         for line in open(GOLDEN, errors='replace'):

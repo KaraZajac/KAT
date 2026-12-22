@@ -4,7 +4,7 @@ layout: default
 
 # Clemsa Protocol
 
-**Rust module:** `src/protocols/clemsa.rs`
+**Rust module:** `kat-core/src/protocols/clemsa.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/clemsa.c` (garage app, RX group g8 +
 `tx_clemsa`); doctor-firmware decodes and encodes identically; Flipper-ARF `lib/subghz/protocols/clemsa.c` adds
 button switching.

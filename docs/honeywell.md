@@ -4,7 +4,7 @@ layout: default
 
 # Honeywell Sec Protocol (security sensors)
 
-**Rust module:** `src/protocols/honeywell.rs`
+**Rust module:** `kat-core/src/protocols/honeywell.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/honeywell.c` (HTotoo 2023, after rtl_433's
 `honeywell.c` and Logan Lamb's "DEFCON 22: Home Insecurity"; @xMasterX 2025; `SUBGHZ_PROTOCOL_HONEYWELL_NAME` =
 "Honeywell Sec"), registered by doctor-firmware, with FoxFW's copy
@@ -83,7 +83,7 @@ KAT keeps the file's `Key` and `Bit` (what the C transmits) and reads the fields
 ## Validation
 
 Reference oracles `subghz_oracle_{doctor,foxfw,roguemaster,momentum}` and `subghz_oracle_arf --registry all`; the
-decode dump is `hb_parity_decode_dump` in `src/protocols/nord_ice.rs` (it also runs each lane alone), the encode
+decode dump is `hb_parity_decode_dump` in `kat-core/src/protocols/nord_ice.rs` (it also runs each lane alone), the encode
 dump f_common's `F_KEYS`.
 
 - 1200 fuzz files (300 per protocol of this round; here the reference encoder's copies and sensor-like frames with

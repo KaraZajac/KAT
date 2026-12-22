@@ -4,7 +4,7 @@ layout: default
 
 # Lexus UX Protocol
 
-**Rust module:** `src/protocols/lexus_ux.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/lexus_ux.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal as the recordings hold it. FoxFW's [Lexus V0](lexus_v0.md) reads the first
 224 bits of the same frame as they are sent, without the step that turns them into the frame's bits (below). The
 name is KAT's.
@@ -34,7 +34,7 @@ depend on which tone is which, and the decoder reads either.
 
 **The skew.** In these recordings one tone's pulses come out about 120 µs short and the other's 120 µs long: a
 half bit is 226 µs of one tone and 470 µs of the other on average, two half bits 575 and 819 µs. The decoder
-measures the skew over each burst and takes it out before counting half bits (`src/protocols/burst.rs`).
+measures the skew over each burst and takes it out before counting half bits (`kat-core/src/protocols/burst.rs`).
 
 ## FCC filings
 
@@ -105,7 +105,7 @@ on KAT's FM receive path: Lexus UX is flagged FM, and a decode on the modulation
 ## Decoder
 
 The decoder collects the pulses of a burst, each 0.4 to 2.9 half bits long, and reads it when a pulse of another
-length (or the end of the input) ends it. It takes the skew out and counts half bits (`src/protocols/burst.rs`),
+length (or the end of the input) ends it. It takes the skew out and counts half bits (`kat-core/src/protocols/burst.rs`),
 reads Manchester bits at both phases, XORs each with the one before, and looks for a frame at every position:
 
 1. bits 1 to 47: seven zeros and the head (bit 0 is not looked at: at a burst's start there is no bit before it);

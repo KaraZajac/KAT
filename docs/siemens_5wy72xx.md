@@ -4,7 +4,7 @@ layout: default
 
 # Siemens 5WY72XX (rtl_433 port, receive only)
 
-**Rust module:** `src/protocols/siemens_5wy72xx.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/siemens_5wy72xx.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/siemens_5wy72xx.c` ("Siemens 5WY72XX Car Remote (-f 315.1M)", model
 `Siemens-5WY72XX`), slicer `pulse_slicer_manchester_zerobit`
 

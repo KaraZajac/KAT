@@ -4,7 +4,7 @@ layout: default
 
 # Mastercode Protocol
 
-**Rust module:** `src/protocols/mastercode.rs`
+**Rust module:** `kat-core/src/protocols/mastercode.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/mastercode.c` (garage app, RX group g8 +
 `tx_mastercode`); doctor-firmware and ARF's lib copy decode and encode identically.
 

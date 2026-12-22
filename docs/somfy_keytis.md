@@ -4,7 +4,7 @@ layout: default
 
 # Somfy Keytis Protocol
 
-**Rust module:** `src/protocols/somfy_keytis.rs`
+**Rust module:** `kat-core/src/protocols/somfy_keytis.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/somfy_keytis.c` (Flipper-ARF's
 garage app, primary). Flipper-ARF's and doctor-firmware's `lib/subghz/protocols/somfy_keytis.c` decode and transmit the
 same frames; their encoders add a D-pad swap of buttons 0x4 ↔ 0x3 (Key_1 ↔ Prog), which KAT's native-button

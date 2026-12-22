@@ -4,7 +4,7 @@ layout: default
 
 # Markisol Protocol (not registered)
 
-**Rust module:** `src/protocols/markisol.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/markisol.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/markisol.c` (GPL-2.0; model `Markisol`, r_device "Markisol, E-Motion, BOFU,
 Rollerhouse, BF-30x, BF-415 curtain remote", `-R 191`)
 

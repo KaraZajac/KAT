@@ -4,7 +4,7 @@ layout: default
 
 # Kia Forte Protocol
 
-**Rust module:** `src/protocols/kia_forte.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/kia_forte.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal, and no FCC filing has been matched to it. The name is the recording's.
 
 ## Overview
@@ -37,7 +37,7 @@ display only**.
 
 ## Decoder
 
-There is no sync word and no known checksum. A burst (`src/protocols/burst.rs`) is a frame when it begins with
+There is no sync word and no known checksum. A burst (`kat-core/src/protocols/burst.rs`) is a frame when it begins with
 zero bits, at least the seven of byte 0, has its first one bit as the last bit of byte 0 and ends with the 88th
 bit (at most 8 half bits behind it), without one Manchester violation. A frame is reported when **the burst
 before it held the same frame**, less than 300 ms earlier: the first copy of a press is not listed, and a press

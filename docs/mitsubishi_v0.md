@@ -4,7 +4,7 @@ layout: default
 
 # Mitsubishi V0 Protocol
 
-**Rust module:** `src/protocols/mitsubishi_v0.rs`  
+**Rust module:** `kat-core/src/protocols/mitsubishi_v0.rs`  
 **Reference:** `REFERENCES/Flipper-ARF/lib/subghz/protocols/mitsubishi_v0.c` (96-bit format);
 ProtoPirate `protocols/kia_v0.c` type 4 (61-bit format)
 

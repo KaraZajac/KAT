@@ -4,7 +4,7 @@ layout: default
 
 # Sheriff CFM Protocol
 
-**Rust module:** `src/protocols/sheriff_cfm.rs`
+**Rust module:** `kat-core/src/protocols/sheriff_cfm.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/sheriff_cfm.c`
 
 ## Overview

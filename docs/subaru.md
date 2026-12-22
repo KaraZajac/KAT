@@ -4,7 +4,7 @@ layout: default
 
 # Subaru Protocol
 
-**Rust module:** `src/protocols/subaru.rs`
+**Rust module:** `kat-core/src/protocols/subaru.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/subaru.c` (primary); `REFERENCES/Flipper-ARF/lib/subghz/protocols/subaru.c` (older frame reader, kept as a second path)
 
 ## Overview

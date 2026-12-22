@@ -4,7 +4,7 @@ layout: default
 
 # SantaFe 13-16 Protocol
 
-**Rust module:** `src/protocols/santa_fe.rs`
+**Rust module:** `kat-core/src/protocols/santa_fe.rs`
 **Reference:** FoxFW `lib/subghz/protocols/santa_fe.c` (`SANTA_FE_PROTOCOL_NAME = "SantaFe 13-16"`) and its SD-card
 encoder plugin `applications/main/subghz/protocols_ext/enc_santa_fe.c` (with the `pp_auto_common.c` helpers the
 firmware hands it).

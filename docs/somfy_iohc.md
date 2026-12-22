@@ -4,7 +4,7 @@ layout: default
 
 # Somfy io-homecontrol Protocol
 
-**Rust module:** `src/protocols/somfy_iohc.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/somfy_iohc.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/somfy_iohc.c` (GPL-2.0; model `Somfy-IOHC`, r_device "Somfy io-homecontrol",
 `-R 189`)
 

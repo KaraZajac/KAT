@@ -4,7 +4,7 @@ layout: default
 
 # Mitsubishi V1 Protocol
 
-**Rust module:** `src/protocols/mitsubishi_v1.rs`
+**Rust module:** `kat-core/src/protocols/mitsubishi_v1.rs`
 **Reference:** `FoxFW lib/subghz/protocols/mitsubishi_v1.c` (no other reference has it). KAT keeps FoxFW's line
 code, frame layout and key file, and reads every fob: FoxFW's decoder reads the one its author had (below).
 

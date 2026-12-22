@@ -4,7 +4,7 @@ layout: default
 
 # Renault V1 Protocol (HITAG2 / PCF79xx RKE)
 
-**Rust module:** `src/protocols/renault_v1.rs` (cipher and seed search: `src/protocols/hitag2.rs`)
+**Rust module:** `kat-core/src/protocols/renault_v1.rs` (cipher and seed search: `kat-core/src/protocols/hitag2.rs`)
 **Reference:** `REFERENCES/ProtoPirate/protocols/renault_v1.c` (added upstream in 1287d10 "move newer
 Renault variants into Renault V1"; later commits only refactor it). Also compared: doctor-firmware's
 `lib/subghz/protocols/hitag2.c` (since 2026-11 one decoder for Renault V1, Fiat V1 and Fiat V2, before that

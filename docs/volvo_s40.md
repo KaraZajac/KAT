@@ -4,7 +4,7 @@ layout: default
 
 # Volvo S40 Protocol
 
-**Rust module:** `src/protocols/volvo_s40.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/volvo_s40.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal. The name is the recording's. The air format is that of
 [Chrysler V0](chrysler_v0.md).
 

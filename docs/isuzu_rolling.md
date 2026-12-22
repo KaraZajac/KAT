@@ -4,7 +4,7 @@ layout: default
 
 # Isuzu Rolling Protocol
 
-**Rust module:** `src/protocols/isuzu_rolling.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/isuzu_rolling.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal; the model and year of the remote are not known and no FCC filing has been
 matched to it. The name is KAT's.
 
@@ -27,7 +27,7 @@ The decoder was worked out from two recordings of one remote (`IMPORTS/isuzu/isu
 | Repeats | eight copies, 105.3 ms apart | |
 
 On-off keying. Both recordings have carrier pulses 40 to 50 µs short and pauses as much too long; the decoder
-takes each burst's skew out before it counts half cells (`src/protocols/burst.rs`).
+takes each burst's skew out before it counts half cells (`kat-core/src/protocols/burst.rs`).
 
 **A press** (the same in all six): a frame with the button, eight times; while the button is held another such
 frame with another code, until the press ends in the middle of a copy; then 39 one bits and, 1.2 ms behind

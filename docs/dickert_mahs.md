@@ -4,7 +4,7 @@ layout: default
 
 # Dickert MAHS Protocol
 
-**Rust module:** `src/protocols/dickert_mahs.rs`
+**Rust module:** `kat-core/src/protocols/dickert_mahs.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/dickert_mahs.c` (garage app, RX group g9 +
 `tx_dickert_mahs`); doctor-firmware decodes and encodes identically (and prints the switches).
 

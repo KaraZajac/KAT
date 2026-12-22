@@ -4,7 +4,7 @@ layout: default
 
 # Hyundai Protocol (experimental, not registered)
 
-**Rust module:** `src/protocols/hyundai.rs`
+**Rust module:** `kat-core/src/protocols/hyundai.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/hundai.c` (only copy; ARF ships it disabled under the
 name **"Hundai"**; KAT uses the corrected spelling "Hyundai")
 
@@ -15,7 +15,7 @@ The Pandora "new Hyundai" keyfob format, reverse-engineered from the PANDORA_MAX
 family.
 
 **Status: not registered.** The module, encoder and tests are in the tree, but the decoder is left
-out of the registry list (`ProtocolRegistry::decoders()` in `src/protocols/mod.rs`): the frame carries
+out of the registry list (`ProtocolRegistry::decoders()` in `kat-core/src/protocols/mod.rs`): the frame carries
 no checksum (the C calls b8 a "possible check byte" but never computes or checks it), so the only
 content gates (UID, key index ≠ 0) pass ~15/16 of random bodies and a decode's validity rests entirely
 on framing. No IMPORTS capture contains this format (the Hyundai/Genesis RAW captures look like FSK fobs

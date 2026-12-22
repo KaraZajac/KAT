@@ -4,7 +4,7 @@ layout: default
 
 # Mercedes V0 Protocol
 
-**Rust module:** `src/protocols/mercedes_v0.rs`
+**Rust module:** `kat-core/src/protocols/mercedes_v0.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/mercedes_v0.c` (doctor-firmware ships a near-identical copy)
 
 ## Overview

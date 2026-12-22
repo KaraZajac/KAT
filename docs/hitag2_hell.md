@@ -4,7 +4,7 @@ layout: default
 
 # HiTag2 key recovery (HiTag2 Hell)
 
-**Rust modules:** `src/protocols/hitag2_hell.rs` (the attack), `src/protocols/hitag2_keys.rs` (the
+**Rust modules:** `kat-core/src/protocols/hitag2_hell.rs` (the attack), `kat-core/src/protocols/hitag2_keys.rs` (the
 key file), `src/app/hitag2_bf.rs` (the signal menu's action)
 **References:** qDoctor (`github.com/thedoctorz/qDoctor`, main 7a69dec)
 `lib/modules/cpp/doctor_subghz/`: `hitag2_bridge.c` `doctor_hitag2hell_recover`, `hitag2hell_common.c`,
@@ -194,7 +194,7 @@ Mobile shows the same line under the search's progress, since a phone has no log
 
 ### OpenCL
 
-The search also runs on OpenCL, with the same kernel written in OpenCL C (`src/gpu/hitag2.cl`), checked
+The search also runs on OpenCL, with the same kernel written in OpenCL C (`kat-core/src/gpu/hitag2.cl`), checked
 against the same known keys as the Vulkan one. KAT loads the system's OpenCL library when a search starts,
 so there is nothing to install, and a machine without one is unaffected. The desktop keeps `wgpu` unless
 `KAT_GPU_BACKEND=opencl` is set (`vulkan` and `auto` are the other values). KAT Mobile tries OpenCL first

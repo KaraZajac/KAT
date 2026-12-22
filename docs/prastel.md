@@ -4,7 +4,7 @@ layout: default
 
 # Prastel Protocol
 
-**Rust module:** `src/protocols/prastel.rs`
+**Rust module:** `kat-core/src/protocols/prastel.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/prastel.c` (garage app copy,
 primary); encoder as registered by `REFERENCES/doctor-firmware/lib/subghz/protocols/prastel.c` (the garage app
 compiles its copy of the encoder out). Flipper-ARF's `lib/subghz` has no prastel.c.

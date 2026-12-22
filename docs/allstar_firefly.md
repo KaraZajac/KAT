@@ -4,7 +4,7 @@ layout: default
 
 # Allstar Firefly Protocol
 
-**Rust module:** `src/protocols/allstar_firefly.rs`
+**Rust module:** `kat-core/src/protocols/allstar_firefly.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/allstar_firefly.c` (garage app
 copy, primary; decode only in the app, which ships no TX plugin for it); encoder from
 `REFERENCES/doctor-firmware/lib/subghz/protocols/allstar_firefly.c` (union). Flipper-ARF's `lib/subghz` copy is the

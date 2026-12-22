@@ -4,7 +4,7 @@ layout: default
 
 # Microchip HCS362 (KeeLoq) Protocol
 
-**Rust module:** `src/protocols/microchip_hcs362.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/microchip_hcs362.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/hcs362.c` (GPL-2.0; model `Microchip-HCS362`), `r_device`s "Microchip HCS362
 KeeLoq PWM" and "Microchip HCS362 KeeLoq MC"
 

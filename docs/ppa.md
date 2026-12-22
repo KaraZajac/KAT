@@ -4,7 +4,7 @@ layout: default
 
 # PPA Protocol
 
-**Rust module:** `src/protocols/ppa.rs`
+**Rust module:** `kat-core/src/protocols/ppa.rs`
 **Reference:** `REFERENCES/unleashed-firmware/lib/subghz/protocols/ppa.c` (Unleashed added it on 2026-12-11, commit
 `cc8e73869` with the fix `84fe9144e`; read at `dev`). RogueMaster merged the same file the same day. No other
 reference has it, and neither ships a capture of a remote.
@@ -115,7 +115,7 @@ Host build of Unleashed's C (`REFERENCES/tools/oracle/bin/subghz_oracle_unleashe
 - A remote created with `:new` (PPA and PPA Static) exports a key file the C loads with KAT's fields, and the C's
   transmission of it decodes in KAT as that remote.
 
-Unit tests (`src/protocols/ppa.rs`): the left inverse over all 2^11 counters, the base-mask derivation by hand, the
+Unit tests (`kat-core/src/protocols/ppa.rs`): the left inverse over all 2^11 counters, the base-mask derivation by hand, the
 field layout, a rolling press decoded once, a static press at its 7th frame and at the press end, rejection of bad
 frames and markers, the next press and button switching (including the counter wrap and a remote of unknown mask),
 the upload timing, the key file, and the uploads through the whole registry at every test frequency (PPA alone

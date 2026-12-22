@@ -4,7 +4,7 @@ layout: default
 
 # Dooya Protocol
 
-**Rust module:** `src/protocols/dooya.rs`
+**Rust module:** `kat-core/src/protocols/dooya.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/dooya.c` (garage app copy,
 primary); button switch from Flipper-ARF's `lib/subghz/protocols/dooya.c` (union); doctor-firmware's copy also drops
 degenerate keys.

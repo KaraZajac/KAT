@@ -4,7 +4,7 @@ layout: default
 
 # BMW FZV Protocol
 
-**Rust module:** `src/protocols/bmw_fzv.rs`
+**Rust module:** `kat-core/src/protocols/bmw_fzv.rs`
 **Reference:** KAT-own — reverse-engineered from testers' captures (2026-11-25), no public decoder
 
 ## Overview

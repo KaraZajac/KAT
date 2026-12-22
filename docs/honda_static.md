@@ -4,7 +4,7 @@ layout: default
 
 # Honda Static Protocol
 
-**Rust module:** `src/protocols/honda_static.rs`
+**Rust module:** `kat-core/src/protocols/honda_static.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/honda_static.c` (HEAD dc3446b; Flipper-ARF identical apart from UI glue)
 
 ## Overview

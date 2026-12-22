@@ -4,7 +4,7 @@ layout: default
 
 # iDo 117/111 Protocol
 
-**Rust module:** `src/protocols/ido.rs`
+**Rust module:** `kat-core/src/protocols/ido.rs`
 **Reference:** doctor-firmware `lib/subghz/protocols/ido.c` (not in Flipper-ARF's `subghz_garage` RX groups; ARF's
 lib copy and the garage copy decode identically).
 

@@ -4,7 +4,7 @@ layout: default
 
 # Honda V4 Protocol
 
-**Rust module:** `src/protocols/honda_v4.rs`
+**Rust module:** `kat-core/src/protocols/honda_v4.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v4.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
 `arke_honda.py` `HondaV4`). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 

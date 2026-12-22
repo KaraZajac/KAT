@@ -4,7 +4,7 @@ layout: default
 
 # Datsun Lada Protocol
 
-**Rust module:** `src/protocols/datsun_lada.rs`
+**Rust module:** `kat-core/src/protocols/datsun_lada.rs`
 **Reference:** `doctor-firmware lib/subghz/protocols/datsun_lada.c`
 
 ## Overview

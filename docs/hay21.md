@@ -4,7 +4,7 @@ layout: default
 
 # Hay21 Protocol
 
-**Rust module:** `src/protocols/hay21.rs`
+**Rust module:** `kat-core/src/protocols/hay21.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/hay21.c` (garage app copy,
 primary); doctor-firmware and Flipper-ARF `lib/subghz/protocols/hay21.c` decode and transmit identically.
 

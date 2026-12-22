@@ -4,7 +4,7 @@ layout: default
 
 # LDV V0 Protocol
 
-**Rust module:** `src/protocols/ldv_v0.rs`
+**Rust module:** `kat-core/src/protocols/ldv_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/ldv_v0.c` ("LDV / Maxus"; no other reference has it)
 
 ## Overview

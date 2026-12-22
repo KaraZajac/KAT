@@ -4,7 +4,7 @@ layout: default
 
 # Beninca ARC Protocol
 
-**Rust module:** `src/protocols/beninca_arc.rs` (AES-128 in the same module)
+**Rust module:** `kat-core/src/protocols/beninca_arc.rs` (AES-128 in the same module)
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/beninca_arc.c` (primary) and
 doctor-firmware `lib/subghz/protocols/beninca_arc.c` — identical air format, decryption and upload
 

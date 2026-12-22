@@ -4,7 +4,7 @@ layout: default
 
 # Renault V0 Protocol
 
-**Rust module:** `src/protocols/renault_v0.rs`
+**Rust module:** `kat-core/src/protocols/renault_v0.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/renault_v0.c` (doctor-firmware's copy is identical apart from
 UI glue and was used to confirm the TX counter policy). Flipper-ARF's `renault_v0.c` is ProtoPirate's
 pre-1287d10 decoder ("move newer Renault variants into Renault V1"); KAT adds its tail-anchored frame reading

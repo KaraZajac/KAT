@@ -4,7 +4,7 @@ layout: default
 
 # Toyota Protocol
 
-**Rust module:** `src/protocols/toyota.rs`
+**Rust module:** `kat-core/src/protocols/toyota.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/toyota.c` (= doctor-firmware `toyota.c`, "Toyota Lexus")
 
 ## Overview

@@ -4,7 +4,7 @@ layout: default
 
 # Kia V3/V4 Protocol
 
-**Rust module:** `src/protocols/kia_v3_v4.rs`  
+**Rust module:** `kat-core/src/protocols/kia_v3_v4.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v3_v4.c` (encoder: 2026-05-19 CRC brute-force
 rewrite); Flipper-ARF `kia_v3_v4.c` (same decoder, button names)
 

@@ -4,7 +4,7 @@ layout: default
 
 # Subaru V2 Protocol
 
-**Rust module:** `src/protocols/subaru_v2.rs`
+**Rust module:** `kat-core/src/protocols/subaru_v2.rs`
 **Reference:** KAT's own reading, worked out from a tester's recordings of one 433.92 MHz Australian Subaru remote-head key: three recordings, 22 presses, all of the same key. Which models use it is not known; FoxFW names the remote after the Liberty GT. FoxFW v2.1.1 (2026-11-22) also reads this remote, as "Subaru Liberty GT" (`lib/subghz/protocols/subaru_liberty_gt.c`), in another way: see [FoxFW's reading](#foxfws-reading). ProtoPirate, Flipper-ARF and doctor-firmware do not read it. It is distinct from both the 800/1600 µs PWM [Subaru](subaru.md) remote and the US 315 MHz plaintext-counter [Subaru V1](subaru_v1.md) key.
 
 ## Overview

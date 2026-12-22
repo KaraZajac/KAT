@@ -4,7 +4,7 @@ layout: default
 
 # Chrysler car remote, rtl_433 (receive only)
 
-**Rust module:** `src/protocols/chrysler_car_remote.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/chrysler_car_remote.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/chrysler_car_remote.c` ("Chrysler Car Remote (-f 315.1M -s 920k)", model
 `Chrysler-CarRemote`), slicer `pulse_slicer_pwm`
 

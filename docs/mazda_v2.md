@@ -4,7 +4,7 @@ layout: default
 
 # Mazda V2 Protocol
 
-**Rust module:** `src/protocols/mazda_v2.rs`
+**Rust module:** `kat-core/src/protocols/mazda_v2.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/mazda_v2.c` (doctor-firmware ships the same wire protocol)
 
 ## Overview

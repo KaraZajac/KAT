@@ -4,7 +4,7 @@ layout: default
 
 # CAME Protocol
 
-**Rust module:** `src/protocols/came.rs`
+**Rust module:** `kat-core/src/protocols/came.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/came.c` (primary);
 Flipper-ARF `lib/subghz/protocols/came.c` (same decoder), doctor-firmware `lib/subghz/protocols/came.c`
 

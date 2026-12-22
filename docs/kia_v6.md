@@ -4,7 +4,7 @@ layout: default
 
 # Kia V6 Protocol
 
-**Rust module:** `src/protocols/kia_v6.rs`  
+**Rust module:** `kat-core/src/protocols/kia_v6.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v6.c` (Flipper-ARF / doctor-firmware: same frame;
 ARF names the buttons)
 

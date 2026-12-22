@@ -4,7 +4,7 @@ layout: default
 
 # Lexus V0 Protocol
 
-**Rust module:** `src/protocols/lexus_v0.rs`
+**Rust module:** `kat-core/src/protocols/lexus_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/lexus_v0.c` (no other reference has it)
 
 ## Overview
@@ -65,4 +65,4 @@ complement signature is that line code: the ID as sent comes out inverted when t
 number of 1s. The CRC-16 behind the serial is not read. KAT's Lexus V0 reads nothing in the UX recordings (they
 are FM, which an AM-flagged decoder is not fed, and one tone's half bits there are 226 µs on average, under
 250 µs); on frames without that skew it reads the second, third and fourth copies of a press
-(`src/protocols/lexus_ux.rs`, `lexus_v0_reads_the_frame_as_sent`).
+(`kat-core/src/protocols/lexus_ux.rs`, `lexus_v0_reads_the_frame_as_sent`).

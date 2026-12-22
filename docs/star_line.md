@@ -4,7 +4,7 @@ layout: default
 
 # Star Line Protocol
 
-**Rust module:** `src/protocols/star_line.rs`
+**Rust module:** `kat-core/src/protocols/star_line.rs`
 **References:** `REFERENCES/ProtoPirate/protocols/star_line.c` (primary),
 `REFERENCES/Flipper-ARF/lib/subghz/protocols/star_line.c` (adds 315 MHz and button remapping)
 

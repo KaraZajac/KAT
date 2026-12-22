@@ -4,7 +4,7 @@ layout: default
 
 # Elero Protocol
 
-**Rust module:** `src/protocols/elero.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/elero.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/elero.c` (GPL-2.0; model `Elero`, r_device "Elero bidirectional blinds/awning
 remote (Silent Gliss and others)", `-R 372`)
 

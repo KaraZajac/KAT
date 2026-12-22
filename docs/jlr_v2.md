@@ -4,7 +4,7 @@ layout: default
 
 # JLR V2 Protocol
 
-**Rust module:** `src/protocols/jlr_v2.rs` (KAT's own decoder)
+**Rust module:** `kat-core/src/protocols/jlr_v2.rs` (KAT's own decoder)
 **Reference:** KAT's own reading, worked out from Flipper recordings of two keys: a user's **2023 Land Rover
 Defender (L663)** key, an ID49 (HITAG Pro) smart key — four recordings, 250 presses of Lock, Unlock and Trunk — and
 a **2021 Range Rover Velar** ultra-wideband smart key (HITAG Pro, its transponder locked) from KAT's specialist

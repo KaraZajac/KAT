@@ -4,7 +4,7 @@ layout: default
 
 # GM RFA Protocol
 
-**Rust module:** `src/protocols/gm_rfa.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/gm_rfa.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal. The name is KAT's, after "Remote Function Actuator" in the remotes' FCC
 filings.
 
@@ -44,7 +44,7 @@ The FCC ID of the Acadia's remote is not known.
 **Recording it.** The signal is 8.5 kBaud, more than twice what the Flipper's AM650 preset filters for
 (3.79 kBaud). Both recordings show it: the carrier pulses come out 10 to 50 µs too long and the pauses as much
 too short, differently in every burst, so that a long pause and a short carrier pulse can be equally long. The
-decoder takes each burst's skew out before it counts half bits (`src/protocols/burst.rs`): a Manchester signal is
+decoder takes each burst's skew out before it counts half bits (`kat-core/src/protocols/burst.rs`): a Manchester signal is
 HIGH as long as it is LOW, so the mean difference between its HIGH and LOW pulses is twice the skew.
 
 ## Frame (84 bits)

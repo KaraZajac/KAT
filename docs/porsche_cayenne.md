@@ -4,7 +4,7 @@ layout: default
 
 # Porsche Cayenne Protocol
 
-**Rust module:** `src/protocols/porsche_cayenne.rs`
+**Rust module:** `kat-core/src/protocols/porsche_cayenne.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/porsche_cayenne.c` (protocol name "Porsche AG")
 
 ## Overview

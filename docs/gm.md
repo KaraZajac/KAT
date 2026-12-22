@@ -4,7 +4,7 @@ layout: default
 
 # GM Protocol
 
-**Rust module:** `src/protocols/gm.rs`
+**Rust module:** `kat-core/src/protocols/gm.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/gm.c` (port of rtl_433 `src/devices/gm_car_remote.c`)
 
 ## Overview

@@ -4,7 +4,7 @@ layout: default
 
 # Mazda V1 Protocol
 
-**Rust module:** `src/protocols/mazda_v1.rs`
+**Rust module:** `kat-core/src/protocols/mazda_v1.rs`
 **Reference:** `FoxFW lib/subghz/protocols/mazda_v1.c` (no other reference has it)
 
 ## Overview

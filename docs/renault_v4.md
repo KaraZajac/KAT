@@ -4,7 +4,7 @@ layout: default
 
 # Renault/xHorse V4 Protocol
 
-**Rust module:** `src/protocols/renault_v4.rs`
+**Rust module:** `kat-core/src/protocols/renault_v4.rs`
 **Reference:** `FoxFW lib/subghz/protocols/renault_v4.c` (`"Renault/xHorse V4"`)
 
 ## Overview

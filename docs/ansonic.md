@@ -4,7 +4,7 @@ layout: default
 
 # Ansonic Protocol
 
-**Rust module:** `src/protocols/ansonic.rs`
+**Rust module:** `kat-core/src/protocols/ansonic.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/ansonic.c` (garage app, RX group g8 +
 `tx_ansonic`); doctor-firmware decodes and encodes identically (but flags it AM); Flipper-ARF
 `lib/subghz/protocols/ansonic.c` adds button switching.

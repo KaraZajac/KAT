@@ -4,7 +4,7 @@ layout: default
 
 # Hollarm Protocol
 
-**Rust module:** `src/protocols/hollarm.rs`
+**Rust module:** `kat-core/src/protocols/hollarm.rs`
 **Reference:** `REFERENCES/Flipper-ARF/lib/subghz/protocols/hollarm.c` (@xMasterX, Unleashed lineage) — the copy
 Flipper-ARF's garage app, Momentum and RogueMaster also ship (identical decoder and encoder). ARF ships it
 unregistered; Momentum, RogueMaster, doctor-firmware and the stock firmware register it (unit tests
@@ -76,7 +76,7 @@ fixed nibble 0x2). See [add_manually.md](add_manually.md).
 ## Validation
 
 Reference oracles: `subghz_oracle_arf --registry all`, `subghz_oracle_momentum`, `subghz_oracle_roguemaster` (and
-doctor-firmware's for comparison); parity tools in `src/protocols/f_common.rs`.
+doctor-firmware's for comparison); parity tools in `kat-core/src/protocols/f_common.rs`.
 
 - Flipper unit test `hollarm_raw.sub`: 12 frames through KAT's whole registry, identical to Flipper-ARF, Momentum
   and RogueMaster (doctor-firmware: the same key 24 times, see above); `hollarm.sub` loads, encodes and decodes

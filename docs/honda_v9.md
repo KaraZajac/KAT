@@ -4,7 +4,7 @@ layout: default
 
 # Honda V9 Protocol
 
-**Rust module:** `src/protocols/honda_v9.rs`
+**Rust module:** `kat-core/src/protocols/honda_v9.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v9.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
 `arke_honda.py` `HondaV9`), as of FoxFW v2.1.1 (2026-11-22), which replaced its earlier 112-bit frame with a 136-bit
 one checked by a CRC-8; KAT followed in 1.33.0. **Decode only**: FoxFW v2.1.1 sends a saved frame back unchanged (its

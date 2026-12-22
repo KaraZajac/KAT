@@ -4,7 +4,7 @@ layout: default
 
 # Urmet Protocol
 
-**Rust module:** `src/protocols/urmet.rs`
+**Rust module:** `kat-core/src/protocols/urmet.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/urmet.c` (the only reference with it; Flipper-ARF has no
 urmet.c, the garage app neither).
 

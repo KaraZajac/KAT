@@ -4,7 +4,7 @@ layout: default
 
 # Tesla Charge Protocol
 
-**Rust module:** `src/protocols/tesla_charge.rs`
+**Rust module:** `kat-core/src/protocols/tesla_charge.rs`
 **Reference:** FoxFW `lib/subghz/protocols/tesla_charge.c` (`TESLA_CHARGE_PROTOCOL_NAME = "Tesla Charge"`) and its
 SD-card encoder plugin `applications/main/subghz/protocols_ext/enc_tesla_charge.c`.
 

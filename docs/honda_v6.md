@@ -4,9 +4,9 @@ layout: default
 
 # Honda V6 Protocol
 
-**Rust module:** `src/protocols/honda_v6.rs` (KAT's own decoder and encoder)
+**Rust module:** `kat-core/src/protocols/honda_v6.rs` (KAT's own decoder and encoder)
 **Reference:** none reads this signal. The name is FoxFW's: its `honda_v6.c` takes the same frames on its "313"
-path, but as "trits" (below). FoxFW's three paths are ported in `src/protocols/honda_v6_foxfw.rs` and stay
+path, but as "trits" (below). FoxFW's three paths are ported in `kat-core/src/protocols/honda_v6_foxfw.rs` and stay
 unregistered.
 
 ## Overview

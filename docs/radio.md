@@ -4,7 +4,7 @@ layout: default
 
 # Receive chain, IQ files and frequency hopping
 
-**Rust modules:** `src/radio/pipeline.rs` (receive pipeline), `src/radio/dsp.rs` (filters, mixer,
+**Rust modules:** `kat-core/src/radio/pipeline.rs` (receive pipeline), `kat-core/src/radio/dsp.rs` (filters, mixer,
 DC removal), `src/radio/rx.rs` (live-receiver glue), `src/radio/hopper.rs`, `src/radio/iq_file.rs`,
 `src/radio/recorder.rs`, `src/app/rx.rs` (commands), `src/radio/devices.rs` and `src/app/radios.rs`
 (several radios); tests in `src/radio/sim.rs`.
@@ -640,7 +640,7 @@ lands on a 32.95 µs tick: the file's 318 µs LOWs become 9, 10 or 11 ticks.
 
 ### Real pulse timings (IMPORTS)
 
-Every `IMPORTS/*.sub` with decodes (38 files, 979 decodes in `testdata/imports_decodes.txt`):
+Every `IMPORTS/*.sub` with decodes (38 files, 979 decodes in `kat-core/testdata/imports_decodes.txt`):
 each golden decode's RAW pulses are re-transmitted as a burst (OOK or 2FSK according to
 `Capture::rf_modulation`, the recording preset for "both"), at 10 dB, 12 kHz fob offset, through the
 pipeline and the registry. **972/979 decodes reproduced, 32/38 files identical** (971 / 31 with

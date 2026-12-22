@@ -4,7 +4,7 @@ layout: default
 
 # Nord ICE Protocol
 
-**Rust module:** `src/protocols/nord_ice.rs`
+**Rust module:** `kat-core/src/protocols/nord_ice.rs`
 **References** (all @xMasterX, 2026.03; `SUBGHZ_PROTOCOL_NORD_ICE_NAME` = "Nord ICE"):
 - `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/nord_ice.c` — registered by the garage app (RX
   group g12) as a decoder only (`SUBGHZ_GARAGE_RX_ONLY` compiles its encoder out). The first version: te 300 / 800 µs,
@@ -93,7 +93,7 @@ with the same serial. See [add_manually.md](add_manually.md).
 ## Validation
 
 Reference oracles `subghz_oracle_garage`, `subghz_oracle_{doctor,roguemaster,momentum,foxfw}`, `subghz_oracle_arf
---registry all`; the decode dump is `hb_parity_decode_dump` in `src/protocols/nord_ice.rs` (it also runs each version
+--registry all`; the decode dump is `hb_parity_decode_dump` in `kat-core/src/protocols/nord_ice.rs` (it also runs each version
 alone), the encode dump f_common's `F_KEYS`.
 
 - 1200 fuzz files (300 per protocol of this round; here doctor's frame pairs and the garage's single frames, short

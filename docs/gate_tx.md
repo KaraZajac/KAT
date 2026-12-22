@@ -4,7 +4,7 @@ layout: default
 
 # GateTX Protocol
 
-**Rust module:** `src/protocols/gate_tx.rs`
+**Rust module:** `kat-core/src/protocols/gate_tx.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/gate_tx.c` (primary;
 doctor-firmware decodes and encodes the same); Flipper-ARF `lib/subghz/protocols/gate_tx.c` (button switch)
 

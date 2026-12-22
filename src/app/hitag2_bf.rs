@@ -482,7 +482,7 @@ mod tests {
         let lone = &captures[3];
         assert_eq!(partner_of(&captures, lone.id, &frame_of(lone).unwrap()), None, "no second press");
 
-        crate::protocols::hitag2_keys::tests::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
+        crate::protocols::hitag2_keys::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
         assert!(!offered(&captures[0]));
         assert!(offered(&captures[3]), "another remote");
         assert_eq!(mark_recovered(&mut captures, UID), 3);
@@ -512,7 +512,7 @@ mod tests {
         let cap = fiat_v1_capture_epoch(1, UID, 0x4, 0x111, KEY, EPOCH);
 
         // The firmware saved this remote's key back when its epoch was 0 (e.g. recovered when new).
-        crate::protocols::hitag2_keys::tests::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
+        crate::protocols::hitag2_keys::remember_for_test(UID, saved_bytes(Hitag2Remote::FiatV1, KEY));
         // The gap the feature closes: the saved key at epoch 0 (and the epochs one wrap can reach)
         // does not reproduce a hop 5000 epochs on, so the capture is still only replayable.
         assert!(offered(&cap), "a 2+-wrap gap: the one-wrap retry misses, so a search is still offered");
@@ -526,7 +526,7 @@ mod tests {
 
         // Persisting it at the found epoch (what the tick's pass does) resolves the capture, with
         // no "Recover key" needed and the key shown at its re-fit epoch.
-        crate::protocols::hitag2_keys::tests::remember_for_test_at(UID, key, epoch);
+        crate::protocols::hitag2_keys::remember_for_test_at(UID, key, epoch);
         assert!(!offered(&cap), "after the auto re-fit the capture resolves on its own");
         let shown = hitag2_keys::shown_key(cap.protocol_name(), &cap.decoded_signal()).expect("the key is shown");
         assert_eq!(shown.epoch, EPOCH, "shown at the re-fit epoch");

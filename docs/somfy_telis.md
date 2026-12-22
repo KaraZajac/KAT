@@ -4,7 +4,7 @@ layout: default
 
 # Somfy Telis Protocol
 
-**Rust module:** `src/protocols/somfy_telis.rs`
+**Rust module:** `kat-core/src/protocols/somfy_telis.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/somfy_telis.c` (Flipper-ARF's
 garage app, primary). Flipper-ARF's and doctor-firmware's `lib/subghz/protocols/somfy_telis.c` decode and transmit the
 same frames (the copies differ in display text and build shims only). Frame description:

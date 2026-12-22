@@ -4,7 +4,7 @@ layout: default
 
 # Hörmann BiSecur Protocol
 
-**Rust module:** `src/protocols/hormann_bisecur.rs`
+**Rust module:** `kat-core/src/protocols/hormann_bisecur.rs`
 **Reference:** `REFERENCES/Momentum-Firmware/lib/subghz/protocols/hormann_bisecur.c`; RogueMaster's copy is
 byte-identical. RogueMaster registers it; Momentum (like Unleashed) leaves it commented out of its registry
 ("disabled ... due to flash space constraints and very limited usefulness", CHANGELOG) — a Flipper constraint KAT
@@ -82,7 +82,7 @@ FoxFW v2.1.1 repeats the frame as a `Data` line, which its replay sends; KAT wri
 ## Validation
 
 Reference oracles (host builds of the Momentum / RogueMaster C, added this round): `subghz_oracle_momentum
---registry all`, `subghz_oracle_roguemaster`; parity tools in `src/protocols/f_common.rs`.
+--registry all`, `subghz_oracle_roguemaster`; parity tools in `kat-core/src/protocols/f_common.rs`.
 
 - Unit-test resources (Momentum = RogueMaster): `hormann_bisecur_1C84A55B_raw.sub` decodes 3 frames through KAT's
   whole registry (FM gate from the custom preset), identical to both; `hormann_bisecur_080ED969.sub` /

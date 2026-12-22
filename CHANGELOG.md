@@ -15,6 +15,13 @@ All notable changes to KAT are documented here.
   does not; [psa.md](docs/psa.md#rf)) and a VW Transporter T5 key (`IMPORTS/vag/more/vw_transporter_t5_unlock.sub`,
   VAG Type 2).
 
+### Changed
+
+- **KAT's decoders are in a library of their own, [kat-core](https://github.com/KaraZajac/kat-core)**, which KAT, KAT-GUI and KAT Mobile share: the
+  decoders and encoders, file formats, keys, analysis and the receive pipeline, with their history and their
+  tests. KAT reads and sends exactly what it did. A decoder is added or fixed once, in kat-core, and each program
+  names the version it uses in its `Cargo.toml`.
+
 ### Fixed
 
 A bug hunt through KAT and KAT Mobile: every command, encoder and file format against the recordings, the

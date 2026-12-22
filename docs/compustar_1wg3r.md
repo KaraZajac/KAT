@@ -4,7 +4,7 @@ layout: default
 
 # Compustar 1WG3R (rtl_433 port, receive only; FoxFW key files)
 
-**Rust module:** `src/protocols/compustar_1wg3r.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/compustar_1wg3r.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/compustar_1wg3r.c` ("Compustar 1WG3R Car Remote", model `Compustar-1WG3R`),
 slicer `pulse_slicer_pwm`; key files: FoxFW `lib/subghz/protocols/compustar.c` ("Compustar", its own port of the
 same decoder)

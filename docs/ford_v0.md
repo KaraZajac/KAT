@@ -4,7 +4,7 @@ layout: default
 
 # Ford V0 Protocol
 
-**Rust module:** `src/protocols/ford_v0.rs`  
+**Rust module:** `kat-core/src/protocols/ford_v0.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/ford_v0.c`
 
 ## Overview

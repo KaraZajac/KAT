@@ -4,7 +4,7 @@ layout: default
 
 # Honda V2 Protocol (formerly "Land Rover V0")
 
-**Rust module:** `src/protocols/honda_v2.rs`
+**Rust module:** `kat-core/src/protocols/honda_v2.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/honda_v2.c` (also `honda_v2.c` in Flipper-ARF and doctor-firmware)
 
 ## Overview

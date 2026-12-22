@@ -4,7 +4,7 @@ layout: default
 
 # Mazda Infinity Protocol (experimental)
 
-**Rust module:** `src/protocols/mazda_infinity.rs`
+**Rust module:** `kat-core/src/protocols/mazda_infinity.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/mazda_infinity.c` (only copy; ARF ships it disabled)
 
 ## Overview

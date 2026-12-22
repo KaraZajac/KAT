@@ -4,7 +4,7 @@ layout: default
 
 # Power Smart Protocol
 
-**Rust module:** `src/protocols/power_smart.rs`
+**Rust module:** `kat-core/src/protocols/power_smart.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/power_smart.c` (Flipper-ARF's garage app ships a copy
 it does not build; Flipper-ARF's `lib/subghz` copy decodes and transmits the same frames — its d-pad only re-sends the
 captured button).

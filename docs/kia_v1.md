@@ -4,7 +4,7 @@ layout: default
 
 # Kia V1 Protocol
 
-**Rust module:** `src/protocols/kia_v1.rs`  
+**Rust module:** `kat-core/src/protocols/kia_v1.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v1.c` (Flipper-ARF `kia_v1.c` builds the same upload); timing
 window and CRC check from doctor-firmware's `kia_v1.c`
 

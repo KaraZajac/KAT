@@ -4,7 +4,7 @@ layout: default
 
 # Fiat V1 Protocol (Magneti Marelli BCM / PCF7946, HITAG2)
 
-**Rust module:** `src/protocols/fiat_v1.rs` (cipher: `src/protocols/hitag2.rs`)
+**Rust module:** `kat-core/src/protocols/fiat_v1.rs` (cipher: `kat-core/src/protocols/hitag2.rs`)
 **Reference:** `REFERENCES/ProtoPirate/protocols/fiat_v1.c` (current version — rewritten upstream in
 62b31bf "Fix Fiat V1 decoder and add HITAG2 key TX support" and 1287d10 "fix Fiat V1 encoder"; later
 commits only drop `furi_check`s). Also compared: Flipper-ARF `lib/subghz/protocols/fiat_v1.c` + its

@@ -4,7 +4,7 @@ layout: default
 
 # Ford V1 Protocol
 
-**Rust module:** `src/protocols/ford_v1.rs`
+**Rust module:** `kat-core/src/protocols/ford_v1.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/ford_v1.c` (HEAD dc3446b). Flipper-ARF's
 `lib/subghz/protocols/ford_v1.c` has the same decoder and builds the same upload (it bumps the counter
 inside the encoder instead of in an emulate scene); doctor-firmware's copy decodes a strict subset.

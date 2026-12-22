@@ -6,7 +6,7 @@ layout: default
 
 > **Research report:** [PSA legacy two‑button remotes: a global key](reports/psa-older-code.pdf) — the older two‑button "code" finding, written up as a PDF, with the rest of KAT's [research reports](reports.md).
 
-**Rust module:** `src/protocols/psa.rs`
+**Rust module:** `kat-core/src/protocols/psa.rs`
 **References:** `REFERENCES/ProtoPirate/protocols/psa.c` + `psa_crypto.c` + `psa_crypto_bf.c` (primary),
 `REFERENCES/Flipper-ARF/lib/subghz/protocols/psa.c` ("PSA GROUP"), `REFERENCES/doctor-firmware/lib/subghz/protocols/psa.c`
 (two versions, both ported: the first one, e7e788a, and the decoder as rewritten in 98d1fc1, November 2026)
@@ -511,7 +511,7 @@ no key2) still encodes in mode 0x23 from its decoded fields.
 ## Verification
 
 C oracles: the unmodified ProtoPirate, Flipper-ARF and doctor-firmware `psa.c` compiled on the host
-with stub SDK headers, compared with KAT through `oracle_dump` in `psa.rs`
+with stub SDK headers, compared with KAT through kat-core's `oracle_dump` in `psa.rs`
 (`KAT_PSA_ORACLE=<file> cargo test oracle_dump -- --ignored --nocapture`; `P`/`U`/`E`/`B` lines
 for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions switched off for `P`).
 
@@ -572,7 +572,7 @@ for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions sw
     files); `honda/lock_honda.sub` and two VW Polo 5 files give no PSA frame and the same Honda
     Static frames as from the file.
 - **doctor-firmware's current machine:** that machine alone
-  (`F_FILES=<list> cargo test adaptive_machine_dump -- --ignored --nocapture`) against the host build
+  (in kat-core, `F_FILES=<list> cargo test adaptive_machine_dump -- --ignored --nocapture`) against the host build
   of doctor-firmware 98d1fc1 (`subghz_oracle_doctor decode --protocol PSA`) on 862 RAW files: 600
   generated ones (half-bits of 76–349 µs, preambles of 6–80 pairs, end HIGHs from none to 5 ms and
   around 3.2 half-bits, frames of 64–130 bits among the 80-bit ones, jitter, clock drift, dropped,

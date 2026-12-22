@@ -4,7 +4,7 @@ layout: default
 
 # Doitrand Protocol
 
-**Rust module:** `src/protocols/doitrand.rs`
+**Rust module:** `kat-core/src/protocols/doitrand.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/doitrand.c` (garage app, RX group g7 +
 `tx_doitrand`); doctor-firmware decodes and encodes identically; Flipper-ARF `lib/subghz/protocols/doitrand.c` adds
 button switching.

@@ -4,7 +4,7 @@ layout: default
 
 # Renault V1 (ARF) Protocol (82-bit type-table frames)
 
-**Rust module:** `src/protocols/renault_v1_arf.rs`
+**Rust module:** `kat-core/src/protocols/renault_v1_arf.rs`
 **Reference:** `REFERENCES/Flipper-ARF/lib/subghz/protocols/renault_v1.c` (Flipper-ARF firmware)
 
 ## Overview

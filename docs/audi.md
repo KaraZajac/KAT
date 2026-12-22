@@ -4,12 +4,12 @@ layout: default
 
 # Audi Protocol (experimental)
 
-**Rust module:** `src/protocols/audi.rs`
+**Rust module:** `kat-core/src/protocols/audi.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/audi.c` (only copy; ARF ships it disabled)
 
 ## Overview
 
-> **Not registered.** Flipper-ARF ships `audi.c` disabled, and KAT mirrors that: the decoder/encoder below is ported and tested but is not in KAT's protocol registry. To enable it, add `Box::new(audi::AudiDecoder::new())` at the end of the registry list, `ProtocolRegistry::decoders()` in `src/protocols/mod.rs`.
+> **Not registered.** Flipper-ARF ships `audi.c` disabled, and KAT mirrors that: the decoder/encoder below is ported and tested but is not in KAT's protocol registry. To enable it, add `Box::new(audi::AudiDecoder::new())` at the end of the registry list, `ProtocolRegistry::decoders()` in `kat-core/src/protocols/mod.rs`.
 
 The Pandora "Audi" keyfob format, reverse-engineered from the PANDORA_MAX alarm firmware (whose units
 emulate OEM fobs): button/counter dispatcher @ 0xf152, {b3,b4,b5} scramble + parity engine @ 0xf8fc,

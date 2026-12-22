@@ -4,7 +4,7 @@ layout: default
 
 # Elplast Protocol
 
-**Rust module:** `src/protocols/elplast.rs`
+**Rust module:** `kat-core/src/protocols/elplast.rs`
 **Reference:** doctor-firmware `lib/subghz/protocols/elplast.c` (@xMasterX 2025; not in Flipper-ARF's `subghz_garage`
 RX groups; ARF's lib copy and the garage copy decode and encode identically). Unit-test files: Unleashed's
 `elplast_raw.sub` / `elplast.sub`.

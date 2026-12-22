@@ -4,7 +4,7 @@ layout: default
 
 # Analyze
 
-**Rust modules:** `src/analysis/signal.rs` and `src/analysis/signal/` (the report), `src/analysis/timing.rs`
+**Rust modules:** `kat-core/src/analysis/signal.rs` and `kat-core/src/analysis/signal/` (the report), `kat-core/src/analysis/timing.rs`
 (the measurements); overlay: `src/app/analyze_view.rs`, `src/ui/analyze_overlay.rs`  
 **Reference:** ProtoPirate's Timing Tuner for the protocol comparison
 (`REFERENCES/ProtoPirate/scenes/protopirate_scene_timing_tuner.c` and

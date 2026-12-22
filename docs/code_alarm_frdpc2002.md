@@ -4,7 +4,7 @@ layout: default
 
 # Code Alarm FRDPC2002 (rtl_433 port, receive only)
 
-**Rust module:** `src/protocols/code_alarm_frdpc2002.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/code_alarm_frdpc2002.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/code_alarm_car_remote.c` ("Code Alarm FRDPC2002 Car Remote", model
 `CodeAlarm-FRDPC2002`), slicer `pulse_slicer_manchester_zerobit`
 

@@ -4,7 +4,7 @@ layout: default
 
 # PSA 2-Button Protocol
 
-**Rust module:** `src/protocols/psa_two_button.rs` (KAT's own decoder, decipher and encoder)
+**Rust module:** `kat-core/src/protocols/psa_two_button.rs` (KAT's own decoder, decipher and encoder)
 **Reference:** none reads this signal. The name is KAT's.
 **Report:** [PSA 2-Button: a cipher recovered from captures](reports/psa-2button-valeo.pdf)
 
@@ -292,7 +292,7 @@ What picks the arrangement of a press is as open for the 206 as for the Citroën
 
 ## Decoder
 
-A burst (`src/protocols/burst.rs`) is a run of pulses of one or two half bits, counted with the receiver's
+A burst (`kat-core/src/protocols/burst.rs`) is a run of pulses of one or two half bits, counted with the receiver's
 skew taken out. It is a frame when it begins behind a pause with the half bit of carrier, holds exactly 76
 Manchester bits without a violation, and is ended by a carrier pulse of 2.0 to 3.3 ms (2.5 ms, and 2.7 ms
 when the frame's last bit is a 0, whose second half is carrier too). There is no checksum to test, and the

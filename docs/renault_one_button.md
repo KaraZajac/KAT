@@ -4,7 +4,7 @@ layout: default
 
 # Renault 1-Button Protocol
 
-**Rust module:** `src/protocols/renault_one_button.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/renault_one_button.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal. The name is KAT's.
 
 ## Overview
@@ -56,7 +56,7 @@ counter and no button in the clear; the remote has one button.
 
 ## Decoder
 
-A burst (`src/protocols/burst.rs`) is a run of pulses of one or two half bits. It is a frame when its
+A burst (`kat-core/src/protocols/burst.rs`) is a run of pulses of one or two half bits. It is a frame when its
 Manchester bits have no violation up to its end, its last bit is a 1 (the closing half bit of carrier and the
 pause behind it), and the 72 bits before that are two or more 0 bits' worth of lead and the frame: they start
 `0011`, the nine bytes XOR to 0, and the ID is not 0.

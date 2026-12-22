@@ -4,7 +4,7 @@ layout: default
 
 # Isuzu Static Protocol
 
-**Rust module:** `src/protocols/isuzu_static.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/isuzu_static.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal, and no FCC filing has been matched to it. The name is KAT's.
 
 ## Overview
@@ -38,7 +38,7 @@ not tell.
 
 ## Decoder
 
-There is no sync word and no known checksum. A burst (`src/protocols/burst.rs`) is a frame when it is exactly 64
+There is no sync word and no known checksum. A burst (`kat-core/src/protocols/burst.rs`) is a frame when it is exactly 64
 bits and two 1 bits without one Manchester violation. A frame is reported when **the burst before it held the
 same frame**, less than 200 ms earlier: the first copy of a press is not listed. KAT starts every decoder afresh
 after a frame, so nine copies are listed four times.

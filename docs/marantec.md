@@ -4,7 +4,7 @@ layout: default
 
 # Marantec Protocol
 
-**Rust module:** `src/protocols/marantec.rs`
+**Rust module:** `kat-core/src/protocols/marantec.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/marantec.c` (garage app, RX group g9 +
 `tx_marantec`); doctor-firmware and Flipper-ARF `lib/subghz/protocols/marantec.c` decode and encode identically.
 

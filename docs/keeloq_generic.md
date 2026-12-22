@@ -4,8 +4,8 @@ layout: default
 
 # KeeLoq Generic Fallback
 
-**Rust module:** `src/protocols/keeloq_generic.rs`  
-**Helper:** `src/protocols/keeloq_common.rs` (decrypt, normal learning)
+**Rust module:** `kat-core/src/protocols/keeloq_generic.rs`  
+**Helper:** `kat-core/src/protocols/keeloq_common.rs` (decrypt, normal learning)
 
 ## Overview
 

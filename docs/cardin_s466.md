@@ -4,7 +4,7 @@ layout: default
 
 # Cardin S466-TX2 (rtl_433 `Cardin-S466`)
 
-**Rust module:** `src/protocols/cardin_s466.rs`
+**Rust module:** `kat-core/src/protocols/cardin_s466.rs`
 **Reference:** rtl_433 `src/devices/cardin.c` (r_device "Cardin S466-TX2", model `Cardin-S466`, decoder 17,
 enabled by default; GPL-2.0). No Flipper firmware has it; RogueMaster's Cardin S508 ([cardin_s508.md](cardin_s508.md))
 is a different, 868 MHz rolling-code remote.
@@ -61,5 +61,5 @@ decodes keeps that decoder.
 
 400 synthetic messages (valid and refused DIP pairs and button codes, 1–4 repeats, jitter up to ±250 µs, dropped,
 added and stretched pulses) decoded by rtl_433 itself (`-R 17 -s 1M`, KAT's units) and by the port through
-`src/protocols/rtl433/harness.rs` (`KAT_RTL433_REPLAY`): the same 172 decodes, field for field. No recording
+`kat-core/src/protocols/rtl433/harness.rs` (`KAT_RTL433_REPLAY`): the same 172 decodes, field for field. No recording
 exists (rtl_433_tests has none).

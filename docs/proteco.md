@@ -4,7 +4,7 @@ layout: default
 
 # Proteco Protocol
 
-**Rust module:** `src/protocols/proteco.rs`
+**Rust module:** `kat-core/src/protocols/proteco.rs`
 **Reference:** `REFERENCES/RogueMaster/lib/subghz/protocols/proteco.c` (no other reference has it). RogueMaster's
 unit tests carry its captures: `unit_tests/subghz/proteco_raw.sub`, `proteco_b_raw.sub` and `proteco_c_raw.sub`
 (RAW recordings of buttons A, B and C of one TX3 remote) and `proteco.sub` (a key file). RogueMaster registers it
@@ -101,6 +101,6 @@ Host build of RogueMaster's C (`REFERENCES/tools/oracle/bin/subghz_oracle_roguem
 - A remote created with `:new` and exported as a key file loads in the C with KAT's key, serial and button, and
   the C's transmission of it decodes in KAT as that key.
 
-Unit tests (`src/protocols/proteco.rs`): the upload's layout, the round trip of all ten copies, the button table
+Unit tests (`kat-core/src/protocols/proteco.rs`): the upload's layout, the round trip of all ten copies, the button table
 both ways, the guard rule at its edges and with a remote off clock, the key file, RogueMaster's captures, the
 upload through the whole registry (Proteco alone reads it), jittered frames.

@@ -4,7 +4,7 @@ layout: default
 
 # Jarolift Protocol
 
-**Rust module:** `src/protocols/jarolift.rs`
+**Rust module:** `kat-core/src/protocols/jarolift.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/jarolift.c` (primary) and
 doctor-firmware `lib/subghz/protocols/jarolift.c` — same air format, frame, check and upload
 

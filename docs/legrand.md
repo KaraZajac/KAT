@@ -4,7 +4,7 @@ layout: default
 
 # Legrand Protocol
 
-**Rust module:** `src/protocols/legrand.rs`
+**Rust module:** `kat-core/src/protocols/legrand.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/legrand.c` (the stock Flipper protocol; doctor,
 Momentum, RogueMaster and FoxFW register it). Flipper-ARF's `lib` and garage-app copies (both unregistered),
 Momentum's, RogueMaster's and FoxFW's (its encoder is an SD plugin, `applications/main/subghz/protocols_ext/enc_legrand.c`)
@@ -87,4 +87,4 @@ Host builds of the references' C (`REFERENCES/tools/oracle/bin/subghz_oracle_{do
   only its own captures, as the C.
 - Registry: the fuzz streams decode the same through KAT's whole registry as through doctor's.
 
-Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

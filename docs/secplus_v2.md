@@ -4,7 +4,7 @@ layout: default
 
 # Security+ 2.0 Protocol
 
-**Rust module:** `src/protocols/secplus_v2.rs`
+**Rust module:** `kat-core/src/protocols/secplus_v2.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/secplus_v2.c` (Flipper-ARF's
 garage app, primary; the same logic as Flipper-ARF's `lib/subghz/protocols/secplus_v2.c` behind build shims), plus
 doctor-firmware's `lib/subghz/protocols/secplus_v2.c` for the 86-bit keypad frames the garage copy does not handle.

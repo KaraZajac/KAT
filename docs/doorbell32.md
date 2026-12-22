@@ -4,7 +4,7 @@ layout: default
 
 # Doorbell32 Protocol
 
-**Rust module:** `src/protocols/doorbell32.rs`
+**Rust module:** `kat-core/src/protocols/doorbell32.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/doorbell32.c`, registered in the
 garage app's RX group g13 with a TX plugin (`tx_doorbell32`). doctor-firmware, RogueMaster and FoxFW register the
 same decoder and encoder (feed, upload, fields and the `TE` line identical; doctor and RogueMaster flag it a sensor
@@ -65,7 +65,7 @@ writes it back, and a key without it is sent at 515 µs.
 ## Validation
 
 Reference oracle: `REFERENCES/tools/oracle/bin/subghz_oracle_garage`; parity tools `F_FILES` / `F_KEYS` in
-`src/protocols/f_common.rs`.
+`kat-core/src/protocols/f_common.rs`.
 
 - No Flipper unit test has a Doorbell32 capture. On the 304 RAW captures of IMPORTS and the three unit-test folders,
   the C decoder and KAT's both report nothing.

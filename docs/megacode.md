@@ -4,7 +4,7 @@ layout: default
 
 # MegaCode Protocol
 
-**Rust module:** `src/protocols/megacode.rs`
+**Rust module:** `kat-core/src/protocols/megacode.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/megacode.c` (primary;
 doctor-firmware decodes and encodes the same); Flipper-ARF `lib/subghz/protocols/megacode.c` (button switch)
 

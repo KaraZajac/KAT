@@ -4,7 +4,7 @@ layout: default
 
 # CAME Atomo Protocol
 
-**Rust module:** `src/protocols/came_atomo.rs`
+**Rust module:** `kat-core/src/protocols/came_atomo.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/came_atomo.c` (primary),
 plus doctor-firmware / Flipper-ARF `lib/subghz/protocols/came_atomo.c` (the 19 ms header and buttons 5/6).
 

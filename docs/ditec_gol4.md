@@ -4,7 +4,7 @@ layout: default
 
 # Ditec GOL4 Protocol
 
-**Rust module:** `src/protocols/ditec_gol4.rs`
+**Rust module:** `kat-core/src/protocols/ditec_gol4.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/ditec_gol4.c` (primary;
 decode-only in that app, which has no TX plugin for it) and doctor-firmware's
 `lib/subghz/protocols/ditec_gol4.c` (identical, and it transmits).

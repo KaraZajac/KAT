@@ -4,7 +4,7 @@ layout: default
 
 # Linear Protocol
 
-**Rust module:** `src/protocols/linear.rs`
+**Rust module:** `kat-core/src/protocols/linear.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/linear.c` (primary;
 doctor-firmware and ARF's lib copy have the same wire behaviour)
 

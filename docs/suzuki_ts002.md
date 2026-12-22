@@ -4,7 +4,7 @@ layout: default
 
 # Suzuki TS002 Protocol
 
-**Rust module:** `src/protocols/suzuki_ts002.rs` (KAT's own decoder and encoder)
+**Rust module:** `kat-core/src/protocols/suzuki_ts002.rs` (KAT's own decoder and encoder)
 **Reference:** none reads this signal. The name is the marking on the remote's case.
 
 ## Overview

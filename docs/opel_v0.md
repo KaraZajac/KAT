@@ -4,7 +4,7 @@ layout: default
 
 # Opel V0 Protocol
 
-**Rust module:** `src/protocols/opel_v0.rs`
+**Rust module:** `kat-core/src/protocols/opel_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/opel_v0.c` (`"Opel V0"`)
 
 ## Overview

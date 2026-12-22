@@ -7,6 +7,10 @@ authors = ["KAT Team"]
 license = "BSD-3-Clause"
 
 [dependencies]
+# The signal core, shared with KAT-GUI and KAT Mobile: decoders and encoders, receive pipeline, file
+# formats, keys and analysis.
+kat-core = { git = "https://github.com/KaraZajac/kat-core", tag = "v1.0.0" }
+
 # TUI
 ratatui = "0.29"
 crossterm = "0.28"
@@ -60,25 +64,19 @@ flate2 = "1"
 tar = { version = "0.4", default-features = false }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
-# GPU key recovery (optional, cargo feature `gpu`): a compute backend over wgpu (Vulkan on
-# Linux/Windows, Metal on macOS, DX12 on Windows), shaders compiled in-process by naga — no
-# external toolchain or runtime is shipped. The CPU search is always built and is the correctness
-# oracle the GPU result is checked against; without a usable adapter KAT falls back to the CPU.
-wgpu = { version = "0.20", optional = true }
-pollster = { version = "0.3", optional = true }
-bytemuck = { version = "1", optional = true, features = ["derive"] }
-
+[dev-dependencies]
+kat-core = { git = "https://github.com/KaraZajac/kat-core", tag = "v1.0.0", features = ["testing"] }
 
 [features]
 # On by default: KAT ships with GPU recovery, and CI then builds and checks it on every platform.
 # The CPU search is always the fallback. Build with --no-default-features for a lean, wgpu-free KAT
 # (which also leaves out gpl-tuners below; add `--features gpl-tuners` to keep them).
 default = ["gpu", "opencl", "gpl-tuners"]
-gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+gpu = ["kat-core/gpu"]
 # An OpenCL backend for the HiTag2 search, loaded at run time (no build-time dependency, nothing
 # changes where there is no OpenCL). The desktop keeps wgpu unless KAT_GPU_BACKEND=opencl; KAT
 # Mobile tries it first on a Qualcomm Adreno, whose Vulkan path stalled (KAT-Mobile #15).
-opencl = ["gpu"]
+opencl = ["gpu", "kat-core/opencl"]
 # RTL-SDR dongles with an E4000, FC0012, FC0013 or FC2580 tuner (vendor/rtl-sdr-rs, drivers ported
 # from librtlsdr). Those drivers are GPL-2.0-or-later, so a KAT built with them (the default, and
 # the release binaries) is distributed under the GPL; without them KAT reads R820T, R820T2 and
@@ -104,3 +102,8 @@ rtl-sdr-rs = { path = "vendor/rtl-sdr-rs" }
 [profile.release]
 opt-level = 3
 lto = true
+
+# The core decodes and filters: without optimisation it is about 20 times slower, in the tests too. It is built
+# once per version, not with every change to KAT.
+[profile.dev.package.kat-core]
+opt-level = 1

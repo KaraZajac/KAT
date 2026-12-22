@@ -4,7 +4,7 @@ layout: default
 
 # Princeton Protocol
 
-**Rust module:** `src/protocols/princeton.rs`
+**Rust module:** `kat-core/src/protocols/princeton.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/princeton.c` (primary);
 Flipper-ARF `lib/subghz/protocols/princeton.c` and doctor-firmware `lib/subghz/protocols/princeton.c`
 

@@ -4,7 +4,7 @@ layout: default
 
 # Renault V2 Protocol
 
-**Rust module:** `src/protocols/renault_v2.rs`
+**Rust module:** `kat-core/src/protocols/renault_v2.rs`
 **Reference:** `FoxFW lib/subghz/protocols/renault_v2.c` (`"Renault V2"`)
 
 ## Overview

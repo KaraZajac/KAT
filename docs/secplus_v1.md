@@ -4,7 +4,7 @@ layout: default
 
 # Security+ 1.0 Protocol
 
-**Rust module:** `src/protocols/secplus_v1.rs`
+**Rust module:** `kat-core/src/protocols/secplus_v1.rs`
 **Reference:** the decoder is doctor-firmware's `lib/subghz/protocols/secplus_v1.c` as of 2026-11 (98d1fc1), which
 reads a symbol by its period and pairs the packets anew for every frame. The frame and the encoder are those of
 `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/secplus_v1.c` (Flipper-ARF's garage app), the

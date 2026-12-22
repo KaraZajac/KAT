@@ -897,17 +897,16 @@ name = "kat"
 version = "1.61.0"
 dependencies = [
  "anyhow",
- "bytemuck",
  "chrono",
  "configparser",
  "crossterm",
  "dirs",
  "flate2",
+ "kat-core",
  "libhackrf",
  "libloading 0.8.9",
  "num-complex",
  "pkg-config",
- "pollster",
  "ratatui",
  "rtl-sdr-rs",
  "rustls",
@@ -919,8 +918,24 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "ureq",
- "wgpu",
  "zip",
+]
+
+[[package]]
+name = "kat-core"
+version = "1.0.0"
+source = "git+https://github.com/KaraZajac/kat-core?tag=v1.0.0#352358bd2a42139e91b764fe5f4aa753c90676fc"
+dependencies = [
+ "anyhow",
+ "bytemuck",
+ "chrono",
+ "libloading 0.8.9",
+ "num-complex",
+ "pollster",
+ "serde",
+ "serde_json",
+ "tracing",
+ "wgpu",
 ]
 
 [[package]]

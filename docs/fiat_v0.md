@@ -4,7 +4,7 @@ layout: default
 
 # Fiat V0 Protocol
 
-**Rust module:** `src/protocols/fiat_v0.rs`  
+**Rust module:** `kat-core/src/protocols/fiat_v0.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/fiat_v0.c` (Flipper-ARF and doctor-firmware carry the same
 decoder and upload)
 

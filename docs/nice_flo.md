@@ -4,7 +4,7 @@ layout: default
 
 # Nice FLO Protocol
 
-**Rust module:** `src/protocols/nice_flo.rs`
+**Rust module:** `kat-core/src/protocols/nice_flo.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/nice_flo.c` (primary;
 ARF's lib copy decodes the same); doctor-firmware `lib/subghz/protocols/nice_flo.c`
 

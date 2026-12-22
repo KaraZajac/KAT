@@ -4,7 +4,7 @@ layout: default
 
 # Opel-Mokka Protocol
 
-**Rust module:** `src/protocols/opel_mokka.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/opel_mokka.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** `REFERENCES/rtl_433/src/devices/opel_mokka.c`, `opel_mokka_decode`
 (r_device "Opel Mokka Car Key", decoder 333, enabled by default)
 

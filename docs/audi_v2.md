@@ -4,7 +4,7 @@ layout: default
 
 # Audi V2 Protocol
 
-**Rust module:** `src/protocols/audi_v2.rs`
+**Rust module:** `kat-core/src/protocols/audi_v2.rs`
 **Reference:** FoxFW `lib/subghz/protocols/audi_v2.c` (itself a port of the firmware's `audi_v2.c` via KeeLoq-RX
 `arke_vag.py`). **Receive only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 

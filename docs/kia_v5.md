@@ -4,7 +4,7 @@ layout: default
 
 # Kia V5 Protocol
 
-**Rust module:** `src/protocols/kia_v5.rs`  
+**Rust module:** `kat-core/src/protocols/kia_v5.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v5.c` (encoder since 2026-05-19); Flipper-ARF
 `kia_v5.c` (same upload); doctor-firmware `kia_v5.c` (Lock and Unlock)
 

@@ -4,7 +4,7 @@ layout: default
 
 # Fiat Multi Protocol (Fiat V3 / V5, not registered)
 
-**Rust module:** `src/protocols/fiat_multi.rs`
+**Rust module:** `kat-core/src/protocols/fiat_multi.rs`
 **Reference:** `FoxFW lib/subghz/protocols/fiat_v2_v3_v5.c` (`"Fiat Multi"`)
 
 ## Status

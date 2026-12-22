@@ -4,7 +4,7 @@ layout: default
 
 # Land Rover RKE Protocol
 
-**Rust module:** `src/protocols/land_rover_rke.rs`
+**Rust module:** `kat-core/src/protocols/land_rover_rke.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/landrover_rke.c` (unchanged since May 2026; a standalone
 `lr_encode`/`lr_decode` library — ARF registers no Flipper protocol for it)
 

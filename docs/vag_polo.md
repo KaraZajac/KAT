@@ -4,7 +4,7 @@ layout: default
 
 # VAG Polo Protocol
 
-**Rust module:** `src/protocols/vag_polo.rs`
+**Rust module:** `kat-core/src/protocols/vag_polo.rs`
 **Reference:** `FoxFW lib/subghz/protocols/vag_polo.c` (a port of the KeeLoq-RX `arke_vag.py` class `VagPolo`);
 FoxFW is the only copy in REFERENCES.
 

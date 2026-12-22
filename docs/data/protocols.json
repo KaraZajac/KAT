@@ -1,4 +1,5 @@
 {
+ "core": "1.0.0",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -102,7 +103,6 @@
   "Nice FloR-S": "Nice FloR-S",
   "Nice One": "Nice FloR-S",
   "Nidec RKE": "Nidec RKE",
-  "Nissan V0": "Nissan V0",
   "Opel Rolling": "Opel Rolling",
   "Opel V1": "Opel V1",
   "PSA": "PSA",
@@ -115,7 +115,6 @@
   "Renault V0": "Renault V0",
   "Renault V1": "Renault V1",
   "Renault V1 (ARF) [Dynamic 0x10]": "Renault V1 (ARF)",
-  "Renault/xHorse V4": "Renault/xHorse V4",
   "Revers_RB2": "Revers_RB2",
   "Roger": "Roger",
   "SMC5326": "SMC5326",

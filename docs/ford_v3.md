@@ -4,7 +4,7 @@ layout: default
 
 # Ford V3 Protocol
 
-**Rust module:** `src/protocols/ford_v3.rs`
+**Rust module:** `kat-core/src/protocols/ford_v3.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/ford_v3.c` (current version with the US variant; Flipper-ARF's
 copy is the same code)
 

@@ -4,7 +4,7 @@ layout: default
 
 # Cardin S508 Protocol
 
-**Rust module:** `src/protocols/cardin_s508.rs`
+**Rust module:** `kat-core/src/protocols/cardin_s508.rs`
 **Reference:** `REFERENCES/RogueMaster/lib/subghz/protocols/cardin_s508.c` (half2me, Unleashed PR #1004; only
 RogueMaster ships it, registered last). **Receive only, as the reference.**
 

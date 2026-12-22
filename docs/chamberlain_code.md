@@ -4,7 +4,7 @@ layout: default
 
 # Cham_Code (Chamberlain DIP-switch) Protocol
 
-**Rust module:** `src/protocols/chamberlain_code.rs`
+**Rust module:** `kat-core/src/protocols/chamberlain_code.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/chamberlain_code.c`
 (primary; doctor-firmware and ARF's lib copy have the same wire behaviour)
 

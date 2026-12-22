@@ -4,8 +4,8 @@ layout: default
 
 # Transmit: OOK, 2-FSK and presets
 
-**Rust modules:** `src/radio/tx.rs` (waveform, TX stream), `src/radio/preset.rs` (CC1101 presets),
-`src/radio/hackrf.rs` (HackRF TX path), `src/protocols/info.rs` + each protocol module's `INFO` (per-protocol
+**Rust modules:** `kat-core/src/radio/tx.rs` (waveform, TX stream), `kat-core/src/radio/preset.rs` (CC1101 presets),
+`src/radio/hackrf.rs` (HackRF TX path), `kat-core/src/protocols/info.rs` + each protocol module's `INFO` (per-protocol
 presets), `src/app/tx.rs` (queue, TX power)
 
 KAT transmits with a HackRF (or a Flipper Zero, which plays the same transmission from a RAW `.sub`
@@ -196,7 +196,7 @@ one, so KAT keeps it AM. Fiat V1 and Subaru, which Flipper-ARF and FoxFW flag AM
 because the remotes of the car it names are 2-FSK. A capture of any of them with its own FSK preset (an imported `.sub`)
 still transmits FSK.
 
-`src/protocols/info.rs` checks that this table lists every FM and AM/FM protocol with the presets the code uses.
+`kat-core/src/protocols/info.rs` checks that this table lists every FM and AM/FM protocol with the presets the code uses.
 
 ## Frequency
 
@@ -224,7 +224,7 @@ Mobile does the same.
 
 A Flipper encoder builds one upload and its TX loop sends it `encoder.repeat` times; most encoders read a key
 file's optional `Repeat` line into that count. KAT sends the same number of copies, and the `Repeat` line where
-the reference reads it (`src/protocols/tx_copies.rs`):
+the reference reads it (`kat-core/src/protocols/tx_copies.rs`):
 
 | Copies | Encoders |
 |---|---|

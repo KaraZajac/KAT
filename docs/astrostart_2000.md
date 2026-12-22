@@ -4,7 +4,7 @@ layout: default
 
 # Astrostart 2000 (rtl_433 port, receive only; FoxFW key files)
 
-**Rust module:** `src/protocols/astrostart_2000.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/astrostart_2000.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/astrostart_2000.c` ("Astrostart 2000 Car Remote (-f 372.4M)", model
 `Astrostart-2000`), slicer `pulse_slicer_ppm`; key files: FoxFW `lib/subghz/protocols/astrostart.c` ("AstroStart
 2000", its own port of the same decoder)

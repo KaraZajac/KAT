@@ -4,7 +4,7 @@ layout: default
 
 # Hyundai/Kia RIO Protocol
 
-**Rust module:** `src/protocols/hyundai_kia_rio.rs`
+**Rust module:** `kat-core/src/protocols/hyundai_kia_rio.rs`
 **Reference:** FoxFW `lib/subghz/protocols/hyundai_kia_rio.c` (`HYUNDAI_KIA_RIO_PROTOCOL_NAME = "Hyundai/Kia RIO"`) and
 its SD-card encoder plugin `applications/main/subghz/protocols_ext/enc_hyundai_kia_rio.c` (with the `pp_auto_common.c`
 helpers the firmware hands it).

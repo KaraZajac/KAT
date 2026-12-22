@@ -4,7 +4,7 @@ layout: default
 
 # Nero Sketch Protocol
 
-**Rust module:** `src/protocols/nero_sketch.rs`
+**Rust module:** `kat-core/src/protocols/nero_sketch.rs`
 **Reference:** doctor-firmware `lib/subghz/protocols/nero_sketch.c` (not in Flipper-ARF's `subghz_garage` RX groups;
 ARF's lib copy and the garage copy decode and encode identically).
 

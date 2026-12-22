@@ -4,7 +4,7 @@ layout: default
 
 # Honda-KR5V2X1X Protocol
 
-**Rust module:** `src/protocols/honda_kr5v2x1x.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/honda_kr5v2x1x.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** `REFERENCES/rtl_433/src/devices/continental_car_remote.c`, `honda_keyfob_decode`
 (r_device "Honda Keyfob KR5V2X/1X (-f 433.6M -s 1024k)", decoder 327, enabled by default)
 

@@ -4,7 +4,7 @@ layout: default
 
 # Compare
 
-**Rust modules:** `src/analysis/compare.rs` (the comparison and its report); overlay:
+**Rust modules:** `kat-core/src/analysis/compare.rs` (the comparison and its report); overlay:
 `src/app/compare_view.rs`, `src/ui/compare_overlay.rs`  
 **Reference:** none, this is KAT's own
 

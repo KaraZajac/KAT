@@ -4,7 +4,7 @@ layout: default
 
 # Toyota (FoxFW) Protocol
 
-**Rust module:** `src/protocols/toyota_foxfw.rs`
+**Rust module:** `kat-core/src/protocols/toyota_foxfw.rs`
 **Reference:** `FoxFW lib/subghz/protocols/toyota.c` / `toyota.h` (protocol name "Toyota"); its decoder is
 Flipper-ARF's retired `toyota-old.c.bak` line for line, plus the `Tail` key-file line.
 

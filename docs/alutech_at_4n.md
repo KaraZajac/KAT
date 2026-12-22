@@ -4,7 +4,7 @@ layout: default
 
 # Alutech AT-4N Protocol
 
-**Rust module:** `src/protocols/alutech_at_4n.rs`
+**Rust module:** `kat-core/src/protocols/alutech_at_4n.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/alutech_at_4n.c`
 (primary; doctor-firmware's `lib/subghz/protocols/alutech_at_4n.c` is the same on the wire).
 

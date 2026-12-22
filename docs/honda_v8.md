@@ -4,7 +4,7 @@ layout: default
 
 # Honda V8 Protocol (ported, not registered)
 
-**Rust module:** `src/protocols/honda_v8.rs`
+**Rust module:** `kat-core/src/protocols/honda_v8.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v8.c` / `.h` (FoxFW only; itself a port of KeeLoq-RX
 `arke_honda.py` `HondaV8`). **Decode only.** FoxFW's encoder was NULL until v2.1.1, which sends a saved frame back unchanged (its shared `enc_recon_manchester`); KAT does not build these frames, and a recorded capture can still be replayed.
 
@@ -14,7 +14,7 @@ The decoder is ported and its tests run, but it is **not in the registry**. Its 
 match, passes about 0.5% of random frames (21 keys x 2^-12), and it completes on the 66th LOW pulse, before a longer
 frame's own decoder does: one of the sixteen Nice One uploads in KAT's G6 registry test was reported as Honda V8,
 whatever the decoder's place in the registry. The corpus sweep (IMPORTS and the Flipper-ARF unit-test captures) shows no
-change. Enabling it is one line in `src/protocols/mod.rs`.
+change. Enabling it is one line in `kat-core/src/protocols/mod.rs`.
 
 ## Overview
 

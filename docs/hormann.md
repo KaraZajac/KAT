@@ -4,7 +4,7 @@ layout: default
 
 # Hörmann HSM Protocol
 
-**Rust module:** `src/protocols/hormann.rs`
+**Rust module:** `kat-core/src/protocols/hormann.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/hormann.c` (garage app, RX group g9 +
 `tx_hormann`); doctor-firmware decodes and encodes identically; Flipper-ARF `lib/subghz/protocols/hormann.c` adds
 button switching.

@@ -4,7 +4,7 @@ layout: default
 
 # KingGates Stylo4k Protocol
 
-**Rust module:** `src/protocols/kinggates_stylo_4k.rs`
+**Rust module:** `kat-core/src/protocols/kinggates_stylo_4k.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/kinggates_stylo_4k.c` (primary) and
 doctor-firmware `lib/subghz/protocols/kinggates_stylo_4k.c` — same air format, frame, check and upload
 

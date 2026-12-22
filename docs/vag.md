@@ -4,7 +4,7 @@ layout: default
 
 # VAG (VW/Audi/Seat/Skoda) Protocol
 
-**Rust module:** `src/protocols/vag.rs` (+ `src/protocols/aut64.rs`)
+**Rust module:** `kat-core/src/protocols/vag.rs` (+ `kat-core/src/protocols/aut64.rs`)
 **Reference:** `REFERENCES/ProtoPirate/protocols/vag.c`, `aut64.c` (primary); `REFERENCES/Flipper-ARF/lib/subghz/protocols/vag.c` (same state machine; adds 315 MHz and Lock/Unlock/Trunk remapping)
 
 ## Overview

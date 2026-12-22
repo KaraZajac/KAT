@@ -4,7 +4,7 @@ layout: default
 
 # Freezer Protocol
 
-**Rust module:** `src/protocols/freezer.rs`
+**Rust module:** `kat-core/src/protocols/freezer.rs`
 **Reference:** `REFERENCES/RogueMaster/lib/subghz/protocols/freezer.c` (no other reference has it). RogueMaster's
 unit tests carry its captures: `unit_tests/subghz/freezer_raw.sub` (a RAW recording) and `freezer.sub` (a key
 file). RogueMaster registers it after Cardin S508, before Faac TM.
@@ -74,4 +74,4 @@ Host build of RogueMaster's C (`REFERENCES/tools/oracle/bin/subghz_oracle_roguem
 - 150 perturbed RAW files (jitter, dropped, split and stretched pulses, symbol timings 200–320 / 420–650 µs, mixed
   codes) give the same decodes.
 
-Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

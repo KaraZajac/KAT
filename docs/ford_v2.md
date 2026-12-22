@@ -4,7 +4,7 @@ layout: default
 
 # Ford V2 Protocol
 
-**Rust module:** `src/protocols/ford_v2.rs`
+**Rust module:** `kat-core/src/protocols/ford_v2.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/ford_v2.c` (decoder, HEAD dc3446b); encoder from Flipper-ARF `lib/subghz/protocols/ford_v2.c`
 
 ## Overview

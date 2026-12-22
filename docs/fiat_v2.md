@@ -4,7 +4,7 @@ layout: default
 
 # Fiat V2 Protocol
 
-**Rust module:** `src/protocols/fiat_v2.rs`
+**Rust module:** `kat-core/src/protocols/fiat_v2.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/fiat_v2.c` (decoder; decode-only there). The encoder
 combines Flipper-ARF's `lib/subghz/protocols/fiat_v2.c` known-key hop recompute with doctor-firmware's
 replay waveform (`lib/subghz/protocols/hitag2.c`, which since November 2026 holds its Fiat V1, Fiat V2 and

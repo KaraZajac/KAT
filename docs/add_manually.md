@@ -6,7 +6,7 @@ a gate / garage receiver in learning mode. It ports the SubGHz app's **Add Manua
 (`applications/main/subghz/scenes/subghz_scene_set_type.c`, `helpers/subghz_gen_info.c`,
 `helpers/subghz_txrx_create_protocol_key.c` and the protocols' `*_create_data`), of
 doctor-firmware (the same files; its list is a superset) and of RogueMaster (whose list adds six
-types; Momentum's adds none). Code: `src/protocols/add_manually.rs` (types, parameters, key files),
+types; Momentum's adds none). Code: `kat-core/src/protocols/add_manually.rs` (types, parameters, key files),
 `src/app/add_manually.rs` and `src/ui/add_manually.rs` (picker).
 
 ## Using it
@@ -162,7 +162,7 @@ there.
 For gate / garage remotes (and KeeLoq barrier / alarm manufacturers) the signal menu has **Send
 button…** next to Send next code: the protocol's native buttons — its labels where the references
 name them (Somfy My/Up/Down/Prog, Jarolift Learn/Down/Stop/Up, Alutech buttons 1–5, …), else the codes
-its encoder accepts as "Btn 0xN" (`src/protocols/gate_buttons.rs`) — or a typed hex code. Enter sends
+its encoder accepts as "Btn 0xN" (`kat-core/src/protocols/gate_buttons.rs`) — or a typed hex code. Enter sends
 the next code with that button, which the capture then keeps along with the counter (as the references
 save the last code sent); the list stays open. The button column shows "Btn 0xN" for gate
 protocols without button names (KAT's car labels Lock/Unlock/Trunk/Panic are for car remotes only);

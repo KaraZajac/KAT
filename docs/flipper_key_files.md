@@ -105,7 +105,7 @@ main apps refuse KAT's files for those: ProtoPirate's `PSA`, `VAG`, `Kia V0`…`
 `SUBARU`), the 88-bit `Renault V1` (ARF's `Renault V1` is its 82-bit protocol; FoxFW names this one
 `Hitag-2`), `Honda V2` (FoxFW: `Land Rover V0`) and Suzuki frames saved as `Kia V0` (both have a
 `SUZUKI`). The other way round KAT loads their names (see the alias list in
-`src/protocols/flipper_key.rs`).
+`kat-core/src/protocols/flipper_key.rs`).
 
 ## Per protocol
 

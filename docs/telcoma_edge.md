@@ -4,7 +4,7 @@ layout: default
 
 # Telcoma / Cardin EDGE Protocol
 
-**Rust module:** `src/protocols/telcoma_edge.rs`
+**Rust module:** `kat-core/src/protocols/telcoma_edge.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/telcoma_edge.c` (garage app copy,
 primary); doctor-firmware and Flipper-ARF `lib/subghz/protocols/telcoma_edge.c` decode and transmit identically.
 

@@ -4,7 +4,7 @@ layout: default
 
 # Microchip HCS361 (KeeLoq) Protocol
 
-**Rust module:** `src/protocols/microchip_hcs361.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/microchip_hcs361.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/hcs361.c` (GPL-2.0; model `Microchip-HCS361`), its six `r_device`s
 
 ## Overview
@@ -29,7 +29,7 @@ counter. Receive only.
 PWM: a short pulse is a 1, a long one a 0 (the bit is pulse + gap), a pulse in the sync window a sync, any other
 longer pulse starts a new row; a gap over the gap limit starts a new row, one over the reset limit ends the message.
 PIWM_DC: every pulse and every gap is a symbol (short = 1, long = 0); other symbols end the row. KAT's port follows
-`src/pulse_slicer.c` exactly, at one sample per µs, on rtl_433's packages (see `src/protocols/rtl433/`).
+`src/pulse_slicer.c` exactly, at one sample per µs, on rtl_433's packages (see `kat-core/src/protocols/rtl433/`).
 
 ## Frame Layout
 

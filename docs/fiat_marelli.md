@@ -4,7 +4,7 @@ layout: default
 
 # MARELLI (Flipper-ARF key files)
 
-**Rust module:** `src/protocols/fiat_marelli.rs`
+**Rust module:** `kat-core/src/protocols/fiat_marelli.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/fiat_marelli.c` (the same file is in FoxFW, without its
 Decodable flag)
 

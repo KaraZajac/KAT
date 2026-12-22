@@ -4,7 +4,7 @@ layout: default
 
 # Mazda V0 Protocol
 
-**Rust module:** `src/protocols/mazda_v0.rs`
+**Rust module:** `kat-core/src/protocols/mazda_v0.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/mazda_v0.c` (current ProtoPirate; Flipper-ARF
 `lib/subghz/protocols/mazda_v0.c` is the same decoder/encoder)
 

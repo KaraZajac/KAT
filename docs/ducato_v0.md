@@ -4,7 +4,7 @@ layout: default
 
 # Fiat Ducato V0 Protocol
 
-**Rust module:** `src/protocols/ducato_v0.rs`
+**Rust module:** `kat-core/src/protocols/ducato_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/ducato_v0.c` (`"Fiat Ducato V0"`)
 
 ## Overview

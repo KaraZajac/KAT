@@ -4,7 +4,7 @@ layout: default
 
 # BETT Protocol
 
-**Rust module:** `src/protocols/bett.rs`
+**Rust module:** `kat-core/src/protocols/bett.rs`
 **Reference:** doctor-firmware `lib/subghz/protocols/bett.c` (BETT is not in Flipper-ARF's `subghz_garage` RX groups;
 ARF's lib copy and the garage copy decode and encode identically and only drop the DIP display).
 

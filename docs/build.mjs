@@ -17,8 +17,8 @@
 //     the serial, the button and the counter marked;
 //   - search.json, which site.js searches.
 //
-// The facts come from data/: protocols.json is written by the program itself
-// (src/protocols/site_data.rs), captures.json from the recordings and the
+// The facts come from data/: protocols.json is written by the decoders themselves
+// (kat-core's src/protocols/site_data.rs), captures.json from the recordings and the
 // pinned decode lists (scripts/site_data.py), fcc.json and coverage.json from
 // the FCC filings that were read, taxonomy.json by hand; remotes_fcc.json (the
 // filings' pictures and notes), remotes.json and chips.json (by hand: remotes
@@ -47,6 +47,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'dist');
 const ORIGIN = 'https://kat.karazajac.io';
 const REPO = 'https://github.com/KaraZajac/KAT';
+/** The library with KAT's decoders. */
+const CORE_REPO = 'https://github.com/KaraZajac/kat-core';
 // The recordings and the firmware are kept in repositories of their own: KAT-Recordings (which KAT includes as its
 // IMPORTS submodule; data/captures.json names it) and KAT-Dumps. Their files are linked there, never copied into the site.
 const DUMPS_REPO = 'https://github.com/KaraZajac/KAT-Dumps';
@@ -149,6 +151,10 @@ const KIND = { Vehicle: 'Car key fob or alarm remote', Gate: 'Gate, garage or ho
 /** An address for a file in the repository, each part of the path escaped. */
 const repoPath = (path) => path.split('/').map(encodeURIComponent).join('/');
 const blob = (path) => `${REPO}/blob/main/${repoPath(path)}`;
+/** What moved from KAT to kat-core. */
+const MOVED = /^(testdata\/|src\/((protocols|analysis|export|keystore|gpu)\/|(capture|b64|vuln_db)\.rs|radio\/(dsp|demodulator|pipeline|preset|tx|modulator|flipper_console)\.rs))/;
+/** A file or folder of kat-core; the pages name it `kat-core/<path>`. */
+const core = (path) => `${CORE_REPO}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${repoPath(path.replace(/\/$/, ''))}`;
 /** A recording's address in KAT-Recordings: `kind` blob, raw or tree; `path` inside that repository (no IMPORTS/). */
 const rec = (kind, path) => `${CAPS.repo}/${kind}/${CAPS.branch}/${repoPath(path)}`.replace(/\/$/, '');
 const anchor = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -706,7 +712,9 @@ function pathHref(text) {
   const dir = t.replace(/\/$/, '');
   if (dir === CAPS.folder) return CAPS.repo;
   if (/^IMPORTS\/[^*…{<]+$/.test(dir) && CAPS.captures.some((c) => c.repo.startsWith(`${dir}/`))) return rec('tree', dir.slice(CAPS.folder.length + 1));
-  if (/^(src|scripts|testdata)\/[\w./-]+\.(rs|py|txt)$/.test(t)) return blob(t);
+  // The changelog names files as they were called before the decoders moved to kat-core.
+  if (/^(src|scripts|testdata)\/[\w./-]+\.(rs|py|txt)$/.test(t)) return MOVED.test(t) ? core(t) : blob(t);
+  if (/^kat-core\/(src|testdata)\/([\w./-]+\.(rs|cl|wgsl|txt)|[\w./-]*\/)$/.test(t)) return core(t.slice('kat-core/'.length));
   if (/^docs\/[\w-]+\.md$/.test(t)) return pageHref(t);
   return null;
 }

@@ -4,7 +4,7 @@ layout: default
 
 # BMW CAS3 Protocol
 
-**Rust module:** `src/protocols/bmw_cas3.rs`
+**Rust module:** `kat-core/src/protocols/bmw_cas3.rs`
 **Reference:** FoxFW `lib/subghz/protocols/bmw_cas3.c` (`BMW_CAS3_PROTOCOL_NAME = "BMW CAS3"`; its header credits
 FOBworks for Flipper, GPL-3.0, `flipper_oem_wire.c`, for the gate and timing); transmit: FoxFW's SD-plugin replay encoder
 `applications/main/subghz/protocols_ext/enc_bmw_cas3.c`.

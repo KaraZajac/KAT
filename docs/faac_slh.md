@@ -4,7 +4,7 @@ layout: default
 
 # Faac SLH Protocol
 
-**Rust module:** `src/protocols/faac_slh.rs`
+**Rust module:** `kat-core/src/protocols/faac_slh.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/faac_slh.c` (primary) and
 doctor-firmware `lib/subghz/protocols/faac_slh.c` — same decoding, display and upload (both carry the Unleashed
 "Genius" `Manufacture` mechanism). Flipper-ARF's `lib/subghz/protocols` copy is older (no `Manufacture`).

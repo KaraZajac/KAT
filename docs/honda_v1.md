@@ -4,7 +4,7 @@ layout: default
 
 # Honda V1 Protocol
 
-**Rust module:** `src/protocols/honda_v1.rs`
+**Rust module:** `kat-core/src/protocols/honda_v1.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/honda_v1.c` (HEAD dc3446b; Flipper-ARF and doctor-firmware decode identically)
 
 ## Overview

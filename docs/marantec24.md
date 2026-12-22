@@ -4,7 +4,7 @@ layout: default
 
 # Marantec24 Protocol
 
-**Rust module:** `src/protocols/marantec24.rs`
+**Rust module:** `kat-core/src/protocols/marantec24.rs`
 **Reference:** Flipper-ARF `applications/system/subghz_garage/protocols/marantec24.c` (garage app, RX group g9 +
 `tx_marantec24`); doctor-firmware decodes and encodes identically; Flipper-ARF `lib/subghz/protocols/marantec24.c`
 adds button switching.

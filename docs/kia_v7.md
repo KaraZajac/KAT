@@ -4,7 +4,7 @@ layout: default
 
 # Kia V7 Protocol
 
-**Rust module:** `src/protocols/kia_v7.rs`
+**Rust module:** `kat-core/src/protocols/kia_v7.rs`
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v7.c` (Flipper-ARF `kia_v7.c`: same decoder, older encoder)
 
 ## Overview

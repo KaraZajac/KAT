@@ -4,7 +4,7 @@ layout: default
 
 # Continental-KR5V2X Protocol
 
-**Rust module:** `src/protocols/continental_kr5v2x.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/continental_kr5v2x.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** `REFERENCES/rtl_433/src/devices/continental_car_remote.c`, `continental_car_remote_decode`
 (r_device "Continental KR5V2X Car Remote (-f 313.8M -s 1024k)", decoder 316, enabled by default); key files: FoxFW
 `lib/subghz/protocols/continental_rke.c` ("Continental RKE", its own port of the same decoder)
@@ -34,7 +34,7 @@ layout and CRC); it decodes none of these recordings.
 | Tolerance | none | no row splits |
 
 The zero-bit slicer (rtl_433 `pulse_slicer_manchester_zerobit`): every message starts with a hard-coded `0`; a
-falling data edge adds `1`, a rising one `0`. See `src/protocols/rtl433/mod.rs` for how KAT's level/duration stream maps
+falling data edge adds `1`, a rising one `0`. See `kat-core/src/protocols/rtl433/mod.rs` for how KAT's level/duration stream maps
 to rtl_433's packages.
 
 ## Frame Layout

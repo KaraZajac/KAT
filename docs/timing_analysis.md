@@ -4,7 +4,7 @@ layout: default
 
 # Timing analysis
 
-**Rust module:** `src/analysis/timing.rs`  
+**Rust module:** `kat-core/src/analysis/timing.rs`  
 **Reference:** ProtoPirate's Timing Tuner, `REFERENCES/ProtoPirate/scenes/protopirate_scene_timing_tuner.c`
 and `scenes/plugins/protopirate_timing_tuner_plugin.c`
 
@@ -87,7 +87,7 @@ sent with 2 timings: this is the one the capture fits.`
 
 ## Results on IMPORTS
 
-`cargo test sweep_imports_timing -- --ignored --nocapture` analyses every IMPORTS decode the way
+In kat-core, `cargo test sweep_imports_timing -- --ignored --nocapture` analyses every IMPORTS decode the way
 the app stores it (the decoded segment of each `.sub`), 1170 decodes in all:
 
 | Protocol | Decodes | Matches | Within tol. | Needs adj. | Incomplete | Coding guess |

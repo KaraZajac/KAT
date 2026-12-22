@@ -4,7 +4,7 @@ layout: default
 
 # Audi V1 Protocol (kept, not registered)
 
-**Rust module:** `src/protocols/audi_v1.rs`
+**Rust module:** `kat-core/src/protocols/audi_v1.rs`
 **Reference:** FoxFW `lib/subghz/protocols/audi_v1.c` (`SUBGHZ_PROTOCOL_AUDI_V1_NAME = "Audi V1"`). FoxFW's encoder is
 an SD plugin KAT does not port, so this is **receive only**. **The decoder is in the tree but not in the registry**,
 because it false-matches Fiat V1.

@@ -4,7 +4,7 @@ layout: default
 
 # KeeLoq Protocol
 
-**Rust module:** `src/protocols/keeloq.rs` (+ `src/protocols/keeloq_common.rs`)
+**Rust module:** `kat-core/src/protocols/keeloq.rs` (+ `kat-core/src/protocols/keeloq_common.rs`)
 **Reference:** `REFERENCES/Flipper-ARF/lib/subghz/protocols/keeloq.c`, `keeloq_common.c`
 (Unleashed lineage; ProtoPirate has no KeeLoq protocol)
 

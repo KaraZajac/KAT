@@ -4,7 +4,7 @@ layout: default
 
 # Phoenix V2 Protocol
 
-**Rust module:** `src/protocols/phoenix_v2.rs`
+**Rust module:** `kat-core/src/protocols/phoenix_v2.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/phoenix_v2.c` (garage app copy,
 primary); doctor-firmware and Flipper-ARF `lib/subghz/protocols/phoenix_v2.c` decode and transmit identically.
 

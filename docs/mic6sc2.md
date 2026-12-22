@@ -4,7 +4,7 @@ layout: default
 
 # MIC6SC2-CarRemote Protocol
 
-**Rust module:** `src/protocols/mic6sc2.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/mic6sc2.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** `REFERENCES/rtl_433/src/devices/mic6sc2_car_remote.c`, `six_sc_two_car_remote_decode`
 (r_device "MIC 6SC2 Car Remote (-f 315.1M)", decoder 312, enabled by default)
 

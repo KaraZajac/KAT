@@ -4,7 +4,7 @@ layout: default
 
 # Opel V1 Protocol
 
-**Rust module:** `src/protocols/opel_v1.rs`
+**Rust module:** `kat-core/src/protocols/opel_v1.rs`
 **Reference:** `Flipper-ARF lib/subghz/protocols/opel_v1.c` (byte-identical to the doctor-firmware copy)
 
 ## Overview

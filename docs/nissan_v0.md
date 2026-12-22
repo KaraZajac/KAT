@@ -4,7 +4,7 @@ layout: default
 
 # Nissan V0 Protocol
 
-**Rust module:** `src/protocols/nissan_v0.rs`
+**Rust module:** `kat-core/src/protocols/nissan_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/nissan_v0.c` (no other reference has it)
 
 ## Overview

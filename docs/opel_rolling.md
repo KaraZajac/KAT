@@ -4,7 +4,7 @@ layout: default
 
 # Opel Rolling Protocol
 
-**Rust module:** `src/protocols/opel_rolling.rs` (KAT's own decoder and encoder)
+**Rust module:** `kat-core/src/protocols/opel_rolling.rs` (KAT's own decoder and encoder)
 **Reference:** none reads this signal. The name is KAT's.
 
 ## Overview

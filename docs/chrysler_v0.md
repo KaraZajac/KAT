@@ -4,7 +4,7 @@ layout: default
 
 # Chrysler V0 Protocol
 
-**Rust module:** `src/protocols/chrysler_v0.rs` (a port of the references' signal and key files; KAT reads the frame by its own rule, not by their model)
+**Rust module:** `kat-core/src/protocols/chrysler_v0.rs` (a port of the references' signal and key files; KAT reads the frame by its own rule, not by their model)
 **Reference:** `REFERENCES/ProtoPirate/protocols/chrysler_v0.c` (primary); identical decoders in `REFERENCES/Flipper-ARF/lib/subghz/protocols/chrysler.c` ("Chrysler", FOBIK GQ43VT) and `REFERENCES/doctor-firmware/lib/subghz/protocols/chrysler_v0.c`
 
 ## Overview

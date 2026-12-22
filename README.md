@@ -127,9 +127,9 @@ cd KAT
 cargo build --release
 ```
 
-`--recurse-submodules` also fetches the recording library into `IMPORTS/`: [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings), which the tests decode. Firmware and memory images and the ECU tuning-file library are in [KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps).
+Cargo fetches [kat-core](https://github.com/KaraZajac/kat-core), the library with KAT's decoders, by itself. `--recurse-submodules` also fetches the recording library into `IMPORTS/`: [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings), which the tests decode. Firmware and memory images and the ECU tuning-file library are in [KAT-Dumps](https://github.com/KaraZajac/KAT-Dumps).
 
-The binary is `target/release/kat`. Use a release build for live receive and IQ decoding: a debug build is about 20 times slower. Key recovery on a graphics card (through `wgpu`: Vulkan, Metal or DirectX 12) is built in; `cargo build --release --no-default-features` leaves it out, and the searches then run on the CPU.
+The binary is `target/release/kat`. Use a release build for live receive and IQ decoding: a debug build is about ten times slower. Key recovery on a graphics card (through `wgpu`: Vulkan, Metal or DirectX 12) is built in; `cargo build --release --no-default-features` leaves it out, and the searches then run on the CPU.
 
 ### Radio hardware
 
@@ -596,7 +596,7 @@ KAT matches capture metadata (Year / Make / Model / Region, set with `i` on a ca
 | [CVE-2022-37418](https://nvd.nist.gov/vuln/detail/CVE-2022-37418) | Honda, Hyundai, Kia, Nissan | Fit (hybrid), Fit, City, Vezel; Elantra; Cerato, Forte, K3; Latio, Sylphy | 2007–2022 (varies by model) | **RollBack attack:** RKE allows unlock and resync after capturing two consecutive key fob signals; attacker can unlock indefinitely. |
 | [CVE-2022-36945](https://nvd.nist.gov/vuln/detail/CVE-2022-36945) | Mazda | 3, 2 Sedan, 2 HB (facelift), Cx-3, Cx-5 | 2018–2020 (varies by model) | **RollBack attack:** RKE allows unlock and resync after capturing **three** consecutive key fob signals; attacker can unlock indefinitely. |
 
-Details (exact model/year scope) are in `src/vuln_db.rs`. The app shows the NVD URL for each matched CVE in the Vulnerability panel.
+Details (exact model/year scope) are in kat-core's [`src/vuln_db.rs`](https://github.com/KaraZajac/kat-core/blob/main/src/vuln_db.rs). The app shows the NVD URL for each matched CVE in the Vulnerability panel.
 
 ## How it works
 
@@ -620,15 +620,17 @@ One receive pipeline serves the HackRF, the RTL-SDR and IQ recordings ([docs/rad
 - **AUT64** — 12-round block cipher for VAG type 1/3/4 (aut64)
 - **HITAG2** — keystream/authenticator shared by Fiat V1 (hop verified against ProtoPirate’s 9 keys plus Flipper-ARF’s dictionary/heuristics → fresh frame) and Renault V1 (ProtoPirate’s 2^18 serial-derived seed search, ~10 ms, runs on every frame → fresh frame); a key saved per remote in `hitag2_keys.txt` (Flipper-ARF’s / doctor-firmware’s key database) serves Fiat V1, Renault V1 and Fiat V2, and the signal menu’s **Recover key (HiTag2)** finds one from two captures of a remote with qDoctor’s HiTag2 Hell attack (hitag2_hell); without a key/seed they replay the captured frame, as the references do (hitag2)
 - **XTEA** — Opel V1 frames decrypted with the published Bosch key (opel_v1)
-- **Keystore** — manufacturer keys (Kia, VAG, etc.) built in; see `src/keystore/`
+- **Keystore** — manufacturer keys (Kia, VAG, etc.) built in; see kat-core's [`src/keystore/`](https://github.com/KaraZajac/kat-core/tree/main/src/keystore)
 
 ## Documentation
 
 Each protocol has its own page in [docs/](docs/README.md): how it works, the frame layout and what KAT does with it. Feature pages: [receive](docs/radio.md), [transmit](docs/transmit.md), [session autosave and saved-fob matching](docs/session.md), [Analyze](docs/analyze.md) and its [timing comparison](docs/timing_analysis.md), [Compare](docs/compare.md), [Add Manually](docs/add_manually.md), [Flipper key files](docs/flipper_key_files.md), [KeeLoq and key recovery](docs/keeloq.md), [HiTag2 key recovery](docs/hitag2_hell.md) and [unidentified captures](docs/unidentified_captures.md).
 
-`IMPORTS/` is the recording library, [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings): a repository of its own, which KAT includes as a git submodule pinned to one commit (in a clone made without `--recurse-submodules`: `git submodule update --init`). It holds `.sub` captures and IQ recordings by make; the test suite decodes every file directly in a make's folder. A manufacturer's `more/` folder holds further captures (sessions of hundreds of presses among them) which the suite leaves out for their size: the ignored test `imports_more_decode_golden` pins their decodes (`cargo test --release --bin kat imports_more_decode_golden -- --ignored`). If you see `desktop.ini` files in its subfolders (from Windows), you can delete them.
+`IMPORTS/` is the recording library, [KAT-Recordings](https://github.com/KaraZajac/KAT-Recordings): a repository of its own, which KAT includes as a git submodule pinned to one commit (in a clone made without `--recurse-submodules`: `git submodule update --init`). It holds `.sub` captures and IQ recordings by make; kat-core's test suite decodes every file directly in a make's folder. A manufacturer's `more/` folder holds further captures (sessions of hundreds of presses among them) which the suite leaves out for their size: the ignored test `imports_more_decode_golden` pins their decodes (in kat-core: `cargo test --release imports_more_decode_golden -- --ignored`). If you see `desktop.ini` files in its subfolders (from Windows), you can delete them.
 
 ### Project structure
+
+The decoders and encoders, file formats, keys, analysis and the receive pipeline are in [kat-core](https://github.com/KaraZajac/kat-core), a library KAT shares with [KAT-GUI](https://github.com/KaraZajac/KAT-GUI) and [KAT Mobile](https://github.com/KaraZajac/KAT-Mobile); its README says what is where in it, and how to change both at once. A decoder is added or fixed there. This repository is the terminal program around it, its radios, the documentation and the website:
 
 ```
 src/
@@ -645,64 +647,18 @@ src/
 │                        # status bar's newer KAT, :update)
 ├── headless.rs          # kat --decode / --keeloq-bf: decode files, recover KeeLoq keys without the TUI
 ├── update.rs            # KAT's updates: the newest GitHub release, its download, checks and install
-├── analysis/timing.rs   # Pulse clusters, TE, line-coding guess; ProtoPirate's Timing Tuner comparison
-├── analysis/signal.rs   # The Analyze report (signal/: rows, trial decode of the bits, tables, layout)
-├── analysis/compare.rs  # Compare: what each bit of a remote's frames does from press to press
 ├── session.rs           # session.json format and atomic writer
 ├── saved_fobs.rs        # Index of saved .fob files for matching
-├── capture.rs           # Capture data (data_extra for protocol encode state), encoding/RF modulation
 ├── storage.rs           # Config (INI), export dir, resolve_config_dir, Storage
-├── vuln_db.rs           # Built-in CVE list matched against capture metadata
-├── keystore/
-│   ├── mod.rs           # Keystore trait and access
-│   └── embedded.rs      # Embedded manufacturer keys (Kia, VAG, etc.)
-├── export/
-│   ├── fob.rs           # .fob JSON export/import (v1 + v2, rf_modulation)
-│   ├── flipper.rs       # Flipper Zero .sub export/import (RAW, key files)
-│   └── binraw.rs        # Flipper BinRAW captures -> level/duration pairs
-├── protocols/
-│   ├── mod.rs           # Protocol registry, decoder trait, duration_diff macro
-│   ├── info.rs          # Protocol metadata (coding, RF, encryption, make, buttons, TX presets) from each module's INFO
-│   ├── common.rs        # DecodedSignal (extra for VAG encode), CRC, bit helpers, button codes
-│   ├── keeloq_common.rs # KeeLoq cipher + learning key algorithms (used by Kia V3/V4, Star Line, keeloq_generic)
-│   ├── keeloq_generic.rs # KeeLoq fallback: try every keystore key when no protocol matches (uses keeloq_common)
-│   ├── keeloq_bf.rs     # Magic-serial KeeLoq key search (bitsliced, all cores; Flipper-ARF's KeeLoq Decrypt)
-│   ├── aut64.rs         # AUT64 block cipher (VAG)
-│   ├── keys.rs          # Key loading (embedded + optional file), KIA/VAG
-│   ├── kia_v0..kia_v7.rs
-│   ├── ford_v0.rs, fiat_v0.rs, fiat_v1.rs, subaru.rs
-│   ├── mazda_v0.rs, mitsubishi_v0.rs, porsche_cayenne.rs
-│   ├── vag.rs           # VAG decoder/encoder (4 sub-types; encode from capture via extra)
-│   ├── scher_khan.rs, star_line.rs, psa.rs
-│   ├── renault_v0.rs, renault_v1.rs, fiat_v2.rs, hitag2.rs   # HITAG2 shared by Fiat V1 / Renault V1
-│   ├── hitag2_hell.rs, hitag2_keys.rs   # HiTag2 Hell key recovery (qDoctor), per-remote HiTag2 key file
-│   ├── bmw.rs, mercedes_v0.rs, mercedes_v1.rs, opel_v1.rs, gm.rs, mazda_v2.rs, datsun_lada.rs
-│   ├── vag_polo.rs, chevrolet_v0.rs   # FoxFW ports, decode only
-│   ├── sheriff_cfm.rs, audi.rs, mazda_infinity.rs, hyundai.rs   # hyundai: not registered
-│   ├── princeton.rs, came.rs, secplus_v2.rs, somfy_telis.rs, faac_slh.rs, …   # 73 gate, garage, shutter, doorbell, sensor and key-finder protocols
-│   ├── g1_common.rs … g6_common.rs, f_common.rs   # helpers shared by the gate protocols
-│   ├── alps_fwb1u545.rs, elero.rs, microchip_hcs361.rs, …   # 17 receive-only rtl_433 ports (markisol.rs: not registered)
-│   ├── rtl433/          # rtl_433's pulse detector, pulse slicers and bit buffer, shared by those ports
-│   ├── flipper_key.rs   # Flipper key-file (.sub Protocol/Bit/Key) reader and writer
-│   ├── stream_locator.rs   # Frames in an endless pulse stream (a Flipper's rx_raw)
-│   ├── add_manually.rs  # "Add Manually" type list and new-remote generation (ARF / doctor-firmware / RogueMaster)
-│   ├── gate_buttons.rs  # Native button lists for "Send button…"
-│   └── ...
 ├── radio/
 │   ├── devices.rs       # The radios plugged in, and what tells two of a kind apart (serial, port)
 │   ├── hackrf.rs        # HackRF device control (RX/TX)
 │   ├── rtlsdr.rs        # RTL-SDR device control (RX only)
 │   ├── soapy/           # SoapySDR radios (RX only): the helper process that loads SoapySDR, the pipe to it
 │   ├── flipper.rs       # Flipper Zero over its USB console (rx_raw stream, tx_from_file)
-│   ├── dsp.rs           # IQ formats, DC removal, mixer, decimating FIR filters
-│   ├── pipeline.rs      # Receive pipeline: wide-band detector, per-burst channel filter, AM/FM slicing -> bursts
 │   ├── rx.rs            # Live receive glue (pipeline + hopper + recorder -> captures)
 │   ├── hopper.rs, iq_file.rs, recorder.rs   # Frequency hopping, IQ file input, IQ recording
-│   ├── preset.rs        # CC1101 presets (.sub Preset / Custom_preset_data) -> TX modulation
-│   ├── tx.rs            # TX waveform (OOK / continuous-phase 2-FSK on a digital offset), TX stream
-│   ├── sim.rs           # Synthetic-signal tests and sensitivity sweeps (test only)
-│   ├── demodulator.rs   # KAT 1.4's demodulators (comparison baseline in the sweeps)
-│   └── modulator.rs     # Level/duration -> TX waveform helpers
+│   └── sim.rs           # Synthetic-signal tests and sensitivity sweeps (test only)
 └── ui/
     ├── layout.rs        # TUI layout, fob metadata form
     ├── captures_list.rs # Captures table + detail (protocol, mod, RF, enc)

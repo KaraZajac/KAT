@@ -912,8 +912,7 @@ fn golden_fields(d: &DecodedSignal) -> String {
 
 /// Golden decode lines ("Protocol | fields") of one IMPORTS file, in order.
 fn golden_for(rel: &str) -> Vec<String> {
-    let golden = std::fs::read_to_string("testdata/imports_decodes.txt").expect("golden file");
-    golden
+    kat_core::testing::IMPORTS_DECODES
         .lines()
         .filter_map(|l| {
             let parts: Vec<&str> = l.split(" | ").collect();
@@ -1367,8 +1366,7 @@ fn sweep_noise() {
 #[test]
 #[ignore]
 fn sweep_imports_real_timings() {
-    let golden = std::fs::read_to_string("testdata/imports_decodes.txt").expect("golden file");
-    let mut files: Vec<String> = golden
+    let mut files: Vec<String> = kat_core::testing::IMPORTS_DECODES
         .lines()
         .filter_map(|l| {
             let p: Vec<&str> = l.split(" | ").collect();

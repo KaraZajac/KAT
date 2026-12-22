@@ -4,7 +4,7 @@ layout: default
 
 # HondaV2&V3 Protocol
 
-**Rust module:** `src/protocols/honda_v2_v3.rs`
+**Rust module:** `kat-core/src/protocols/honda_v2_v3.rs`
 **Reference:** `REFERENCES/FoxFW/lib/subghz/protocols/honda_v2_v3.c` / `.h` (FoxFW only). **Decode only**: FoxFW's
 encoder is an SD-card plugin that KAT does not port.
 

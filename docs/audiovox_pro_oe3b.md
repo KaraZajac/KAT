@@ -4,7 +4,7 @@ layout: default
 
 # Audiovox PRO-OE3B (rtl_433 port, receive only; FoxFW key files)
 
-**Rust module:** `src/protocols/audiovox_pro_oe3b.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/audiovox_pro_oe3b.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/audiovox_pro_oe3b.c` ("Audiovox PRO-OE3B Car Remote (-f 303.4M)", model
 `Audiovox-PROOE3B`), slicer `pulse_slicer_pwm`; key files: FoxFW `lib/subghz/protocols/audiovox.c` ("Audiovox PRO",
 its own port of the same decoder)

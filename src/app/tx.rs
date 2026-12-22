@@ -507,8 +507,8 @@ mod tests {
     fn recorded_remotes() -> Vec<(String, DecodedSignal)> {
         let mut seen = std::collections::HashSet::new();
         let mut out = Vec::new();
-        for list in ["testdata/imports_decodes.txt", "testdata/imports_more_decodes.txt"] {
-            for line in std::fs::read_to_string(list).unwrap().lines() {
+        for list in [kat_core::testing::IMPORTS_DECODES, kat_core::testing::IMPORTS_MORE_DECODES] {
+            for line in list.lines() {
                 // "<file> | <Hz> | <protocol> | data=…/71 extra=… sn=… btn=… cnt=… crc=0 tx=1"
                 let columns: Vec<&str> = line.split(" | ").filter(|c| *c != "key").collect();
                 let [_, _, protocol, fields] = columns[..] else { continue };
@@ -740,5 +740,27 @@ mod tests {
         assert!(TX_POWER_STEPS.iter().all(|&(g, _)| g <= TX_VGA_MAX));
         assert_eq!(tx_power_label(47, true), "47 dB + amp");
         assert_eq!(tx_power_label(30, false), "30 dB");
+    }
+
+    /// `docs/transmit.md` documents every FM and AM/FM protocol with the presets KAT uses.
+    #[test]
+    fn transmit_doc_lists_every_fsk_protocol() {
+        use crate::protocols::info::ALL;
+        let doc = std::fs::read_to_string("docs/transmit.md").unwrap();
+        let (mut fsk, mut both) = (0, 0);
+        for info in ALL {
+            let presets: Vec<&str> = info.presets.iter().map(|p| p.name).collect();
+            match info.presets.iter().filter(|p| p.modulation().is_fsk()).count() {
+                0 => continue,
+                n if n == presets.len() => fsk += 1,
+                _ => both += 1,
+            }
+            let row = doc
+                .lines()
+                .find(|l| l.starts_with(&format!("| {} |", info.name)))
+                .unwrap_or_else(|| panic!("docs/transmit.md: no row for {}", info.name));
+            assert!(row.contains(&format!("| {} |", presets.join(" + "))), "{}: {row}", info.name);
+        }
+        assert!(fsk > 10 && both > 0, "{fsk} FM, {both} AM/FM");
     }
 }

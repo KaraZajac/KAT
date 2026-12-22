@@ -5,17 +5,19 @@
 Writes the data kat.karazajac.io's pages are built from, into `docs/data/`:
 
 - `protocols.json`: KAT's own facts about every protocol (name, make, line coding, RF, pulse widths, frame length,
-  encoder), the page of each, and which entry reads each display name and key-file name. A cargo test writes it
-  from the program (`src/protocols/site_data.rs`), so the site cannot say something else than KAT does.
+  encoder), the page of each, and which entry reads each display name and key-file name. A cargo test of
+  [kat-core](https://github.com/KaraZajac/kat-core) writes it from the decoders (`src/protocols/site_data.rs`), so
+  the site cannot say something else than KAT does.
 - `captures.json`: every recording in `IMPORTS` (the KAT-Recordings submodule: type, frequency, preset, length) and
-  what KAT reads from it, from the files' headers and the two pinned lists in `testdata/`.
+  what KAT reads from it, from the files' headers and the pinned lists in kat-core's `testdata/`.
 
 ```bash
 python3 scripts/site_data.py              # both files (runs the cargo test)
 python3 scripts/site_data.py --captures   # captures.json only
 ```
 
-Run it from the repository root on the tree that is published, after the pinned lists were regenerated, and
+It needs a checkout of kat-core beside this one (or where `KAT_CORE` says), at the version `Cargo.toml` names. Run
+it from the repository root on the tree that is published, after the pinned lists were regenerated, and
 commit the result: `docs/build.mjs` reads only `docs/`, so the site builds without the rest of the repository.
 `docs/data/fcc.json`, `coverage.json` and `taxonomy.json` are not written by this script.
 

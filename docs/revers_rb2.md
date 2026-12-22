@@ -4,7 +4,7 @@ layout: default
 
 # Revers RB2 Protocol
 
-**Rust module:** `src/protocols/revers_rb2.rs`
+**Rust module:** `kat-core/src/protocols/revers_rb2.rs`
 **Reference:** `REFERENCES/Flipper-ARF/applications/system/subghz_garage/protocols/revers_rb2.c` (garage app copy,
 primary); doctor-firmware and Flipper-ARF `lib/subghz/protocols/revers_rb2.c` decode and transmit identically.
 KAT's second reader (the stream reader, below) follows rtl_433's `conf/Revers-RB2.conf`.

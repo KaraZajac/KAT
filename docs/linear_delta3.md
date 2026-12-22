@@ -4,7 +4,7 @@ layout: default
 
 # LinearDelta3 Protocol
 
-**Rust module:** `src/protocols/linear_delta3.rs`
+**Rust module:** `kat-core/src/protocols/linear_delta3.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/linear_delta3.c`
 (primary; doctor-firmware and ARF's lib copy have the same wire behaviour)
 

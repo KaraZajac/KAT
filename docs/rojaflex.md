@@ -4,7 +4,7 @@ layout: default
 
 # RojaFlex Protocol
 
-**Rust module:** `src/protocols/rojaflex.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/rojaflex.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/rojaflex.c` (GPL-2.0; r_device "RojaFlex shutter and remote devices", `-R 187`;
 models `RojaFlex-Remote`, `RojaFlex-Shutter`, `RojaFlex-Bridge`, `RojaFlex-Other`)
 

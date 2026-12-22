@@ -4,7 +4,7 @@ layout: default
 
 # Nice FloR-S / Nice One Protocol
 
-**Rust module:** `src/protocols/nice_flor_s.rs`
+**Rust module:** `kat-core/src/protocols/nice_flor_s.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/nice_flor_s.c` (primary;
 = ARF `lib/subghz/protocols/nice_flor_s.c` without the custom-button bookkeeping), plus doctor-firmware
 `lib/subghz/protocols/nice_flor_s.c` for Nice O-Code (`IC`) keys.

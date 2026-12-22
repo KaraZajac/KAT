@@ -4,7 +4,7 @@ layout: default
 
 # Scher-Khan Protocol
 
-**Rust module:** `src/protocols/scher_khan.rs`
+**Rust module:** `kat-core/src/protocols/scher_khan.rs`
 **References:** `REFERENCES/ProtoPirate/protocols/scher_khan.c` (decoder),
 `REFERENCES/Flipper-ARF/lib/subghz/protocols/scher_khan.c` (decoder + MAGIC CODE PRO1/PRO2 decryption + encoder)
 

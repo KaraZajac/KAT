@@ -4,7 +4,7 @@ layout: default
 
 # Feron Protocol
 
-**Rust module:** `src/protocols/feron.rs`
+**Rust module:** `kat-core/src/protocols/feron.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/feron.c` (@xMasterX, 2025; the stock Flipper protocol,
 registered by doctor, Momentum, RogueMaster and FoxFW). Flipper-ARF's `lib` and garage-app copies (both
 unregistered), Momentum's, RogueMaster's and FoxFW's (encoder in an SD plugin, `protocols_ext/enc_feron.c`) decode
@@ -97,4 +97,4 @@ Host builds of the references' C (`REFERENCES/tools/oracle/bin/subghz_oracle_{do
 - Real recordings: on 262 RAW files (IMPORTS, the unit-test folders, rtl_433's recordings) KAT's registry and
   doctor's give the same Feron frames but for the ones above (KAT 110, doctor 105).
 
-Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

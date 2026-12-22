@@ -4,7 +4,7 @@ layout: default
 
 # Treadmill37 Protocol
 
-**Rust module:** `src/protocols/treadmill37.rs`
+**Rust module:** `kat-core/src/protocols/treadmill37.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/treadmill37.c` (@xMasterX, 2026, "Treadmill37 (QH-433)";
 `SUBGHZ_PROTOCOL_TREADMILL37_NAME` = "Treadmill37"), registered by doctor-firmware. Flipper-ARF's `lib` copy
 (unregistered there), its garage-app copy (not in the garage registry), Momentum's, RogueMaster's and FoxFW's
@@ -64,7 +64,7 @@ gap. The captured code is sent (no button override).
 ## Validation
 
 Reference oracles `subghz_oracle_{doctor,roguemaster,momentum,foxfw}` and `subghz_oracle_arf --registry all`; the
-decode dump is `hb_parity_decode_dump` in `src/protocols/nord_ice.rs`, the encode dump f_common's `F_KEYS`.
+decode dump is `hb_parity_decode_dump` in `kat-core/src/protocols/nord_ice.rs`, the encode dump f_common's `F_KEYS`.
 
 - Decoder alone (reset after each report): identical with all five oracles on 1200 fuzz files (300 per protocol of
   this round: frames with jitter, dropped / split / stretched pulses, dropped or doubled bits, 35..39-bit frames,

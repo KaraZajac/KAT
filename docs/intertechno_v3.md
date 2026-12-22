@@ -4,7 +4,7 @@ layout: default
 
 # Intertechno V3 Protocol
 
-**Rust module:** `src/protocols/intertechno_v3.rs`
+**Rust module:** `kat-core/src/protocols/intertechno_v3.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/intertechno_v3.c` (the stock Flipper protocol,
 registered by doctor, Momentum, RogueMaster and FoxFW). Flipper-ARF's `lib` and garage-app copies (both
 unregistered), Momentum's, RogueMaster's and FoxFW's (encoder in an SD plugin) decode and encode identically; they
@@ -94,4 +94,4 @@ Host builds of the references' C (`REFERENCES/tools/oracle/bin/subghz_oracle_{do
   references; on the 304 real RAW files and the other protocols' fuzz files it decodes only its own captures.
 - Registry: the fuzz streams decode the same through KAT's whole registry as through doctor's.
 
-Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

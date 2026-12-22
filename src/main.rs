@@ -3,23 +3,20 @@
 //! A terminal UI application for capturing, decoding, and transmitting
 //! keyfob signals with a HackRF, an RTL-SDR or a Flipper Zero.
 
-mod analysis;
 mod app;
-mod b64;
-mod capture;
-mod export;
-#[cfg(feature = "gpu")]
-mod gpu;
 mod headless;
-mod keystore;
-mod protocols;
 mod radio;
 mod saved_fobs;
 mod session;
 mod storage;
 mod ui;
 mod update;
-mod vuln_db;
+
+// The signal core: decoders and encoders, file formats, keys and analysis. Its receive pipeline and
+// waveforms are in `radio`.
+#[cfg(feature = "gpu")]
+use kat_core::gpu;
+use kat_core::{analysis, capture, export, keystore, protocols, vuln_db};
 
 use anyhow::Result;
 use crossterm::{
@@ -434,6 +431,10 @@ fn main() -> Result<()> {
     // KAT's SoapySDR helper (src/radio/soapy): a process of its own, started by KAT, never a TUI.
     if std::env::args_os().nth(1).is_some_and(|a| a == radio::SOAPY_HELPER_FLAG) {
         std::process::exit(radio::soapy_helper_main(std::env::args_os().skip(2).map(|a| a.to_string_lossy().into_owned())));
+    }
+    // The core reads the user's own rainbow tables from KAT's folder; it never looks for it itself.
+    if let Some(dir) = storage::resolve_config_dir() {
+        kat_core::storage::set_config_dir(dir);
     }
     let cli = match parse_args(std::env::args_os().skip(1)) {
         Ok(CliAction::Run(opts)) => opts,

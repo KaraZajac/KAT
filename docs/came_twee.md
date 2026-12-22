@@ -4,7 +4,7 @@ layout: default
 
 # CAME TWEE Protocol
 
-**Rust module:** `src/protocols/came_twee.rs`
+**Rust module:** `kat-core/src/protocols/came_twee.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/came_twee.c` (primary);
 doctor-firmware `lib/subghz/protocols/came_twee.c` (12 ms header), Flipper-ARF
 `lib/subghz/protocols/came_twee.c` (button switch); Flipper's `lib/toolbox/manchester_{de,en}coder.c`

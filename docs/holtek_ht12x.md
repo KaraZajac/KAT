@@ -4,7 +4,7 @@ layout: default
 
 # Holtek_HT12X Protocol
 
-**Rust module:** `src/protocols/holtek_ht12x.rs`
+**Rust module:** `kat-core/src/protocols/holtek_ht12x.rs`
 **Reference:** Flipper-ARF garage app `applications/system/subghz_garage/protocols/holtek_ht12x.c`
 (primary; doctor-firmware decodes and encodes the same); Flipper-ARF `lib/subghz/protocols/holtek_ht12x.c`
 (button switch)

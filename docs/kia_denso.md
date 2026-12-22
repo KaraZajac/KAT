@@ -4,7 +4,7 @@ layout: default
 
 # Kia Denso Protocol
 
-**Rust module:** `src/protocols/kia_denso.rs` (KAT's own decoder, decode only)
+**Rust module:** `kat-core/src/protocols/kia_denso.rs` (KAT's own decoder, decode only)
 **Reference:** none reads this signal. The name is KAT's: the smart keys DENSO Korea builds for Kia.
 
 ## Overview
@@ -49,7 +49,7 @@ Parts catalogues list all three for the EV6. Which of them the second recording'
 
 ## Decoder
 
-The decoder collects the half bits of a burst (`src/protocols/burst.rs`) and reads it when it is over. A frame
+The decoder collects the half bits of a burst (`kat-core/src/protocols/burst.rs`) and reads it when it is over. A frame
 needs the 20-bit lead, 112 bits without one Manchester violation, and **the same 112 bits again right behind
 them**. A press of which only one whole copy was caught is not read. Both phases and both polarities are tried;
 a burst gives one frame however many copies it holds.

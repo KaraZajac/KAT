@@ -4,7 +4,7 @@ layout: default
 
 # Kia V2 Protocol
 
-**Rust module:** `src/protocols/kia_v2.rs`  
+**Rust module:** `kat-core/src/protocols/kia_v2.rs`  
 **Reference:** `REFERENCES/ProtoPirate/protocols/kia_v2.c` (Flipper-ARF `kia_v2.c` decodes and encodes identically)
 
 ## Overview

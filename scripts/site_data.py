@@ -2,10 +2,10 @@
 """Writes the data kat.karazajac.io's pages are built from, into docs/data/.
 
   protocols.json  KAT's own facts about every protocol (name, make, coding, RF, timing, bits,
-                  encoder). A cargo test writes it from the program: src/protocols/site_data.rs.
+                  encoder). A cargo test of kat-core writes it from the decoders: src/protocols/site_data.rs.
   captures.json   The recordings in IMPORTS: what each file is (type, frequency, preset, length),
                   the car its name gives (year, make, model) and what KAT reads from it. From the
-                  files' headers and the pinned lists testdata/imports_decodes.txt,
+                  files' headers and kat-core's pinned lists testdata/imports_decodes.txt,
                   testdata/imports_more_decodes.txt and testdata/imports_iq_decodes.txt.
 
 IQ captures are kept zipped, in an `iq/` folder of a make (IMPORTS/<make>/iq/<name>.zip): one IQ
@@ -29,6 +29,17 @@ import collections, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
 IMPORTS = os.path.join(ROOT, 'IMPORTS')
+# kat-core, the library with KAT's decoders: its checkout beside this one, or where KAT_CORE says. Check out
+# the version Cargo.toml names, so that the site says what KAT does.
+CORE = os.environ.get('KAT_CORE') or os.path.join(os.path.dirname(ROOT), 'kat-core')
+if not os.path.isfile(os.path.join(CORE, 'src', 'protocols', 'info.rs')):
+    sys.exit('kat-core is not at %s: clone https://github.com/KaraZajac/kat-core there, or set KAT_CORE' % CORE)
+
+
+def version(folder):
+    """The package version in a Cargo.toml."""
+    return re.search(r'(?m)^version = "([^"]+)"', open(os.path.join(folder, 'Cargo.toml'), encoding='utf-8').read()).group(1)
+
 
 PRESETS = {
     'FuriHalSubGhzPresetOok650Async': 'AM650',
@@ -211,9 +222,9 @@ def pinned():
                                               'buttons': collections.Counter(), 'crc_ok': 0, 'encodable': 0})
 
     for name in PINNED:
-        if not os.path.exists(os.path.join(ROOT, 'testdata', name)):
+        if not os.path.exists(os.path.join(CORE, 'testdata', name)):
             continue
-        for line in open(os.path.join(ROOT, 'testdata', name), encoding='utf-8'):
+        for line in open(os.path.join(CORE, 'testdata', name), encoding='utf-8'):
             f = [x.strip() for x in line.rstrip('\n').split(' | ')]
             if len(f) < 2:
                 continue
@@ -319,7 +330,7 @@ def iq_info(path):
 
 
 def iq_decodes():
-    """testdata/imports_iq_decodes.txt: every frame the release binary reads from each IQ capture,
+    """kat-core's testdata/imports_iq_decodes.txt: every frame KAT's release binary reads from each IQ capture,
     one line per frame as in the other pinned lists. Run with an empty HOME: no keys of this
     machine's own keystore are used, only those KAT carries."""
     kat = os.path.join(ROOT, 'target', 'release', 'kat')
@@ -352,7 +363,7 @@ def iq_decodes():
                 lines.append(f'{path} | - | (none)')
             print(f'{path}: {n} frames')
             shutil.rmtree(work)
-    with open(os.path.join(ROOT, 'testdata', 'imports_iq_decodes.txt'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(CORE, 'testdata', 'imports_iq_decodes.txt'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
 
 
@@ -419,7 +430,7 @@ def captures(key_names=None):
 
 def modules():
     """The module of each entry of `info::ALL`, in its order, and the docs page of each module."""
-    info = open(os.path.join(ROOT, 'src', 'protocols', 'info.rs'), encoding='utf-8').read()
+    info = open(os.path.join(CORE, 'src', 'protocols', 'info.rs'), encoding='utf-8').read()
     a = info.index('pub static ALL')
     order = [m.replace('::', '/') for m in re.findall(r'&super::([\w:]+)::\w+,', info[a:info.index('];', a)])]
     pages = {}
@@ -438,9 +449,10 @@ def protocols():
     out = os.path.join(DATA, 'protocols.json')
     os.makedirs(DATA, exist_ok=True)
     env = dict(os.environ, KAT_SITE_DATA=out)
-    subprocess.run(['cargo', 'test', '--locked', '--bin', 'kat', 'site_data', '--', '--ignored', '--exact',
-                    'protocols::site_data::site_data'], cwd=ROOT, env=env, check=True)
+    subprocess.run(['cargo', 'test', '--locked', '--lib', 'site_data', '--', '--ignored', '--exact',
+                    'protocols::site_data::site_data'], cwd=CORE, env=env, check=True)
     d = json.load(open(out, encoding='utf-8'))
+    d['core'], d['version'] = version(CORE), version(ROOT)
     order, pages = modules()
     assert len(order) == len(d['protocols']), (len(order), len(d['protocols']))
     docs = os.path.join(ROOT, 'docs')

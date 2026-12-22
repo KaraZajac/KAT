@@ -4,7 +4,7 @@ layout: default
 
 # Alps FWB1U545 (rtl_433 port, receive only; FoxFW key files)
 
-**Rust module:** `src/protocols/alps_fwb1u545.rs` (rtl_433 receive chain: `src/protocols/rtl433/`)
+**Rust module:** `kat-core/src/protocols/alps_fwb1u545.rs` (rtl_433 receive chain: `kat-core/src/protocols/rtl433/`)
 **Reference:** rtl_433 `src/devices/alps_fwb1u545.c` ("Alps FWB1U545 Car Remote", model `Alps-FWB1U545`),
 slicer `pulse_slicer_manchester_zerobit` (`src/pulse_slicer.c`); key files: FoxFW `lib/subghz/protocols/alps_rke.c`
 ("Alps FWB1U545", its own port of the same decoder)

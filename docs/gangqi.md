@@ -4,7 +4,7 @@ layout: default
 
 # GangQi Protocol
 
-**Rust module:** `src/protocols/gangqi.rs`
+**Rust module:** `kat-core/src/protocols/gangqi.rs`
 **Reference:** `REFERENCES/doctor-firmware/lib/subghz/protocols/gangqi.c` (@xMasterX, Unleashed lineage). Flipper-ARF's
 `lib/subghz/protocols/gangqi.c` and its garage-app copy (`applications/system/subghz_garage/protocols/gangqi.c`, RX
 group g10 + a TX plugin), Momentum's and RogueMaster's copies decode and encode identically; the stock Flipper
@@ -81,7 +81,7 @@ button 0xD, type-1 sum (`subghz_txrx_gen_serial_gangqi`). See [add_manually.md](
 
 ## Validation
 
-Reference oracles: `subghz_oracle_{doctor,arf,garage,momentum,roguemaster}` (host builds of the references' C, `decode --protocol GangQi`; the parity tools are the `#[ignore]`d tests in `src/protocols/f_common.rs`).
+Reference oracles: `subghz_oracle_{doctor,arf,garage,momentum,roguemaster}` (host builds of the references' C, `decode --protocol GangQi`; the parity tools are the `#[ignore]`d tests in `kat-core/src/protocols/f_common.rs`).
 
 - Flipper unit test `gangqi_raw.sub`: 25 frames through KAT's whole registry, identical to all five references;
   `gangqi.sub` loads, encodes and decodes back (the bare upload through the registry, as

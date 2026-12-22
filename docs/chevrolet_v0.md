@@ -4,7 +4,7 @@ layout: default
 
 # Chevrolet V0 Protocol
 
-**Rust module:** `src/protocols/chevrolet_v0.rs`
+**Rust module:** `kat-core/src/protocols/chevrolet_v0.rs`
 **Reference:** `FoxFW lib/subghz/protocols/chevrolet_v0.c` (a port of the KeeLoq-RX `arke_mazda_gm.py` classes
 `ChevroletV0` / `ChevroletV0Gm`); FoxFW is the only copy in REFERENCES.
 
@@ -67,7 +67,7 @@ have its carrier pulses 30 to 40 µs too long and its pauses as much too short; 
 short carrier pulse, and the C's fixed windows (`diff < 71` around 120 and 240 µs) lose the frame. Of the 40
 bursts of the 2020 GMC Acadia capture the C's reading takes one.
 
-KAT therefore reads a burst the C's reading dropped once more, whole (`src/protocols/burst.rs`): it takes the
+KAT therefore reads a burst the C's reading dropped once more, whole (`kat-core/src/protocols/burst.rs`): it takes the
 burst's skew out (a Manchester signal is HIGH as long as it is LOW, so the mean difference between its HIGH and
 LOW pulses is twice the skew), then wants what the C wants, the 32-bit preamble word and 96 bits, and one thing
 more: **the burst ending 3 bits behind the 96**. A burst is the preamble and 101 bits (the 93 Opel V1 frames and 8

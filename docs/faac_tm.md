@@ -4,7 +4,7 @@ layout: default
 
 # Faac TM Protocol
 
-**Rust module:** `src/protocols/faac_tm.rs`
+**Rust module:** `kat-core/src/protocols/faac_tm.rs`
 **Reference:** `REFERENCES/RogueMaster/lib/subghz/protocols/faac_tm.c`, added in November 2026 with RogueMaster's
 merge of Unleashed's dev branch. No other reference has it. RogueMaster registers it after Freezer, before Proteco, and its
 CAME decoder leaves Faac TM frames alone (see [came.md](came.md)).
@@ -80,4 +80,4 @@ Host build of RogueMaster's C (`REFERENCES/tools/oracle/bin/subghz_oracle_roguem
 8946baa): 60 key files (TE 0, 100, 101, 340, 341, 400, 459, 460, 999, 1000, 1500 and random values) give the same
 upload in KAT and the C, and 150 perturbed RAW files (jitter, dropped, split and stretched pulses, Te 320–455 µs,
 mixed codes) give the same decodes. Through each registry, an upload at Te 375–455 µs gives two Faac TM frames in
-both. Parity tools: `src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).
+both. Parity tools: `kat-core/src/protocols/f_common.rs` (`F_FILES`, `F_KEYS`).

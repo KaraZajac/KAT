@@ -160,4 +160,4 @@ format for this frame.
   the CRC against a recorded frame and the CRC-16/XMODEM check value; Lexus V0 on the same frame; the two
   recordings, alone and through the registry.
 - The lock recording's first two presses, sent as 2-FSK at 10 dB SNR through the model of the air and KAT's own
-  receive pipeline (`src/radio/sim.rs`, `imports_real_timings_decode`): both read, skew and all.
+  receive pipeline (`kat-core/radio/src/sim.rs`, `imports_real_timings_decode`): both read, skew and all.

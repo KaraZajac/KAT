@@ -10,7 +10,6 @@ use anyhow::Result;
 
 use super::{App, RadioDevice, RadioState};
 use crate::capture::{Capture, OnAir};
-use crate::radio::dsp::IqFormat;
 use crate::radio::hopper::{fob_not_heard, format_mhz, parse_frequency_list, HopPlan, DECODE_PAUSE_DWELLS};
 use crate::radio::iq_file::{find_file, parse_frequency_arg, parse_rate_arg, IqFileJob, IqFileSpec};
 use crate::radio::recorder::{recording_file_name, resolve_record_path, RecordingStatus, RecordingSummary};
@@ -127,6 +126,7 @@ fn received_captures(
             session: t.session,
             start_us: t.start_us + offsets[start],
             end_us: t.start_us + offsets[end],
+            signal_us: t.start_us + offsets[start],
         });
         capture.protocol = Some(name);
         super::files::set_decode(&mut capture, &decoded);
@@ -301,109 +301,6 @@ impl super::Radio {
             None
         };
         RxHeader { hop, recording: self.device.recording_status() }
-    }
-}
-
-/// Receive-side controls, forwarded to the active device.
-impl RadioDevice {
-    pub fn iq_format(&self) -> IqFormat {
-        match self {
-            RadioDevice::HackRf(h) => h.iq_format(),
-            RadioDevice::RtlSdr(r) => r.iq_format(),
-            RadioDevice::Flipper(f) => f.iq_format(),
-            RadioDevice::Soapy(s) => s.iq_format(),
-        }
-    }
-
-    pub fn sample_rate(&self) -> u32 {
-        match self {
-            RadioDevice::HackRf(h) => h.sample_rate(),
-            RadioDevice::RtlSdr(r) => r.sample_rate(),
-            RadioDevice::Flipper(f) => f.sample_rate(),
-            RadioDevice::Soapy(s) => s.sample_rate(),
-        }
-    }
-
-    /// What it hears around the frequency it is tuned to, in Hz from it; None for a Flipper (its
-    /// CC1101 hears the preset's bandwidth, not KAT's detector band).
-    pub fn heard_range(&self) -> Option<(f64, f64)> {
-        match self {
-            RadioDevice::Flipper(_) => None,
-            _ => Some(crate::radio::rx::heard_range(self.sample_rate())),
-        }
-    }
-
-    /// Frequency being received right now (follows hops).
-    pub fn rx_frequency(&self) -> u32 {
-        match self {
-            RadioDevice::HackRf(h) => h.rx_frequency(),
-            RadioDevice::RtlSdr(r) => r.rx_frequency(),
-            RadioDevice::Flipper(f) => f.rx_frequency(),
-            RadioDevice::Soapy(s) => s.rx_frequency(),
-        }
-    }
-
-    pub fn set_hopping(&mut self, plan: Option<HopPlan>) {
-        match self {
-            RadioDevice::HackRf(h) => h.set_hopping(plan),
-            RadioDevice::RtlSdr(r) => r.set_hopping(plan),
-            RadioDevice::Flipper(f) => f.set_hopping(plan),
-            RadioDevice::Soapy(s) => s.set_hopping(plan),
-        }
-    }
-
-    pub fn hop_state(&self) -> Option<(HopPlan, usize)> {
-        match self {
-            RadioDevice::HackRf(h) => h.hop_state(),
-            RadioDevice::RtlSdr(r) => r.hop_state(),
-            RadioDevice::Flipper(f) => f.hop_state(),
-            RadioDevice::Soapy(s) => s.hop_state(),
-        }
-    }
-
-    pub fn hop_pause(&mut self, dwells: u32) {
-        match self {
-            RadioDevice::HackRf(h) => h.hop_pause(dwells),
-            RadioDevice::RtlSdr(r) => r.hop_pause(dwells),
-            RadioDevice::Flipper(f) => f.hop_pause(dwells),
-            RadioDevice::Soapy(s) => s.hop_pause(dwells),
-        }
-    }
-
-    pub fn start_recording(&mut self, path: PathBuf) -> Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.start_recording(path),
-            RadioDevice::RtlSdr(r) => r.start_recording(path),
-            RadioDevice::Flipper(f) => f.start_recording(path),
-            RadioDevice::Soapy(s) => s.start_recording(path),
-        }
-    }
-
-    pub fn stop_recording(&mut self) -> Option<RecordingSummary> {
-        match self {
-            RadioDevice::HackRf(h) => h.stop_recording(),
-            RadioDevice::RtlSdr(r) => r.stop_recording(),
-            RadioDevice::Flipper(f) => f.stop_recording(),
-            RadioDevice::Soapy(s) => s.stop_recording(),
-        }
-    }
-
-    pub fn recording_status(&self) -> Option<RecordingStatus> {
-        match self {
-            RadioDevice::HackRf(h) => h.recording_status(),
-            RadioDevice::RtlSdr(r) => r.recording_status(),
-            RadioDevice::Flipper(f) => f.recording_status(),
-            RadioDevice::Soapy(s) => s.recording_status(),
-        }
-    }
-
-    pub fn take_ended_recording(&mut self) -> Option<RecordingSummary> {
-        match self {
-            RadioDevice::HackRf(h) => h.take_ended_recording(),
-            RadioDevice::RtlSdr(r) => r.take_ended_recording(),
-            RadioDevice::Flipper(f) => f.take_ended_recording(),
-            RadioDevice::Soapy(s) => s.take_ended_recording(),
-        }
     }
 }
 
@@ -853,7 +750,7 @@ mod tests {
         let mut reg = crate::protocols::ProtocolRegistry::new();
         let mut b = burst("IMPORTS/ford/3_unlock_ford.sub");
         let total: u64 = b.raw_pairs.iter().map(|p| u64::from(p.duration_us)).sum();
-        b.on_air = Some(OnAir { session: 7, start_us: 1_000_000, end_us: 1_000_000 + total });
+        b.on_air = Some(OnAir { session: 7, start_us: 1_000_000, end_us: 1_000_000 + total, signal_us: 1_000_000 });
         let got = received_captures(&mut reg, b, true, false);
         let times: Vec<OnAir> = got.iter().map(|c| c.on_air.unwrap()).collect();
         assert_eq!(times.len(), 3);
@@ -877,7 +774,7 @@ mod tests {
         let once = b.raw_pairs.clone();
         b.raw_pairs.extend(once);
         let total: u64 = b.raw_pairs.iter().map(|p| u64::from(p.duration_us)).sum();
-        b.on_air = Some(OnAir { session: 3, start_us: 0, end_us: total });
+        b.on_air = Some(OnAir { session: 3, start_us: 0, end_us: total, signal_us: 0 });
         let buttons = |got: &[Capture]| got.iter().map(|c| c.button.unwrap()).collect::<Vec<_>>();
         // As add_received_signal filters them: against the list, or by the 500 ms rule.
         let mut listed: Vec<Capture> = Vec::new();
@@ -902,7 +799,7 @@ mod tests {
             let mut c = Capture::from_pairs_with_rf(0, 433_920_000, Vec::new(), Some(RfModulation::AM));
             c.protocol = Some("Princeton".to_string());
             c.data = data;
-            c.on_air = Some(OnAir { session, start_us: start_ms * 1000, end_us: end_ms * 1000 });
+            c.on_air = Some(OnAir { session, start_us: start_ms * 1000, end_us: end_ms * 1000, signal_us: start_ms * 1000 });
             c
         };
         assert!(!rx.repeat_of_recent(&at(1, 0, 100, 0xA)));
@@ -959,7 +856,7 @@ mod tests {
             c.serial = Some(0x1234_5678);
             c.button = Some(1);
             c.counter = Some(counter);
-            c.on_air = Some(OnAir { session: 1, start_us: start_ms * 1000, end_us: (start_ms + 100) * 1000 });
+            c.on_air = Some(OnAir { session: 1, start_us: start_ms * 1000, end_us: (start_ms + 100) * 1000, signal_us: start_ms * 1000 });
             c
         };
         let (first, repeat, next) = (at(0, 0x100), at(150, 0x100), at(300, 0x101));
@@ -982,7 +879,7 @@ mod tests {
             c.data = 0x95D5D4;
             c.serial = Some(0x95D5D);
             c.button = Some(4);
-            c.on_air = Some(OnAir { session, start_us: start_ms * 1000, end_us: end_ms * 1000 });
+            c.on_air = Some(OnAir { session, start_us: start_ms * 1000, end_us: end_ms * 1000, signal_us: start_ms * 1000 });
             c
         };
         assert!(!rx.repeat_of_recent(&at(1, 0, 100)), "first sighting");

@@ -151,8 +151,10 @@ const KIND = { Vehicle: 'Car key fob or alarm remote', Gate: 'Gate, garage or ho
 /** An address for a file in the repository, each part of the path escaped. */
 const repoPath = (path) => path.split('/').map(encodeURIComponent).join('/');
 const blob = (path) => `${REPO}/blob/main/${repoPath(path)}`;
-/** What moved from KAT to kat-core. */
+/** What moved from KAT to kat-core, and from src/radio/ and vendor/ to its folder radio/. */
 const MOVED = /^(testdata\/|src\/((protocols|analysis|export|keystore|gpu)\/|(capture|b64|vuln_db)\.rs|radio\/(dsp|demodulator|pipeline|preset|tx|modulator|flipper_console)\.rs))/;
+const RADIOS = /^(src\/radio|vendor)\//;
+const moved = (path) => (MOVED.test(path) ? core(path) : RADIOS.test(path) ? core(path.replace('src/radio/', 'radio/src/').replace(/^vendor\//, 'radio/vendor/')) : blob(path));
 /** A file or folder of kat-core; the pages name it `kat-core/<path>`. */
 const core = (path) => `${CORE_REPO}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${repoPath(path.replace(/\/$/, ''))}`;
 /** A recording's address in KAT-Recordings: `kind` blob, raw or tree; `path` inside that repository (no IMPORTS/). */
@@ -713,8 +715,8 @@ function pathHref(text) {
   if (dir === CAPS.folder) return CAPS.repo;
   if (/^IMPORTS\/[^*…{<]+$/.test(dir) && CAPS.captures.some((c) => c.repo.startsWith(`${dir}/`))) return rec('tree', dir.slice(CAPS.folder.length + 1));
   // The changelog names files as they were called before the decoders moved to kat-core.
-  if (/^(src|scripts|testdata)\/[\w./-]+\.(rs|py|txt)$/.test(t)) return MOVED.test(t) ? core(t) : blob(t);
-  if (/^kat-core\/(src|testdata)\/([\w./-]+\.(rs|cl|wgsl|txt)|[\w./-]*\/)$/.test(t)) return core(t.slice('kat-core/'.length));
+  if (/^(src|scripts|testdata)\/[\w./-]+\.(rs|py|txt)$/.test(t)) return moved(t);
+  if (/^kat-core\/(src|testdata|radio\/src|radio\/vendor)\/([\w./-]+\.(rs|cl|wgsl|txt)|[\w./-]*\/)$/.test(t)) return core(t.slice('kat-core/'.length));
   if (/^docs\/[\w-]+\.md$/.test(t)) return pageHref(t);
   return null;
 }

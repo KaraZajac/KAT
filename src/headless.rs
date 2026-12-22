@@ -1714,4 +1714,154 @@ mod tests {
         assert!(!dir.join("x.sub").exists(), "nothing is written when it refuses");
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    /// Real recordings: rtl_433's public test files (`git clone https://github.com/merbanan/rtl_433_tests`;
+    /// point `KAT_RTL433_TESTS` at its `tests` directory, default `rtl_433_tests/tests`). Skipped when
+    /// absent. Checks the decodes KAT gets from them (HCS200 remotes 95–125 kHz off at the edge of a
+    /// 250 kS/s recording among them; the Audiovox PRO-OE3B, whose carrier drifts and is pulled at
+    /// every key-on, as often as rtl_433's .json lists it) and, for remotes without a KAT decoder, that
+    /// the burst is found at the carrier's real offset (Chrysler up to 384 kHz off; HCS361 behind
+    /// 87 ms of dead zero bytes and a settling receiver) with clean pulses, and Elero's 13 µs GFSK
+    /// symbols come out on the FM path.
+    #[test]
+    #[ignore]
+    fn rtl433_recordings_decode() {
+        let root = std::path::PathBuf::from(std::env::var("KAT_RTL433_TESTS").unwrap_or_else(|_| "rtl_433_tests/tests".into()));
+        if !root.join("Microchip/HCS200/01").is_dir() {
+            eprintln!("Skip: rtl_433 test recordings not found at {}", root.display());
+            return;
+        }
+        crate::protocols::keys::load_keystore_from_embedded();
+        // rtl_433 recordings without a rate in the name are 250 kS/s.
+        let rate_of = |f: &str| crate::radio::iq_file::parse_name_hints(f).rate.is_none().then_some(250_000);
+        // (file, protocol, data): one line per expected distinct decode.
+        let expected: &[(&str, &str, &str)] = &[
+            ("Microchip/HCS200/01/g001-BTN1_433.92M_250k.cu8", "KeeLoq (Magic_3)", "1DB4F14A8490B004"),
+            ("Microchip/HCS200/01/g002-BTN1_433.92M_250k.cu8", "KeeLoq (Magic_3)", "2F9DE53C8490B004"),
+            ("Microchip/HCS200/01/g003-BTN1_433.92M_250k.cu8", "KeeLoq (Magic_3)", "CE93E10B8490B004"),
+            ("Microchip/HCS200/01/g004-BTN1_433.92M_250k.cu8", "KeeLoq (Magic_3)", "2419211B8490B004"),
+            ("Microchip/HCS200/01/g006-BTN2_433.92M_250k.cu8", "KeeLoq (Magic_3)", "28C983D18490B002"),
+            ("Microchip/HCS200/01/g007-BTN2_433.92M_250k.cu8", "KeeLoq (Magic_3)", "26A38E018490B002"),
+            ("Microchip/HCS200/01/g008-BTN2_433.92M_250k.cu8", "KeeLoq (Magic_3)", "C6779F488490B002"),
+            ("Microchip/HCS200/01/g009-BTN2_433.92M_250k.cu8", "KeeLoq (Magic_3)", "E6BECB2C8490B002"),
+            ("Microchip/HCS200/01/g012-BTN3_433.92M_250k.cu8", "KeeLoq (Magic_3)", "EF48E8168490B009"),
+            ("Microchip/HCS200/01/g014-BTN3_433.92M_250k.cu8", "KeeLoq (Magic_3)", "2F5D55588490B009"),
+            ("Microchip/HCS200/01/g019-BTN1-BOK_433.92M_250k.cu8", "KeeLoq (Magic_3)", "DA45C57F8490B004"),
+            ("Microchip/HCS200/01/g020-BTN1-BOK_433.92M_250k.cu8", "KeeLoq (Magic_3)", "C37C30438490B004"),
+            ("fordremote/01/ford-unlock001.cu8", "Ford V0", "55FFAFFE7FA7B763"),
+            ("fordremote/01/ford-unlock002.cu8", "Ford V0", "559ECE9F1EC660D6"),
+            ("fordremote/01/ford-lock003.cu8", "Ford V0", "559ECE9F1E9661D6"),
+            ("fordremote/01/ford-lock004.cu8", "Ford V0", "55FAAAFB7AF2B26E"),
+            ("fordremote/01/ford-boot005.cu8", "Ford V0", "5594C49514FC6FDC"),
+            ("fordremote/01/ford-boot006.cu8", "Ford V0", "55FAAAFB7A92B26C"),
+            ("honda_remote/01/hondacar-bootunlock.cu8", "Honda V0", "F09AF01924A5AA0D"),
+            ("honda_remote/01/hondacar-lock2.cu8", "Honda V0", "F09A101924A5CA97"),
+            ("honda_remote/01/hondacar-unlock.cu8", "Honda V0", "F09A701924A52AC3"),
+            ("general_motors/ABO1502T/01/g001_314.9M_250k.cu8", "GM", "FF4BE2DB3B73EA00"),
+            ("general_motors/ABO1502T/01/g002_314.9M_250k.cu8", "GM", "FF4BF1DB3B73EA00"),
+            ("general_motors/ABO1502T/01/g006_314.9M_250k.cu8", "GM", "FF4BD3DB3B73EA00"),
+            ("general_motors/ABO1502T/01/g007_314.9M_250k.cu8", "GM", "FF4BC4DB3B73EA00"),
+            ("general_motors/ABO1502T/01/lock_unlock_314.9M_250k.cu8", "GM", "FF4B1FDB3B73EA6E"),
+            ("hyundai_remote/01/gfile002.cu8", "Kia V3", "BCDE8BF6B1EE2006"),
+            ("hyundai_remote/01/gfile004.cu8", "Kia V3", "F06A6058B1EE2006"),
+            ("hyundai_remote/01/gfile007.cu8", "Kia V3", "1D6C448CB1EE2006"),
+            ("hyundai_remote/01/gfile008.cu8", "Kia V3", "F382F660B1EE2006"),
+            ("compustar/1wg3r/01/lock_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A7F00F"),
+            ("compustar/1wg3r/01/lock_start_long_press_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A7E619"),
+            ("compustar/1wg3r/01/secondary_mode_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A77887"),
+            ("compustar/1wg3r/01/secondary_mode_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A77B84"),
+            ("compustar/1wg3r/01/secondary_mode_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A77D82"),
+            ("compustar/1wg3r/01/trunk_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A7FD02"),
+            ("compustar/1wg3r/01/unlock_433.92M_250k.cu8", "Compustar-1WG3R", "4F5A7F807"),
+            // The end marker's LOW measures 492–496 µs here: after a last bit 1 the references' C
+            // reads it as that bit's LOW and loses the frame (`off`, `brighter`).
+            ("feron/01/feron_1a2b_off_433.92M_250k.cu8", "Feron", "1A2B847B"),
+            ("feron/01/feron_1a2b_on_433.92M_250k.cu8", "Feron", "1A2B857A"),
+            ("feron/01/feron_c0de_brighter_433.92M_250k.cu8", "Feron", "C0DE8679"),
+            // A stream without the C's header (the stream reader); not Ford V3, below.
+            ("revers/rb2/01/revers_rb2_012345_433.92M_250k.cu8", "Revers_RB2", "FFFFFFFF048D1600"),
+            ("revers/rb2/01/revers_rb2_3abcde_433.92M_250k.cu8", "Revers_RB2", "FFFFFFFFEAF37A00"),
+            ("secplus/v1/g008_315.05M_250k.cu8", "Security+ 1.0", "6E1634218A51C798"),
+        ];
+        // (file, protocol): a name the recording must not get.
+        let never: &[(&str, &str)] = &[
+            ("revers/rb2/01/revers_rb2_012345_433.92M_250k.cu8", "Ford V3"),
+            ("revers/rb2/01/revers_rb2_3abcde_433.92M_250k.cu8", "Ford V3"),
+        ];
+        // (file, protocol, decodes): as many as rtl_433's .json has.
+        let counts: &[(&str, &str, usize)] = &[
+            ("audiovox/PRO-OE3B/01/lock_303.3M_250k.cu8", "Audiovox-PROOE3B", 3),
+            ("audiovox/PRO-OE3B/01/option_303.3M_250k.cu8", "Audiovox-PROOE3B", 10),
+            ("audiovox/PRO-OE3B/01/unlock_303.3M_250k.cu8", "Audiovox-PROOE3B", 13),
+        ];
+        let mut reg = ProtocolRegistry::new();
+        let mut missing = Vec::new();
+        // The corpus may be a subset (KAT's REFERENCES copy has some of the folders): absent files
+        // are skipped.
+        let have = |f: &str| root.join(f).is_file();
+        for &(file, proto, n) in counts.iter().filter(|c| have(c.0)) {
+            let r = decode_file(&mut reg, &root.join(file), None, rate_of(file), false).expect(file);
+            let got: Vec<&String> = r.decodes.iter().filter(|d| d.protocol == proto).map(|d| &d.fields).collect();
+            if got.len() != n || got.iter().any(|f| *f != got[0]) {
+                missing.push(format!("{file}: {n} × {proto}, got {got:?}"));
+            }
+        }
+        for &(file, proto, data) in expected.iter().filter(|e| have(e.0)) {
+            let r = decode_file(&mut reg, &root.join(file), None, rate_of(file), false).expect(file);
+            if !r.decodes.iter().any(|d| d.protocol == proto && d.fields.starts_with(&format!("data={data}/"))) {
+                missing.push(format!("{file}: {proto} {data} (got {:?})", r.decodes.iter().map(|d| &d.protocol).collect::<Vec<_>>()));
+            }
+        }
+        for &(file, proto) in never.iter().filter(|e| have(e.0)) {
+            let r = decode_file(&mut reg, &root.join(file), None, rate_of(file), false).expect(file);
+            if r.decodes.iter().any(|d| d.protocol == proto) {
+                missing.push(format!("{file}: decoded as {proto}"));
+            }
+        }
+        // The burst at the carrier's offset, every pulse as rtl_433 measures it (`-A`): the Chrysler
+        // remotes' ~7 ms lead-in carrier, their preamble of short pulses 3.7 ms apart (which pass 2
+        // used to erase) and the PWM data, with at least rtl_433's pulse count less a few.
+        // (file, rate, offset kHz, high pulse lengths µs, minimum number of pulses)
+        let bursts: &[(&str, u32, f32, &[f32], usize)] = &[
+            ("chrysler_car_remote/01/lock_315.1M_920k.cu8", 920_000, -318.0, &[323.0, 650.0, 7377.0], 118),
+            ("chrysler_car_remote/02/panic_315.1M_920k.cu8", 920_000, -126.0, &[338.0, 653.0, 7097.0], 118),
+            ("chrysler_car_remote/03/panic_315.1M_920k.cu8", 920_000, -93.0, &[326.0, 640.0], 53),
+            ("chrysler_car_remote/04/panic_315.1M_920k.cu8", 920_000, -384.0, &[310.0, 621.0, 6950.0], 118),
+            ("chrysler_car_remote/05/panic_315.1M_920k.cu8", 920_000, -74.0, &[333.0, 657.0, 7263.0], 118),
+            ("Microchip/HCS361/01/lock_315.1M_250k.cu8", 250_000, -87.0, &[208.0, 412.0], 30),
+            ("Microchip/HCS361/04/panic_315.1M_250k.cu8", 250_000, -90.0, &[208.0, 412.0], 30),
+            ("Microchip/HCS361/04/unlock_315.1M_250k.cu8", 250_000, -98.0, &[208.0, 412.0], 30),
+        ];
+        for &(file, rate, off_khz, highs, min_pulses) in bursts.iter().filter(|b| have(b.0)) {
+            let bytes = std::fs::read(root.join(file)).expect(file);
+            let mut p = RxPipeline::new(rate, 0.0, 315_000_000);
+            let mut got = p.process(&bytes, IqFormat::Cu8);
+            got.extend(p.flush());
+            let best = got.iter().filter(|b| b.am.is_some()).max_by_key(|b| b.am.as_ref().map_or(0, Vec::len));
+            let ok = best.is_some_and(|b| {
+                let pulses: Vec<f32> = b.am.as_ref().unwrap().iter().filter(|l| l.level).map(|l| l.duration_us as f32).collect();
+                let clean = pulses.iter().filter(|&&d| highs.iter().any(|&h| (d - h).abs() < 0.12 * h)).count();
+                (b.offset_hz / 1e3 - off_khz).abs() < 15.0 && b.snr_db > 10.0 && pulses.len() >= min_pulses && clean as f32 >= 0.9 * pulses.len() as f32
+            });
+            if !ok {
+                missing.push(format!(
+                    "{file}: no clean burst at {off_khz} kHz: {:?}",
+                    got.iter().map(|b| (b.offset_hz, b.snr_db, b.am.as_ref().map(|p| p.len()))).collect::<Vec<_>>()
+                ));
+            }
+        }
+        // Elero (CC1101 GFSK, 13 µs bits): the FM pulses are whole multiples of 13 µs.
+        for file in ["elero/01/g003_869.4M_2048k.cu8", "elero/02/g010_869.4M_2048k.cu8", "elero/03/g011_869.4M_2048k.cu8"].into_iter().filter(|f| have(f)) {
+            let bytes = std::fs::read(root.join(file)).expect(file);
+            let mut p = RxPipeline::new(2_048_000, 0.0, 869_400_000);
+            let mut got = p.process(&bytes, IqFormat::Cu8);
+            got.extend(p.flush());
+            let fm: Vec<u32> = got.iter().filter_map(|b| b.fm.as_ref()).flatten().map(|l| l.duration_us).filter(|&d| d < 200).collect();
+            let clean = fm.iter().filter(|&&d| (d as f32 / 13.0 - (d as f32 / 13.0).round()).abs() < 0.25).count();
+            if fm.len() < 150 || (clean as f32) < 0.95 * fm.len() as f32 {
+                missing.push(format!("{file}: {} FM pulses, {clean} on the 13 µs grid", fm.len()));
+            }
+        }
+        assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
 }

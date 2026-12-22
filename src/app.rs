@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 
@@ -11,7 +11,7 @@ use crate::protocols::{
     is_keeloq_non_car, psa_recover_key, ProtocolRegistry, PsaBruteForceControl, PsaBruteForceOutcome,
     PSA_BRUTE_FORCE_TOTAL,
 };
-use crate::radio::{FlipperController, HackRfController, LevelDuration, RtlSdrController, SoapyController};
+use crate::radio::LevelDuration;
 use crate::storage::Storage;
 
 mod rx;
@@ -20,128 +20,7 @@ mod radios;
 mod flipper_radio;
 pub use radios::{Radio, Tuning};
 
-/// Active radio device: HackRF (full TX/RX), RTL-SDR (receive-only), a Flipper Zero on USB (TX/RX
-/// through its console, pulses instead of IQ: see [crate::radio::flipper]) or a radio SoapySDR
-/// drives (receive-only, through KAT's SoapySDR helper: see [crate::radio::soapy]).
-pub enum RadioDevice {
-    HackRf(HackRfController),
-    RtlSdr(RtlSdrController),
-    Flipper(FlipperController),
-    Soapy(SoapyController),
-}
-
-impl RadioDevice {
-    pub fn supports_tx(&self) -> bool {
-        match self {
-            RadioDevice::HackRf(h) => h.supports_tx(),
-            RadioDevice::RtlSdr(r) => r.supports_tx(),
-            RadioDevice::Flipper(f) => f.supports_tx(),
-            RadioDevice::Soapy(s) => s.supports_tx(),
-        }
-    }
-
-    /// Frequency hopping: the SDRs retune between reads; a Flipper would restart `rx_raw` each time.
-    pub fn supports_hopping(&self) -> bool {
-        !matches!(self, RadioDevice::Flipper(_))
-    }
-
-    /// `:record` writes raw IQ, which a Flipper does not give.
-    pub fn supports_recording(&self) -> bool {
-        !matches!(self, RadioDevice::Flipper(_))
-    }
-
-    pub fn start_receiving(&mut self, frequency: u32) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.start_receiving(frequency),
-            RadioDevice::RtlSdr(r) => r.start_receiving(frequency),
-            RadioDevice::Flipper(f) => f.start_receiving(frequency),
-            RadioDevice::Soapy(s) => s.start_receiving(frequency),
-        }
-    }
-
-    pub fn stop_receiving(&mut self) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.stop_receiving(),
-            RadioDevice::RtlSdr(r) => r.stop_receiving(),
-            RadioDevice::Flipper(f) => f.stop_receiving(),
-            RadioDevice::Soapy(s) => s.stop_receiving(),
-        }
-    }
-
-    pub fn set_frequency(&mut self, frequency: u32) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.set_frequency(frequency),
-            RadioDevice::RtlSdr(r) => r.set_frequency(frequency),
-            RadioDevice::Flipper(f) => f.set_frequency(frequency),
-            RadioDevice::Soapy(s) => s.set_frequency(frequency),
-        }
-    }
-
-    pub fn set_lna_gain(&mut self, gain: u32) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.set_lna_gain(gain),
-            // An RTL-SDR has one tuner gain, the VGA setting (below): the LNA setting used to set
-            // it too, so whichever was set last won (at startup the VGA default).
-            RadioDevice::RtlSdr(_) => Ok(()),
-            // The Flipper's gain is its preset's.
-            RadioDevice::Flipper(_) => Ok(()),
-            // A SoapySDR radio gets one gain from KAT too (the VGA setting).
-            RadioDevice::Soapy(_) => Ok(()),
-        }
-    }
-
-    pub fn set_vga_gain(&mut self, gain: u32) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.set_vga_gain(gain),
-            RadioDevice::RtlSdr(r) => r.set_gain(gain),
-            RadioDevice::Flipper(_) => Ok(()),
-            RadioDevice::Soapy(s) => s.set_gain(gain),
-        }
-    }
-
-    pub fn set_amp_enable(&mut self, enabled: bool) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.set_amp_enable(enabled),
-            // None has an amplifier KAT switches.
-            RadioDevice::RtlSdr(_) | RadioDevice::Flipper(_) | RadioDevice::Soapy(_) => Ok(()),
-        }
-    }
-
-    pub fn transmit(
-        &mut self,
-        signal: &[LevelDuration],
-        frequency: u32,
-        settings: &crate::radio::tx::TxSettings,
-    ) -> anyhow::Result<()> {
-        match self {
-            RadioDevice::HackRf(h) => h.transmit(signal, frequency, settings),
-            RadioDevice::RtlSdr(r) => r.transmit(signal, frequency),
-            RadioDevice::Flipper(f) => f.transmit(signal, frequency, settings),
-            RadioDevice::Soapy(s) => s.transmit(signal, frequency),
-        }
-    }
-
-    /// Display name for UI (e.g. "HackRF", "RTL-SDR (RX only)").
-    pub fn display_name(&self) -> &'static str {
-        match self {
-            RadioDevice::HackRf(_) => "HackRF",
-            RadioDevice::RtlSdr(_) => "RTL-SDR (RX only)",
-            RadioDevice::Flipper(_) => "Flipper Zero",
-            RadioDevice::Soapy(_) => "SoapySDR (RX only)",
-        }
-    }
-
-    /// Shared atomic for RSSI (UI reads so RX never blocks on channel). None if no radio, or one
-    /// that gives no level (a Flipper streams demodulated pulses only).
-    pub fn rssi_source(&self) -> Option<Arc<AtomicU32>> {
-        match self {
-            RadioDevice::HackRf(h) => Some(h.rssi_source()),
-            RadioDevice::RtlSdr(r) => Some(r.rssi_source()),
-            RadioDevice::Flipper(_) => None,
-            RadioDevice::Soapy(s) => Some(s.rssi_source()),
-        }
-    }
-}
+pub use crate::radio::{RadioDevice, RadioEvent};
 
 // App features in their own files: saved session, saved-fob matching, the Analyze and Compare
 // overlays (impl App blocks).
@@ -418,20 +297,6 @@ impl std::fmt::Display for RadioState {
             RadioState::Transmitting => write!(f, "TX"),
         }
     }
-}
-
-/// Events from the radio subsystem
-#[allow(clippy::large_enum_variant)] // one event per capture; boxing would touch every sender in src/radio
-pub enum RadioEvent {
-    /// New signal captured
-    SignalCaptured(Capture),
-    /// Error occurred
-    Error(String),
-    /// Something the user should know that is no error (a Flipper's radios, …): a status message.
-    Notice(String),
-    /// State changed
-    #[allow(dead_code)]
-    StateChanged(RadioState),
 }
 
 /// License text (embedded at compile time)
@@ -1443,7 +1308,6 @@ impl App {
                 RadioEvent::SignalCaptured(capture) => self.add_received_signal(capture, None),
                 RadioEvent::Error(e) => self.last_error = Some(e),
                 RadioEvent::Notice(text) => self.status_message = Some(text),
-                RadioEvent::StateChanged(_) => {}
             }
         }
         // Saved-fob matching of new captures + session autosave (app/persistence.rs).

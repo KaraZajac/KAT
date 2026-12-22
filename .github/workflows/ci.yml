@@ -1,6 +1,6 @@
 # Build and test KAT on every push and pull request.
-# The decoders are kat-core's, whose own CI decodes every recording and compares all fields with its
-# pinned lists. The tests here are the program's: its radios, sessions, files and transmissions.
+# The decoders and radios are kat-core's, whose own CI decodes every recording and compares all fields with
+# its pinned lists. The tests here are the program's: its commands, sessions, files and transmissions.
 name: CI
 
 on:
@@ -27,26 +27,16 @@ jobs:
 
       - name: Install Rust
         run: |
-          rustup toolchain install stable --profile minimal --component clippy
+          rustup toolchain install stable --profile minimal
           rustup default stable
 
       - uses: Swatinem/rust-cache@v2
-
-      - name: Lint vendored libhackrf
-        run: cargo clippy -p libhackrf --locked --all-targets -- -D warnings
 
       - name: Build
         run: cargo build --locked --all-targets
 
       - name: Test
         run: cargo test --locked
-
-      - name: Test vendored libhackrf
-        run: cargo test -p libhackrf --locked
-
-      # The vendored RTL-SDR driver: its ported tuner drivers against librtlsdr's I2C traces.
-      - name: Test the RTL-SDR driver
-        run: cargo test --locked -p rtl-sdr-rs --features rtl-sdr-rs/gpl-tuners
 
   # Windows x64 with MSYS2's UCRT64 environment, which packages Rust, libusb and the HackRF library.
   windows:
@@ -73,9 +63,6 @@ jobs:
 
       - name: Build
         run: cargo build --locked --all-targets
-
-      - name: Test vendored libhackrf
-        run: cargo test -p libhackrf --locked
 
       - name: Test
         run: cargo test --locked

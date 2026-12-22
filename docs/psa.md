@@ -332,7 +332,7 @@ Deviations).
   Checked over the air (Flipper Zero → HackRF, a made-up TEA remote, the Flipper's upload replayed as
   RAW): KAT 1.8.3 received none of the frames ending in a 0 bit, on AM and FM; with the wider window,
   every copy; frames with the genuine fobs' end decoded in both. The tester's ten PSA key files sent
-  through the receive pipeline the same way (`radio/sim.rs` `sweep_psa_key_files`): 5 of 10 → 10 of 10.
+  through the receive pipeline the same way (`kat-core/radio/src/sim.rs` `sweep_psa_key_files`): 5 of 10 → 10 of 10.
 - **The end marker KAT sends (transmitter).** KAT's encoder ends a frame with the genuine fobs'
   900 µs HIGH instead of the references' 1000 µs, so a frame whose last bit is 0 ends in ~1150 µs,
   inside every reference decoder's window. Checked over the air (HackRF → Flipper Zero `subghz rx_raw`,
@@ -584,6 +584,6 @@ for decoder pulses, uploads, `encode()` calls and brute forces, KAT additions sw
   and a TEA frame; `Seed` holds key2's low 12 bits for mode 0x23) load in KAT with the same fields,
   and KAT's `Bit: 128` files (XOR, TEA, TEA with a recovered key) load in doctor-firmware's and
   ProtoPirate's builds.
-- **Simulator (1.8.5):** the tester's ten key files through the receive pipeline (`radio/sim.rs`
+- **Simulator (1.8.5):** the tester's ten key files through the receive pipeline (`kat-core/radio/src/sim.rs`
   `sweep_psa_key_files`), now also sent without an end pulse at 250 and 125 µs: 2880/2880. Without
   an end pulse at 250 µs, 1.8.4 decodes 0 of those 360 presses (OOK and both FSK deviations).

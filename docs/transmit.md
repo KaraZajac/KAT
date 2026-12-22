@@ -5,7 +5,7 @@ layout: default
 # Transmit: OOK, 2-FSK and presets
 
 **Rust modules:** `kat-core/src/radio/tx.rs` (waveform, TX stream), `kat-core/src/radio/preset.rs` (CC1101 presets),
-`src/radio/hackrf.rs` (HackRF TX path), `kat-core/src/protocols/info.rs` + each protocol module's `INFO` (per-protocol
+`kat-core/radio/src/hackrf.rs` (HackRF TX path), `kat-core/src/protocols/info.rs` + each protocol module's `INFO` (per-protocol
 presets), `src/app/tx.rs` (queue, TX power)
 
 KAT transmits with a HackRF (or a Flipper Zero, which plays the same transmission from a RAW `.sub`

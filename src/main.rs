@@ -5,18 +5,18 @@
 
 mod app;
 mod headless;
-mod radio;
 mod saved_fobs;
 mod session;
 mod storage;
 mod ui;
 mod update;
 
-// The signal core: decoders and encoders, file formats, keys and analysis. Its receive pipeline and
-// waveforms are in `radio`.
+// The signal core: decoders and encoders, file formats, keys and analysis.
 #[cfg(feature = "gpu")]
 use kat_core::gpu;
 use kat_core::{analysis, capture, export, keystore, protocols, vuln_db};
+// The radios, and the core's receive pipeline and waveforms.
+use kat_radio as radio;
 
 use anyhow::Result;
 use crossterm::{
@@ -428,7 +428,7 @@ impl Drop for TerminalGuard {
 }
 
 fn main() -> Result<()> {
-    // KAT's SoapySDR helper (src/radio/soapy): a process of its own, started by KAT, never a TUI.
+    // KAT's SoapySDR helper (kat-radio's src/soapy): a process of its own, started by KAT, never a TUI.
     if std::env::args_os().nth(1).is_some_and(|a| a == radio::SOAPY_HELPER_FLAG) {
         std::process::exit(radio::soapy_helper_main(std::env::args_os().skip(2).map(|a| a.to_string_lossy().into_owned())));
     }

@@ -21,6 +21,8 @@ All notable changes to KAT are documented here.
   decoders and encoders, file formats, keys, analysis and the receive pipeline, with their history and their
   tests. KAT reads and sends exactly what it did. A decoder is added or fixed once, in kat-core, and each program
   names the version it uses in its `Cargo.toml`.
+- **The radios are in a library too**, kat-radio in the same repository, for KAT-GUI to use: HackRF, RTL-SDR,
+  Flipper Zero and SoapySDR, hopping and recording. Nothing about them has changed in KAT.
 
 ### Fixed
 
@@ -1687,7 +1689,7 @@ More radios: RTL-SDR dongles with the older E4000, FC0012, FC0013 and FC2580 tun
 
 - **RTL-SDR dongles with an E4000, FC0012, FC0013 or FC2580 tuner** ([radio.md](docs/radio.md#rtl-sdr-tuners)).
   KAT's RTL-SDR driver, rtl-sdr-rs, knows only the R820T, R820T2 and R828D; it is now vendored
-  ([vendor/rtl-sdr-rs](https://github.com/KaraZajac/KAT/tree/main/vendor/rtl-sdr-rs)) with librtlsdr's drivers for the four older tuners ported to Rust. On
+  ([vendor/rtl-sdr-rs](https://github.com/KaraZajac/kat-core/tree/main/radio/vendor/rtl-sdr-rs)) with librtlsdr's drivers for the four older tuners ported to Rust. On
   every scenario of their tests they make the C drivers' I2C transactions byte for byte (tuning across each
   tuner's bands, the gains, the filters, the frequencies they refuse); they have not been tried on a dongle yet,
   so a report from anyone who has one is welcome. A manual gain goes to the tuner's nearest step, as librtlsdr's

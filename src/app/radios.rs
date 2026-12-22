@@ -18,7 +18,6 @@ use super::{App, InputMode, RadioDevice, RadioEvent, RadioState, SettingsField};
 use crate::capture::Capture;
 use crate::radio::devices::{discover, FoundRadio, RadioKind};
 use crate::radio::hopper::{format_mhz, HopPlan};
-use crate::radio::{FlipperController, HackRfController, RtlDevice, RtlSdrController, SoapyController};
 use crate::storage::{Config, RadioPick};
 
 /// How a radio is tuned.
@@ -141,15 +140,11 @@ impl Radio {
     /// each receive run and transmission, a Flipper's console on first use.
     pub fn new(found: FoundRadio, name: String, tuning: Tuning, config: &Config) -> Self {
         let (tx, events) = mpsc::channel();
-        let mut device = match found.kind {
-            RadioKind::HackRf => RadioDevice::HackRf(HackRfController::new(tx, found.serial.clone())),
-            RadioKind::RtlSdr => RadioDevice::RtlSdr(RtlSdrController::new(tx, RtlDevice::of(&found))),
-            RadioKind::Soapy => RadioDevice::Soapy(SoapyController::new(tx, found.soapy_args.clone())),
-            RadioKind::Flipper => RadioDevice::Flipper(
-                FlipperController::on_port(tx, found.port.clone().unwrap_or_default(), config.flipper_preset.as_deref(), config.autobf)
-                    .with_radio(config.flipper_radio),
-            ),
-        };
+        let mut device = RadioDevice::new(&found, tx, config.flipper_preset.as_deref(), config.autobf)
+            .expect("KAT is built with every kind of radio");
+        if let RadioDevice::Flipper(f) = device {
+            device = RadioDevice::Flipper(f.with_radio(config.flipper_radio));
+        }
         let _ = device.set_lna_gain(tuning.lna_gain);
         let _ = device.set_vga_gain(tuning.vga_gain);
         let _ = device.set_amp_enable(tuning.amp);
@@ -652,7 +647,6 @@ impl App {
                             text
                         });
                     }
-                    RadioEvent::StateChanged(state) => self.radios[i].state = state,
                 }
             }
         }

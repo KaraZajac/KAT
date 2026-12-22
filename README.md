@@ -630,7 +630,7 @@ Each protocol has its own page in [docs/](docs/README.md): how it works, the fra
 
 ### Project structure
 
-The decoders and encoders, file formats, keys, analysis and the receive pipeline are in [kat-core](https://github.com/KaraZajac/kat-core), a library KAT shares with [KAT-GUI](https://github.com/KaraZajac/KAT-GUI) and [KAT Mobile](https://github.com/KaraZajac/KAT-Mobile); its README says what is where in it, and how to change both at once. A decoder is added or fixed there. This repository is the terminal program around it, its radios, the documentation and the website:
+The decoders and encoders, file formats, keys, analysis and the receive pipeline are in [kat-core](https://github.com/KaraZajac/kat-core), a library KAT shares with [KAT-GUI](https://github.com/KaraZajac/KAT-GUI) and [KAT Mobile](https://github.com/KaraZajac/KAT-Mobile). The radios are in a second library in the same repository, kat-radio, which KAT-GUI uses too. Its README says what is where in them, and how to change a library and a program at once. A decoder is added or fixed there. This repository is the terminal program around them, the documentation and the website:
 
 ```
 src/
@@ -650,15 +650,6 @@ src/
 ├── session.rs           # session.json format and atomic writer
 ├── saved_fobs.rs        # Index of saved .fob files for matching
 ├── storage.rs           # Config (INI), export dir, resolve_config_dir, Storage
-├── radio/
-│   ├── devices.rs       # The radios plugged in, and what tells two of a kind apart (serial, port)
-│   ├── hackrf.rs        # HackRF device control (RX/TX)
-│   ├── rtlsdr.rs        # RTL-SDR device control (RX only)
-│   ├── soapy/           # SoapySDR radios (RX only): the helper process that loads SoapySDR, the pipe to it
-│   ├── flipper.rs       # Flipper Zero over its USB console (rx_raw stream, tx_from_file)
-│   ├── rx.rs            # Live receive glue (pipeline + hopper + recorder -> captures)
-│   ├── hopper.rs, iq_file.rs, recorder.rs   # Frequency hopping, IQ file input, IQ recording
-│   └── sim.rs           # Synthetic-signal tests and sensitivity sweeps (test only)
 └── ui/
     ├── layout.rs        # TUI layout, fob metadata form
     ├── captures_list.rs # Captures table + detail (protocol, mod, RF, enc)
@@ -702,4 +693,4 @@ Questions and ideas are welcome in this project's thread in [The Abyss](https://
 
 KAT's own code is released under the [BSD 3-Clause License](LICENSE).
 
-KAT as built by default, and so its release binaries, also contains the drivers for RTL-SDR dongles with an E4000, FC0012, FC0013 or FC2580 tuner ([vendor/rtl-sdr-rs](vendor/rtl-sdr-rs)). They are ported from librtlsdr and licensed under the GNU General Public License, version 2 or later, and the rtl-sdr-rs library they are part of under the [Mozilla Public License 2.0](vendor/rtl-sdr-rs/LICENSE). A KAT built with them is therefore distributed under the [GNU General Public License, version 3 or later](COPYING) — version 3 because two of the libraries the GPU key recovery uses are under the Apache License 2.0, which version 2 does not admit. `cargo build --release --no-default-features --features gpu` builds KAT without those drivers (it then reads R820T, R820T2 and R828D dongles only), under the BSD license and its libraries' own.
+KAT as built by default, and so its release binaries, also contains the drivers for RTL-SDR dongles with an E4000, FC0012, FC0013 or FC2580 tuner (kat-core's [radio/vendor/rtl-sdr-rs](https://github.com/KaraZajac/kat-core/tree/main/radio/vendor/rtl-sdr-rs)). They are ported from librtlsdr and licensed under the GNU General Public License, version 2 or later, and the rtl-sdr-rs library they are part of under the [Mozilla Public License 2.0](https://github.com/KaraZajac/kat-core/blob/main/radio/vendor/rtl-sdr-rs/LICENSE). A KAT built with them is therefore distributed under the [GNU General Public License, version 3 or later](COPYING) — version 3 because two of the libraries the GPU key recovery uses are under the Apache License 2.0, which version 2 does not admit. `cargo build --release --no-default-features --features gpu` builds KAT without those drivers (it then reads R820T, R820T2 and R828D dongles only), under the BSD license and its libraries' own.

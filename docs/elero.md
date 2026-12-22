@@ -61,7 +61,7 @@ None — receive only, as rtl_433.
 - **The 3 recordings** (2.048 MS/s) through a plain test-only FM discriminator: 3 / 3 match their JSON
   (`rtl_433_tests_recordings_with_a_test_demodulator`, ignored). Through KAT's IQ pipeline (`kat --decode`): 3 / 3
   with rtl_433's ID, command and counter (84D351: Up 106, Stop 113, Down 114); `rtl433_recordings_decode`
-  (`src/radio/sim.rs`, ignored) checks that their FM pulses fall on the 13 µs grid.
+  (`src/headless.rs`, ignored) checks that their FM pulses fall on the 13 µs grid.
 - **rtl_433 oracle** on 400 synthetic packets (the 38 real codes plus generated frames, jitter, bit flips,
   truncation): rtl_433 slices each package with a flex `OOK_PCM` decoder of the same timing (the slicer FSK_PCM
   uses) and decodes every message with the real decoder (`-R 372 -y`): 293 frames identical, plus one CRC-valid frame

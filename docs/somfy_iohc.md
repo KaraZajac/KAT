@@ -22,7 +22,7 @@ only (KAT's Somfy Telis decodes them); no io-homecontrol recording exists.
 - **KAT's receiver**: its normal FM path (20 µs averaging, 30 µs debounce) merges 26 µs bits: a frame comes out as
   about 30 levels of 50–1000 µs. When at least 10 % of an FSK burst's levels are under 60 µs, the receiver slices it
   again without smoothing and keeps that when it finds a clean element grid ([radio.md](radio.md)), which delivers
-  io-homecontrol's bits. No recording exists to check this on; `io_homecontrol_fsk_decodes` (`src/radio/sim.rs`)
+  io-homecontrol's bits. No recording exists to check this on; `io_homecontrol_fsk_decodes` (`kat-core/radio/src/sim.rs`)
   sends one of the C's example packets through KAT's live receive pipeline (2 MS/s, ±19.2 and ±38.4 kHz, the remote
   up to 30 kHz off) and checks the decode.
 

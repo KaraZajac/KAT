@@ -5,9 +5,9 @@ layout: default
 # Receive chain, IQ files and frequency hopping
 
 **Rust modules:** `kat-core/src/radio/pipeline.rs` (receive pipeline), `kat-core/src/radio/dsp.rs` (filters, mixer,
-DC removal), `src/radio/rx.rs` (live-receiver glue), `src/radio/hopper.rs`, `src/radio/iq_file.rs`,
-`src/radio/recorder.rs`, `src/app/rx.rs` (commands), `src/radio/devices.rs` and `src/app/radios.rs`
-(several radios); tests in `src/radio/sim.rs`.
+DC removal), `kat-core/radio/src/rx.rs` (live-receiver glue), `kat-core/radio/src/hopper.rs`,
+`kat-core/radio/src/iq_file.rs`, `kat-core/radio/src/recorder.rs`, `src/app/rx.rs` (commands),
+`kat-core/radio/src/devices.rs` and `src/app/radios.rs` (several radios); tests in `kat-core/radio/src/sim.rs`.
 **References:** Flipper-ARF `lib/subghz/subghz_setting.c` (hopper list), ProtoPirate
 `helpers/protopirate_txrx.c` (`protopirate_hopper_update`).
 
@@ -287,13 +287,14 @@ and `kat.log` has the libraries' errors.
   433.000 MHz, which hears 431.86–433.64 MHz and so not a fob on 433.92 MHz. `:hop` and `:freq` say
   so when a frequency of the default list lies within 1.5 MHz of one you gave and none of yours
   hears it ("A fob on 433.92 MHz is not heard: 433.00 MHz hears 431.86–433.64 MHz (use 433.92)").
-- Checked on a HackRF One (`hackrf_hopping_live` in `src/radio/hackrf.rs`, receive only,
-  `cargo test --release hackrf_hopping_live -- --ignored --nocapture`, `KAT_HOP_LIST="315 433.92"`):
+- Checked on a HackRF One (`hackrf_hopping_live` in `kat-core/radio/src/hackrf.rs`, receive only; in kat-core
+  `cargo test --release -p kat-radio --all-features hackrf_hopping_live -- --ignored --nocapture`,
+  `KAT_HOP_LIST="315 433.92"`):
   hopping 315.00 ↔ 433.92 MHz retunes about every 130 ms (dwell 100 ms plus the retune), none
   fails, and a 433.92 MHz sensor that sends every 16 s was caught all 11 times in 3 minutes, though
   the receiver was on its frequency only half the time (the detector holds it there once a burst is
   open). Hopping 315 ↔ 433 caught it 0 times in 66 s, and so did `:freq 433` in 50 s. In
-  simulation (`sweep_hopping` in `src/radio/sim.rs`), every press of a Kia V5 fob (FSK, 433.92 MHz)
+  simulation (`sweep_hopping` in `kat-core/radio/src/sim.rs`), every press of a Kia V5 fob (FSK, 433.92 MHz)
   and of a Kia V1 fob (OOK, 315 MHz) is caught hopping 315.00 ↔ 433.92 MHz, with the HackRF's and
   the RTL-SDR's way of retuning.
 - Retuning keeps the stream running. HackRF: `set_freq` while streaming; the receive callback works out
@@ -305,7 +306,7 @@ and `kat.log` has the libraries' errors.
 ## RTL-SDR tuners
 
 An RTL-SDR dongle is a Realtek RTL2832U behind a tuner chip, and the tuner decides what the dongle
-hears. KAT's RTL-SDR driver ([vendor/rtl-sdr-rs](https://github.com/KaraZajac/KAT/tree/main/vendor/rtl-sdr-rs), rtl-sdr-rs 0.3.1 with more
+hears. KAT's RTL-SDR driver ([radio/vendor/rtl-sdr-rs](https://github.com/KaraZajac/kat-core/tree/main/radio/vendor/rtl-sdr-rs) in kat-core, rtl-sdr-rs 0.3.1 with more
 tuners) finds the tuner when it opens the dongle, writes it to `kat.log` ("RTL-SDR tuner: fc0013"),
 and reads these (ranges from osmocom's rtl-sdr page):
 
@@ -423,8 +424,8 @@ config and a Flipper connecting on first use (on a simulated console).
 Synthetic IQ as in the v1.5 radio lab: frames from KAT's encoders (or real `IMPORTS` RAW timings),
 OOK or 2FSK at a fob frequency offset, random carrier phase, continuous Gaussian noise before and after
 the burst, int8 quantisation, A = 60 LSB, SNR quoted over the full 2 MHz as `10·log10(A²/2σ²)`, target
-at +fs/8 as in live RX; 6 trials per cell. Reproduce with
-`cargo test --release --offline sweep_ -- --ignored --nocapture --test-threads 1`.
+at +fs/8 as in live RX; 6 trials per cell. Reproduce in kat-core with
+`cargo test --release -p kat-radio --all-features sweep_ -- --ignored --nocapture --test-threads 1`.
 
 ### Fobs off frequency
 
@@ -601,7 +602,7 @@ already has).
 | one capture per frame; carrier tracking, dead input, transmissions over 3 s, short FSK symbols | 233 |
 | pass 2's element length for short pulses far apart; back-to-back frames over the 3 s cut | 239 |
 
-What the runs turned up, each reproduced in simulation (`src/radio/sim.rs`) before it was fixed:
+What the runs turned up, each reproduced in simulation (`kat-core/radio/src/sim.rs`) before it was fixed:
 
 - A burst gave one capture, of its first frame, so presses in quick succession and replayed
   recordings lost every later frame (Somfy Telis 1 → 8 of 8, Princeton 1 → 4 of 4).

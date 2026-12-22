@@ -4,7 +4,7 @@ layout: default
 
 # A Flipper Zero as KAT's radio
 
-**Rust modules:** `src/radio/flipper.rs` (the serial port, the worker thread, the controller),
+**Rust modules:** `kat-core/radio/src/flipper.rs` (the serial port, the worker thread, the controller),
 `kat-core/src/radio/flipper_console.rs` (the console session, the receive stream and the file a transmission
 is played from, with no serial-port code: [KAT Mobile](https://github.com/KaraZajac/KAT-Mobile) uses
 it unchanged over Android's USB host API) and `kat-core/src/protocols/stream_locator.rs`
@@ -199,8 +199,8 @@ KAT says so in words (see Troubleshooting).
   only, and nothing is sent to the console before the Flipper is first used.
 - The AM Flipper recordings in `IMPORTS`, streamed pulse by pulse through the receive path, against
   the frames KAT decodes from the files themselves
-  (`cargo test --release imports_through_the_stream -- --ignored --nocapture`, which fails on any
-  difference). With 127 recordings it was exactly the 329 frames. With 309 (KAT 1.30.1) it is 6,652
+  (in kat-core `cargo test --release -p kat-radio --all-features imports_through_the_stream -- --ignored
+  --nocapture`, which fails on any difference). With 127 recordings it was exactly the 329 frames. With 309 (KAT 1.30.1) it is 6,652
   of the 6,656 frames: the stream misses one Security+ 2.0 frame of a gate recording, an HCS361
   misread of a Beninca remote and an LDV T80's two presses, which it reads as Ford V3; it adds those
   two, four Compustar-1WG3R misreads of an old VW remote and two HCS361 frames out of a Renault

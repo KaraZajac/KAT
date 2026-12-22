@@ -1652,7 +1652,9 @@ ${made.includes('changelog') ? '<a class="guide-card" href="changelog.html"><h3>
 
 // --- changelog.html, when the repository is beside this folder
 if (made.includes('changelog')) {
-  const r = render('changelog', readFileSync(changelogSrc, 'utf8').replace(/\]\(docs\/([\w-]+)\.md/g, ']($1.md').replace(/\]\(README\.md/g, `](${REPO}/blob/main/README.md`));
+  // A report is reports/<dir>/report.pdf in the repo and reports/<slug>.pdf on the site.
+  const r = render('changelog', readFileSync(changelogSrc, 'utf8').replace(/\]\(docs\/([\w-]+)\.md/g, ']($1.md').replace(/\]\(README\.md/g, `](${REPO}/blob/main/README.md`)
+    .replace(/\]\(reports\/([\w-]+)\/report\.pdf/g, (m, dir) => { const rep = REPORTS.find((x) => x.dir === dir); return rep ? `](reports/${rep.slug}.pdf` : m; }));
   const toc = r.toc.filter((t) => t.depth === 2).slice(0, 30);
   html.set('changelog.html', wikiPage({
     file: 'changelog.html', title: 'Changelog',

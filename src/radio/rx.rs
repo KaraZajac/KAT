@@ -136,6 +136,14 @@ impl LiveShared {
         self.hop_plan.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
+    /// A receive run starts: forget what the last one still asked for. Its processing went on for a
+    /// moment after the radio stopped, and a hop it asked for then retuned the next run (and the
+    /// first 0.2 s of a recording started with it) to that frequency.
+    pub fn begin_run(&self) {
+        self.hop_request.store(0, Ordering::SeqCst);
+        self.hop_failed.store(false, Ordering::SeqCst);
+    }
+
     /// Frequency a receiver should start on: the first hop frequency when hopping, else home.
     pub fn start_frequency(&self) -> u32 {
         match self.hop_plan.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {

@@ -465,11 +465,13 @@ fn import_fob_v2(fob: &FobFile, next_id: u32) -> Result<Capture> {
             source: if l.source.trim().is_empty() { "sidecar".to_string() } else { l.source.clone() },
         }),
         iq: cap.iq.as_ref().and_then(|q| {
-            crate::b64::decode(&q.data_base64).map(|samples| crate::capture::BurstIq {
-                format: q.format.clone(),
-                sample_rate: q.sample_rate,
-                center_frequency: q.center_frequency,
-                samples,
+            crate::b64::decode(&q.data_base64).map(|samples| {
+                std::sync::Arc::new(crate::capture::BurstIq {
+                    format: q.format.clone(),
+                    sample_rate: q.sample_rate,
+                    center_frequency: q.center_frequency,
+                    samples,
+                })
             })
         }),
     })
@@ -635,12 +637,12 @@ mod tests {
             source: "android".to_string(),
         });
         let samples: Vec<u8> = (0..4096u32).map(|i| (i * 7) as u8).collect();
-        capture.iq = Some(BurstIq {
+        capture.iq = Some(std::sync::Arc::new(BurstIq {
             format: "cs8".to_string(),
             sample_rate: 2_000_000,
             center_frequency: 433_670_000,
             samples: samples.clone(),
-        });
+        }));
 
         let path = std::env::temp_dir().join(format!("kat_fob_loc_iq_{}.fob", std::process::id()));
         export_fob(&capture, &path, true, None).expect("export");
@@ -670,12 +672,12 @@ mod tests {
         let mut capture = Capture::from_pairs_with_rf(1, 433_920_000, Vec::new(), None);
         capture.protocol = Some("Ford V1".to_string());
         capture.data_count_bit = 136;
-        capture.iq = Some(BurstIq {
+        capture.iq = Some(std::sync::Arc::new(BurstIq {
             format: "cs8".to_string(),
             sample_rate: 2_000_000,
             center_frequency: 433_920_000,
             samples: vec![1, 2, 3, 4],
-        });
+        }));
         let path = std::env::temp_dir().join(format!("kat_fob_noraw_{}.fob", std::process::id()));
         export_fob(&capture, &path, false, None).expect("export");
         let text = std::fs::read_to_string(&path).unwrap();

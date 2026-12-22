@@ -219,7 +219,8 @@ In KAT: `:iq <file> [freq MHz|Hz] [rate]` (paths may be absolute, relative to th
 or to the import/export directories; `:iq stop` cancels), or pick the file in the `:load` browser.
 Frequency and rate default to what the file name says, else the current frequency and 2 MS/s.
 Understood names: KAT's own (below), rtl_433 (`g001_433.92M_250k.cu8`), gqrx-style bare numbers
-(`…_433920000_2000000_…`), and tokens like `433.92MHz`, `2Msps`, `2.4M`, `250k`.
+(`…_433920000_2000000_…`), URH's (`HackRF-20231104_153000-433_92MHz-2_4MSps.complex`, where `_` is the decimal
+point), and tokens like `433.92MHz`, `2Msps`, `2.4M`, `250k`.
 
 **PortaPack captures.** A PortaPack (Mayhem) saves `NAME.C16` or `NAME.C8` and, beside it, `NAME.TXT` with
 the capture's settings:
@@ -251,7 +252,8 @@ A name of your own (`:record zafira`) says none of that, so KAT writes `zafira.T
 recording, in a PortaPack's form (`center_frequency=`, `sample_rate=`) with `target_frequency=` added:
 `:iq` reads it, and decodes the recording on the channel it was made for.
 
-A recording never replaces a file: a name in use gets `_2`, `_3`, … before the extension. The
+A recording never replaces a file: a name in use gets `_2`, `_3`, … before the extension, also when only
+its `.TXT` exists (another recording's, whose frequency `:iq` would read for this one). The
 extension always names the device's format, because `:iq` and other tools read the samples by it: a
 wrong IQ extension is replaced (`:record x.cu8` on a HackRF writes `x.cs8`) and any other one is kept
 with the format's added (`:record fob_433.92` writes `fob_433.92.cs8`); a folder (`:record runs/`) gets
@@ -260,7 +262,8 @@ first"): TX stops RX, which would end the recording.
 
 **When the receiver stops by itself** — the device cannot be opened (busy, unplugged), a setting is
 refused, or it goes away while streaming (an unplugged HackRF stops streaming, which KAT checks every
-100 ms; a failed RTL-SDR read ends RX, as in `rtl_sdr`) — the status line says
+100 ms; a failed RTL-SDR read ends RX, as in `rtl_sdr`; a SoapySDR radio is given up after 10 s without
+samples, since many drivers say nothing of a radio that is gone) — the status line says
 `Receiver stopped: <reason> (r restarts)`, the header goes back to idle with the level at zero, a running recording ends
 with it, and one `r` starts RX again. If no radio is found at startup, the warning names the reason for
 each device (not found, no USB permission, busy: another program or the RTL-SDR's DVB-T driver has it),

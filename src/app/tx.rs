@@ -214,25 +214,28 @@ impl App {
         self.queue_transmit_advancing(signal, frequency, modulation, None);
     }
 
-    /// The update an encoder's transmission of `signal` for capture `id` (encoded from `from`
-    /// with `protocol` and `button`; None: "Send next code") brings once it went out: the frame
-    /// sent, when it is the rolling code's next one (see the module docs), so the next press sends
-    /// the one after.
-    pub(super) fn tx_advance(
+    /// The frame an encoder's transmission of `signal` for capture `id` carries (encoded from `from`
+    /// with `protocol` and `button`; None: "Send next code"): [sent_frame].
+    pub(super) fn tx_sent_frame(
         &mut self,
         id: u32,
         protocol: &str,
         from: &DecodedSignal,
         button: Option<u8>,
         signal: &[LevelDuration],
-    ) -> Option<(u32, DecodedSignal)> {
-        match sent_frame(&mut self.protocols, protocol, from, button, signal) {
-            Some(sent) => advances(&self.protocols, protocol, from, &sent).then_some((id, sent)),
-            None => {
-                tracing::warn!("{protocol}: the frame sent does not decode; capture {id} keeps its counter");
-                None
-            }
+    ) -> Option<DecodedSignal> {
+        let sent = sent_frame(&mut self.protocols, protocol, from, button, signal);
+        if sent.is_none() {
+            tracing::warn!("{protocol}: the frame sent does not decode; capture {id} keeps its counter");
         }
+        sent
+    }
+
+    /// The update the frame `sent` for capture `id` (encoded from `from`) brings once it went out: that
+    /// frame, when it is the rolling code's next one (see the module docs), so the next press sends
+    /// the one after.
+    pub(super) fn tx_advance(&self, id: u32, protocol: &str, from: &DecodedSignal, sent: Option<DecodedSignal>) -> Option<(u32, DecodedSignal)> {
+        sent.filter(|s| advances(&self.protocols, protocol, from, s)).map(|s| (id, s))
     }
 
     /// [Self::queue_transmit] with the capture update to apply once it went out ([Self::tx_advance]).
@@ -497,6 +500,75 @@ mod tests {
             counters.push(sent.counter?);
         }
         Some(counters)
+    }
+
+    /// One decode per protocol and button of the recordings that KAT can send, from the golden lists
+    /// (`imports_decode_golden`), which hold every field of every decode.
+    fn recorded_remotes() -> Vec<(String, DecodedSignal)> {
+        let mut seen = std::collections::HashSet::new();
+        let mut out = Vec::new();
+        for list in ["testdata/imports_decodes.txt", "testdata/imports_more_decodes.txt"] {
+            for line in std::fs::read_to_string(list).unwrap().lines() {
+                // "<file> | <Hz> | <protocol> | data=…/71 extra=… sn=… btn=… cnt=… crc=0 tx=1"
+                let columns: Vec<&str> = line.split(" | ").filter(|c| *c != "key").collect();
+                let [_, _, protocol, fields] = columns[..] else { continue };
+                let field = |name: &str| fields.split(' ').find_map(|f| f.strip_prefix(name)?.strip_prefix('='));
+                let hex = |name: &str| field(name).and_then(|v| u64::from_str_radix(v, 16).ok());
+                let (data, bits) = field("data").and_then(|v| v.split_once('/')).unwrap();
+                let d = DecodedSignal {
+                    serial: hex("sn").map(|v| v as u32),
+                    button: hex("btn").map(|v| v as u8),
+                    counter: hex("cnt").map(|v| v as u16),
+                    crc_valid: field("crc") == Some("1"),
+                    data: u64::from_str_radix(data, 16).unwrap(),
+                    data_count_bit: bits.parse().unwrap(),
+                    encoder_capable: field("tx") == Some("1"),
+                    extra: hex("extra"),
+                    protocol_display_name: Some(protocol.to_string()),
+                };
+                if d.encoder_capable && seen.insert((protocol.to_string(), d.button)) {
+                    out.push((protocol.to_string(), d));
+                }
+            }
+        }
+        out
+    }
+
+    /// TX Lock, Unlock, Trunk and Panic send the button they name, for every remote in the recordings,
+    /// or [crate::protocols::other_button] says which one it is instead: "TX Panic" on a captured
+    /// Honda V2 Unlock sent an Unlock and reported a Panic.
+    #[test]
+    fn a_car_command_sends_its_button_or_says_so() {
+        use crate::protocols::{frame_button_name, gate_buttons, hitag2_replay_only, is_keeloq_non_car, other_button, OtherButton, CAR_COMMANDS};
+        crate::protocols::keys::load_keystore_from_embedded();
+        let mut reg = ProtocolRegistry::new();
+        let (mut sent_as_asked, mut others, mut wrong) = (0, std::collections::BTreeSet::new(), Vec::new());
+        for (protocol, d) in recorded_remotes() {
+            let gate = gate_buttons::is_gate(&protocol) || is_keeloq_non_car(&protocol);
+            if gate || hitag2_replay_only(&protocol, &d) || !reg.get(&protocol).is_some_and(|p| p.supports_encoding()) {
+                continue;
+            }
+            for (code, asked) in CAR_COMMANDS {
+                let Some(upload) = reg.get(&protocol).and_then(|p| p.encode(&d, code)) else { continue };
+                let Some(sent) = sent_frame(&mut reg, &protocol, &d, Some(code), &upload) else { continue };
+                let name = frame_button_name(&protocol, &sent);
+                let says = |what: &str| name.is_some_and(|n| n.split(|c: char| !c.is_ascii_alphabetic()).any(|w| w == what));
+                match other_button(&protocol, code, &d, &sent) {
+                    // As asked: by its name (Kia V5 calls its Panic Horn), or by a code of the
+                    // encoder's that no name contradicts (PSA's "Button 3" for Trunk).
+                    None if says(asked) || (asked == "Panic" && says("Horn")) => sent_as_asked += 1,
+                    None if name.is_none_or(|n| !["Lock", "Unlock", "Trunk", "Panic", "Start"].iter().any(|w| n.contains(w))) && sent.button != d.button => {}
+                    Some(OtherButton::Named(n)) if Some(n) == name && !says(asked) => {
+                        others.insert(format!("{protocol}: {asked} would send {n}"));
+                    }
+                    Some(OtherButton::Captured(button)) if button == d.button && !says(asked) => {}
+                    other => wrong.push(format!("{protocol} button {:X?}: TX {asked} sends {:X?} ({name:?}), {other:?}", d.button, sent.button)),
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{} of them:\n{}", wrong.len(), wrong.join("\n"));
+        assert!(sent_as_asked > 100, "{sent_as_asked}");
+        assert!(others.contains("Fiat V0: Panic would send Unlock"), "{others:#?}");
     }
 
     /// "Send next code" / "Send button…": every remote type `:new` creates sends a new code on

@@ -461,6 +461,7 @@ fn run_receiver_hackrf(
 
     let hackrf = open_hackrf(serial)?;
 
+    live.begin_run();
     let freq = live.start_frequency();
     live.target.store(freq, Ordering::SeqCst);
     let initial_gains = *gain_settings.lock().unwrap_or_else(|e| e.into_inner());

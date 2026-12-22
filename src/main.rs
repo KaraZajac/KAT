@@ -160,7 +160,7 @@ const USAGE: &str = "Usage: kat [--iq <file> [--freq <MHz|Hz>] [--rate <S/s>]]
                   so the search takes about a minute. --save adds the key to jlr_keys; --show prints
                   it (off by default: it is a vehicle secret).
   --faac-seed-bf <p>...
-                  Recover the 32-bit seed of a FAAC SLH gate remote from two or more captured frames
+                  Recover the 32-bit seed of a FAAC SLH gate remote from three or more captured frames
                   of it (.sub or IQ files), by brute force over 2^32 using the keystore's FAAC_SLH
                   key. A captured programming frame gives the seed outright, with no search. --save
                   writes faac_<serial>.sub (a key file with the seed) for use with --emit-next;
@@ -331,16 +331,33 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
             other => return Err(format!("unknown option: {other}")),
         }
     }
+    // One job per run. A second one's paths went into the first one's list and its own work was
+    // dropped without a word (`--keeloq-bf a --faac-seed-bf b` ran the KeeLoq search on both).
+    let mut jobs = [
+        ("--decode", decode.is_some()),
+        ("--keeloq-bf", keeloq_bf.is_some()),
+        ("--emit-next", emit_next.is_some()),
+        ("--jlr-recover", jlr_recover.is_some()),
+        ("--faac-seed-bf", faac_seed.is_some()),
+    ]
+    .into_iter()
+    .filter_map(|(flag, given)| given.then_some(flag));
+    if let (Some(a), Some(b)) = (jobs.next(), jobs.next()) {
+        return Err(format!("{a} and {b} cannot be combined"));
+    }
+    // --emit-next's own options, ignored by the other jobs, are an error with them too.
+    if emit_next.is_none() && (emit_out.is_some() || emit_button.is_some() || emit_count.is_some()) {
+        return Err("--out, --button and --count are --emit-next options".to_string());
+    }
     if let Some(paths) = keeloq_bf {
         if paths.is_empty() {
             return Err("--keeloq-bf needs at least one file or directory".to_string());
         }
-        // --jlr-recover too: its paths went into this list and the JLR search was dropped.
-        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose {
-            return Err("--keeloq-bf cannot be combined with --decode, --jlr-recover, --iq, --all or --verbose".to_string());
+        if opts.iq.is_some() || all || verbose {
+            return Err("--keeloq-bf cannot be combined with --iq, --all or --verbose".to_string());
         }
         if show {
-            return Err("--show is a --jlr-recover option".to_string());
+            return Err("--show is a --jlr-recover and --faac-seed-bf option".to_string());
         }
         let types = bf_types.unwrap_or_else(|| protocols::keeloq_bf::AUTO_TYPES.to_vec());
         return Ok(CliAction::KeeloqBf(headless::KeeloqBfOptions { paths, freq: opts.freq, rate: opts.rate, types, save }));
@@ -349,8 +366,8 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
         if paths.is_empty() {
             return Err("--emit-next needs at least one .sub file".to_string());
         }
-        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose || bf_types.is_some() || save || show {
-            return Err("--emit-next cannot be combined with --decode, --jlr-recover, --iq, --all, --verbose, --type, --save or --show".to_string());
+        if opts.iq.is_some() || all || verbose || bf_types.is_some() || save || show {
+            return Err("--emit-next cannot be combined with --iq, --all, --verbose, --type, --save or --show".to_string());
         }
         return Ok(CliAction::EmitNext(headless::EmitNextOptions {
             paths,
@@ -361,15 +378,12 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
             rate: opts.rate,
         }));
     }
-    if emit_out.is_some() || emit_button.is_some() || emit_count.is_some() {
-        return Err("--out, --button and --count are --emit-next options".to_string());
-    }
     if let Some(paths) = faac_seed {
         if paths.is_empty() {
             return Err("--faac-seed-bf needs at least one file or directory".to_string());
         }
-        if decode.is_some() || jlr_recover.is_some() || opts.iq.is_some() || all || verbose || bf_types.is_some() {
-            return Err("--faac-seed-bf cannot be combined with --decode, --jlr-recover, --iq, --all, --verbose or --type".to_string());
+        if opts.iq.is_some() || all || verbose || bf_types.is_some() {
+            return Err("--faac-seed-bf cannot be combined with --iq, --all, --verbose or --type".to_string());
         }
         return Ok(CliAction::FaacSeed(headless::FaacSeedOptions { paths, freq: opts.freq, rate: opts.rate, save, show }));
     }
@@ -377,16 +391,16 @@ fn parse_args<A: Into<std::ffi::OsString>>(args: impl IntoIterator<Item = A>) ->
         if paths.is_empty() {
             return Err("--jlr-recover needs at least one file or directory".to_string());
         }
-        if decode.is_some() || opts.iq.is_some() || all || verbose || bf_types.is_some() {
-            return Err("--jlr-recover cannot be combined with --decode, --iq, --all, --verbose or --type".to_string());
+        if opts.iq.is_some() || all || verbose || bf_types.is_some() {
+            return Err("--jlr-recover cannot be combined with --iq, --all, --verbose or --type".to_string());
         }
         return Ok(CliAction::JlrRecover(headless::JlrRecoverOptions { paths, freq: opts.freq, rate: opts.rate, save, show }));
     }
-    if bf_types.is_some() || save {
-        return Err("--type and --save are --keeloq-bf options".to_string());
+    if bf_types.is_some() {
+        return Err("--type is a --keeloq-bf option".to_string());
     }
-    if show {
-        return Err("--show is a --jlr-recover option".to_string());
+    if save || show {
+        return Err("--save and --show are key search options (--keeloq-bf, --jlr-recover, --faac-seed-bf)".to_string());
     }
     if let Some(paths) = decode {
         if paths.is_empty() {
@@ -962,7 +976,22 @@ mod cli_tests {
         for a in [&["--keeloq-bf", "a.sub", "--jlr-recover", "b.sub"], &["--jlr-recover", "b.sub", "--keeloq-bf", "a.sub"]] {
             assert!(parse_args(args(a)).unwrap_err().contains("--jlr-recover"), "{a:?}");
         }
+        // So is any other pair of jobs: the second one's files went into the first one's list and its
+        // own work was dropped.
+        let jobs = ["--decode", "--keeloq-bf", "--emit-next", "--jlr-recover", "--faac-seed-bf"];
+        for a in jobs {
+            assert!(parse_args(args(&[a, "x.sub"])).is_ok(), "{a}");
+            for b in jobs.into_iter().filter(|&b| b != a) {
+                let e = parse_args(args(&[a, "x.sub", b, "y.sub"])).unwrap_err();
+                assert!(e.contains(a) && e.contains(b), "{a} {b}: {e}");
+            }
+        }
+        // --emit-next's options with another job were ignored.
+        for a in [["--keeloq-bf", "x.sub", "--count", "3"], ["--decode", "x.sub", "--button", "lock"], ["--faac-seed-bf", "x.sub", "-o", "y.sub"]] {
+            assert!(parse_args(args(&a)).unwrap_err().contains("--emit-next"), "{a:?}");
+        }
         assert!(parse_args(args(&["--save"])).is_err());
+        assert!(parse_args(args(&["--show"])).is_err());
         assert!(parse_args(args(&["--all"])).is_err());
         assert!(parse_args(args(&["--iq", "x.cs8", "--decode", "y.sub"])).is_err());
     }

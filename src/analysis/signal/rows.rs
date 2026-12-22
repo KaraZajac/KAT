@@ -155,7 +155,7 @@ fn one_width(row: &[StoredLevelDuration]) -> Option<(u32, u32)> {
         let mut d: Vec<u32> = row.iter().filter(|p| p.level == level).map(|p| p.duration_us).collect();
         d.sort_unstable();
         let m = *d.get(d.len() / 2)?;
-        d.iter().all(|x| x.abs_diff(m) * 4 <= m).then_some(m)
+        d.iter().all(|x| x.abs_diff(m) <= m / 4).then_some(m)
     };
     Some((median(true)?, median(false)?))
 }

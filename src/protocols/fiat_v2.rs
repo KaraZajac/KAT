@@ -393,6 +393,18 @@ impl FiatV2Decoder {
         if let Some((key, combo)) = Self::find_known_key(raw) {
             return Some((*key, combo));
         }
+        // The hardened HiTag2 frame is read as its key search reads it ([`Self::hardened_fields`]): by the
+        // fields below no key fitted, so a recovered key was saved and never known, not even for the two
+        // presses it came from, and the recovery was offered again. (The search takes the IV's button as 0;
+        // the combo is not used: these frames are only replayed.)
+        if let Some((_, cnt, keystream)) = Self::hardened_fields(raw) {
+            let uid = Self::uid(raw);
+            return hitag2_keys::keys_for(uid, KeyOrder::FiatBcm)
+                .into_iter()
+                .map(|(key, _)| key)
+                .find(|key| (0..16).any(|btn| hitag2::fiat_bcm_authenticator(uid, btn, cnt, key, 0) == keystream))
+                .map(|key| (key, 0));
+        }
         let hop = Self::hop(raw);
         hitag2_keys::keys_for(Self::uid(raw), KeyOrder::FiatBcm).into_iter().find_map(|(key, _)| {
             (0..IV_COMBO_COUNT).find(|&combo| Self::compute_hop(raw, &key, combo) == hop).map(|combo| (key, combo))
@@ -1377,6 +1389,38 @@ mod tests {
         let mut not_hitag2 = raw;
         not_hitag2[13] ^= 0x80;
         assert!(crate::protocols::hitag2_hell::frame_of("Fiat V2", &FiatV2Decoder::build_signal(&not_hitag2)).is_ok());
+    }
+
+    /// A key recovered for a remote with the hardened frame is known afterwards (two presses made here
+    /// with a made-up key and UID): it was looked up by the C layout's hop, so the recovery saved it,
+    /// decoded nothing with it and was offered again. The frames are replayed either way.
+    #[test]
+    fn a_recovered_hardened_key_is_known() {
+        let (uid, key) = (0x2B0B_5A17u32, [0x5E, 0xED, 0x01, 0x23, 0x45, 0x67]);
+        let frame = |flag: u8, lctr: u16| {
+            let mut t = [0u8; WIRE_BYTES];
+            for (at, len, value) in [
+                (0, 16, 0xFFFE),
+                (16, 32, (!uid).into()), // the UID is read as sent, the other fields inverted
+                (48, 4, 0xC),
+                (52, 7, 1 << (flag - 1)),
+                (59, 10, lctr.into()),
+                (69, 32, hitag2::fiat_bcm_authenticator(uid, 0, lctr, &key, 0).into()),
+                (101, 1, 1),
+                (110, 2, 0b10),
+            ] {
+                put_bits(&mut t, at, len, value);
+            }
+            let xor = t[2..12].iter().fold(t[12] & 0xFC, |x, &b| x ^ b);
+            put_bits(&mut t, 102, 8, xor.into());
+            FiatV2Decoder::build_signal(&t.map(|b| !b))
+        };
+        let (lock, unlock, other) = (frame(LOCK, 0x155), frame(LOCK, 0x156), hitag2_frame(LOCK, 0x090));
+        assert!(lock.crc_valid && !FiatV2Decoder::has_key(&lock));
+        hitag2_keys::tests::remember_for_test(uid, key);
+        assert!(FiatV2Decoder::has_key(&lock) && FiatV2Decoder::has_key(&unlock));
+        assert!(!FiatV2Decoder::has_key(&FiatV2Decoder::build_signal(&other)), "another remote");
+        assert!(!FiatV2Decoder::recomputes(&lock), "still replayed");
     }
 
     #[test]

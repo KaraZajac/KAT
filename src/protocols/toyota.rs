@@ -533,6 +533,11 @@ impl ProtocolDecoder for ToyotaDecoder {
         true
     }
 
+    /// The 7-bit counter runs down.
+    fn counter_step(&self, _decoded: &DecodedSignal) -> i32 {
+        -1
+    }
+
     /// Re-send the stored frame at counter-1 (`subghz_protocol_encoder_toyota_deserialize` →
     /// `toyota_get_upload`). `None` if the stored frame is not recoverable. The button argument is
     /// ignored: the C's command selection never reaches the transmitted frame.

@@ -130,9 +130,12 @@ graphics card when the machine has one (since 1.18.0), else on every CPU core:
 - **In the app:** select a `KeeLoq (Unknown)` capture and choose **Recover key (KeeLoq magic
   serial)**. It uses every capture of that remote in the list: same serial, different presses, at
   least two. `:klbf [ID] [auto|6|7|8]` does the same from the command line, and `:klbf stop` cancels.
+  Capture three presses: two can fit a wrong key (about one search of a type in eight finds one), so a
+  key found from two is used until KAT exits and saved only once a search with a third press confirms it.
 - **Headless:** `kat --keeloq-bf <files|folders> [--type auto|6|7|8] [--save]` reads `.sub` files
   (RAW or key) and IQ recordings, picks the remote with the most captures and prints the keys that fit.
-  `--save` adds the best one to the user keystore. A path that does not exist stops it before the
+  `--save` adds the key to the user keystore when it is the only one that fits and there are three
+  presses or more. A path that does not exist stops it before the
   search (exit status 2); the exit status is 0 when a key was found, else 1. The progress line
   (percent, keys/s, ETA) is shown only when stderr is a terminal.
 

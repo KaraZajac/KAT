@@ -29,7 +29,9 @@ is no Flipper app to install.
   `:txradio flipper` or `tx_radio = flipper` ([several radios](radio.md#several-radios)). Without a
   HackRF, a Flipper is the transmitter. `device = flipper` uses only Flippers.
 - KAT finds the Flipper by its USB name ("Flipper Devices Inc."; on Linux
-  `/dev/serial/by-id/usb-Flipper_Devices_Inc._*`). If it does not, give the port:
+  `/dev/serial/by-id/usb-Flipper_Devices_Inc._*`) or its USB serial (`flip_<name>`, where Windows gives
+  other names). The USB id alone (0483:5740, ST's virtual serial port) is not enough: a NanoVNA and a
+  tinySA have it too. If KAT does not find yours, give the port:
   `flipper_port = /dev/ttyACM0` (macOS `/dev/cu.usbmodemflip_<name>1`, Windows `COM5`).
 
 The header shows "Flipper Zero" as the device and the receive preset in place of the SDR gains.

@@ -1016,6 +1016,11 @@ impl App {
         };
         let several = self.several_radios();
         let radio = &mut self.radios[i];
+        // One frequency picked: hopping stops, also when it is the one hopping was started from (which
+        // `poll_rx` cannot tell from no change: the radio hopped on under "Frequency set to …").
+        if std::mem::take(&mut radio.hop.enabled) {
+            radio.device.set_hopping(None);
+        }
         radio.tuning.frequency = hz;
         // If receiving, restart receiver so the new frequency takes effect
         if radio.state == RadioState::Receiving {
@@ -1188,6 +1193,10 @@ impl App {
             self.last_error = Some(receive_only_reason(protocol_name));
             return Ok(());
         }
+        if let Some(why) = no_encoder_refusal(&capture) {
+            self.last_error = Some(why);
+            return Ok(());
+        }
         // A remote KAT can only replay: its encoder would send the captured press, not this button.
         if let Some(why) = replay_only_refusal(&capture) {
             self.last_error = Some(why);
@@ -1219,12 +1228,28 @@ impl App {
         };
 
         let (preset, modulation) = capture.tx_preset();
+        let sent = self.tx_sent_frame(id, protocol_name, &decoded, Some(button_code), &signal);
+        // A command the remote has no button for: its encoder keeps the captured one. "TX Panic" on a
+        // captured Unlock sent a fresh Unlock, and said "Transmitted Panic".
+        use crate::protocols::OtherButton;
+        let what = match sent.as_ref().and_then(|s| crate::protocols::other_button(protocol_name, button_code, &decoded, s)) {
+            Some(OtherButton::Named(name)) => {
+                self.last_error = Some(format!("Not sent: KAT knows no {command:?} button of {protocol_name} (it would send {name})"));
+                return Ok(());
+            }
+            // The captured button has no name: it is sent, and called what it is.
+            Some(OtherButton::Captured(code)) => {
+                let code = code.map_or_else(String::new, |c| format!(" (0x{c:X})"));
+                format!("the captured button{code}, as KAT does not know {protocol_name}'s {command:?},")
+            }
+            None => format!("{command:?}"),
+        };
         // A rolling code's capture advances to the frame sent once it went out (app/tx.rs).
-        let advance = self.tx_advance(id, protocol_name, &decoded, Some(button_code), &signal);
+        let advance = self.tx_advance(id, protocol_name, &decoded, sent);
         self.queue_transmit_advancing(signal, capture.heard_frequency(), modulation, advance);
         self.status_message = Some(format!(
-            "Transmitted {:?} for #{:02} ({}, {}){}",
-            command,
+            "Transmitted {} for #{:02} ({}, {}){}",
+            what,
             id,
             modulation,
             preset.label(),
@@ -1324,6 +1349,10 @@ impl App {
             self.last_error = Some(receive_only_reason(protocol_name));
             return Ok(());
         }
+        if let Some(why) = no_encoder_refusal(&capture) {
+            self.last_error = Some(why);
+            return Ok(());
+        }
         // A remote KAT can only replay: its encoder would send the captured press, not a new one.
         if let Some(why) = replay_only_refusal(&capture) {
             self.last_error = Some(why);
@@ -1363,7 +1392,8 @@ impl App {
 
         let (preset, modulation) = capture.tx_preset();
         // "Send next code" (no button chosen) records the frame `encode_next` built.
-        let advance = self.tx_advance(id, protocol_name, &decoded, native_button, &signal);
+        let frame = self.tx_sent_frame(id, protocol_name, &decoded, native_button, &signal);
+        let advance = self.tx_advance(id, protocol_name, &decoded, frame);
         // The button the frame sent carries (a BF2 PSA remote's held capture goes out as a new
         // press), named as the remote's frame type numbers it (`capture_button_name`).
         let sent = advance.as_ref().and_then(|(_, s)| s.button).unwrap_or(button);
@@ -2332,6 +2362,14 @@ fn receive_only_reason(protocol_name: &str) -> String {
 fn builds_codes(c: &Capture) -> bool {
     c.status == crate::capture::CaptureStatus::EncoderCapable
         && !crate::protocols::hitag2_replay_only(c.protocol_name(), &c.decoded_signal())
+}
+
+/// Why nothing can be encoded from `c` although its protocol has an encoder: KAT cannot build this
+/// remote's frames (its key or seed is not known), so its decode is not encoder-capable. The menu does
+/// not offer TX for it, but `:lock 3` encoded it all the same, and sent a frame no receiver takes.
+fn no_encoder_refusal(c: &Capture) -> Option<String> {
+    (c.status != crate::capture::CaptureStatus::EncoderCapable)
+        .then(|| format!("KAT cannot build this {} remote's codes: its key or seed is not known (Replay sends the captured press)", c.protocol_name()))
 }
 
 /// Why a car command or "Send next code" is not sent for `c`: KAT can only replay it

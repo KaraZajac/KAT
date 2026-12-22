@@ -297,14 +297,23 @@ impl FordV1Decoder {
         })
     }
 
-    /// The strict branch (`decoded[3] == raw[5] && decoded[4] == raw[6]`), flag 0 then 1.
+    /// The strict branch (`decoded[3] == raw[5] && decoded[4] == raw[6]`), flag 0 then 1. Both pass
+    /// when the air block's bytes 6 and 7 are equal, one counter in 256; the C takes flag 0 then,
+    /// and half the time that is the other frame's plaintext, the counter's two bytes mixed (0x1000
+    /// read as 0x0010, so the next code sent was one the car had seen). The one that scrambles to
+    /// this air block again is the frame's.
     fn strict_plain(raw: &[u8; DATA_BYTES]) -> Option<[u8; 9]> {
         let air9: [u8; 9] = raw[6..15].try_into().unwrap();
-        (0u8..2).find_map(|flag| {
+        let mut passing = (0u8..2).filter_map(|flag| {
             let mut cand = air9;
             Self::decode_with_flag(&mut cand, flag);
             (cand[3] == raw[5] && cand[4] == raw[6]).then_some(cand)
-        })
+        });
+        let first = passing.next()?;
+        match passing.next() {
+            Some(second) if Self::encode_air_9bytes(&first) != air9 && Self::encode_air_9bytes(&second) == air9 => Some(second),
+            _ => Some(first),
+        }
     }
 
     /// CRC16 check with the C's 17-byte inversion fallback; returns the canonical frame.
@@ -695,7 +704,7 @@ impl ProtocolDecoder for FordV1Decoder {
 
     /// The JLR keyless fob's counter rises by 2 each press (`docs/ford_v1_jlr.md`); a plain Ford V1
     /// by 1. `--emit-next` verifies the decode-back against this.
-    fn counter_step(&self, decoded: &DecodedSignal) -> u32 {
+    fn counter_step(&self, decoded: &DecodedSignal) -> i32 {
         if decoded.protocol_display_name.as_deref() == Some(JLR_NAME) {
             2
         } else {
@@ -858,6 +867,29 @@ mod tests {
         let plain: [u8; 9] = [0x11, 0x22, 0x33, 0x44, 0x55, 0x26, 0x77, 0x88, 0x99];
         let air = FordV1Decoder::encode_air_9bytes(&plain);
         assert_eq!(FordV1Decoder::plain_from_air(&air), Some(plain));
+    }
+
+    /// Both variants of the descramble can pass the strict check, and the C takes the first: counter
+    /// 0x20 read as 0x2000 and 0x1000 as 0x10, and the next code went on from there. Every counter of
+    /// a remote reads as sent, and a press after another counts one on across them.
+    #[test]
+    fn a_counter_is_not_read_as_its_byte_swapped_twin() {
+        let head = [0x83, 0x45, 0x67, 0x89, 0x08];
+        for (serial, button) in [(0x1234_5678u32, 1u8), (0x0BAD_CAFE, 2)] {
+            for counter in 0..0x1_0000u32 {
+                let raw = build_frame(head, serial, button, counter, 0x5A);
+                let plain = FordV1Decoder::strict_plain(&raw).expect("a strict frame");
+                assert_eq!(u32::from(u16::from_be_bytes([plain[6], plain[7]])), counter, "{counter:X}");
+            }
+        }
+        let dec = FordV1Decoder::new();
+        for start in [0x001Eu32, 0x0FFE] {
+            let mut cur = feed_all(&burst_wave(&build_frame(head, 0x1234_5678, 1, start, 0x5A), 50_000)).remove(0);
+            for n in 1..=4 {
+                cur = feed_all(&dec.encode(&cur, 0x01).unwrap()).pop().unwrap();
+                assert_eq!((cur.counter, cur.serial), (Some((start + n) as u16), Some(0x1234_5678)), "{start:X} + {n}");
+            }
+        }
     }
 
     /// Frames ending in either bit decode: a final LOW half-bit merges into the gap and the

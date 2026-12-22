@@ -196,7 +196,7 @@ pub struct Burst {
     pub deviation_hz: Option<f32>,
     /// The burst's raw input IQ (device bytes), sliced from the pipeline's rolling buffer; None if
     /// the samples had already scrolled out, or for a very long burst past the per-burst cap.
-    pub iq: Option<crate::capture::BurstIq>,
+    pub iq: Option<std::sync::Arc<crate::capture::BurstIq>>,
 }
 
 /// One decimation stage: taps + factor.
@@ -896,12 +896,12 @@ impl RxPipeline {
             let (byte0, byte1) = (((start - self.iq_ring_start) * bps) as usize, ((end - self.iq_ring_start) * bps) as usize);
             let samples: Vec<u8> = self.iq_ring.iter().take(byte1).skip(byte0).copied().collect();
             if !samples.is_empty() {
-                b.iq = Some(crate::capture::BurstIq {
+                b.iq = Some(std::sync::Arc::new(crate::capture::BurstIq {
                     format: self.iq_format.extension().to_string(),
                     sample_rate: self.fs_in as u32,
                     center_frequency: center,
                     samples,
-                });
+                }));
             }
         }
     }
@@ -934,6 +934,10 @@ impl RxPipeline {
         if let Some((_, fir)) = self.front.as_mut() {
             fir.reset();
         }
+        // The raw input kept for burst extraction is from the old frequency too: a burst right after
+        // the retune took its guard from it, labelled with the new centre frequency.
+        self.iq_ring_start += (self.iq_ring.len() / self.iq_format.bytes_per_sample()) as u64;
+        self.iq_ring.clear();
         // The buffered samples are from the old frequency.
         let end = self.buf_end();
         self.buf.clear();
@@ -2155,6 +2159,22 @@ fn edges_to_pairs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The raw input kept for burst extraction goes with a retune: a burst right after a hop took
+    /// its 2 ms guard from the frequency before it, labelled with the new centre. The position of
+    /// what is kept goes on counting (`Burst::start_sample`'s clock).
+    #[test]
+    fn a_retune_drops_the_old_frequencys_raw_samples() {
+        let mut p = RxPipeline::new(2_000_000, 250_000.0, 433_920_000);
+        assert!(p.process(&[1u8; 20_000], IqFormat::Cs8).is_empty());
+        assert_eq!((p.iq_ring.len(), p.iq_ring_start), (20_000, 0));
+        assert!(p.retune(315_000_000, 250_000.0, 1_000).is_empty());
+        assert_eq!((p.iq_ring.len(), p.iq_ring_start), (0, 10_000));
+        // 1000 settling samples are dropped, the next 4000 kept.
+        assert!(p.process(&[2u8; 10_000], IqFormat::Cs8).is_empty());
+        assert_eq!((p.iq_ring.len(), p.iq_ring_start), (8_000, 10_000));
+        assert!(p.iq_ring.iter().all(|&b| b == 2));
+    }
 
     #[test]
     fn stage_plans_for_common_rates() {

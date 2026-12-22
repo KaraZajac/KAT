@@ -269,7 +269,7 @@ fn list_summary(what: &str, sent: usize, sel: &IdSelection, failed: &[(u32, Stri
 /// Remove the items `gone` picks from `list`; returns them with their positions, and the selection
 /// afterwards: the same item when it stays (deleting #2 with #5 selected used to move the
 /// selection to #6), else the next remaining one, else the last.
-fn remove_where<T>(
+pub(super) fn remove_where<T>(
     list: &mut Vec<T>,
     gone: impl Fn(&T) -> bool,
     selected: Option<usize>,
@@ -568,6 +568,10 @@ impl App {
         // "Recover key (JLR)" runs about a minute: `q` threw it away without a word.
         if self.jlr_bf_job.is_some() {
             jobs.push("the JLR key search".to_string());
+        }
+        // So does "Recover seed (FAAC SLH)", for minutes.
+        if self.faac_bf_job.is_some() {
+            jobs.push("the FAAC SLH seed search".to_string());
         }
         // An autobf search (well under a second) is not worth a prompt.
         if self.psa_recover_job.as_ref().is_some_and(|j| !j.auto) {

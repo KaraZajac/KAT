@@ -8,7 +8,7 @@ use crate::radio::demodulator::LevelDuration;
 /// adjacent same-level durations are one pulse on air).
 pub(super) fn push(out: &mut Vec<LevelDuration>, level: bool, duration: u32) {
     match out.last_mut() {
-        Some(last) if last.level == level => last.duration_us += duration,
+        Some(last) if last.level == level => last.duration_us = last.duration_us.saturating_add(duration),
         _ => out.push(LevelDuration::new(level, duration)),
     }
 }

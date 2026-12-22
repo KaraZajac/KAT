@@ -38,7 +38,7 @@
 //! another program (qFlipper, a terminal) can have it, and KAT sends it nothing.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, TryRecvError};
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -74,7 +74,7 @@ pub fn find_ports(configured: Option<&str>) -> Vec<(String, Option<String>)> {
         .into_iter()
         .filter_map(|p| match &p.port_type {
             serialport::SerialPortType::UsbPort(u)
-                if is_flipper(u.vid, u.pid, u.manufacturer.as_deref(), u.product.as_deref()) =>
+                if is_flipper(u.vid, u.pid, u.manufacturer.as_deref(), u.product.as_deref(), u.serial_number.as_deref()) =>
             {
                 Some((p.port_name, u.serial_number.clone().filter(|s| !s.trim().is_empty())))
             }
@@ -117,9 +117,19 @@ pub fn find_devices(configured: Option<&str>) -> (Vec<FoundRadio>, Option<String
     }
 }
 
-fn is_flipper(vid: u16, pid: u16, manufacturer: Option<&str>, product: Option<&str>) -> bool {
+/// Whether a USB serial port is a Flipper Zero's: by its names, or by the id of ST's virtual COM port,
+/// which other devices have too (a NanoVNA, a tinySA: one that sorted first became KAT's transmitter).
+/// So the id counts only with a Flipper's serial (`flip_<name>`; Windows gives generic names), or
+/// where the system says nothing about the device at all.
+fn is_flipper(vid: u16, pid: u16, manufacturer: Option<&str>, product: Option<&str>, serial: Option<&str>) -> bool {
     let named = |s: Option<&str>| s.is_some_and(|s| s.contains("Flipper"));
-    named(manufacturer) || named(product) || (vid == 0x0483 && pid == 0x5740)
+    let by_id = vid == 0x0483
+        && pid == 0x5740
+        && match serial {
+            Some(s) => s.to_ascii_lowercase().starts_with("flip_"),
+            None => manufacturer.is_none() && product.is_none(),
+        };
+    named(manufacturer) || named(product) || by_id
 }
 
 /// Why `port` could not be opened, in words (the no-device popup and the log show it).
@@ -162,6 +172,9 @@ fn open_console(path: &str) -> Result<Console> {
 }
 
 // ---- the worker -------------------------------------------------------------------------------------
+
+/// How often the idle worker looks whether the Flipper is still there.
+const IDLE_CHECK: Duration = Duration::from_millis(500);
 
 enum Request {
     Receive { frequency: u32, done: Sender<Result<()>> },
@@ -228,9 +241,22 @@ fn run_worker(mut console: Console, requests: Receiver<Request>, mut setup: Work
                     Err(TryRecvError::Disconnected) => break,
                 }
             }
-            None => match requests.recv() {
+            None => match requests.recv_timeout(IDLE_CHECK) {
                 Ok(req) => req,
-                Err(_) => break,
+                Err(RecvTimeoutError::Disconnected) => break,
+                Err(RecvTimeoutError::Timeout) => {
+                    // An unplugged Flipper is noticed only by reading, and its port has to be let go:
+                    // Linux gives the replugged one the same ttyACM number once this one is closed
+                    // (held open, it came back as ttyACM1, and KAT never found it again).
+                    if console.read_more().is_err() && console.broken {
+                        tracing::info!("The Flipper's console closed while idle (unplugged?)");
+                        setup.connected.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                    // What it says unasked (a log line) answers no command.
+                    console.pending.clear();
+                    continue;
+                }
             },
         };
         match request {
@@ -741,7 +767,11 @@ impl FlipperController {
             frequency,
             settings.modulation
         );
-        let timeout = Duration::from_micros(air_us) + Duration::from_secs(60);
+        // The file is written to the Flipper's card first, a console command per 512 bytes: a long
+        // recording's took longer than the minute allowed, KAT reported the transmission as failed,
+        // and the Flipper then sent it.
+        let writes = (file.len() / 512 + 1) as u64;
+        let timeout = Duration::from_micros(air_us) + Duration::from_secs(60) + Duration::from_millis(250 * writes);
         self.ask(|done| Request::Transmit { file, air_us, done }, timeout)?
     }
 
@@ -1145,9 +1175,13 @@ mod tests {
         assert_eq!(preset_rf("FM476"), RfModulation::FM);
         assert_eq!(preset_rf("am650"), RfModulation::AM);
         assert_eq!(preset_rf("FM20KR"), RfModulation::FM);
-        assert!(is_flipper(0x0483, 0x5740, None, None));
-        assert!(is_flipper(0x1234, 0x0001, Some("Flipper Devices Inc."), None));
-        assert!(!is_flipper(0x0483, 0x374B, Some("STMicroelectronics"), Some("STM32 STLink")));
+        assert!(is_flipper(0x0483, 0x5740, None, None, None));
+        assert!(is_flipper(0x1234, 0x0001, Some("Flipper Devices Inc."), None, None));
+        assert!(!is_flipper(0x0483, 0x374B, Some("STMicroelectronics"), Some("STM32 STLink"), None));
+        // The same USB id: a Flipper under Windows' generic names, and other devices with it.
+        assert!(is_flipper(0x0483, 0x5740, Some("Microsoft"), Some("USB Serial Device (COM5)"), Some("FLIP_Ab1cd2")));
+        assert!(!is_flipper(0x0483, 0x5740, Some("nanovna.com"), Some("NanoVNA-H"), Some("400")));
+        assert!(!is_flipper(0x0483, 0x5740, Some("STMicroelectronics"), Some("ChibiOS/RT Virtual COM Port"), None));
     }
 
     /// A Flipper's console on a pseudo-terminal: it answers the commands KAT sends as the firmware

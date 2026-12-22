@@ -939,17 +939,19 @@ mod tests {
 
     /// The registry, with the test tables in its Nice FloR-S and Alutech AT-4N decoders.
     fn registry() -> ProtocolRegistry {
-        let mut reg = ProtocolRegistry::new();
-        for d in &mut reg.decoders {
-            match d.name() {
-                "Nice FloR-S" => *d = Box::new(super::super::nice_flor_s::NiceFlorSDecoder::with_table(Some(NICE_TABLE))),
-                "Alutech AT-4N" => {
-                    *d = Box::new(super::super::alutech_at_4n::AlutechAt4nDecoder::with_table(Some(alutech_table())))
+        ProtocolRegistry::with_decoders(|| {
+            let mut decoders = ProtocolRegistry::decoders();
+            for d in &mut decoders {
+                match d.name() {
+                    "Nice FloR-S" => *d = Box::new(super::super::nice_flor_s::NiceFlorSDecoder::with_table(Some(NICE_TABLE))),
+                    "Alutech AT-4N" => {
+                        *d = Box::new(super::super::alutech_at_4n::AlutechAt4nDecoder::with_table(Some(alutech_table())))
+                    }
+                    _ => {}
                 }
-                _ => {}
             }
-        }
-        reg
+            decoders
+        })
     }
 
     /// The upload as a receiver sees it: sent twice, a 20 ms LOW before, between and after, equal

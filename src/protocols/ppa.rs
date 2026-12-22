@@ -397,7 +397,7 @@ impl ProtocolDecoder for PpaDecoder {
                 let (te, period_delta, short_delta, long_delta) =
                     if self.is_fast { (TE_FAST, 130, 120, 130) } else { (TE_SLOW, 220, 200, 220) };
                 let low = self.te_last;
-                let bit = if duration_diff!(low + duration, te * 3) >= period_delta {
+                let bit = if duration_diff!(low.saturating_add(duration), te * 3) >= period_delta {
                     None
                 } else if duration_diff!(low, te) < short_delta && duration_diff!(duration, te * 2) < long_delta {
                     Some(0)

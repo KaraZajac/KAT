@@ -21,8 +21,9 @@ use crate::plural;
 pub struct RxExtras {
     /// IQ file being processed in the background.
     pub iq_job: Option<IqFileJob>,
-    /// Captures in the list when the job started (to report how many it added).
-    iq_captures_before: usize,
+    /// Captures the job added to the list, for its report (the list also grows with what the
+    /// radios hear meanwhile, and shrinks when captures are deleted).
+    iq_added: usize,
     /// Captures already looked at by the pause-after-decode logic.
     seen_captures: usize,
     /// With duplicates kept (`ignore_duplicates = false`): when each decoded signal was last on
@@ -31,8 +32,10 @@ pub struct RxExtras {
     recent: HashMap<u64, HashMap<SignalKey, OnAir>>,
 }
 
-/// A decoded signal for [RxExtras::repeat_of_recent]: protocol, data, serial, button.
-type SignalKey = (String, u64, Option<u32>, Option<u8>);
+/// A decoded signal for [RxExtras::repeat_of_recent]: protocol, data, serial, button, counter (as
+/// `files::is_duplicate` compares them: `data` holds only the fixed part of a long frame such as
+/// Honda V5's, so without the counter two quick presses were one).
+type SignalKey = (String, u64, Option<u32>, Option<u8>, Option<u16>);
 
 /// "A fob on 433.92 MHz is not heard: 433.00 MHz hears 431.86–433.64 MHz (use 433.92)", when a
 /// fob frequency of the default hop list is near `targets` but none of them hears it
@@ -132,9 +135,32 @@ fn received_captures(
     out
 }
 
+/// Most raw IQ the listed captures keep in memory (bytes): two minutes of signal at 2 MS/s.
+const IQ_MEMORY_MAX: usize = 512 << 20;
+
+/// Drop the raw IQ of the oldest captures once the list holds more than `max` bytes of it: a burst
+/// is 4 MB a second at 2 MS/s, nothing let go of it, and a receiver left on for a day in a busy band
+/// (unknown signals are listed) filled the memory. The captures keep their pulses and their decode;
+/// only a `.fob` exported from them later has no IQ. Captures of one burst share their buffer, which
+/// counts once.
+fn trim_iq(captures: &mut [Capture], max: usize) {
+    let mut held = 0;
+    let mut last: Option<std::sync::Arc<crate::capture::BurstIq>> = None;
+    for c in captures.iter_mut().rev() {
+        let Some(iq) = &c.iq else { continue };
+        if !last.as_ref().is_some_and(|l| std::sync::Arc::ptr_eq(l, iq)) {
+            held += iq.samples.len();
+            last = Some(iq.clone());
+        }
+        if held > max {
+            c.iq = None;
+        }
+    }
+}
+
 impl App {
     /// [received_captures] of a burst into the list. A decoded capture equal to one in the list
-    /// (protocol, data, serial, button) is skipped (config `ignore_duplicates`, the default). With
+    /// (protocol, data, serial, button, counter) is skipped (config `ignore_duplicates`, the default). With
     /// duplicates kept, every press is listed, and only a repeat of a signal on the air less than
     /// 500 ms before is skipped, as a Flipper's receive history does: the same press still going,
     /// or reported twice (by the AM and FM paths, or on both sides of a long transmission's cut).
@@ -164,6 +190,9 @@ impl App {
                 }
                 None => duplicates += 1,
             }
+        }
+        if radio.is_none() {
+            self.rx.iq_added += added;
         }
         if let Some(tx) = &own_tx {
             if added + duplicates > 0 {
@@ -202,6 +231,7 @@ impl App {
         let id = capture.id;
         // Autosaved to the session file on the next tick (app/persistence.rs).
         self.captures.push(capture);
+        trim_iq(&mut self.captures, IQ_MEMORY_MAX);
         // Selected only when that takes nothing from the user (app/input.rs).
         self.follow_new_capture();
         Some(id)
@@ -212,7 +242,7 @@ impl RxExtras {
     pub fn new() -> Self {
         Self {
             iq_job: None,
-            iq_captures_before: 0,
+            iq_added: 0,
             seen_captures: 0,
             recent: HashMap::new(),
         }
@@ -232,7 +262,7 @@ impl RxExtras {
         }
         let recent = self.recent.entry(t.session).or_default();
         recent.retain(|_, s| s.end_us + 10 * REPEAT_WINDOW_US >= t.start_us);
-        let key = (name.clone(), capture.data, capture.serial, capture.button);
+        let key = (name.clone(), capture.data, capture.serial, capture.button, capture.counter);
         match recent.get_mut(&key) {
             Some(s) if t.start_us <= s.end_us + REPEAT_WINDOW_US => {
                 s.end_us = s.end_us.max(t.end_us);
@@ -489,7 +519,7 @@ impl App {
         );
         match IqFileJob::spawn(spec, self.radio_event_tx.clone()) {
             Ok(job) => {
-                self.rx.iq_captures_before = self.captures.len();
+                self.rx.iq_added = 0;
                 self.rx.iq_job = Some(job);
                 self.status_message = Some(format!("IQ file: {desc}"));
                 tracing::info!("Processing IQ file {desc}");
@@ -550,8 +580,9 @@ impl App {
             Some(_) => resolve_record_path(&dir, &args.join(" "), format, &default_name),
             None => dir.join(default_name),
         };
-        // Never replace an earlier recording (`:record x` twice used to truncate the first).
-        let path = crate::export::unique_path(&path);
+        // Never replace an earlier recording (`:record x` twice used to truncate the first), nor take
+        // another one's sidecar for its own.
+        let path = if args.is_empty() { crate::export::unique_path(&path) } else { crate::radio::recorder::free_record_path(&path) };
         match radio.device.start_recording(path.clone()) {
             Ok(()) => {
                 // A name of the user's says nothing of how the samples are tuned (below the
@@ -664,7 +695,7 @@ impl App {
                 Ok(sum) => {
                     // The job's last captures may still be queued: take them in before counting.
                     let _ = self.process_radio_events();
-                    let added = self.captures.len().saturating_sub(self.rx.iq_captures_before);
+                    let added = self.rx.iq_added;
                     let verb = if sum.cancelled { "stopped" } else { "done" };
                     self.status_message = Some(format!(
                         "IQ file {verb}: {name}: {} burst{}, {} capture{}, {added} added to the list ({:.1} s of IQ in {:.1} s)",
@@ -882,6 +913,61 @@ mod tests {
             rx.repeat_of_recent(&at(s, 0, 100, 0xC));
         }
         assert!(rx.recent.len() <= RECENT_SESSIONS && !rx.recent.contains_key(&1), "{:?}", rx.recent.keys());
+    }
+
+    /// The raw IQ of the oldest captures goes once the list holds more than the limit; captures of
+    /// one burst share their buffer, which counts once, and keep or lose it together.
+    #[test]
+    fn the_oldest_captures_lose_their_raw_iq_past_the_limit() {
+        let burst = |bytes: usize| {
+            Some(std::sync::Arc::new(crate::capture::BurstIq {
+                format: "cs8".to_string(),
+                sample_rate: 2_000_000,
+                center_frequency: 433_670_000,
+                samples: vec![0; bytes],
+            }))
+        };
+        let capture = |iq: &Option<std::sync::Arc<crate::capture::BurstIq>>| {
+            let mut c = Capture::from_pairs(0, 433_920_000, Vec::new());
+            c.iq = iq.clone();
+            c
+        };
+        let (a, b, d) = (burst(40), burst(40), burst(40));
+        // b is one burst on both paths (AM and FM); one capture has none (a file).
+        let mut list = vec![capture(&a), capture(&b), capture(&b), capture(&None), capture(&d)];
+        let held = |list: &[Capture]| list.iter().map(|c| c.iq.is_some()).collect::<Vec<_>>();
+        trim_iq(&mut list, 120);
+        assert_eq!(held(&list), [true, true, true, false, true], "120 bytes in three buffers");
+        trim_iq(&mut list, 100);
+        assert_eq!(held(&list), [false, true, true, false, true], "the oldest burst's went");
+        trim_iq(&mut list, 60);
+        assert_eq!(held(&list), [false, false, false, false, true]);
+        trim_iq(&mut list, 10);
+        assert_eq!(held(&list), [false; 5], "one burst past the limit");
+    }
+
+    /// Two quick presses of a long-frame remote (Honda V5: `data` is the fixed part, only the counter
+    /// moves) are two presses with duplicates kept: the second one was dropped as a repeat, so
+    /// `ignore_duplicates = false` listed fewer presses than `true`.
+    #[test]
+    fn a_new_counter_is_a_new_press() {
+        let mut rx = RxExtras::new();
+        let at = |start_ms: u64, counter: u16| {
+            let mut c = Capture::from_pairs_with_rf(0, 433_920_000, Vec::new(), Some(RfModulation::FM));
+            c.protocol = Some("Honda V5".to_string());
+            c.data = 0xFFFF_FFFF_FFF1_2345;
+            c.serial = Some(0x1234_5678);
+            c.button = Some(1);
+            c.counter = Some(counter);
+            c.on_air = Some(OnAir { session: 1, start_us: start_ms * 1000, end_us: (start_ms + 100) * 1000 });
+            c
+        };
+        let (first, repeat, next) = (at(0, 0x100), at(150, 0x100), at(300, 0x101));
+        assert!(!rx.repeat_of_recent(&first));
+        assert!(rx.repeat_of_recent(&repeat), "the same press");
+        assert!(!rx.repeat_of_recent(&next), "the next press, 50 ms later");
+        // As with duplicates ignored.
+        assert!(!super::super::files::is_duplicate(std::slice::from_ref(&first), &next));
     }
 
     /// With duplicates kept, a signal repeats only within 500 ms of its last sighting in the same

@@ -334,7 +334,7 @@ impl ProtocolDecoder for AudiV3Decoder {
 
     /// An Audi V3 BCM2 fob's 32-bit counter rises by 3 each press (the module tracks it); `--emit-next`
     /// verifies the decode-back against this.
-    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
+    fn counter_step(&self, _decoded: &DecodedSignal) -> i32 {
         3
     }
 

@@ -987,10 +987,10 @@ impl ProtocolDecoder for VagDecoder {
         true
     }
 
-    fn counter_step(&self, decoded: &DecodedSignal) -> u32 {
+    fn counter_step(&self, decoded: &DecodedSignal) -> i32 {
         decoded.extra.map_or(1, |e| {
             let (vag_type, key_idx, _, _) = Self::parse_extra(e);
-            counter_step_of(vag_type, key_idx)
+            counter_step_of(vag_type, key_idx) as i32
         })
     }
 
@@ -1200,7 +1200,7 @@ mod tests {
         let dec = VagDecoder::new();
         for (vag_type, key_idx, step) in [(1u8, 0u8, 1u32), (2, NO_KEY, 1), (3, 1, 3), (3, 0, 3), (3, 2, 1), (4, 2, 1)] {
             let f = EncodeFields { vag_type, key_idx, type_byte: 0xC1, serial: 0x1234_5678, cnt: 0x10, btn: 2 };
-            assert_eq!(dec.counter_step(&captured(&f, 0, 0)), step, "type {vag_type}");
+            assert_eq!(dec.counter_step(&captured(&f, 0, 0)), step as i32, "type {vag_type}");
         }
     }
 

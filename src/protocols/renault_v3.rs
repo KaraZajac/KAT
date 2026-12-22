@@ -196,7 +196,7 @@ impl ProtocolDecoder for RenaultV3Decoder {
                 } else if self.preamble_count >= MIN_PREAMBLE {
                     // The first non-SHORT pulse after enough preamble starts the NRZ data.
                     self.all_bit_count = 0;
-                    let n = ((duration + TE_SHORT / 2) / TE_SHORT).min(8);
+                    let n = (duration.saturating_add(TE_SHORT / 2) / TE_SHORT).min(8);
                     self.append_n(n, level);
                     self.step = Step::Collect;
                 } else {
@@ -205,7 +205,7 @@ impl ProtocolDecoder for RenaultV3Decoder {
                 None
             }
             Step::Collect => {
-                let n = (duration + TE_SHORT / 2) / TE_SHORT;
+                let n = duration.saturating_add(TE_SHORT / 2) / TE_SHORT;
                 if n == 0 || duration > TE_SHORT * 8 {
                     return self.finish();
                 }

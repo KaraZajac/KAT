@@ -321,6 +321,19 @@ impl ProtocolDecoder for MitsubishiV0Decoder {
         self.encode(decoded, decoded.button.unwrap_or(0))
     }
 
+    /// The 61-bit frame `encode` sends. Its reader is Kia V0's, under another name than this decoder:
+    /// the app found no frame in what it sent, kept the capture's counter, and sent the same code on
+    /// every press.
+    fn sent_signal(&self, decoded: &DecodedSignal, button: u8) -> Option<DecodedSignal> {
+        (decoded.data_count_bit == kia_v0::BIT_COUNT_KIA)
+            .then(|| kia_v0::sent_type(decoded, kia_v0::Request::Button(button), KiaV0Type::Mitsubishi))
+    }
+
+    fn sent_signal_next(&self, decoded: &DecodedSignal) -> Option<DecodedSignal> {
+        (decoded.data_count_bit == kia_v0::BIT_COUNT_KIA)
+            .then(|| kia_v0::sent_type(decoded, kia_v0::Request::Captured, KiaV0Type::Mitsubishi))
+    }
+
     /// Key files, 96-bit format (Flipper-ARF `subghz_protocol_encoder_mitsubishi_v0_deserialize`):
     /// the frame is `Raw_Frame` (the 12 wire bytes) when present, else ARF's fallback frame built
     /// from `Serial` / `Cnt` / `Btn`; the decode is then the decoder's own for that frame. (ARF's
@@ -409,6 +422,27 @@ mod tests {
     fn feed_all(wire: &[LevelDuration]) -> Vec<DecodedSignal> {
         let mut dec = MitsubishiV0Decoder::new();
         wire.iter().filter_map(|p| dec.feed(p.level, p.duration_us)).collect()
+    }
+
+    /// The 61-bit frames count on from press to press: the frame sent is reported, as nothing reads it
+    /// back under this decoder's name (Kia V0's reads it), and the app sent one code for ever.
+    #[test]
+    fn a_61_bit_remote_sends_a_new_code_every_press() {
+        let dec = MitsubishiV0Decoder::new();
+        let mut cur = DecodedSignal {
+            data_count_bit: kia_v0::BIT_COUNT_KIA,
+            protocol_display_name: Some("Mitsubishi V0".into()),
+            ..signal(0, None, 0x0123_4567, 0x0041, 1)
+        };
+        for n in 1..=3 {
+            let sent = dec.sent_signal_next(&cur).expect("the frame sent");
+            assert_eq!((sent.serial, sent.counter), (cur.serial, Some(0x0041 + n)));
+            let upload = dec.encode_next(&cur).unwrap();
+            let mut kia = kia_v0::KiaV0Decoder::new();
+            let read = upload.iter().find_map(|p| kia.feed(p.level, p.duration_us)).expect("Kia V0 reads it");
+            assert_eq!((read.data, read.serial, read.counter, read.button), (sent.data, sent.serial, sent.counter, sent.button));
+            cur = sent;
+        }
     }
 
     /// ARF C (`mitsubishi_v0.c` built on the host): raw frames fed to its encoder (`Raw_Frame`) and

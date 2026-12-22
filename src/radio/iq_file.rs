@@ -75,9 +75,24 @@ fn looks_like_date_or_time(num: &str) -> bool {
     }
 }
 
+/// URH names a recording `HackRF-20231104_153000-433_92MHz-2_4MSps-2MHz.complex`: it writes the decimal
+/// point of its numbers as `_`, which is a separator in the other names, so 433.92 MHz read as 92 MHz.
+/// Only a whole field between dashes of that form gets its point back.
+fn urh_decimals(stem: &str) -> String {
+    let point = |field: &str| {
+        let (whole, rest) = field.split_once('_')?;
+        let (fraction, unit) = split_number(rest);
+        let digits = |s: &str, max: usize| (1..=max).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit());
+        let unit = ["khz", "mhz", "ksps", "msps"].iter().any(|u| unit.eq_ignore_ascii_case(u));
+        (unit && digits(whole, 4) && digits(fraction, 3)).then(|| format!("{whole}.{rest}"))
+    };
+    stem.split('-').map(|field| point(field).unwrap_or_else(|| field.to_string())).collect::<Vec<_>>().join("-")
+}
+
 /// Read frequency/rate hints from a file name (see the module docs for the conventions).
 pub fn parse_name_hints(name: &str) -> NameHints {
     let stem = Path::new(name).file_stem().and_then(|s| s.to_str()).unwrap_or(name);
+    let stem = urh_decimals(stem);
     let mut h = NameHints::default();
     let is_freq = |v: f64| (24e6..=7.25e9).contains(&v);
     let is_rate = |v: f64| (100e3..=40e6).contains(&v);
@@ -469,6 +484,24 @@ pub fn is_iq_path(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// URH's default names write 433.92 as `433_92`: they read as 92 MHz (and 2.5 MS/s as 5). The
+    /// time stamp before them, and the names of other programs, read as before.
+    #[test]
+    fn urh_names_get_their_decimal_point_back() {
+        let read = |name: &str| {
+            let h = parse_name_hints(name);
+            (h.centre, h.rate)
+        };
+        assert_eq!(read("HackRF-20231104_153000-433_92MHz-2MSps-2MHz.complex"), (Some(433_920_000), Some(2_000_000)));
+        assert_eq!(read("AirSpy R2-20231104_153000-868_35MHz-2_5MSps.complex"), (Some(868_350_000), Some(2_500_000)));
+        assert_eq!(read("RTL-SDR-20231104_153000-315MHz-1MSps-1MHz.complex"), (Some(315_000_000), Some(1_000_000)));
+        // Two fields, not one number.
+        assert_eq!(read("fob_433.92M_2M.cu8"), (Some(433_920_000), Some(2_000_000)));
+        assert_eq!(read("hcs362-pwm-button2-868.3M_1000k.cu8"), (Some(868_300_000), Some(1_000_000)));
+        assert_eq!(urh_decimals("g001_433.92M_250k"), "g001_433.92M_250k");
+        assert_eq!(urh_decimals("20231104_153000"), "20231104_153000");
+    }
 
     #[test]
     fn name_hints() {

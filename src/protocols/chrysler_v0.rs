@@ -571,6 +571,11 @@ impl ProtocolDecoder for ChryslerV0Decoder {
         true
     }
 
+    /// The counter runs down.
+    fn counter_step(&self, _decoded: &DecodedSignal) -> i32 {
+        -1
+    }
+
     /// The fob's next press (see the module doc, "Encoder").
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
         if decoded.data_count_bit != DECODE_BIT_COUNT {

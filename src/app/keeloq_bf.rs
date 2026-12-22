@@ -196,7 +196,7 @@ impl App {
         };
         let secs = job.started.elapsed().as_secs_f64().max(0.001);
         match job.handle.join() {
-            Ok(Outcome::Found(found)) => self.apply_recovered_key(job.serial, &found),
+            Ok(Outcome::Found(found)) => self.apply_recovered_key(job.capture_id, job.serial, &found, job.captures),
             Ok(Outcome::NotFound) => {
                 let rate = job.ctl.tested.load(Ordering::Relaxed) as f64 / secs;
                 let mut msg = format!("No magic-serial key fits remote {:07X} (type {})", job.serial, types_label(&job.learnings));
@@ -220,17 +220,18 @@ impl App {
         }
     }
 
-    /// Use the key with the closest counters: add it to this session and to the user keystore as
-    /// `BF_<serial>` (Flipper-ARF's name), and decode the remote's captures with it.
-    fn apply_recovered_key(&mut self, serial: u32, found: &[bf::Candidate]) {
+    /// Use the key with the closest counters: add it to this session, save it to the user keystore as
+    /// `BF_<serial>` (Flipper-ARF's name) when it is certain ([bf::confirmed]), and decode the remote's
+    /// captures with it. `presses`: how many it was searched from, for capture `id`.
+    fn apply_recovered_key(&mut self, id: u32, serial: u32, found: &[bf::Candidate], presses: usize) {
         let best = &found[0];
         let name = format!("BF_{serial:07X}");
         add_keeloq_key(MfKey { name: name.clone(), learning: best.learning, key: best.man_key });
-        // Only a single candidate is written to the keystore. When more than one key fits (two
-        // captures can match a wrong key as well as the real one), none is saved: the closest-counter
-        // one is used this session, and the user captures another press to tell them apart.
-        let saved = if found.len() > 1 {
-            "not saved while more than one key fits — capture another press of the remote and recover again".to_string()
+        // A key that may be wrong is used this session, not saved: the user captures another press to
+        // tell (the menu no longer offers the search for a remote that decodes, `:klbf` runs it).
+        let saved = if !bf::confirmed(found, presses) {
+            let why = if found.len() > 1 { "more than one key fits" } else { "two presses can fit a wrong key" };
+            format!("not saved, as {why}: capture another press of the remote and run :klbf {id}")
         } else {
             match crate::keystore::append_user_key(self.storage.config_dir(), &name, best.learning, best.man_key) {
                 Ok(path) => format!("saved as {name} in {}", path.display()),
@@ -264,8 +265,9 @@ impl App {
         } else {
             String::new()
         };
+        let found_or = if bf::confirmed(found, presses) { "recovered" } else { "found, to be confirmed" };
         self.status_message = Some(format!(
-            "KeeLoq key of remote {serial:07X} recovered (type {}, {:016X}): {saved}; {decoded} capture{} decoded{also}",
+            "KeeLoq key of remote {serial:07X} {found_or} (type {}, {:016X}): {saved}; {decoded} capture{} decoded{also}",
             best.learning,
             best.man_key,
             crate::plural(decoded)

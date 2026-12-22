@@ -386,7 +386,7 @@ impl ProtocolDecoder for SecPlusV1Decoder {
 
     /// The rolling code steps by 2 per press ([next_rolling]); `--emit-next` verifies the
     /// decode-back's counter (the rolling low 16 bits) against it.
-    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
+    fn counter_step(&self, _decoded: &DecodedSignal) -> i32 {
         2
     }
 
@@ -395,14 +395,14 @@ impl ProtocolDecoder for SecPlusV1Decoder {
             return None;
         }
         let mut fixed = (decoded.data >> 32) as u32;
+        if fixed > FIXED_MAX {
+            return None;
+        }
         // Flipper-ARF lib's D-pad: replace the lowest base-3 digit (the button).
         if button <= 2 {
             fixed = fixed - fixed % 3 + button as u32;
         }
         let rolling = next_rolling(decoded.data as u32);
-        if fixed > FIXED_MAX {
-            return None;
-        }
         let data_array = encode_symbols(fixed, rolling);
         let mut out = Vec::with_capacity(TX_REPEAT * 84);
         for _ in 0..TX_REPEAT {

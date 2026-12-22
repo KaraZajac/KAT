@@ -155,8 +155,10 @@ pub struct Capture {
     pub location: Option<GpsFix>,
     /// The burst's raw IQ (SDR / IQ-file captures only). Held in memory and embedded in the `.fob`;
     /// deliberately kept out of session state, which stores only the decoded pulses (it is large).
+    /// Shared: every capture of one burst (its AM and FM paths, each of its decodes) and every copy
+    /// of a capture (an autosave snapshot, one a second) holds the same buffer.
     #[serde(skip)]
-    pub iq: Option<BurstIq>,
+    pub iq: Option<std::sync::Arc<BurstIq>>,
 }
 
 /// The RF side of a received burst, as KAT's receive pipeline measured it (`radio::pipeline`). The
@@ -346,7 +348,7 @@ impl Capture {
     /// The remote's user tag, if any (`protocols/remote_tags.rs`): a Fiat V1 remote the user has
     /// confirmed is a Renault-Nissan Alliance one, for example.
     pub fn remote_tag(&self) -> Option<crate::protocols::remote_tags::RemoteTag> {
-        self.serial.and_then(crate::protocols::remote_tags::tag_of)
+        crate::protocols::remote_tags::tag_of_capture(self.protocol_name(), self.serial)
     }
 
     /// The protocol name to show the user: the tag's (e.g. "Nissan V1") when this capture is

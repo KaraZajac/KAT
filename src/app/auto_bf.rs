@@ -170,7 +170,9 @@ impl App {
                     self.captures[pos] = frame;
                     // Another copy of the press read the same way is that capture too.
                     let replaced = self.captures[pos].clone();
-                    self.captures.retain(|c| c.id == id || !opel_mokka_reads(c, &replaced));
+                    // The selection is a position in the list: it stays on its capture.
+                    let other_copy = |c: &Capture| c.id != id && opel_mokka_reads(c, &replaced);
+                    self.selected_capture = super::input::remove_where(&mut self.captures, other_copy, self.selected_capture).1;
                     self.status_message = Some(format!(
                         "#{id:02} is PSA, key recovered ({}): serial {serial:06X}",
                         psa_search_label(&hit)

@@ -376,6 +376,7 @@ fn run_receiver_rtlsdr(
     })?;
     tracing::info!("RTL-SDR tuner: {}", sdr.get_tuner_id().unwrap_or("?"));
 
+    live.begin_run();
     let freq = live.start_frequency();
     live.target.store(freq, Ordering::SeqCst);
     let initial_gain = *gain_settings.lock().unwrap_or_else(|e| e.into_inner());

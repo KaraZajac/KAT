@@ -51,6 +51,11 @@ const FIND_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Start a helper with these arguments, its stderr copied into kat.log.
 fn spawn_helper(args: &[String], stdin: Stdio) -> std::io::Result<Child> {
+    // The running binary, also once its file was replaced (`:update`, a package upgrade): its path is
+    // then "…/kat (deleted)", and no SoapySDR radio started until KAT was restarted.
+    #[cfg(target_os = "linux")]
+    let exe = std::path::PathBuf::from("/proc/self/exe");
+    #[cfg(not(target_os = "linux"))]
     let exe = std::env::current_exe()?;
     let mut child = Process::new(exe)
         .arg(HELPER_FLAG)
@@ -440,6 +445,7 @@ fn run_receiver(
     rate_known: &AtomicBool,
     device: &[(String, String)],
 ) -> Result<()> {
+    live.begin_run();
     let target = live.start_frequency();
     live.target.store(target, Ordering::SeqCst);
     let applied = *gain.lock().unwrap_or_else(|e| e.into_inner());

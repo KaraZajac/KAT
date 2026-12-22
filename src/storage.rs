@@ -150,7 +150,9 @@ impl Config {
         // also cut values at either character, so `export_directory = /home/u/Flipper #2/exports`
         // became `/home/u/Flipper`.
         ini.set_inline_comment_symbols(Some(&[]));
-        if let Err(e) = ini.read(text.to_string()) {
+        // Saved as "UTF-8 with BOM" (some Windows editors), its first section's name was not recognised and
+        // the settings under it were ignored.
+        if let Err(e) = ini.read(text.trim_start_matches('\u{feff}').to_string()) {
             return (defaults, vec![format!("config.ini is not valid ({e}); using the default settings")]);
         }
         let mut r = IniReader { ini: &ini, warnings: Vec::new() };
@@ -765,7 +767,6 @@ fn expand_tilde(s: &str) -> PathBuf {
     PathBuf::from(s)
 }
 
-/// Resolve the KAT config directory to `~/.config/KAT/` regardless of OS.
 /// The `autobf` setting of `config.ini`, read without creating anything (`kat --decode`); the
 /// default when there is no config file.
 pub fn autobf_setting() -> bool {
@@ -778,6 +779,7 @@ pub fn autobf_setting() -> bool {
     }
 }
 
+/// Resolve the KAT config directory to `~/.config/KAT/` regardless of OS.
 pub fn resolve_config_dir() -> Option<PathBuf> {
     dirs::home_dir().map(|home| home.join(".config").join("KAT"))
 }
@@ -1112,6 +1114,19 @@ mod config_warning_tests {
             assert!(warnings.iter().any(|x| x.contains(w)), "{w}: {warnings:?}");
         }
         assert_eq!(warnings.len(), 3, "{warnings:?}");
+    }
+
+    /// A config.ini saved with a byte-order mark reads like one without: its first section's name was
+    /// not recognised, and the settings under it were ignored.
+    #[test]
+    fn a_byte_order_mark_is_not_part_of_the_first_section() {
+        let dir = std::path::Path::new("/tmp");
+        let text = "[general]\nignore_duplicates = false\nshow_unknown_signals = true\n";
+        let (plain, _) = Config::parse_ini(text, dir);
+        let (marked, warnings) = Config::parse_ini(&format!("\u{feff}{text}"), dir);
+        assert_eq!(warnings, Vec::<String>::new());
+        assert_eq!((marked.ignore_duplicates, marked.show_unknown_signals), (false, true));
+        assert_eq!((plain.ignore_duplicates, plain.show_unknown_signals), (false, true));
     }
 
     /// `autobf` is on unless the config says otherwise.

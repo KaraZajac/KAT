@@ -72,9 +72,10 @@ counter + 1 (9 bits). The key is rebuilt (check from the counter) and a 319-pair
 differential-Manchester body, the 16-bit tail, a trailing extra bit and a LOW 50 000 µs gap are emitted.
 ProtoPirate's and Flipper-ARF's TX loop repeats the upload 10 times, doctor-firmware's 3; `encode` returns one,
 which KAT sends 3 times (`tx_copies.rs`; a key file's `Repeat` line sets the count, as in all three
-references). Faithful-port note: the reference encoder forces frame bit 1 = 0, so
-the Lock signature `0xC20363` (whose bit 1 is 1) is emitted as `0x820363` in all three references; the
-Unlock signature `0xA285E3` round-trips cleanly. KAT reproduces this behaviour.
+references). **KAT deviation:** the reference encoder sends frame bit 1 as 0 whatever the key holds. That is right
+for Unlock (`0xA285E3`), but the Lock signature `0xC20363` has the bit set, in a real remote's frame
+(`honda/more/raw_super_door000.sub`) too, so all three references send Lock as `0x820363`, which is no command. KAT
+sends the bit the key holds; up to 1.61.0 it copied the references, and its TX Lock did nothing.
 
 ## Key file
 
@@ -89,12 +90,12 @@ false although check and tail are right.
 ## Validation
 
 Two recordings in IMPORTS read as Honda V2, with the same frames in KAT as in ProtoPirate's, Flipper-ARF's and
-doctor-firmware's C (and FoxFW's "Land Rover V0"): `honda/more/hondav2_synthetic_testvector.sub`, which its name
-calls a synthetic test vector (16 frames, Lock and Unlock, one serial), and `honda/more/raw_super_door000.sub`
-(one Lock frame). Differential tests
-against the compiled C: 1200 randomized bursts (known/unknown signatures, jitter, a doubled pulse, both
-polarities) decode identically to ProtoPirate, Flipper-ARF and doctor-firmware (1172 frames); 1564 uploads
-equal ProtoPirate's (encoder + emulate scene) and Flipper-ARF's pulse for pulse. Unit tests cover the check
-polynomial, the tail parity, Unlock round trips (counter + 1) across 256 serial/counter values, the Lock
-forced-bit quirk, unknown-signature replay and rejection of a corrupted check, and key files (ProtoPirate's
-lines, a "Land Rover V0" file, a flagged frame with `ExtraBit: 0` or a bad check).
+doctor-firmware's C (and FoxFW's "Land Rover V0"): `honda/more/hondav2_synthetic_testvector.sub`, which its
+name calls a synthetic test vector (16 frames, Lock and Unlock, one serial), and
+`honda/more/raw_super_door000.sub` (one Lock frame). Differential tests against the compiled C: 1200
+randomized bursts (known/unknown signatures, jitter, a doubled pulse, both polarities) decode identically to
+ProtoPirate, Flipper-ARF and doctor-firmware (1172 frames); 1564 uploads equalled ProtoPirate's (encoder +
+emulate scene) and Flipper-ARF's pulse for pulse before that deviation. Unit tests cover the check polynomial,
+the tail parity, Unlock round trips (counter + 1) across 256 serial/counter values, Lock's signature on the
+air, unknown-signature replay and rejection of a corrupted check, and key files (ProtoPirate's lines, a "Land
+Rover V0" file, a flagged frame with `ExtraBit: 0` or a bad check).

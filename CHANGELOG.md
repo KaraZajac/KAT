@@ -2,6 +2,67 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+A bug hunt through KAT and KAT Mobile: every command, encoder and file format against the recordings, the
+receivers and radios by reading, and random input into the decoders.
+
+**Sending**
+
+- **A car command sends the button it names, or says it cannot.** For a command its protocol has no code for,
+  KAT kept the captured button and reported the one asked for: TX Panic on a captured Honda V2 Unlock sent an
+  Unlock, TX Lock on a Mitsubishi V1 or Fiat V0 Unlock sent an Unlock, and TX Panic on a Kia V7 opened the
+  trunk. Such a command is refused now, with the button it would have sent; `kat --emit-next --button` does the
+  same ([transmit.md](docs/transmit.md)).
+- **KeeLoq: the counter after a send is the remote's own.** Some frames of a remote also fit another maker's
+  key; the capture then took that reading's counter, and the press after it sent a code nowhere near the
+  remote's. Checked over 1,100 presses each, 32 of 37 makers' remotes went astray, the worst on 12 presses in 100.
+- **Ford V1: counters `0x20`, `0x1000` and their like** (one in 512) were read as another number, and "Send next
+  code" went on from there ([ford_v1.md](docs/ford_v1.md)).
+- **Honda V2: TX Lock is a Lock.** KAT copied a quirk of the reference encoders that sends the Lock command with
+  one bit cleared, which is no command ([honda_v2.md](docs/honda_v2.md)).
+- **Mitsubishi V0: the next code after the first.** The 61-bit frames KAT sent read back as another type, so the
+  capture kept its counter and the next press sent the same code again.
+- `:lock` … `:panic` and "Send next code" refuse a capture whose codes KAT cannot build (a KeeLoq remote without
+  its key, a FAAC SLH one without its seed) instead of sending a frame no receiver takes.
+- A large `.sub` sent through a Flipper no longer times out while it is copied to the Flipper, and then goes out
+  after KAT had reported a failure.
+
+**Receiving and files**
+
+- **What a file or burst decodes to no longer depends on what came before it.** Decoder state survived from one
+  input to the next: the second `.fob` of one GateTX remote read as Princeton. A frame that ends with the file is
+  read too, and a stored Mitsubishi V0 keeps its name.
+- **Every capture is stored with its own header.** Where frames follow each other without a pause, the second one's
+  header was left with the first: its `.fob` read as another protocol (a Renault V1 key's as Renault/xHorse V4, which
+  KAT cannot send), and Replay sent it headless. A `.fob` whose own remote is still among the frames in it keeps it.
+- **An unplugged radio is noticed.** A SoapySDR radio kept showing RX for ever, and a Flipper unplugged while idle
+  was not found again when it came back.
+- A NanoVNA, a tinySA and other devices with the Flipper's USB id are no longer taken for a Flipper.
+- `:freq` stops hopping also when it names the frequency hopping started from.
+- Two presses with different counters in one burst are two captures with `ignore_duplicates` off as well.
+- URH's recording names (`433_92MHz`) are read as 433.92 MHz, not 92 MHz. A `:record <name>` no longer takes the
+  `.TXT` (and frequency) of an older recording of that name.
+- An RTL-SDR's `:record` holds up to 8 s of a stalled disk instead of 1 s. The raw IQ kept with captures is limited
+  to 512 MB, the oldest first, and a burst right after a hop no longer carries samples of the frequency before.
+- Decoders, encoders and Analyze no longer overflow on absurd pulse lengths (a debug build stopped with an error).
+
+**Key recovery and the command line**
+
+- **KeeLoq: two presses no longer save a key.** They fit a wrong key in about one search of a type in eight, and
+  a lone wrong one was saved and reported as recovered. It is used until KAT exits, and a third press confirms it
+  ([keeloq.md](docs/keeloq.md)).
+- **Fiat V2: a recovered key of a hardened HiTag2 fob is recognised afterwards.** It was saved, not found again,
+  and the search offered once more.
+- `kat --emit-next` goes on past the end of a counter shorter than 16 bits (JLR V2's 15, Renault V0's 8, Hay21's
+  4), counts down where the remote does (Chrysler, Toyota), and says why Fiat V1's code after 1023 cannot be made.
+- `--faac-seed-bf --save` saves the seed also when the newest frame is a programming frame. Two jobs in one command,
+  or an option that belongs to another one, are errors instead of being ignored.
+- Only a Fiat V1 capture shows a remote's Nissan tag: another protocol's with the same serial did too.
+- A `config.ini` saved with a byte-order mark (some Windows editors) keeps the settings of its first section.
+
 ## [1.61.0] - 2026-12-19
 
 KAT and KAT Mobile stay in lockstep, so KAT takes 1.61.0 alongside

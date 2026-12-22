@@ -44,11 +44,10 @@
 //! and a LOW 50 000µs gap. The Flipper TX loop repeats it `repeat` = 10 times (doctor-firmware: 3);
 //! `encode` returns one and KAT sends it 3 times (`tx_copies.rs`; a `Repeat` line sets the count).
 //!
-//! Note on the C encoder (faithfully ported): `build_upload` forces frame bit 1 = 0 regardless of
-//! the key, so combined with the seeded bit 0 = 1 the top two frame bits are always `10`. The
-//! Unlock signature 0xA285E3 satisfies this and round-trips cleanly; the Lock signature 0xC20363
-//! (whose bit 1 is 1) is emitted as 0x820363 by the reference encoder (all three references). We
-//! reproduce that behaviour.
+//! **KAT deviation**: the C's `build_upload` sends frame bit 1 as 0 whatever the key holds. The Unlock
+//! signature 0xA285E3 has it 0; the Lock signature 0xC20363 has it 1 (a real remote's frame,
+//! `honda/more/raw_super_door000.sub`, too), so all three references send Lock as 0x820363, which
+//! their own decoders do not know as a command. KAT sends the bit the key holds.
 //!
 //! **Key files** (`subghz_protocol_decoder_honda_v2_serialize` / `_deserialize`; ProtoPirate's
 //! former "Land Rover V0", Flipper-ARF and doctor-firmware write the same lines): Protocol
@@ -532,11 +531,11 @@ impl ProtocolDecoder for HondaV2Decoder {
         Self::enc_add_level(&mut signal, true, TE_SHORT);
 
         // Differential-Manchester body. previous_bit starts true (bit 0 = 1 is implied by the sync
-        // trailing short). Bit index 1 is forced to 0 (matches the C build_upload), then bits 2..63
-        // come from the key bytes.
+        // trailing short); bits 1..63 come from the key bytes. The C sends bit 1 as 0 whatever the
+        // key holds, so Lock's signature 0xC20363 goes out as 0x820363, which is no command: a real
+        // remote's Lock has the bit set (`honda/more/raw_super_door000.sub`), Unlock's 0xA285E3 does not.
         let mut previous_bit = true;
-        previous_bit = Self::enc_add_bit(&mut signal, previous_bit, false);
-        for bit_index in 2..64u8 {
+        for bit_index in 1..64u8 {
             let byte_index = (bit_index / 8) as usize;
             let bit_in_byte = 7 - (bit_index % 8);
             let bit = (key_bytes[byte_index] >> bit_in_byte) & 1 != 0;
@@ -733,7 +732,7 @@ mod tests {
     }
 
     /// Primary correctness check: encode an Unlock frame and decode it back. The Unlock signature
-    /// 0xA285E3 satisfies the encoder's forced-bit-1 = 0 invariant, so it round-trips cleanly:
+    /// 0xA285E3 round-trips:
     /// serial, button, counter, key and the 3-bit check all survive.
     #[test]
     fn unlock_round_trip_preserves_fields() {
@@ -815,37 +814,19 @@ mod tests {
         }
     }
 
-    /// Faithful-port note: the reference encoder forces frame bit 1 = 0. The Lock signature
-    /// 0xC20363 has bit 1 = 1, so the emitted frame's signature becomes 0x820363, which maps to
-    /// HV2_BTN_UNKNOWN. We assert this exact reference behaviour rather than a "fixed" version.
+    /// Lock goes out as the remote sends it, signature 0xC20363: the C sends its bit 1 as 0, a
+    /// frame (0x820363) no decoder and no car knows as a command.
     #[test]
-    fn lock_signature_forced_bit_matches_reference_quirk() {
-        let serial = 0x0012_3456;
-        let counter = 100u16;
-        let key = HondaV2Decoder::build_key(SIG_LOCK, serial, counter as u32);
-        let decoded_in = DecodedSignal {
-            serial: Some(serial),
-            button: Some(HV2_BTN_LOCK),
-            counter: Some(counter),
-            crc_valid: true,
-            data: key,
-            data_count_bit: COUNT_BIT,
-            encoder_capable: true,
-            extra: Some(HondaV2Decoder::calculate_tail(counter as u32) as u64),
-            protocol_display_name: None,
-        };
-        let dec = HondaV2Decoder::new();
-        // KAT Lock command = 0x01.
-        let upload = dec.encode(&decoded_in, 0x01).expect("encode Lock");
-        let out = decode_upload(&upload).expect("frame still decodes (check/tail valid)");
-        // Top byte 0xC2 -> 0x82 because bit 1 is forced to 0 by the encoder.
-        let b = out.data.to_be_bytes();
-        assert_eq!(b[0], 0x82, "encoder forces frame bit 1 = 0, turning 0xC2 into 0x82");
-        assert_eq!(out.button, Some(HV2_BTN_UNKNOWN), "0x820363 is not a known signature");
-        // Serial / counter (advanced by one) / check are still intact.
-        assert_eq!(out.serial, Some(serial));
-        assert_eq!(out.counter, Some(counter + 1));
-        assert!(out.crc_valid);
+    fn lock_is_sent_with_its_own_signature() {
+        let (serial, counter) = (0x00AB_CDEF, 0x055u16);
+        // From a captured Unlock (TX Lock), and from a captured Lock.
+        for signature in [SIG_UNLOCK, SIG_LOCK] {
+            let captured = HondaV2Decoder::new_signal_for_test(HondaV2Decoder::build_key(signature, serial, counter.into()));
+            let out = decode_upload(&HondaV2Decoder::new().encode(&captured, 0x01).unwrap()).expect("decodes");
+            assert_eq!(out.data, HondaV2Decoder::build_key(SIG_LOCK, serial, u32::from(counter) + 1));
+            assert_eq!((out.serial, out.button, out.counter), (Some(serial), Some(HV2_BTN_LOCK), Some(counter + 1)));
+            assert!(out.crc_valid);
+        }
     }
 
     /// A captured frame with a signature that maps to no button is replayed with that signature

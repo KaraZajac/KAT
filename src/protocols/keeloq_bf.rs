@@ -179,14 +179,22 @@ pub fn check_input(frames: &[Frame], learnings: &[u32]) -> Result<(), String> {
     Ok(())
 }
 
+/// Whether `found`, from `presses` captures, is the remote's key: the only one that fits, and from three
+/// presses or more. Two presses fit a wrong key about once in eight searches of a type ([`search`]), and
+/// a remote of another learning type has no right one: a lone fit from two is as likely to be wrong.
+/// Such a key was saved to the user's keystore and reported as recovered.
+pub fn confirmed(found: &[Candidate], presses: usize) -> bool {
+    found.len() == 1 && presses >= 3
+}
+
 /// Search the learning types for keys that decrypt every capture, closest counters first.
 ///
 /// With three or more captures a hit is almost certainly the true key, so the search stops at the
 /// first type that yields one. With only two, a wrong key passes [`verify`] about once per 2^35
 /// candidates (~0.125 expected over a 2^32 type; the module doc derives this), so stopping at the
 /// first type can return a false key and never search the remote's real type. Two captures therefore
-/// search *every* requested type and return all candidates together: the caller saves one only when
-/// it is alone and otherwise asks for a third capture ([`crate::app`], [`crate::headless`]).
+/// search *every* requested type and return all candidates together, and the caller asks for a third
+/// capture before it saves one ([`confirmed`]).
 ///
 /// Keys found before a cancel are kept, as the HiTag2, PSA and JLR searches do.
 pub fn search(frames: &[Frame], learnings: &[u32], ctl: &Control) -> Outcome {
@@ -745,6 +753,8 @@ mod tests {
         let ctl = Control::default();
         let one = search_range(&two7, lt::MAGIC_SERIAL_TYPE_2, range_of(lt::MAGIC_SERIAL_TYPE_2), &ctl);
         assert!(!one.is_empty());
+        assert!(!confirmed(&one, 2), "two presses: as likely a wrong key as the remote's");
+        assert!(confirmed(&one, 3) && !confirmed(&[one[0].clone(), one[0].clone()], 3) && !confirmed(&[], 3));
         assert!(matches!(outcome(one, true), Outcome::Found(_)));
         assert!(matches!(outcome(Vec::new(), true), Outcome::Cancelled));
         assert!(matches!(outcome(Vec::new(), false), Outcome::NotFound));

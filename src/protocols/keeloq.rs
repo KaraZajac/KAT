@@ -1013,28 +1013,7 @@ impl super::ProtocolDecoder for KeeloqDecoder {
     }
 
     fn encode(&self, decoded: &DecodedSignal, button: u8) -> Option<Vec<LevelDuration>> {
-        if decoded.data_count_bit != MIN_COUNT_BIT {
-            return None;
-        }
-        let (fix, hop) = fix_hop(decoded.data);
-        // The manufacturer the capture names (its key file's, as ARF's encoder reads it), else the
-        // decoder's identification.
-        let ident = named_ident(decoded, fix, hop).or_else(|| identify(fix, hop));
-        let orig_btn = match &ident {
-            Some(i) => fields(fix, hop, i).1,
-            None => (fix >> 28) as u8,
-        };
-        let btn = if (0x01..=0x0F).contains(&button) {
-            button
-        } else {
-            orig_btn
-        };
-        let data = gen_data(
-            decoded.data,
-            btn,
-            ident.as_ref(),
-            decoded.counter.unwrap_or(0),
-        );
+        let (data, ident) = next_frame(decoded, button)?;
         let mf = ident.as_ref().map_or("Unknown", Ident::name);
         let te = extra_te(decoded.extra);
         let mut signal = Vec::with_capacity(TX_REPEAT * 160);
@@ -1042,6 +1021,24 @@ impl super::ProtocolDecoder for KeeloqDecoder {
             upload_once(data, mf, te, &mut signal);
         }
         Some(signal)
+    }
+
+    /// The frame [`Self::encode`] sends, read under the manufacturer the capture names. On air the
+    /// first keystore entry that fits names a frame, and some frames of a remote fit an earlier
+    /// entry too (its check is 10 to 12 bits, against every key): the capture then kept that
+    /// reading's counter, a number of its own, until the press after.
+    fn sent_signal(&self, decoded: &DecodedSignal, button: u8) -> Option<DecodedSignal> {
+        let (data, ident) = next_frame(decoded, button)?;
+        let ident = ident?;
+        let (fix, hop) = fix_hop(data);
+        // Read again with that key: an [Ident] holds the plain hop, and so the counter, of its own frame.
+        let seed = match &ident {
+            Ident::Key(m) => Some(m.seed),
+            Ident::AnMotors | Ident::Hcs101 => None,
+        };
+        let ident = key_file_identify(fix, hop, ident.name(), seed)?;
+        let sent = key_file_signal(data, fix, hop, &ident, extra_te(decoded.extra));
+        Some(DecodedSignal { extra: sent.extra.or(decoded.extra), ..sent })
     }
 
     /// Key files: Flipper-ARF `subghz_protocol_decoder_keeloq_deserialize` (Bit must be 64; `Seed`
@@ -1125,6 +1122,24 @@ impl super::ProtocolDecoder for KeeloqDecoder {
         }
         Some(key)
     }
+}
+
+/// The frame after `decoded` with `button` (0 or above 15: the captured one), and the key it is made
+/// with: the manufacturer the capture names (its key file's, as ARF's encoder reads it), else the
+/// decoder's identification.
+fn next_frame(decoded: &DecodedSignal, button: u8) -> Option<(u64, Option<Ident>)> {
+    if decoded.data_count_bit != MIN_COUNT_BIT {
+        return None;
+    }
+    let (fix, hop) = fix_hop(decoded.data);
+    let ident = named_ident(decoded, fix, hop).or_else(|| identify(fix, hop));
+    let orig_btn = match &ident {
+        Some(i) => fields(fix, hop, i).1,
+        None => (fix >> 28) as u8,
+    };
+    let btn = if (0x01..=0x0F).contains(&button) { button } else { orig_btn };
+    let data = gen_data(decoded.data, btn, ident.as_ref(), decoded.counter.unwrap_or(0));
+    Some((data, ident))
 }
 
 /// Key files: the C's `check_remote_controller` with a saved manufacturer (see
@@ -1399,6 +1414,41 @@ mod tests {
                 assert_eq!(d.counter, Some(0x0101), "{name}");
             }
         }
+    }
+
+    /// What the app keeps of a frame sent is read with the remote's own key: on air some frames also fit
+    /// an earlier maker's (here every one of 2000 presses is looked at), whose reading of the counter
+    /// the capture then went on from. The frame is the one the encoder sends.
+    #[test]
+    fn the_frame_sent_counts_on_under_the_remotes_own_key() {
+        let dec = KeeloqDecoder::new();
+        let (mut elsewhere, serial) = (0, 0x0ABC_DE12);
+        for name in ["DoorHan", "Beninca", "BFT", "Sommer"] {
+            let e = entry(name);
+            let fix = (0x2u32 << 28) | serial;
+            let plain = (0x2u32 << 28) | (discriminator(name, serial, 0) << 16) | 0x0100;
+            let man = match e.learning {
+                lt::SIMPLE => e.key,
+                lt::NORMAL => keeloq_normal_learning(fix, e.key),
+                lt::SECURE => keeloq_secure_learning(fix, serial, e.key),
+                lt::MAGIC_XOR_TYPE_1 => keeloq_magic_xor_type1_learning(fix, e.key),
+                _ => e.key,
+            };
+            let mut cur = decode_all(&capture(frame(0x2, serial, plain, man))).remove(0);
+            assert_eq!(cur.protocol_display_name, Some(format!("KeeLoq ({name})")));
+            for n in 1..=2000u16 {
+                let sent = dec.sent_signal(&cur, 0x2).unwrap_or_else(|| panic!("{name} press {n}"));
+                assert_eq!((sent.serial, sent.button, sent.counter), (Some(serial), Some(0x2), Some(0x0100 + n)), "{name}");
+                assert_eq!(sent.protocol_display_name, cur.protocol_display_name);
+                let (f, h) = fix_hop(sent.data);
+                elsewhere += usize::from(identify(f, h).is_none_or(|i| i.name() != name));
+                if n % 500 == 0 {
+                    assert_eq!(decode_all(&dec.encode(&cur, 0x2).unwrap())[0].data, sent.data, "{name}: the frame on air");
+                }
+                cur = sent;
+            }
+        }
+        assert!(elsewhere > 0, "no frame fitted another key: this proves nothing");
     }
 
     #[test]

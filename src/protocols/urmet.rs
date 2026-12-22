@@ -115,7 +115,7 @@ fn is_sync_low(duration: u32) -> bool {
 
 /// `urmet_te_count`: duration rounded to te, clamped to 1..20.
 fn te_count(duration: u32) -> u32 {
-    ((duration + URMET_TE / 2) / URMET_TE).clamp(1, 20)
+    (duration.saturating_add(URMET_TE / 2) / URMET_TE).clamp(1, 20)
 }
 
 /// `urmet_bytes_to_key`: the first (up to) 8 bytes, big-endian, left-aligned.

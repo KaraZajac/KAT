@@ -349,11 +349,24 @@ remote made with `:new` worked once after pairing.
   TX Lock / Unlock / Trunk / Panic would not send what they name; `:lock` and the other commands refuse
   it. A key saved in `hitag2_keys.txt`, e.g. by [Recover key (HiTag2)](hitag2_hell.md), verifies theirs
   and brings the commands back. Up to v1.44.1 the commands were offered and sent the captured press.
+- **A car command the remote has no button for** is not sent. For a command its protocol has no code for,
+  an encoder keeps the captured button (as the references' custom buttons do) or sends the code the
+  references give it, which can be another button's: TX Panic on a captured Honda V2 Unlock sent a fresh
+  Unlock, and on a Kia V7 it opened the trunk, both reported as Panic. KAT reads the button of the frame it
+  built, and when that button is known to do something else it says so instead of sending it ("Not sent: KAT
+  knows no Panic button of Honda V2 (it would send Unlock)"). A captured button nobody has a name for is
+  sent, and called the captured button. `kat --emit-next --button` and KAT Mobile do the same.
+- **A capture whose codes KAT cannot build** (a KeeLoq remote without its key, a FAAC SLH one without its
+  seed) is offered no command, and `:lock` and the others refuse it: up to v1.61.0 they sent a frame no
+  receiver takes. Replay sends the captured press.
 - **Replay** sends the recorded pulses and changes nothing.
 - KAT learns the frame sent by reading the upload with the protocol's own decoder (`sent_frame`). Encoder
   state the air does not carry stays the capture's: FAAC SLH's seed, with which the protocol re-reads the
   frame through its key file to get the counter. PSA reports the frame it built
   (`ProtocolDecoder::sent_signal`): a TEA frame only decrypts under the serial "Recover key" found.
+  KeeLoq reports its frame too, read with the maker's key the capture names: on air the first key that fits
+  names a frame, some frames of a remote also fit another maker's, and the capture then kept that reading's
+  counter. So does Mitsubishi V0 for its 61-bit frames, which read as another type.
   KAT's PSA frames end like the genuine fobs' (900 µs, not the references' 1000 µs), so Flipper
   firmwares can read them also when the last bit is 0 ([docs/psa.md](psa.md)).
 - Transmitting is refused while `:record` runs: TX stops the receiver, which would end the recording.

@@ -493,8 +493,8 @@ pub trait ProtocolDecoder: Send + Sync {
 
     /// How far the rolling counter of the remote that sent `decoded` moves per button press.
     /// `encode`/`encode_next` advance by this, and `--emit-next` verifies the decode-back against
-    /// it. Default 1; VAG's A3-family (Type 3) fobs step by 3.
-    fn counter_step(&self, _decoded: &DecodedSignal) -> u32 {
+    /// it. Default 1; VAG's A3-family (Type 3) fobs step by 3, Chrysler's and Toyota's count down (-1).
+    fn counter_step(&self, _decoded: &DecodedSignal) -> i32 {
         1
     }
 
@@ -579,6 +579,8 @@ pub trait ProtocolDecoder: Send + Sync {
 
 /// Registry of all supported protocols
 pub struct ProtocolRegistry {
+    /// Makes the decoders, in registry order: anew for every input ([Self::start_input]).
+    build: fn() -> Vec<Box<dyn ProtocolDecoder>>,
     decoders: Vec<Box<dyn ProtocolDecoder>>,
     /// Each decoder's RF modulation (its `ProtocolInfo::rf`), for the modulation gate.
     rf: Vec<crate::capture::RfModulation>,
@@ -1332,8 +1334,13 @@ impl ProtocolRegistry {
 
     /// Create a new protocol registry with all built-in protocols
     pub fn new() -> Self {
-        let decoders = Self::decoders();
-        let probe = Self::decoders();
+        Self::with_decoders(Self::decoders)
+    }
+
+    /// A registry of the decoders `build` makes ([Self::decoders]; a test's have tables of its own).
+    fn with_decoders(build: fn() -> Vec<Box<dyn ProtocolDecoder>>) -> Self {
+        let decoders = build();
+        let probe = build();
         let rf = decoders
             .iter()
             .map(|d| info::lookup(d.name()).map_or(crate::capture::RfModulation::Both, |i| i.rf))
@@ -1343,7 +1350,7 @@ impl ProtocolRegistry {
             .map(|d| info::lookup(d.name()).is_some_and(|i| i.category == info::Category::Gate))
             .collect();
         let rtl = decoders.iter().map(|d| RTL433_PORTS.contains(&d.name()) || HELD_LIKE_PORTS.contains(&d.name())).collect();
-        Self { decoders, probe, rf, gate, rtl, auto_key_search: false }
+        Self { build, decoders, probe, rf, gate, rtl, auto_key_search: false }
     }
 
     /// Process level+duration pairs from demodulator
@@ -1537,9 +1544,7 @@ impl ProtocolRegistry {
         // it off they do not exist). Their own pulses start after the previous unchecked frame's.
         let mut unchecked_start = 0_usize;
 
-        for decoder in &mut self.decoders {
-            decoder.reset();
-        }
+        self.start_input();
         let Some(last) = pairs.len().checked_sub(1) else { return Vec::new() };
 
         // Step `pairs.len()` is the end of the input: a decoder that holds a complete frame back
@@ -1602,7 +1607,7 @@ impl ProtocolRegistry {
             }
             if let Some((k, name, decoded)) = unchecked {
                 let start = unchecked_start.max(segment_start).min(at);
-                let end = if invert_level || pulse.is_none() { at } else { self.frame_end(k, pairs, start, i) };
+                let (start, end) = if invert_level { (start, at) } else { self.frame_span(k, pairs, start, at, pulse.is_none()) };
                 out.push((i, name, decoded, segment(pairs, start, end)));
                 unchecked_start = end + 1;
             }
@@ -1642,7 +1647,7 @@ impl ProtocolRegistry {
             // stored pulses as they are, and a frame stored without its last half-bit (a LOW,
             // merged into the silence after the transmission) is read by no firmware.
             let start = segment_start.min(at);
-            let end = if invert_level || pulse.is_none() { at } else { self.frame_end(k, pairs, start, i) };
+            let (start, end) = if invert_level { (start, at) } else { self.frame_span(k, pairs, start, at, pulse.is_none()) };
             out.push((i, name, decoded, segment(pairs, start, end)));
             segment_start = end + 1;
         }
@@ -1654,21 +1659,26 @@ impl ProtocolRegistry {
         out.into_iter().map(|(_, name, decoded, pulses)| (name, decoded, pulses)).collect()
     }
 
-    /// The last pulse of the frame decoder `k` reported on pulse `i` of `pairs`, its segment
-    /// starting at `start` (see [Self::process_signal_stream_inner]). The stored pulses, sent as
-    /// Replay sends them (equal levels merged, silence after), must decode again; when they do not,
-    /// the next pulse is added, then one more. `i` when nothing helps.
-    fn frame_end(&mut self, k: usize, pairs: &[LevelDuration], start: usize, i: usize) -> usize {
+    /// The first and last pulse of the frame decoder `k` reported on pulse `i` of `pairs` (`flushed`:
+    /// at the end of the input), its segment starting at `start` (see
+    /// [Self::process_signal_stream_inner]). The stored pulses, sent as Replay sends them (equal levels
+    /// merged, silence after), must decode again; when they do not, the next pulse is added, then one
+    /// more, and then the pulse before `start`: the one the frame before was completed on can be this
+    /// frame's too, its last half-bit merged into this one's header, or a sync that closes one frame and
+    /// opens the next. Without it the second frame of a burst was stored headless: a `.fob` of a Renault
+    /// V1 one read as Renault/xHorse V4. `(start, i)` when nothing helps.
+    fn frame_span(&mut self, k: usize, pairs: &[LevelDuration], start: usize, i: usize, flushed: bool) -> (usize, usize) {
         // A frame completed on a gap (a LOW no half-bit is as long as) ends there.
-        if !pairs[i].level && pairs[i].duration_us >= 2000 {
-            return i;
-        }
-        for end in i..(i + 3).min(pairs.len()) {
-            if self.replays(k, &pairs[start..=end]) {
-                return end;
+        let ends_here = flushed || (!pairs[i].level && pairs[i].duration_us >= 2000);
+        let last = if ends_here { i } else { (i + 2).min(pairs.len() - 1) };
+        for from in [Some(start), start.checked_sub(1)].into_iter().flatten() {
+            for end in i..=last {
+                if self.replays(k, &pairs[from..=end]) {
+                    return (from, end);
+                }
             }
         }
-        i
+        (start, i)
     }
 
     /// Whether the frame decoder `k` completed on pulse `at` (`flushed`: at the end of the input)
@@ -1716,6 +1726,20 @@ impl ProtocolRegistry {
         hit
     }
 
+    /// A new input starts (a recording, a burst, another pass over one): with decoders as new, so
+    /// that what it decodes to depends on it alone. `reset()` leaves things behind on purpose: the
+    /// memories that compare a transmission's frames (Kia V0's previous frame, Doorbell32's), and the
+    /// whole state once after a report (`just_emitted`: the reset that follows a hit). Both reached
+    /// into the next input: the second `.fob` of one GateTX remote read as Princeton.
+    fn start_input(&mut self) {
+        self.decoders = (self.build)();
+        if self.auto_key_search {
+            for d in &mut self.decoders {
+                d.set_report_unchecked(true);
+            }
+        }
+    }
+
     /// Which decoders take part in a pass: those flagged for the capture's modulation
     /// ([modulation_allows]), and in the inverted-polarity pass on OOK neither the gate protocols
     /// nor [NO_INVERTED_PASS].
@@ -1741,17 +1765,17 @@ impl ProtocolRegistry {
         fsk: bool,
     ) -> Option<(String, DecodedSignal)> {
         let allowed = self.allowed(rf, invert_level, fsk);
-        for decoder in &mut self.decoders {
-            decoder.reset();
-        }
+        self.start_input();
         // A held decoder's frame (an rtl_433 port's, a [HELD_LIKE_PORTS] decoder's) is the answer
         // only when no reference decoder reads the pulses, as in [Self::process_signal_stream_inner]:
         // a stored LDV V0 frame, whose first 104 bits Ford V3 reads, imports as LDV V0 again.
         let mut held: Option<(String, DecodedSignal)> = None;
 
-        for pair in pairs {
-            let level = if invert_level { !pair.level } else { pair.level };
-            let duration_us = pair.duration_us;
+        // After the last pulse, the end of the input: a decoder that holds a complete frame back for a
+        // pulse that will not come reports it ([ProtocolDecoder::flush]), as in the stream pass. The
+        // stored pulses of such a frame (a `.fob`) end with it: it was read as another protocol's.
+        for pair in pairs.iter().map(Some).chain(std::iter::once(None)) {
+            let pulse = pair.map(|p| (p.level != invert_level, p.duration_us));
 
             // Feed this pulse to all decoders; report first valid frame (Flipper-style).
             let mut hits: Vec<(bool, (String, DecodedSignal))> = Vec::new();
@@ -1760,7 +1784,11 @@ impl ProtocolRegistry {
                     continue;
                 }
 
-                if let Some(decoded) = decoder.feed(level, duration_us) {
+                let decoded = match pulse {
+                    Some((level, duration_us)) => decoder.feed(level, duration_us),
+                    None => decoder.flush(),
+                };
+                if let Some(decoded) = decoded {
                     hits.push((rtl, listed(decoder.as_ref(), decoded)));
                 }
             }
@@ -1834,12 +1862,12 @@ impl ProtocolRegistry {
         }
     }
 
-    /// Feed `pairs` to the decoder `name` resolves to, alone (reset first): every frame it reports.
+    /// Feed `pairs` to the decoder `name` resolves to, alone and as new: every frame it reports.
     /// The app reads what it just transmitted this way (`app/tx.rs`).
     pub(crate) fn decode_with(&mut self, name: &str, pairs: &[LevelDuration]) -> Vec<DecodedSignal> {
         let Some(lookup) = self.get(name).map(|d| d.name()) else { return Vec::new() };
+        self.start_input();
         let Some(dec) = self.decoders.iter_mut().find(|d| d.name() == lookup) else { return Vec::new() };
-        dec.reset();
         pairs.iter().filter_map(|p| dec.feed(p.level, p.duration_us)).collect()
     }
 
@@ -1906,6 +1934,72 @@ pub fn capture_button_name(protocol: &str, code: u8, data: u64, extra: Option<u6
     native_button_name(protocol, code)
 }
 
+/// KAT's car commands: the generic codes a car encoder's [`ProtocolDecoder::encode`] takes.
+pub const CAR_COMMANDS: [(u8, &str); 4] = [(0x01, "Lock"), (0x02, "Unlock"), (0x04, "Trunk"), (0x08, "Panic")];
+
+/// The name of the button `frame` carries: its remote's tag's, the protocol's own for the code
+/// ([capture_button_name]), else, for a car protocol that names none, the car command of that code
+/// ([native_button_name]'s "use the generic names"). None: nobody names it.
+pub fn frame_button_name(protocol: &str, frame: &DecodedSignal) -> Option<&'static str> {
+    let code = frame.button?;
+    remote_tags::tag_of_capture(protocol, frame.serial)
+        .and_then(|tag| tag.button_name(code))
+        .or_else(|| capture_button_name(protocol, code, frame.data, frame.extra, frame.serial))
+        .or_else(|| CAR_COMMANDS.iter().find(|&&(c, _)| c == code && !is_gate_or_alarm(protocol)).map(|&(_, name)| name))
+}
+
+/// A gate, garage, barrier or alarm remote, which has buttons of its own instead of the car commands.
+fn is_gate_or_alarm(protocol: &str) -> bool {
+    is_keeloq_non_car(protocol) || gate_buttons::is_gate(protocol)
+}
+
+/// What a button's name says it does, as KAT's car commands: "Trunk/Panic (short)" is two of them, "Boot"
+/// is Trunk and "Horn" is Panic; None for a word that is none of theirs but an action ("Start"). Empty
+/// for a name that says nothing ("Button 3", "Other").
+fn named_actions(name: &str) -> Vec<Option<u8>> {
+    name.split(|c: char| !c.is_ascii_alphabetic())
+        .filter_map(|word| {
+            Some(match word.to_ascii_lowercase().as_str() {
+                "lock" => Some(0x01),
+                "unlock" => Some(0x02),
+                "trunk" | "boot" | "tailgate" | "hatch" => Some(0x04),
+                "panic" | "horn" | "alarm" => Some(0x08),
+                "start" | "remote" | "remotestart" | "open" | "close" | "release" => None,
+                _ => return None,
+            })
+        })
+        .collect()
+}
+
+/// What an encoder made of a car command ([CAR_COMMANDS]) instead of the command ([other_button]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OtherButton {
+    /// A button whose name says it does something else.
+    Named(&'static str),
+    /// The captured button, whatever it is: nothing names it. Its code, if the frame has one.
+    Captured(Option<u8>),
+}
+
+/// The button `sent` carries instead of the car command `command` it was built for, if it does. For a
+/// command its protocol has no code for, an encoder keeps the captured button (as the references'
+/// custom buttons do) or sends the code the references give it, which can be another button's: "TX
+/// Panic" on a captured Unlock of a Honda V2 remote is a fresh Unlock, and on a Kia V7 one opens the
+/// trunk. None: `sent` is what was asked for, as far as KAT can tell, or not a car remote's.
+pub fn other_button(protocol: &str, command: u8, from: &DecodedSignal, sent: &DecodedSignal) -> Option<OtherButton> {
+    if is_gate_or_alarm(protocol) || !CAR_COMMANDS.iter().any(|&(code, _)| code == command) {
+        return None;
+    }
+    let name = frame_button_name(protocol, sent);
+    let actions = name.map(named_actions).unwrap_or_default();
+    match name {
+        Some(_) if actions.contains(&Some(command)) => None,
+        Some(name) if !actions.is_empty() => Some(OtherButton::Named(name)),
+        // A name or code that says nothing: the captured button was kept, or the encoder has a code
+        // for the command (PSA's third button is its Trunk).
+        _ => (sent.button == from.button).then_some(OtherButton::Captured(sent.button)),
+    }
+}
+
 /// A frame longer than `data`'s 64 bits whose protocol keeps the rest in `extra` as plain frame
 /// bits, as sent: its hex digits and its bits on air. PSA: key1 and the 16-bit validation word,
 /// 80 bits (its key files say 128). None for the others: `data` is what they show.
@@ -1955,6 +2049,42 @@ mod tests {
     use crate::export::flipper::import_sub_raw;
     use crate::radio::LevelDuration;
     use std::path::Path;
+
+    fn frame(serial: u32, button: Option<u8>, data: u64) -> DecodedSignal {
+        DecodedSignal {
+            serial: Some(serial),
+            button,
+            counter: Some(1),
+            crc_valid: true,
+            data,
+            data_count_bit: 64,
+            encoder_capable: true,
+            extra: None,
+            protocol_display_name: None,
+        }
+    }
+
+    /// What a car command became: the command, another button (named: the captured one or the code
+    /// the references give the command), or the captured button nobody names.
+    #[test]
+    fn a_car_command_is_told_from_another_button() {
+        let asked = |protocol: &str, command: u8, from: Option<u8>, sent: Option<u8>| {
+            other_button(protocol, command, &frame(0x123, from, 0), &frame(0x123, sent, 0))
+        };
+        let (lock, unlock, trunk, panic) = (0x01, 0x02, 0x04, 0x08);
+        // Mitsubishi V1 has no codes for the commands: its encoder keeps the captured button.
+        assert_eq!(asked("Fiat V1", panic, Some(0x08), Some(0x08)), Some(OtherButton::Named("Unlock")));
+        assert_eq!(asked("Fiat V1", lock, Some(0x08), Some(0x04)), None, "Lock is 4 there");
+        assert_eq!(asked("Fiat V1", unlock, Some(0x08), Some(0x08)), None, "the captured one, as asked");
+        // The references send Kia V7's trunk code for Panic, whatever was captured.
+        assert_eq!(asked("Kia V7", panic, Some(1), Some(3)), Some(OtherButton::Named("Trunk")));
+        assert_eq!(asked("Kia V7", trunk, Some(1), Some(3)), None);
+        // Mazda V1's 0x26 has no name, and Honda V6 has no button at all: sent, as what they are.
+        assert_eq!(asked("Mazda V1", lock, Some(0x26), Some(0x26)), Some(OtherButton::Captured(Some(0x26))));
+        assert_eq!(asked("Honda V6", lock, None, None), Some(OtherButton::Captured(None)));
+        // A gate remote has buttons of its own.
+        assert_eq!(asked("CAME TWEE", lock, Some(7), Some(7)), None);
+    }
 
     /// Renault V1 (ARF)'s encoder only replays, under each name its decodes carry; other
     /// protocols are not replay-only here (Fiat V1, Renault V1 and Fiat V2 are tested with their

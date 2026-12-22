@@ -104,7 +104,7 @@ const TAIL: u32 = 4070;
 
 /// A pulse width as half cells: 1..=4, 6 for a sync pulse, 0 for anything else.
 fn half_cells(duration: u32) -> u8 {
-    let n = (duration + TE / 2) / TE;
+    let n = duration.saturating_add(TE / 2) / TE;
     if (1..=4).contains(&n) && duration.abs_diff(n * TE) <= TE_DELTA {
         n as u8
     } else if duration.abs_diff(SYNC) <= SYNC_DELTA {

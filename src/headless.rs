@@ -394,7 +394,7 @@ fn decode_paths(reg: &mut ProtocolRegistry, opts: &DecodeOptions) -> i32 {
 }
 
 /// The embedded keys and the user's saved keys (`keeloq_mfcodes_user`, `hitag2_keys.txt`, the FAAC
-/// seeds, JLR, Audi, BMW and PSA keys), before any decode. Never from a test
+/// seeds, JLR, Audi, BMW and PSA keys) and remote tags, before any decode. Never from a test
 /// (see [`decode_paths`]).
 fn load_keystores() {
     crate::protocols::keys::load_keystore_from_embedded();
@@ -404,6 +404,9 @@ fn load_keystores() {
             // The HiTag2 keys "Recover key (HiTag2)" saved (the TUI loads them at startup too):
             // without them `--decode` / `--emit-next` replayed a recovered remote's captures.
             crate::protocols::hitag2_keys::load(&dir),
+            // The remotes tagged in the app: a Nissan tag changes the button codes and the key
+            // schedule `--emit-next` signs a Fiat V1 frame with.
+            crate::protocols::remote_tags::load(&dir),
             crate::keystore::load_faac_slh_seeds(&dir),
             crate::keystore::load_jlr_keys(&dir),
             crate::keystore::load_audi_bcm2_keys(&dir),
@@ -515,6 +518,7 @@ pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
         eprintln!("Cannot search: {e}");
         return 1;
     }
+    let presses = group.len();
     let ctl = std::sync::Arc::new(Control::default());
     let worker = std::sync::Arc::clone(&ctl);
     let types = opts.types.clone();
@@ -560,10 +564,14 @@ pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
             if found.len() > 1 {
                 println!("{} keys decrypt every capture; the first has the closest counters. A further capture would tell them apart.", found.len());
             }
-            if opts.save && found.len() > 1 {
-                // Two captures can match a wrong key as well as the real one; a single fit is saved,
-                // several are not (the user captures another press to tell them apart).
-                println!("Not saved: more than one key fits. Capture another press of the remote and search again.");
+            if found.len() == 1 && !bf::confirmed(&found, presses) {
+                println!("Two presses can fit a wrong key too: a third press of the remote tells whether this is its key.");
+            }
+            if opts.save && !bf::confirmed(&found, presses) {
+                // Two captures can match a wrong key as well as the real one: none is saved until
+                // another press tells.
+                let why = if found.len() > 1 { "more than one key fits" } else { "two presses are not enough to be sure of a key" };
+                println!("Not saved: {why}. Capture another press of the remote and search again.");
                 return 1;
             }
             if opts.save {
@@ -764,9 +772,21 @@ pub fn faac_seed(opts: &FaacSeedOptions) -> i32 {
         if opts.show {
             println!("seed {seed:08X}");
         } else {
-            println!("(seed not shown — it clones the remote; re-run with --show)");
+            println!("(seed not shown — it clones the remote; re-run with --show, or --save to store it)");
         }
-        return 0;
+        if !opts.save {
+            return 0;
+        }
+        // The seed is saved for a serial, which a programming frame does not carry: the remote's
+        // is the one of the frames here that the seed decrypts (--save used to be ignored).
+        let normal = all.iter().map(|(d, _)| *d).filter(|&d| faac_slh::programming_seed(d).is_none() && faac_slh::frame_ok(d, seed));
+        return match normal.max_by_key(|&d| faac_slh::frame_counter(d, seed).unwrap_or(0)) {
+            Some(newest) => save_faac_seed(newest, seed),
+            None => {
+                eprintln!("Not saved: a programming frame does not carry the remote's serial. Give a capture of a normal press of the remote too.");
+                1
+            }
+        };
     }
     // Group normal frames by serial; take the fob with the most distinct frames.
     let serial = |d: u64| ((d >> 32) as u32) >> 4;
@@ -826,30 +846,39 @@ pub fn faac_seed(opts: &FaacSeedOptions) -> i32 {
         println!("(seed not shown — it clones the remote; re-run with --show, or --save to store a key file)");
     }
     if opts.save {
-        // Persist the seed BY SERIAL so KAT auto-decodes and replays this remote's future presses
-        // without re-running the search (loaded at startup; see keystore::load_faac_slh_seeds).
-        match crate::storage::resolve_config_dir()
-            .ok_or_else(|| "no config directory".to_string())
-            .and_then(|d| crate::keystore::append_faac_slh_seed(&d, target, seed, "").map_err(|e| e.to_string()))
-        {
-            Ok(p) => println!("Saved seed for serial {target:07X} to {} — future presses of this remote become replayable in KAT (restart KAT to load).", p.display()),
-            Err(e) => {
-                eprintln!("Could not save the seed: {e}");
-                return 1;
-            }
-        }
-        // Also drop a Flipper key file for immediate use with --emit-next.
-        let Some(k) = faac_slh::seeded_key(newest, seed) else {
-            eprintln!("Could not build a key file for the recovered seed.");
+        return save_faac_seed(newest, seed);
+    }
+    0
+}
+
+/// `--save`: the seed of the remote that sent `frame` (which it decrypts), in the user's seed file and
+/// in a key file for `--emit-next`. The exit status.
+fn save_faac_seed(frame: u64, seed: u32) -> i32 {
+    use crate::protocols::faac_slh;
+    let serial = ((frame >> 32) as u32) >> 4;
+    // Persist the seed BY SERIAL so KAT auto-decodes and replays this remote's future presses
+    // without re-running the search (loaded at startup; see keystore::load_faac_slh_seeds).
+    match crate::storage::resolve_config_dir()
+        .ok_or_else(|| "no config directory".to_string())
+        .and_then(|d| crate::keystore::append_faac_slh_seed(&d, serial, seed, "").map_err(|e| e.to_string()))
+    {
+        Ok(p) => println!("Saved seed for serial {serial:07X} to {} — future presses of this remote become replayable in KAT (restart KAT to load).", p.display()),
+        Err(e) => {
+            eprintln!("Could not save the seed: {e}");
             return 1;
-        };
-        let out = PathBuf::from(format!("faac_{target:07X}.sub"));
-        match std::fs::write(&out, k.to_text()) {
-            Ok(()) => println!("Saved {} — roll it forward with: kat --emit-next {}", out.display(), out.display()),
-            Err(e) => {
-                eprintln!("Could not save the key file: {e}");
-                return 1;
-            }
+        }
+    }
+    // Also drop a Flipper key file for immediate use with --emit-next.
+    let Some(k) = faac_slh::seeded_key(frame, seed) else {
+        eprintln!("Could not build a key file for the recovered seed.");
+        return 1;
+    };
+    let out = PathBuf::from(format!("faac_{serial:07X}.sub"));
+    match std::fs::write(&out, k.to_text()) {
+        Ok(()) => println!("Saved {} — roll it forward with: kat --emit-next {}", out.display(), out.display()),
+        Err(e) => {
+            eprintln!("Could not save the key file: {e}");
+            return 1;
         }
     }
     0
@@ -1035,6 +1064,18 @@ fn merge_levels(pulses: &[LevelDuration]) -> Vec<LevelDuration> {
     out
 }
 
+/// Whether `got` is the counter of the press after `from`, a press moving it by `step` (down when
+/// negative, as Chrysler's and Toyota's): `from + step`, going round at the end of the protocol's
+/// counter. That end can come before KAT's 16 bits (Hay21's counter has 4 bits, Renault V0's 8, JLR
+/// V2's 15): the code after a full one was refused.
+fn is_next_counter(from: u16, step: i32, got: u16) -> bool {
+    let (next, got) = (i32::from(from) + step, i32::from(got));
+    // Past the end, the counter is off by its size: a power of two.
+    let size = (next - got).unsigned_abs();
+    let past_the_end = if step < 0 { next < 0 } else { got < step };
+    next == got || (past_the_end && size.is_power_of_two() && size >= 1 << 4)
+}
+
 /// Emit `count` successive codes for one input file.
 fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, count: usize) -> Result<(), String> {
     let src = emit_source(reg, path)?;
@@ -1061,10 +1102,19 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
     let auto = reg.auto_key_search();
     let mut cur = src.decoded.clone();
     for i in 1..=count {
-        // How far one press of this remote moves the counter (an A3-family VAG fob: 3, most others:
-        // 1); the decode-back must match it. `counter` is the low 16 bits, so compare at u16 (a step
-        // past the 16-bit edge wraps the same way).
-        let step = reg.get(&src.name).map_or(1u16, |p| p.counter_step(&cur) as u16);
+        // Fiat V1's code after its counter's last value (10 bits): the hop also takes the epoch, the hidden
+        // part of the counter that steps there, and the car's is not on the air (`docs/fiat_v1.md`).
+        if src.name == "Fiat V1" && cur.counter == Some(0x3FF) {
+            let why = "Fiat V1's counter starts again after this one, and the car's next code then depends on a hidden part of it (the epoch): capture a press made after it";
+            if i == 1 {
+                return Err(why.to_string());
+            }
+            eprintln!("kat: {}: wrote {} code{}; {why}", path.display(), i - 1, plural(i - 1));
+            return Ok(());
+        }
+        // How far one press of this remote moves the counter (an A3-family VAG fob: 3, a Chrysler:
+        // -1, most others: 1); the decode-back must match it ([is_next_counter]).
+        let step = reg.get(&src.name).map_or(1, |p| p.counter_step(&cur));
         // Build the candidate upload(s) first (drops the shared borrow of reg before decoding back).
         // Each candidate as a receiver (and the transmitting hardware) sees it: adjacent same-level
         // pulses coalesced. KAT's encoders emit reference-faithful trains that can abut two cells of
@@ -1086,20 +1136,33 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             };
             std::iter::once(at_clock).chain(nominal).flatten().map(|up| merge_levels(&up)).collect()
         };
+        // The frame the encoder says it makes, when it says: a decode-back with the same bits is that
+        // frame, whatever name and counter it was read with (a KeeLoq frame can fit an earlier
+        // keystore entry too, which then names it on the air; PSA's TEA frames read back undecrypted).
+        let reported = reg.get(&src.name).and_then(|p| match opts.button {
+            Some(b) => p.sent_signal(&cur, b),
+            None => p.sent_signal_next(&cur),
+        });
+        let decoder = reg.get(&src.name).map(|p| p.name());
         // Accept a candidate only when a decode-back is the *intended* frame: same protocol and
         // serial, checksum valid, and the counter advanced by one press (`step`). VAG (and any
         // scheme with a weak plaintext check) can decode one on-air frame under more than one key,
         // so the right reading is picked by serial + counter, not by taking the first decode.
         // Keeping the captured button also requires the button to be unchanged.
         let want_serial = cur.serial;
-        let want_cnt = cur.counter.map(|c| c.wrapping_add(step));
         let mut chosen = None;
         for up in candidates {
-            let back = reg
-                .process_signal_stream(&up, src.frequency)
+            let heard = reg.process_signal_stream(&up, src.frequency);
+            let back = heard
                 .into_iter()
-                .filter(|(n, _, _)| *n == src.name)
-                .find_map(|(n, d, _)| {
+                .map(|(n, d, _)| match &reported {
+                    Some(r) if (r.data, r.data_count_bit) == (d.data, d.data_count_bit) && reg.get(&n).map(|p| p.name()) == decoder => {
+                        (src.name.clone(), r.clone())
+                    }
+                    _ => (n, d),
+                })
+                .filter(|(n, _)| *n == src.name)
+                .find_map(|(n, d)| {
                     // Recover a TEA frame's serial on the decode-back too (autobf), or it reads back
                     // undecrypted and the serial check never fires. `find_map` stops at the first
                     // match, so the search runs once, not once per repeated copy of the upload.
@@ -1116,7 +1179,7 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
                     let checked = d.crc_valid || !crate::protocols::has_checksum_for(&n, d.data_count_bit, d.extra);
                     (checked
                         && d.serial == want_serial
-                        && want_cnt.is_none_or(|w| d.counter == Some(w))
+                        && cur.counter.is_none_or(|c| d.counter.is_some_and(|got| is_next_counter(c, step, got)))
                         && (opts.button.is_some() || d.button == cur.button))
                         .then_some(d)
                 });
@@ -1141,6 +1204,14 @@ fn emit_one(reg: &mut ProtocolRegistry, path: &Path, opts: &EmitNextOptions, cou
             );
             return Ok(());
         };
+        // A button the remote does not have: its encoder keeps the captured one, and `--button panic`
+        // on a captured Unlock wrote an Unlock.
+        if let Some(crate::protocols::OtherButton::Named(name)) =
+            opts.button.and_then(|b| crate::protocols::other_button(&src.name, b, &cur, &back))
+        {
+            let asked = crate::protocols::CAR_COMMANDS.iter().find(|&&(c, _)| Some(c) == opts.button).map_or("such", |&(_, n)| n);
+            return Err(format!("KAT knows no {asked} button of {} (it would send {name})", src.name));
+        }
         let out = emit_out_path(path, &opts.out, i, count);
         // The file carries what "Send next code" transmits for one press: the verified upload as
         // many times as KAT (and the reference) sends it — a single VAG Type 1/2 frame went out
@@ -1208,6 +1279,66 @@ mod tests {
         assert!(r.decodes.iter().any(|d| d.protocol.starts_with("Kia")), "{:?}", r.decodes);
         let lines = format_result(&Ok(r), path, false);
         assert!(lines[0].contains(" | raw | Kia"), "{lines:?}");
+    }
+
+    /// The press after a counter's last value starts again from 0, at the protocol's own width.
+    #[test]
+    fn the_next_counter_wraps_at_the_protocols_width() {
+        assert!(is_next_counter(5, 1, 6) && is_next_counter(5, 3, 8) && is_next_counter(5, -1, 4));
+        for full in [0xFu16, 0xFF, 0x3FF, 0x3FFF, 0x7FFF, 0xFFFF] {
+            assert!(is_next_counter(full, 1, 0), "{full:X}");
+            assert!(is_next_counter(0, -1, full), "down to {full:X}");
+        }
+        assert!(is_next_counter(0xFFFE, 3, 1), "a step of three across the end");
+        for (from, step, got) in [(5, 1, 5), (5, 1, 7), (5, 1, 0), (0x3FF, 1, 1), (0x3FE, 1, 0), (5, -1, 6), (5, -1, 5), (1, -1, 0xFF), (7, 1, 0)] {
+            assert!(!is_next_counter(from, step, got), "{from:X} {step} {got:X}");
+        }
+    }
+
+    /// `--emit-next` past the last value of a remote's counter: JLR V2's (15 bits) starts again from 0
+    /// ("could not build a valid next JLR V2 code" before); Fiat V1's next code there depends on the
+    /// epoch, which is not on the air, and is refused with the reason. A button the remote does not
+    /// have is refused too, not written as the captured one under its name.
+    #[test]
+    fn emit_next_at_the_end_of_a_counter() {
+        let dir = std::env::temp_dir().join(format!("kat_headless_emit_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut reg = ProtocolRegistry::new();
+        let opts = |button| EmitNextOptions { out: Some(dir.join("next.sub")), button, ..Default::default() };
+        // The documented example key (made up, docs/jlr_v2.md), one press before its last counter.
+        let jlr = DecodedSignal {
+            serial: Some(0x8A31_C6E5),
+            button: Some(1),
+            counter: Some(0x7FFE),
+            crc_valid: true,
+            data: 0x8B35_A775_8A31_C6E5,
+            data_count_bit: 144,
+            encoder_capable: true,
+            extra: Some(0x2740_4CD4_D2E3),
+            protocol_display_name: None,
+        };
+        let full = reg.get("JLR V2").and_then(|p| p.encode(&jlr, 0)).unwrap();
+        let path = dir.join("jlr.sub");
+        write_raw_sub(&path, 433_920_000, &RfPreset::from_def(&crate::radio::preset::F4), &merge_levels(&full)).unwrap();
+        emit_one(&mut reg, &path, &opts(None), 1).expect("the code after a full counter");
+        let next = decode_sub(&mut reg, &dir.join("next.sub")).unwrap();
+        assert!(next.decodes.iter().any(|l| l.protocol == "JLR V2" && l.fields.contains("btn=1 cnt=0 ")), "{next:?}");
+
+        let fiat = |counter| {
+            let d = crate::protocols::fiat_v1_test_signal(0x5EED_0F71, 0x08, counter, true);
+            let mut key = ProtocolRegistry::new().get("Fiat V1").and_then(|p| p.to_flipper_key(&d)).expect("a key file");
+            key.frequency = 433_920_000;
+            let path = dir.join(format!("fiat_{counter:X}.sub"));
+            std::fs::write(&path, key.to_text()).unwrap();
+            path
+        };
+        let e = emit_one(&mut reg, &fiat(0x3FF), &opts(None), 1).unwrap_err();
+        assert!(e.contains("epoch") && e.contains("capture a press"), "{e}");
+        // Panic: Fiat V1 has no such button, and the captured one is Unlock.
+        let e = emit_one(&mut reg, &fiat(0x101), &opts(Some(0x08)), 1).unwrap_err();
+        assert!(e.contains("no Panic button of Fiat V1") && e.contains("Unlock"), "{e}");
+        emit_one(&mut reg, &fiat(0x101), &opts(Some(0x01)), 1).expect("Lock");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// A key file decodes through its protocol's `from_flipper_key` (source `key`); a key file of a

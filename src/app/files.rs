@@ -251,12 +251,29 @@ impl Importer<'_> {
             let pairs: Vec<LevelDuration> =
                 capture.raw_pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
             // Received by KAT (path: preferred, then all) or imported (preset: strict, as Flipper-ARF).
-            let decoded = match capture.received_rf {
-                Some(path) => self.protocols.process_signal_path(&pairs, capture.frequency, Some(path)),
-                None => {
-                    let rf = capture.rf_preset.as_ref().and_then(|p| p.rf());
-                    self.protocols.process_signal_rf(&pairs, capture.frequency, rf)
+            let (path, rf) = (capture.received_rf, capture.rf_preset.as_ref().and_then(|p| p.rf()));
+            let first = match path {
+                Some(_) => self.protocols.process_signal_path(&pairs, capture.frequency, path),
+                None => self.protocols.process_signal_rf(&pairs, capture.frequency, rf),
+            };
+            // That is the first frame any decoder reports. When it is not the remote's the file names,
+            // that one may still be among all the frames, as the receiver lists them: a short frame
+            // ahead of a Renault V1 one, which another decoder reads, renamed the capture.
+            let of_the_file = |protocols: &ProtocolRegistry, name: &str, d: &DecodedSignal| {
+                let canonical = |n: &str| crate::saved_fobs::canonical_name(protocols, n);
+                capture.protocol.as_deref().is_none_or(|p| canonical(p) == canonical(name))
+                    && (d.serial, d.data_count_bit) == (capture.serial, capture.data_count_bit)
+            };
+            let decoded = match first {
+                Some((name, d)) if !of_the_file(self.protocols, &name, &d) => {
+                    let frames = match path {
+                        Some(_) => self.protocols.process_signal_stream_path(&pairs, capture.frequency, path),
+                        None => self.protocols.process_signal_stream_rf(&pairs, capture.frequency, rf),
+                    };
+                    let own = frames.into_iter().map(|(n, d, _)| (n, d)).find(|(n, d)| of_the_file(self.protocols, n, d));
+                    own.or(Some((name, d)))
                 }
+                first => first,
             };
             if let Some((protocol_name, decoded)) = decoded {
                 // A capture "Send next code" advanced keeps the frame it had reached: the file holds
@@ -273,7 +290,12 @@ impl Importer<'_> {
                     && stored.serial == decoded.serial
                     && stored.data_count_bit == decoded.data_count_bit
                     && super::tx::advances(self.protocols, &protocol_name, &decoded, &stored);
-                if !later {
+                // A Mitsubishi V0 press is a Kia V0 frame sent twice, and only the copy before it tells
+                // the second one from Kia V0's: on its own, as a capture holds it, it reads as Kia V0.
+                let second_copy = capture.protocol.as_deref() == Some("Mitsubishi V0")
+                    && protocol_name == "Kia V0"
+                    && (stored.data, stored.data_count_bit) == (decoded.data, decoded.data_count_bit);
+                if !later && !second_copy {
                     capture.protocol = Some(protocol_name);
                     set_decode(&mut capture, &decoded);
                 }
@@ -468,6 +490,40 @@ mod tests {
         }
         assert_eq!(again[0].decoded_signal(), c.decoded_signal(), "the frame it had reached");
         assert_eq!(again[1].decoded_signal(), first.decoded_signal(), "never sent: its recording's decode");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A `.fob` reads as the remote it was saved from, whatever else its pulses hold and whatever was
+    /// imported before it: this Renault V1 key's captures came back as "Renault/xHorse V4" (a short
+    /// frame of another decoder's ahead of the remote's), when one had been read before in the session or
+    /// not, and the second GateTX one of a session as Princeton.
+    #[test]
+    fn a_fob_reads_as_the_remote_it_was_saved_from() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let dir = scratch("own-decode");
+        let mut reg = ProtocolRegistry::new();
+        for rel in ["nissan/more/2014_nissan_almera_xhorse_5pnc_hold10s.sub", "gates/more/gate_tx_raw.sub"] {
+            let src = Path::new("IMPORTS").join(rel);
+            if !src.exists() {
+                eprintln!("Skip: {src:?} not found (run from crate root)");
+                continue;
+            }
+            let (mut caps, mut next) = (Vec::new(), 1u32);
+            importer(&mut reg, &mut caps, &mut next, true).import(&src);
+            assert!(!caps.is_empty(), "{rel}");
+            // GateTX's frames are Princeton's too, and every other one of this recording is listed as
+            // that: such a capture gives way to today's first reading, GateTX.
+            let own = |c: &&Capture| c.protocol.as_deref() != Some("Princeton");
+            assert!(caps.iter().any(|c| own(&c)), "{rel}");
+            for (i, c) in caps.iter().chain(&caps).filter(own).enumerate() {
+                let fob = dir.join(format!("{i}.fob"));
+                crate::export::fob::export_fob(c, &fob, true, None).unwrap();
+                let (mut again, mut next) = (Vec::new(), 100u32);
+                let text = std::fs::read_to_string(&fob).unwrap();
+                assert_eq!(importer(&mut reg, &mut again, &mut next, true).import_fob(&fob, &text), FileImport::Added(1));
+                assert_eq!((&again[0].protocol, again[0].data), (&c.protocol, c.data), "{rel} capture {i}");
+            }
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

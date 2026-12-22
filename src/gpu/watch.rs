@@ -62,11 +62,12 @@ pub(crate) struct Watchdog {
 pub(crate) const WATCHDOG: Watchdog =
     Watchdog { startup: STARTUP_LIMIT, stall: STALL_LIMIT, cancel_grace: CANCEL_GRACE, give_up: super::give_up };
 
-/// Short limits for the tests, which must not set the GPU aside for the other tests.
+/// Short limits for the tests, which must not set the GPU aside for the other tests. Not shorter: on a
+/// busy machine a test's fake GPU thread got no turn for 0.2 s, and a sweep that failed "stalled".
 #[cfg(test)]
 pub(crate) const TEST_WATCHDOG: Watchdog = Watchdog {
-    startup: Duration::from_millis(300),
-    stall: Duration::from_millis(200),
+    startup: Duration::from_millis(1000),
+    stall: Duration::from_millis(1000),
     cancel_grace: Duration::from_millis(200),
     give_up: |_| {},
 };
@@ -540,7 +541,8 @@ mod tests {
             TEST_WATCHDOG,
         );
         let Watched::Stalled(why) = &ended.how else { panic!("{ended:?}") };
-        assert!(why.starts_with("did not start: no dispatch finished in 0.3 s (compiling the kernel for "), "{why}");
+        let limit = format!("{} s", TEST_WATCHDOG.startup.as_secs_f64());
+        assert!(why.starts_with(&format!("did not start: no dispatch finished in {limit} (compiling the kernel for ")), "{why}");
     }
 
     /// A sweep that hangs partway is given up naming the dispatch it hung in and the ones before.
@@ -570,7 +572,8 @@ mod tests {
             TEST_WATCHDOG,
         );
         let Watched::Stalled(why) = &ended.how else { panic!("{ended:?}") };
-        assert!(why.starts_with("stopped answering: no dispatch finished in 0.2 s (running dispatch 3 (4 candidates) for "), "{why}");
+        let limit = format!("{} s", TEST_WATCHDOG.stall.as_secs_f64());
+        assert!(why.starts_with(&format!("stopped answering: no dispatch finished in {limit} (running dispatch 3 (4 candidates) for ")), "{why}");
         assert!(why.contains(", after 2 dispatches of "), "{why}");
         assert_eq!(progress.load(Ordering::Relaxed), 8);
     }

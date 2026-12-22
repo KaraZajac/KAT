@@ -20,8 +20,11 @@ use std::thread::JoinHandle;
 
 use super::dsp::IqFormat;
 
-/// Buffers the writer may fall behind before buffers are dropped (≈ 4 s of HackRF at 2 MS/s).
-pub const QUEUE_BUFFERS: usize = 64;
+/// Buffers the writer may fall behind before buffers are dropped: 4 s at least at 2 MS/s, whatever the
+/// size of the radio's buffers (256 KiB from a HackRF, 64 KiB from an RTL-SDR, 128 KiB from
+/// SoapySDR, whose samples are four times as large). 64 of them were 4 s of a HackRF, but 1 s of an
+/// RTL-SDR: an SD card that paused longer lost samples.
+pub const QUEUE_BUFFERS: usize = 512;
 
 /// What a finished recording wrote.
 #[derive(Debug, Clone)]
@@ -152,6 +155,20 @@ pub fn write_recording_sidecar(recording: &Path, centre_hz: u32, rate: u32, targ
     }
 }
 
+/// The name a `:record <name>` gets: `path`, or `_2`, `_3` … before its extension, where neither the
+/// recording nor its sidecar exists. One of another recording of that name (made with another radio's
+/// format, or deleted since) would tell `:iq` that recording's frequency for this one, and Replay
+/// then sent there.
+pub fn free_record_path(path: &Path) -> PathBuf {
+    let taken = |p: &Path| p.exists() || ["TXT", "txt"].iter().any(|ext| p.with_extension(ext).exists());
+    let part = |s: Option<&std::ffi::OsStr>| s.map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let (stem, ext) = (part(path.file_stem()), part(path.extension()));
+    std::iter::once(path.to_path_buf())
+        .chain((2u32..).map(|n| path.with_file_name(format!("{stem}_{n}.{ext}"))))
+        .find(|p| !taken(p))
+        .unwrap_or_else(|| path.to_path_buf())
+}
+
 /// Resolve a user-supplied `:record` path: relative paths go into `dir`, a folder gets
 /// `default_name` in it, and the extension always names the device's format, because `:iq` and
 /// other tools read the samples by it: a wrong IQ extension is replaced (`x.cu8` on a HackRF holds
@@ -186,6 +203,22 @@ pub fn resolve_record_path(dir: &Path, user: &str, format: IqFormat, default_nam
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A `:record <name>` whose name has a sidecar already gets another name: `:iq` would read the
+    /// other recording's frequency from it.
+    #[test]
+    fn a_recording_never_takes_another_ones_sidecar() {
+        let dir = std::env::temp_dir().join(format!("kat_rec_sidecar_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let wanted = dir.join("zafira.cu8");
+        assert_eq!(free_record_path(&wanted), wanted);
+        // `:record zafira` on the HackRF before (another format, or deleted since) left its .TXT.
+        std::fs::write(dir.join("zafira.TXT"), "center_frequency=433670000\n").unwrap();
+        assert_eq!(free_record_path(&wanted), dir.join("zafira_2.cu8"));
+        std::fs::write(dir.join("zafira_2.cu8"), "").unwrap();
+        assert_eq!(free_record_path(&wanted), dir.join("zafira_3.cu8"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     /// `:record zafira` at 433.92 MHz: the sidecar beside it makes `:iq` read the samples where they
     /// were tuned (they were read 250 kHz high); a KAT-named recording needs none, and an existing

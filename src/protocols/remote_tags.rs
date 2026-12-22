@@ -128,6 +128,16 @@ pub fn tag_of(uid: u32) -> Option<RemoteTag> {
     db.iter().find(|(u, _)| *u == uid).map(|(_, t)| *t)
 }
 
+/// The tag of the remote a decode of `protocol` with `serial` is of. Only a Fiat V1 remote is tagged
+/// (the menu offers it for nothing else): another protocol's remote whose serial happens to be a
+/// tagged UID was shown as "Nissan V1", with its buttons.
+pub fn tag_of_capture(protocol: &str, serial: Option<u32>) -> Option<RemoteTag> {
+    if protocol != "Fiat V1" {
+        return None;
+    }
+    serial.and_then(tag_of)
+}
+
 /// Whether a capture's remote (by serial) is tagged Nissan.
 pub fn is_nissan(serial: Option<u32>) -> bool {
     serial.map(tag_of) == Some(Some(RemoteTag::Nissan))
@@ -254,6 +264,9 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), format!("{HEADER}7A610001 nissan\n"));
         assert_eq!(tag_of(uid), Some(RemoteTag::Nissan));
         assert!(is_nissan(Some(uid)));
+        // The tag is a Fiat V1 remote's: another protocol's remote with that serial has none.
+        assert_eq!(tag_of_capture("Fiat V1", Some(uid)), Some(RemoteTag::Nissan));
+        assert_eq!((tag_of_capture("VAG", Some(uid)), tag_of_capture("Fiat V1", None)), (None, None));
         // Clearing drops the line, keeps other lines.
         std::fs::write(&path, format!("{HEADER}12345678 nissan\n7A610001 nissan\n")).unwrap();
         set_tag(&dir, uid, None).unwrap();

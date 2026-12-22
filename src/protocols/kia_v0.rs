@@ -988,15 +988,33 @@ pub(super) fn encode_type(
     if ty == KiaV0Type::Honda {
         return encode_honda(decoded, request);
     }
+    let (serial, button, counter) = next_fields(decoded, request, ty);
+    Some(build_upload(ty, build_frame(ty, serial, button, counter)))
+}
+
+/// Serial, button and counter of the frame after `decoded` (not Honda's: [encode_honda]).
+fn next_fields(decoded: &DecodedSignal, request: Request, ty: KiaV0Type) -> (u32, u8, u16) {
     let parsed = parse_fields(decoded.data, ty);
-    let serial = decoded.serial.unwrap_or(parsed.serial);
     let captured_button = decoded.button.unwrap_or(parsed.button);
     let button = match request {
         Request::Button(b) => map_button(ty, b).unwrap_or(captured_button),
         Request::Captured => captured_button,
     };
-    let counter = decoded.counter.unwrap_or(parsed.counter).wrapping_add(1);
-    Some(build_upload(ty, build_frame(ty, serial, button, counter)))
+    (decoded.serial.unwrap_or(parsed.serial), button, decoded.counter.unwrap_or(parsed.counter).wrapping_add(1))
+}
+
+/// The decode of the frame [encode_type] sends, as the decoder reports it (bit 60 is its sync bit).
+pub(super) fn sent_type(decoded: &DecodedSignal, request: Request, ty: KiaV0Type) -> DecodedSignal {
+    let (serial, button, counter) = next_fields(decoded, request, ty);
+    let sync = if ty == KiaV0Type::Suzuki { 0 } else { 1 << 60 };
+    DecodedSignal {
+        serial: Some(serial),
+        button: Some(button),
+        counter: Some(counter),
+        crc_valid: true,
+        data: build_frame(ty, serial, button, counter) | sync,
+        ..decoded.clone()
+    }
 }
 
 #[cfg(test)]

@@ -22,6 +22,10 @@ plus CRC16/CCITT (poly `0x1021`, init `0x0000`) over `raw[3..15]`. Every CRC-val
 (`decoded[3]==raw[5] && decoded[4]==raw[6]`) yields plaintext serial/button/counter; otherwise the C
 reports the header serial `raw[3..7]` with button and counter 0.
 
+**KAT deviation:** the descramble has two variants, and for about one counter in 512 both pass that check. The C
+takes the first, which can be the wrong one: it reads counter `0x20` as `0x2000` and `0x1000` as `0x10`, and
+"Send next code" went on from there. KAT takes the one that scrambles back to the frame as received.
+
 Manchester is decoded with the shared port of Flipper's `manchester_decoder.c` (`common.rs`), mapping
 `level ? ShortHigh : ShortLow` / `level ? LongHigh : LongLow` (ford_v1.c). Since the encoder sends on-air
 1 = HIGH,LOW, the decoded bytes are the inverse of the frame; the CRC check's 17-byte inversion fallback

@@ -12,6 +12,9 @@ use std::sync::mpsc;
 /// wrap those again (osmosdr), sound cards (audio), and SoapySDR's test device.
 const LEFT_OUT: &[&str] = &["rtlsdr", "hackrf", "osmosdr", "audio", "null"];
 
+/// A radio that gives no samples for this long is gone.
+const NO_SAMPLES_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
 /// Samples per read.
 const READ_SAMPLES: usize = 1 << 16;
 /// Samples gathered into one frame at least (8 ms at 2 MS/s), unless [FRAME_TIME] passes first:
@@ -165,6 +168,7 @@ fn receive(soapy: &Soapy, dev: &mut Device, out: &mut impl Write, target: u32, g
     // of them are dropped.
     let mut drop_left = 0usize;
     let mut overflows = 0u64;
+    let mut last_samples = std::time::Instant::now();
     loop {
         while let Ok(cmd) = commands.try_recv() {
             match cmd {
@@ -192,6 +196,17 @@ fn receive(soapy: &Soapy, dev: &mut Device, out: &mut impl Write, target: u32, g
             }
         }
         let n = dev.read(&mut samples, 100_000);
+        // Many drivers say nothing of a radio that is gone: an unplugged Airspy's read returns no
+        // samples at once, a PlutoSDR's and an SDRplay's time out for ever. KAT took the empty
+        // frames below for a radio with nothing to say, and went on showing RX.
+        if n > 0 || n == OVERFLOW {
+            last_samples = std::time::Instant::now();
+        } else if last_samples.elapsed() >= NO_SAMPLES_LIMIT {
+            return Err(format!("no samples from the radio for {} s (unplugged, or its driver stalled)", NO_SAMPLES_LIMIT.as_secs()));
+        } else if n == 0 || n == TIMEOUT {
+            // A read that did not wait would spin here.
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
         let got: &[f32] = match n {
             n if n > 0 => take_read_samples(&samples, n as usize, &mut drop_left)?,
             0 | TIMEOUT => &[],

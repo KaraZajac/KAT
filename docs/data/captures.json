@@ -36,8 +36,8 @@
    "pulses": 33792,
    "reads": [
     {
-     "distinct": 22,
-     "frames": 44,
+     "distinct": 40,
+     "frames": 160,
      "protocol": "BMW FZV"
     }
    ],
@@ -57,8 +57,8 @@
    "pulses": 34196,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 40,
+     "distinct": 40,
+     "frames": 161,
      "protocol": "BMW FZV"
     }
    ],
@@ -78,8 +78,8 @@
    "pulses": 31343,
    "reads": [
     {
-     "distinct": 23,
-     "frames": 46,
+     "distinct": 40,
+     "frames": 160,
      "protocol": "BMW FZV"
     }
    ],
@@ -123,8 +123,8 @@
    "pulses": 26263,
    "reads": [
     {
-     "distinct": 6,
-     "frames": 12,
+     "distinct": 20,
+     "frames": 92,
      "protocol": "BMW FZV"
     }
    ],
@@ -143,8 +143,8 @@
    "pulses": 25581,
    "reads": [
     {
-     "distinct": 14,
-     "frames": 26,
+     "distinct": 40,
+     "frames": 127,
      "protocol": "BMW FZV"
     }
    ],

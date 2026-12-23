@@ -10,8 +10,8 @@ layout: default
 ## Overview
 
 A BMW remote central-locking fob (German *Funkzentralverriegelung*), **decode only**. It was
-reverse-engineered from two cars' captures (`40_*_bmw_fzv.sub` and `Bmw_x20_*.sub`, ~90 distinct
-frames across five buttons). It is a different format from every other BMW KAT reads — not the
+reverse-engineered from two cars' captures (`40_*_bmw_fzv.sub` and `Bmw_x20_*.sub`: 40 presses of each
+of three buttons, and 20 of each of two). It is a different format from every other BMW KAT reads — not the
 `0x599E` 62 µs frame (`bmw.md`), not the FoxFW BMW V2/V3 fobs, not the CAS3 HITAG2 telegram. It
 shares its **physical layer with Nissan V0**: AM, ~500 µs differential Manchester. Before this
 decoder, some of its frames slipped through to Nissan V0 and were mis-reported (that decoder's weak
@@ -20,9 +20,14 @@ decoder, some of its frames slipped through to Nissan V0 and were mis-reported (
 ## Line code and frame
 
 Each pulse is 1 or 2 half-bit samples of its level by length (320..=700 µs gives 1, 800..=1230 gives
-2; anything else — notably the ~2470 µs LOW between copies — ends the burst). A stateless
-differential Manchester pairs them (two differing samples form a bit, 0,1 gives 1 and 1,0 gives 0;
-two equal samples slip by one), the same as Nissan V0.
+2; anything else, as the 1950 µs LOW between copies, ends the burst). A stateless differential
+Manchester pairs them (two differing samples form a bit, 0,1 gives 1 and 1,0 gives 0; two equal
+samples slip by one), the same as Nissan V0.
+
+A frame that ends with a 0 ends low, and its last half bit is part of the pause behind it, which is
+then 2450 µs long. Up to 1.61 KAT did not count that half: such a frame had 63 bits and was dropped,
+and with it **almost half of all presses**: of the 160 in the recordings KAT read 85. Every frame it
+listed ended in a 1.
 
 **Frame** (64 bits, MSB first): `30 | e1 e2 e3 e4 e5 | id | check`.
 
@@ -35,25 +40,31 @@ two equal samples slip by one), the same as Nissan V0.
 
 ## Checksum
 
-Byte 7 = `06 + byte 0 + byte 1 + … + byte 6`, in eight bits. It holds in all 168 frames of the five
-recordings: 85 different frames, of both cars. In 4 of them the byte is sent with every bit turned
-over. All four are in the recording of the `Bmw_x20` car's trunk button, and each of those signals was
-read once, where every other one was read two or three times; what it says is not known. KAT takes both
-and shows a frame that has neither as failed.
+Byte 7 = `06 + byte 0 + byte 1 + … + byte 6`, in eight bits. It holds in all 700 frames of the five
+recordings: 180 different frames, of both cars. KAT shows a frame that fails it as failed.
 
 Up to 1.61 KAT said that the frame has no checksum: a CRC-8 sweep had found none, and byte 7 was taken
 for a part of the rolling code. KAT-GUI's checksum finder found the sum.
 
+## Release
+
+Each of the 20 presses of the `Bmw_x20` car's trunk button sends its code 4 to 6 times, and 0.1 to 0.6
+seconds later once or twice more **with every bit of byte 7 turned over**. The time between the two
+differs from press to press, so it is most likely sent when the button is let go, as BMW's CAS3 keys
+send a frame of their own for that ([bmw_v3.md](bmw_v3.md)). KAT calls it "Release". The lock button
+of that car and the three buttons of the other car send no such frame.
+
 ## Gate
 
-A fob sends each frame about four times (copies separated by the ~2470 µs gap). The decoder reports
-a frame only after it has seen the **same 64-bit frame twice**, so a false positive would need an
-identical 64-bit frame in two separate bursts (≈2⁻⁶⁴ for noise) — far stronger than Nissan V0's
-single-shot 12-bit lock. An unconfirmed frame (seen once) is dropped. (As with every KAT decoder, a
-report resets the whole registry, so each press surfaces once per burst it spans.)
+A burst that is one frame from end to end, with the sync `0x30` and a check that holds, is reported at
+once: a release is often sent only once. Any other frame is reported only after the decoder has seen
+the **same 64-bit frame twice** (a fob sends each four to six times): one that fails its check, which
+is then listed as failed, or one inside a longer burst. No other recording in the library gives a frame
+this way. (As with every KAT decoder, a report resets the whole registry, so each copy is listed.)
 
 **KAT packing:** `data` = the 64-bit frame, `data_count_bit` = 64, `serial` = the `id` byte;
-`button` and `counter` are None (encrypted); `crc_valid` = the check in byte 7.
+`button` and `counter` are None (encrypted), but for a release, which has button 0; `crc_valid` = the
+check in byte 7.
 
 ## RF
 
@@ -61,7 +72,7 @@ report resets the whole registry, so each press surfaces once per burst it spans
 - **RF modulation:** AM
 - **Encryption:** rolling code (40-bit, not recovered)
 - **Frequencies:** 315 MHz, 433.92 MHz
-- **Check:** byte 7, a sum; the gate is a `0x30` sync confirmed by a repeat
+- **Check:** byte 7, a sum
 
 ## Not established
 

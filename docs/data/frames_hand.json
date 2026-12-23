@@ -416,7 +416,7 @@
      "word": "data",
      "offset": 0,
      "width": 8,
-     "note": "the seven bytes before it added up, plus 6; sent with every bit turned over in 4 of 168 frames"
+     "note": "the seven bytes before it added up, plus 6; with every bit turned over in the frame sent when the trunk button is let go"
     }
    ]
   },

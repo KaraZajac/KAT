@@ -20,7 +20,7 @@ All notable changes to KAT are documented here.
   Mazda V2 frame says FAIL now, and noise that only begins like a Mazda V1 frame is no longer listed
   ([mazda_v2.md](docs/mazda_v2.md#checksum)).
 - **Four more protocols whose frames KAT thought had no checksum:** BMW FZV ends in a sum, and Kia Mobis, Kia Forte and
-  iDo 117/111 carry an XOR. All frames in the recordings hold: 168, 40, 20 and 12. Their CRC column says OK or FAIL now
+  iDo 117/111 carry an XOR. All frames in the recordings hold: 700, 40, 20 and 12. Their CRC column says OK or FAIL now
   ([bmw_fzv.md](docs/bmw_fzv.md#checksum), [kia_mobis.md](docs/kia_mobis.md#checksum),
   [kia_forte.md](docs/kia_forte.md#checksum), [ido.md](docs/ido.md#checksum)).
 - **BMW/Mini V3's CRC column says OK or FAIL.** KAT always checked these frames, but showed "-". A frame that ended before
@@ -63,6 +63,10 @@ receivers and radios by reading, and random input into the decoders.
 
 **Receiving and files**
 
+- **BMW FZV: almost half of all presses were not read.** A frame whose last bit is a 0 ends low and runs into the pause
+  behind it; KAT did not count that last half bit and dropped the frame. Of the 160 presses in the five recordings it
+  read 85, and now it reads every one. A frame that comes only once is read too, such as the one the trunk button of one car sends when it
+  is let go, which KAT calls "Release" ([bmw_fzv.md](docs/bmw_fzv.md)).
 - **A press is listed by a copy that came in whole.** A remote sends its frame several times, and KAT listed the first
   copy it read. When that one was damaged or cut short the press said FAIL or "-", although the next copy was
   right. The right one takes its place now, live, from a file, and when a `.fob` is opened again.

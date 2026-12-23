@@ -246,9 +246,19 @@
     },
     {
      "bits": 64,
+     "button": 0,
+     "counter": null,
+     "data": "30B30FF944B025F5",
+     "extra": null,
+     "file": "bmw/more/bmw_x20_trunk.sub",
+     "name": "BMW FZV",
+     "serial": "25"
+    },
+    {
+     "bits": 64,
      "button": null,
      "counter": null,
-     "data": "3098B14E0D43405D",
+     "data": "303852493D3640BC",
      "extra": null,
      "file": "bmw/more/bmw_fzv_40_close_clean.sub",
      "name": "BMW FZV",
@@ -258,26 +268,16 @@
      "bits": 64,
      "button": null,
      "counter": null,
-     "data": "30341026DDF240AF",
+     "data": "306B7F02A41A4020",
      "extra": null,
      "file": "bmw/more/bmw_fzv_40_open_clean.sub",
-     "name": "BMW FZV",
-     "serial": "40"
-    },
-    {
-     "bits": 64,
-     "button": null,
-     "counter": null,
-     "data": "304245886FC540B9",
-     "extra": null,
-     "file": "bmw/more/bmw_fzv_40_trunk_clean.sub",
      "name": "BMW FZV",
      "serial": "40"
     }
    ],
    "fields": {
     "serial": {
-     "frames": 168,
+     "frames": 700,
      "how": "",
      "offset": 8,
      "values": 2,
@@ -286,7 +286,7 @@
     }
    },
    "files": 5,
-   "frames": 168
+   "frames": 700
   },
   "BMW/Mini V3": {
    "bits": 64,

@@ -1,5 +1,5 @@
 {
- "core": "1.5.0",
+ "core": "1.5.1",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -3619,7 +3619,12 @@
   {
    "aliases": [],
    "bits": 64,
-   "buttons": [],
+   "buttons": [
+    [
+     0,
+     "Release"
+    ]
+   ],
    "category": "Vehicle",
    "coding": "Manchester",
    "decoder": "BMW FZV",
@@ -3629,7 +3634,7 @@
     315000000,
     433920000
    ],
-   "generic_buttons": true,
+   "generic_buttons": false,
    "make": "BMW",
    "module": "bmw_fzv",
    "name": "BMW FZV",

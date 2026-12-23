@@ -33,11 +33,18 @@ The frame is read bit-reversed: `rev = reverse_key(data, bits)`.
 - **fix** = `rev & 0xFFFFFF`: **serial** = `fix & 0xFFFFF` (20 bits), **button** = `(fix >> 20) & 0xF`
 - **hop** = `(rev >> 24) & 0xFFFFFF` (shown by the C as "Hop"; stays in `data`)
 
+## Checksum
+
+The six bytes of a frame, as sent, come to `0x55` when XORed. So one of the three bytes the C shows as "Hop" is no
+code but a check, most likely the last. The C does not know it; KAT found it in its recordings, where it holds in all
+12 frames: 10 of one remote and 2 of another. KAT shows a frame that fails it, or has more than 48 bits, as failed. Up
+to 1.61 KAT knew no checksum here.
+
 ## RF
 
 - **Encoding:** PWM
 - **RF modulation:** AM, `SubGhzProtocolFlag_433 | AM`; AM650 (for exports)
-- **Encryption:** hopping (rolling) code; no checksum
+- **Encryption:** hopping (rolling) code, with an XOR check
 
 ## Decoder Steps
 

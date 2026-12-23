@@ -41,6 +41,12 @@ On the E60 capture every copy recorded to its end has `b9` = XOR(`b1 .. b8`) (6 
 `b9` usually runs into the gap after the frame and is lost on a Flipper recording, so most copies end with 7 of its
 8 bits.
 
+In the seven recordings in IMPORTS (the E60 and two Mini keys) `b9` is right in 1074 of 1107 frames. The other 33 are
+copies that were cut short or damaged, each beside a right copy of the same press; four of them name a remote that is
+not there. Up to 1.61 KAT checked the byte and did not say so: BMW/Mini V3 stood in its list of protocols without a
+checksum. Now a frame reads OK, or FAIL when its check byte came and is wrong, or "-" when it ended before that byte
+(a key file, which has none, reads "-" too).
+
 ## What the CAS3 does with it
 
 From the CAS3 0L15Y P-flash (the specialist's dump; scripts and notes in
@@ -85,7 +91,8 @@ inputs, to an instruction-for-instruction port of `FC:9A7B` and `FC:9C4D` with t
 ## Field mapping
 
 `data` = the 64-bit payload `b1 .. b8` (header and `b9` excluded), `data_count_bit` = 64, `button` = `b1`, `serial` =
-`b2 b3`, `counter` = `b8`, `crc_valid` = the `b9` check, `encoder_capable` false (true with a loaded key, below).
+`b2 b3`, `counter` = `b8`, `crc_valid` = the `b9` check, `extra` = `b9` as it came when it is wrong, `encoder_capable`
+false (true with a loaded key, below).
 
 ## Keystore: verify, recover the counter, and encode
 

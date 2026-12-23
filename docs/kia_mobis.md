@@ -10,8 +10,8 @@ layout: default
 ## Overview
 
 Kia smart keys of about 2017 to 2022 (a Niro, a K7 and a Sportage QL in the recordings) that send a **104-bit
-Manchester burst** with the press counter and the button in the clear and a 40-bit code that changes with every
-press. No checksum is known and the cipher is not known: **decode and display only**.
+Manchester burst** with the press counter and the button in the clear, a 32-bit code that changes with every
+press and a check byte. The cipher is not known: **decode and display only**.
 
 The decoder was worked out from three recordings in `IMPORTS/kia-hyundai/more/` (2026-11, 433.92 MHz, Flipper preset
 FM476, ten presses each). Before it, FoxFW's Ford V3 took one clipped burst of two of the files for a frame of its
@@ -44,9 +44,16 @@ three a press. The FCC IDs of the Niro's and the Sportage's remotes are not know
 |------|-------|-------|
 | 0..27 | Counter | up by one with every press on all three fobs (1 to 14 seen). The upper bits were always 0, so the width is a reading, not a finding |
 | 28..31 | Button | `1` or `2` seen (two of the recordings change after five presses); which button is which is not known |
-| 32..71 | Code | changes with every press; a few of its first bits stay per fob |
+| 32..63 | Code | changes with every press; a few of its first bits stay per fob |
+| 64..71 | Check | see below |
 
-No fob ID is in the clear. No checksum was found (CRC-8 of every polynomial over the obvious spans, sum, XOR).
+No fob ID is in the clear.
+
+## Checksum
+
+The last byte is the XOR of the eight bytes before it and of `C2`, the last byte of the word: from `C2` to the end
+all bytes come to 0. It holds in all 40 frames of the three recordings (25 different ones, three fobs). KAT shows a
+frame that fails it as failed. Up to 1.61 KAT knew no checksum here: the XOR had been looked for without the word.
 
 ## Decoder
 
@@ -58,14 +65,14 @@ of another length ends it (`kat-core/src/protocols/burst.rs`). A frame needs:
 3. the burst ending with the frame: at most 8 half bits behind it (an FM receiver's noise sets in as the carrier
    drops, and a few of its pulses pass for half bits).
 
-Both phases and both polarities are tried. There is no checksum, so the registry places Kia Mobis behind every
-Flipper reference's decoders.
+Both phases and both polarities are tried. The check is no condition: a frame that fails it is reported, as failed.
+The registry places Kia Mobis behind every Flipper reference's decoders.
 
 ## Field mapping
 
 `data` = frame bits 8..71, `extra` = frame bits 0..7, `data_count_bit` = 72, `counter` = the counter's low 16
-bits, `button` = the nibble, `serial` None, `crc_valid` false (shown as "-"), `encoder_capable` false. No key
-file: no firmware has a format for this frame.
+bits, `button` = the nibble, `serial` None, `crc_valid` = the check, `encoder_capable` false. No key file: no
+firmware has a format for this frame.
 
 ## Validation
 
@@ -73,5 +80,6 @@ file: no firmware has a format for this frame.
 - `kia_k7_433_92_fm.sub`: 12 frames, counters 2 to 10 (6 and 8 not caught), buttons 1 then 2.
 - `2019_2022_kia_sportage_ql_433_92_fm.sub`: 16 frames, counters 5 to 14 (11 not caught), buttons 1 then 2.
 - The two false Ford V3 lines on these files are gone; no other file in IMPORTS changes.
-- Unit tests: a synthetic burst at either polarity, the gate (five ones, a wrong word, a burst too long or too
-  short, a pulse out of tolerance), the three recordings.
+- Unit tests: a synthetic burst at either polarity, the check (a frame of each fob holds, and none with one wrong
+  bit), the gate (five ones, a wrong word, a burst too long or too short, a pulse out of tolerance), the three
+  recordings.

@@ -13,13 +13,13 @@
 //!   log only, under an "Imported" message. A RAW file with damaged `RAW_Data` lines is imported as
 //!   far as it reads, and the status line ends with what was skipped ([damage_note]).
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use super::App;
 use crate::capture::{Capture, CaptureStatus, StoredLevelDuration};
 use crate::export::flipper::{self, SubContent, SubFile};
-use crate::protocols::{DecodedSignal, FlipperKey, ProtocolRegistry};
+use crate::protocols::{has_checksum, DecodedSignal, FlipperKey, ProtocolRegistry};
 use crate::radio::LevelDuration;
 
 /// Longest file name stem KAT suggests for an export: file systems take 255 bytes, and the stem
@@ -63,14 +63,51 @@ pub(super) fn export_file(dir: &Path, typed: &str, ext: &str) -> PathBuf {
 /// (`data_extra`) is not compared: in some protocols it changes with every repeat of one press
 /// (Somfy Keytis), which would list a press several times.
 pub(super) fn is_duplicate(captures: &[Capture], capture: &Capture) -> bool {
-    capture.protocol.is_some()
-        && captures.iter().any(|c| {
-            c.protocol == capture.protocol
-                && c.data == capture.data
-                && c.serial == capture.serial
-                && c.button == capture.button
-                && c.counter == capture.counter
-        })
+    captures.iter().any(|c| is_same_signal(c, capture))
+}
+
+fn is_same_signal(a: &Capture, b: &Capture) -> bool {
+    a.protocol.is_some()
+        && (&a.protocol, a.data, a.serial, a.button, a.counter) == (&b.protocol, b.data, b.serial, b.button, b.counter)
+}
+
+/// A repeat of a listed signal ([is_duplicate]) whose check holds, where the listed copy was damaged or cut short: the
+/// listed capture becomes this copy. A press was shown by the first copy that was read, as failed although the next one
+/// was whole. Its id, its time, its file and what the user wrote about it stay. (KAT's own transmission of the signal,
+/// heard by another of its radios, is no copy of the remote's.)
+pub(super) fn take_whole_copy(captures: &mut [Capture], copy: &Capture) {
+    let Some(listed) = captures.iter_mut().rev().find(|c| is_same_signal(c, copy)) else { return };
+    if listed.crc_valid || !copy.crc_valid || listed.own_tx.is_some() != copy.own_tx.is_some() {
+        return;
+    }
+    let was = std::mem::replace(listed, copy.clone());
+    (listed.id, listed.timestamp, listed.source_file) = (was.id, was.timestamp, was.source_file);
+    (listed.year, listed.make, listed.model, listed.region, listed.command) = (was.year, was.make, was.model, was.region, was.command);
+    listed.location = was.location.or(listed.location.take());
+}
+
+/// Every frame in a capture's pulses, by the path it was received on or, imported, by its preset's modulation.
+fn frames_in(protocols: &mut ProtocolRegistry, capture: &Capture) -> Vec<(String, DecodedSignal)> {
+    let pairs: Vec<LevelDuration> = capture.raw_pairs.iter().map(|p| LevelDuration::new(p.level, p.duration_us)).collect();
+    let found = match capture.received_rf {
+        Some(_) => protocols.process_signal_stream_path(&pairs, capture.frequency, capture.received_rf),
+        None => protocols.process_signal_stream_rf(&pairs, capture.frequency, capture.rf_preset.as_ref().and_then(|p| p.rf())),
+    };
+    found.into_iter().map(|(name, d, _)| (name, d)).collect()
+}
+
+/// Read the captures of a saved session that failed their check once more. The KAT that saved them did not know the
+/// checks this one knows (Kia Mobis, BMW FZV, Mazda V1 ...): good frames of theirs came back as failed.
+pub(super) fn check_again(protocols: &mut ProtocolRegistry, captures: &mut [Capture]) {
+    for c in captures.iter_mut().filter(|c| c.crc_checked() && !c.crc_valid && !c.raw_pairs.is_empty()) {
+        let own = |name: &str, d: &DecodedSignal| {
+            c.protocol.as_deref() == Some(name) && (d.data, d.serial, d.button, d.counter) == (c.data, c.serial, c.button, c.counter)
+        };
+        let whole = frames_in(protocols, c).into_iter().find(|(name, d)| d.crc_valid && own(name, d));
+        if let Some((_, d)) = whole {
+            set_decode(c, &d);
+        }
+    }
 }
 
 impl App {
@@ -166,6 +203,7 @@ impl Importer<'_> {
     /// its source file. Repeats within one file are merged before this, either way.
     fn add(&mut self, mut capture: Capture, path: &Path) -> bool {
         if self.ignore_duplicates && is_duplicate(self.captures, &capture) {
+            take_whole_copy(self.captures, &capture);
             return false;
         }
         capture.id = *self.next_id;
@@ -195,19 +233,26 @@ impl Importer<'_> {
         let decoded_any = !decodes.is_empty();
         // The same signal can decode at several stream positions (e.g. Ford V0 across bursts). The
         // counter is part of what makes it the same ([is_duplicate]): a file of several presses
-        // of a long-frame remote lists every press.
-        let mut seen: HashSet<(String, u64, Option<u32>, Option<u8>, Option<u16>)> = HashSet::new();
+        // of a long-frame remote lists every press. With each: whether a copy of it held its check.
+        let mut seen: HashMap<(String, u64, Option<u32>, Option<u8>, Option<u16>), bool> = HashMap::new();
         let mut added = 0;
         for (protocol_name, decoded, segment) in decodes {
-            if !seen.insert((protocol_name.clone(), decoded.data, decoded.serial, decoded.button, decoded.counter)) {
+            let same = (protocol_name.clone(), decoded.data, decoded.serial, decoded.button, decoded.counter);
+            let before = seen.get(&same).copied();
+            if before.is_some_and(|whole| whole || !decoded.crc_valid) {
                 continue;
             }
+            seen.insert(same, decoded.crc_valid);
             let raw: Vec<StoredLevelDuration> =
                 segment.iter().map(|p| StoredLevelDuration { level: p.level, duration_us: p.duration_us }).collect();
             let mut capture = Capture::from_pairs_with_rf(*self.next_id, sub.frequency, raw, None);
             capture.rf_preset = sub.preset.clone();
             capture.protocol = Some(protocol_name);
             set_decode(&mut capture, &decoded);
+            if before.is_some() {
+                take_whole_copy(self.captures, &capture);
+                continue;
+            }
             if capture.protocol.as_deref() == Some(crate::protocols::PSA_UNCHECKED_NAME) {
                 capture.source_file = Some(App::path_relative_to_import(path, self.import_dir));
                 self.unchecked.push(capture);
@@ -258,20 +303,19 @@ impl Importer<'_> {
             };
             // That is the first frame any decoder reports. When it is not the remote's the file names,
             // that one may still be among all the frames, as the receiver lists them: a short frame
-            // ahead of a Renault V1 one, which another decoder reads, renamed the capture.
+            // ahead of a Renault V1 one, which another decoder reads, renamed the capture. Nor may the
+            // first be a damaged copy of a frame that another one holds whole.
             let of_the_file = |protocols: &ProtocolRegistry, name: &str, d: &DecodedSignal| {
                 let canonical = |n: &str| crate::saved_fobs::canonical_name(protocols, n);
                 capture.protocol.as_deref().is_none_or(|p| canonical(p) == canonical(name))
                     && (d.serial, d.data_count_bit) == (capture.serial, capture.data_count_bit)
             };
             let decoded = match first {
-                Some((name, d)) if !of_the_file(self.protocols, &name, &d) => {
-                    let frames = match path {
-                        Some(_) => self.protocols.process_signal_stream_path(&pairs, capture.frequency, path),
-                        None => self.protocols.process_signal_stream_rf(&pairs, capture.frequency, rf),
-                    };
-                    let own = frames.into_iter().map(|(n, d, _)| (n, d)).find(|(n, d)| of_the_file(self.protocols, n, d));
-                    own.or(Some((name, d)))
+                Some((name, d)) if !of_the_file(self.protocols, &name, &d) || !d.crc_valid && has_checksum(&name) => {
+                    let mut own = frames_in(self.protocols, &capture);
+                    own.retain(|(n, d)| of_the_file(self.protocols, n, d));
+                    let whole = own.iter().position(|(_, d)| d.crc_valid).unwrap_or(0);
+                    if own.is_empty() { Some((name, d)) } else { Some(own.swap_remove(whole)) }
                 }
                 first => first,
             };
@@ -378,9 +422,157 @@ pub(super) fn damage_note(notes: &[String]) -> Option<String> {
     }
 }
 
+/// A press with damaged copies, for the tests here and of the receiver.
+#[cfg(test)]
+pub(super) mod testing {
+    use crate::capture::StoredLevelDuration;
+
+    /// Copies of a BMW/Mini V3 frame (`CC`, the 64 bits of `data` and a check byte), 16.5 ms apart as the remote sends
+    /// them. For each copy: its check byte, and how many bits of that came.
+    pub fn press(data: u64, copies: &[(u8, u32)]) -> Vec<StoredLevelDuration> {
+        let mut out: Vec<StoredLevelDuration> = Vec::new();
+        let mut push = |level: bool, duration_us: u32| match out.last_mut() {
+            Some(last) if last.level == level => last.duration_us += duration_us,
+            _ => out.push(StoredLevelDuration { level, duration_us }),
+        };
+        for &(check, came) in copies {
+            push(false, 500);
+            push(true, 95);
+            let (mut half, mut level) = (true, false);
+            let bits = |v: u64, n: u32| (0..n).rev().map(move |i| v >> i & 1 == 1);
+            for bit in bits(0xCC, 8).chain(bits(data, 64)).chain(bits(u64::from(check) >> (8 - came), came)) {
+                if half || level != bit {
+                    push(level, if half { 95 } else { 190 });
+                    (half, level) = (false, !level);
+                } else {
+                    push(level, 95);
+                    push(!level, 95);
+                }
+            }
+            if level {
+                push(true, 400);
+            }
+            push(false, 16_500);
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A BMW E60's frame and its check byte.
+    const E60: u64 = 0x080B_FBB3_760E_BAC0;
+    const CHECK: u8 = 0x49;
+
+    /// A press read from a file is shown by the copy that came in whole, wherever it stands; also when it is saved and
+    /// opened again. What nobody read whole stays as it is.
+    #[test]
+    fn a_whole_copy_stands_for_the_damaged_ones() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let dir = scratch("copies");
+        let shown = |copies: &[(u8, u32)]| {
+            let raw: Vec<String> = testing::press(E60, copies).iter().map(|p| (i64::from(p.duration_us) * if p.level { 1 } else { -1 }).to_string()).collect();
+            let head = "Filetype: Flipper SubGhz RAW File\nVersion: 1\nFrequency: 433920000\nPreset: FuriHalSubGhzPreset2FSKDev476Async\nProtocol: RAW";
+            let sub = dir.join("press.sub");
+            std::fs::write(&sub, format!("{head}\nRAW_Data: {}\n", raw.join(" "))).unwrap();
+            let (mut reg, mut caps, mut next) = (ProtocolRegistry::new(), Vec::new(), 1u32);
+            assert_eq!(importer(&mut reg, &mut caps, &mut next, true).import(&sub).1, FileImport::Added(1), "{copies:?}");
+            assert_eq!((caps[0].id, caps[0].protocol.as_deref(), caps[0].data), (1, Some("BMW/Mini V3"), E60));
+            assert!(caps[0].source_file.is_some());
+            // The same signal from the list's own copies: one entry, and the next id is free.
+            assert_eq!((caps.len(), next), (1, 2));
+            // Saved with all its copies, as KAT up to 1.61 kept them, and opened again.
+            let mut all = caps[0].clone();
+            all.raw_pairs = testing::press(E60, copies);
+            let fob = dir.join("press.fob");
+            crate::export::fob::export_fob(&all, &fob, true, None).unwrap();
+            assert_eq!(importer(&mut reg, &mut caps, &mut next, true).import(&fob).1, FileImport::Added(1));
+            let status: Vec<String> = caps.iter().map(|c| c.crc_status().to_string()).collect();
+            assert_eq!(status[0], status[1], "{copies:?}");
+            status[0].clone()
+        };
+        assert_eq!(shown(&[(CHECK, 8), (CHECK, 8)]), "OK");
+        assert_eq!(shown(&[(CHECK, 3), (CHECK, 7), (CHECK, 7)]), "OK", "the first was cut short");
+        assert_eq!(shown(&[(CHECK ^ 8, 8), (CHECK, 8)]), "OK", "the first was damaged");
+        assert_eq!(shown(&[(CHECK, 8), (CHECK ^ 8, 8)]), "OK", "the last was damaged");
+        assert_eq!(shown(&[(CHECK, 3), (CHECK, 2)]), "-");
+        assert_eq!(shown(&[(CHECK ^ 8, 8), (CHECK ^ 8, 8)]), "FAIL");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What a copy brings to the listed capture, and what stays; KAT's own transmission brings nothing.
+    #[test]
+    fn a_whole_copy_takes_the_place_and_not_the_notes() {
+        let capture = |id: u32, valid: bool, pulses: usize| {
+            let raw = vec![StoredLevelDuration { level: true, duration_us: 100 }; pulses];
+            let mut c = Capture::from_pairs_with_rf(id, 433_920_000, raw, None);
+            (c.protocol, c.data, c.serial, c.crc_valid) = (Some("BMW/Mini V3".into()), E60, Some(0x0BFB), valid);
+            c
+        };
+        let mut damaged = capture(3, false, 5);
+        (damaged.make, damaged.command, damaged.source_file) = (Some("BMW".into()), Some("Lock".into()), Some("mine.sub".into()));
+        let was = damaged.timestamp;
+        let after = |copy: &Capture| {
+            let mut caps = vec![damaged.clone(), capture(4, true, 1)];
+            caps[1].data = 1;
+            take_whole_copy(&mut caps, copy);
+            assert_eq!((caps.len(), caps[1].data, caps[1].raw_pairs.len()), (2, 1, 1), "the other capture is left alone");
+            caps.remove(0)
+        };
+        let c = after(&capture(9, true, 7));
+        assert_eq!((c.crc_valid, c.raw_pairs.len(), c.id, c.timestamp), (true, 7, 3, was));
+        assert_eq!((c.make.as_deref(), c.command.as_deref(), c.source_file.as_deref()), (Some("BMW"), Some("Lock"), Some("mine.sub")));
+        assert_eq!(after(&capture(9, false, 7)).raw_pairs.len(), 5, "another damaged copy");
+        let mut own = capture(9, true, 7);
+        own.own_tx = Some("HackRF".into());
+        assert_eq!((after(&own).crc_valid, after(&own).own_tx), (false, None), "KAT's own transmission");
+    }
+
+    /// Captures an older KAT saved as failed, because it knew no check of theirs, are read once more; a damaged one
+    /// stays failed, and what was right is not touched.
+    #[test]
+    fn a_saved_session_is_checked_again() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        let saved = |copies: &[(u8, u32)], extra: Option<u64>| {
+            let mut c = Capture::from_pairs_with_rf(0, 433_920_000, testing::press(E60, copies), Some(crate::capture::RfModulation::FM));
+            c.protocol = Some("BMW/Mini V3".into());
+            (c.data, c.data_count_bit, c.serial, c.button, c.counter, c.data_extra) = (E60, 64, Some(0x0BFB), Some(8), Some(0xC0), extra);
+            c
+        };
+        let mut caps = vec![saved(&[(CHECK, 8)], Some(1)), saved(&[(CHECK ^ 8, 8)], Some(1)), saved(&[(CHECK, 3)], None)];
+        caps[0].command = Some("Lock".into());
+        assert_eq!(caps.iter().map(Capture::crc_status).collect::<Vec<_>>(), ["FAIL", "FAIL", "-"]);
+        check_again(&mut ProtocolRegistry::new(), &mut caps);
+        assert_eq!(caps.iter().map(Capture::crc_status).collect::<Vec<_>>(), ["OK", "FAIL", "-"]);
+        assert_eq!((caps[0].data, caps[0].serial, caps[0].command.as_deref()), (E60, Some(0x0BFB), Some("Lock")));
+    }
+
+    /// The recordings: every frame of the protocols whose check KAT learned last holds, and each press of a Mini's key
+    /// whose file has damaged copies is listed as read.
+    #[test]
+    fn the_recordings_hold_their_checks() {
+        crate::protocols::keys::load_keystore_from_embedded();
+        for (file, protocol) in [
+            ("bmw/more/bmw_fzv_40_open_clean.sub", "BMW FZV"),
+            ("bmw/more/bmw_x20_trunk.sub", "BMW FZV"),
+            ("bmw/more/mini_k1_20lock.sub", "BMW/Mini V3"),
+            ("gates/more/ido_117_111_raw.sub", "iDo 117/111"),
+            ("kia-hyundai/more/forte_315mhz_fm.sub", "Kia Forte"),
+            ("kia-hyundai/more/kia_k7_433_92_fm.sub", "Kia Mobis"),
+        ] {
+            let src = Path::new("IMPORTS").join(file);
+            if !src.exists() {
+                eprintln!("Skip: {src:?} not found (run from crate root)");
+                continue;
+            }
+            let (mut reg, mut caps, mut next) = (ProtocolRegistry::new(), Vec::new(), 1u32);
+            assert!(matches!(importer(&mut reg, &mut caps, &mut next, true).import(&src).1, FileImport::Added(_)));
+            let own: Vec<&Capture> = caps.iter().filter(|c| c.protocol.as_deref() == Some(protocol)).collect();
+            assert!(!own.is_empty() && own.iter().all(|c| c.crc_status() == "OK"), "{file}: {:?}", own.iter().map(|c| (c.id, c.crc_status())).collect::<Vec<_>>());
+        }
+    }
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("kat-files-{}-{name}", std::process::id()));

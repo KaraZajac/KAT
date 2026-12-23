@@ -208,6 +208,8 @@ impl App {
             let (total, skipped) = (s.captures.len(), s.skipped);
             let max = self.storage.config.max_captures;
             let added = session::restore_into(&mut self.captures, &mut self.next_capture_id, s, max);
+            let restored = self.captures.len() - added;
+            super::files::check_again(&mut self.protocols, &mut self.captures[restored..]);
             // autobf: restored undecrypted PSA captures without a search result get one.
             let ids: Vec<u32> = self.captures.iter().map(|c| c.id).collect();
             self.auto_bf_listed(ids);

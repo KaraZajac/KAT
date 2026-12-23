@@ -92,8 +92,9 @@ fn received_captures(
     // frame's start to its last frame's end, the last group to the burst's end. Each frame's place
     // comes from the decoder pass: segments are not always end to end (an `autobf` unchecked PSA
     // frame lies inside the next frame's segment), so adding up their lengths shifted every later
-    // capture's pulses, and could run past the burst.
-    let key = |name: &str, d: &crate::protocols::DecodedSignal| (name.to_string(), d.data, d.extra, d.serial, d.button, d.counter);
+    // capture's pulses, and could run past the burst. A copy whose check holds and one that was damaged
+    // are two groups: the list keeps the whole one ([super::files::take_whole_copy]).
+    let key = |name: &str, d: &crate::protocols::DecodedSignal| (name.to_string(), d.data, d.extra, d.serial, d.button, d.counter, d.crc_valid);
     let mut groups: Vec<(String, crate::protocols::DecodedSignal, usize, usize)> = Vec::new(); // (name, decode, start, end)
     for (name, decoded, at) in decodes {
         match groups.last_mut() {
@@ -224,6 +225,7 @@ impl App {
             self.rx.repeat_of_recent(&capture)
         };
         if skip {
+            super::files::take_whole_copy(&mut self.captures, &capture);
             return None;
         }
         capture.id = self.next_capture_id;
@@ -704,6 +706,39 @@ mod tests {
         let got = received_captures(&mut reg, b.clone(), true, false);
         assert_eq!((got.len(), got[0].protocol.as_deref(), got[0].raw_pairs.len()), (1, None, 60));
         assert!(received_captures(&mut reg, b, false, false).is_empty());
+    }
+
+    /// A press whose first copies were cut short or damaged is listed once, by the copy whose check holds, in the
+    /// place of the first one; also when that copy comes in a burst of its own.
+    #[test]
+    fn a_press_is_listed_by_its_whole_copy() {
+        use super::super::files::{is_duplicate, take_whole_copy, testing};
+        crate::protocols::keys::load_keystore_from_embedded();
+        let mut reg = crate::protocols::ProtocolRegistry::new();
+        const E60: u64 = 0x080B_FBB3_760E_BAC0;
+        let mut list = |bursts: &[&[(u8, u32)]]| {
+            let mut listed: Vec<Capture> = Vec::new();
+            for (n, copies) in bursts.iter().enumerate() {
+                let mut b = Capture::from_pairs_with_rf(0, 433_920_000, testing::press(E60, copies), Some(RfModulation::FM));
+                b.on_air = Some(OnAir { session: 1, start_us: n as u64 * 400_000, end_us: n as u64 * 400_000 + 90_000, signal_us: n as u64 * 400_000 });
+                // As list_received does.
+                for mut c in received_captures(&mut reg, b, true, false) {
+                    if is_duplicate(&listed, &c) {
+                        take_whole_copy(&mut listed, &c);
+                    } else {
+                        c.id = 7 + listed.len() as u32;
+                        listed.push(c);
+                    }
+                }
+            }
+            listed.iter().map(|c| (c.id, c.crc_status().to_string(), c.raw_pairs.len() > 100)).collect::<Vec<_>>()
+        };
+        let one = |status: &str| vec![(7, status.to_string(), true)];
+        assert_eq!(list(&[&[(0x49, 3), (0x49, 7), (0x49, 7)]]), one("OK"));
+        assert_eq!(list(&[&[(0x41, 8), (0x49, 8), (0x41, 8)]]), one("OK"));
+        assert_eq!(list(&[&[(0x41, 8)], &[(0x49, 4)], &[(0x49, 8)], &[(0x41, 8)]]), one("OK"));
+        assert_eq!(list(&[&[(0x41, 8)], &[(0x41, 8)]]), one("FAIL"));
+        assert_eq!(list(&[&[(0x49, 3)]]), one("-"));
     }
 
     /// With `autobf` an unchecked PSA frame lies inside the next frame's segment

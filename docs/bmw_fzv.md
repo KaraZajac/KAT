@@ -24,14 +24,25 @@ Each pulse is 1 or 2 half-bit samples of its level by length (320..=700 µs give
 differential Manchester pairs them (two differing samples form a bit, 0,1 gives 1 and 1,0 gives 0;
 two equal samples slip by one), the same as Nissan V0.
 
-**Frame** (64 bits, MSB first): `30 | e1 e2 e3 e4 e5 | id | e7`.
+**Frame** (64 bits, MSB first): `30 | e1 e2 e3 e4 e5 | id | check`.
 
 - Byte 0 is the constant sync **`0x30`**.
 - Byte 6 (`id`) is a **per-car cleartext byte**: `0x40` on the `40_*` car, `0x25` on the other,
   constant across every press and button of a car. KAT reports it as `serial`.
-- Bytes 1..6 and byte 7 are a **48-bit encrypted rolling code** — full-entropy, changing every
-  press, with no cleartext counter and no recoverable checksum (a CRC-8 sweep over every span,
-  polynomial, init and both bit orders found none). KAT is replay-only here.
+- Bytes 1..5 are a **40-bit encrypted rolling code** — full-entropy, changing every press, with no
+  cleartext counter. KAT is replay-only here.
+- Byte 7 is a **check**: the sum of the seven bytes before it, plus 6.
+
+## Checksum
+
+Byte 7 = `06 + byte 0 + byte 1 + … + byte 6`, in eight bits. It holds in all 168 frames of the five
+recordings: 85 different frames, of both cars. In 4 of them the byte is sent with every bit turned
+over. All four are in the recording of the `Bmw_x20` car's trunk button, and each of those signals was
+read once, where every other one was read two or three times; what it says is not known. KAT takes both
+and shows a frame that has neither as failed.
+
+Up to 1.61 KAT said that the frame has no checksum: a CRC-8 sweep had found none, and byte 7 was taken
+for a part of the rolling code. KAT-GUI's checksum finder found the sum.
 
 ## Gate
 
@@ -42,15 +53,15 @@ single-shot 12-bit lock. An unconfirmed frame (seen once) is dropped. (As with e
 report resets the whole registry, so each press surfaces once per burst it spans.)
 
 **KAT packing:** `data` = the 64-bit frame, `data_count_bit` = 64, `serial` = the `id` byte;
-`button` and `counter` are None (encrypted); `crc_valid` = false.
+`button` and `counter` are None (encrypted); `crc_valid` = the check in byte 7.
 
 ## RF
 
 - **Encoding:** Manchester (differential)
 - **RF modulation:** AM
-- **Encryption:** rolling code (48-bit, not recovered)
+- **Encryption:** rolling code (40-bit, not recovered)
 - **Frequencies:** 315 MHz, 433.92 MHz
-- **Check:** none on the air; the gate is a `0x30` sync confirmed by a repeat
+- **Check:** byte 7, a sum; the gate is a `0x30` sync confirmed by a repeat
 
 ## Not established
 

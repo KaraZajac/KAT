@@ -383,6 +383,185 @@
      "note": "`1`"
     }
    ]
+  },
+  "BMW FZV": {
+   "fields": [
+    {
+     "kind": "fixed",
+     "name": "Sync",
+     "word": "data",
+     "offset": 56,
+     "width": 8,
+     "note": "`30` in every frame"
+    },
+    {
+     "kind": "code",
+     "name": "Rolling code",
+     "word": "data",
+     "offset": 16,
+     "width": 40,
+     "note": "enciphered"
+    },
+    {
+     "kind": "serial",
+     "name": "Car",
+     "word": "data",
+     "offset": 8,
+     "width": 8,
+     "note": "the same for every press and button of a car"
+    },
+    {
+     "kind": "check",
+     "name": "Sum",
+     "word": "data",
+     "offset": 0,
+     "width": 8,
+     "note": "the seven bytes before it added up, plus 6; sent with every bit turned over in 4 of 168 frames"
+    }
+   ]
+  },
+  "Kia Mobis": {
+   "fields": [
+    {
+     "kind": "counter",
+     "name": "Counter, first 8 bits",
+     "word": "extra",
+     "offset": 0,
+     "width": 8,
+     "note": "0 in every frame seen"
+    },
+    {
+     "kind": "counter",
+     "name": "Counter",
+     "word": "data",
+     "offset": 44,
+     "width": 20,
+     "note": "up by one with every press"
+    },
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "data",
+     "offset": 40,
+     "width": 4
+    },
+    {
+     "kind": "code",
+     "name": "Code",
+     "word": "data",
+     "offset": 8,
+     "width": 32,
+     "note": "changes with every press"
+    },
+    {
+     "kind": "check",
+     "name": "XOR",
+     "word": "data",
+     "offset": 0,
+     "width": 8,
+     "note": "of the eight bytes before it and `C2`, the last byte of the word in front of the frame"
+    }
+   ]
+  },
+  "Kia Forte": {
+   "fields": [
+    {
+     "kind": "fixed",
+     "name": "First byte",
+     "word": "extra",
+     "offset": 16,
+     "width": 8,
+     "note": "`01` in every frame"
+    },
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "extra",
+     "offset": 8,
+     "width": 8
+    },
+    {
+     "kind": "serial",
+     "name": "Fob, first byte",
+     "word": "extra",
+     "offset": 0,
+     "width": 8
+    },
+    {
+     "kind": "serial",
+     "name": "Fob, last two bytes",
+     "word": "data",
+     "offset": 48,
+     "width": 16
+    },
+    {
+     "kind": "code",
+     "name": "Code",
+     "word": "data",
+     "offset": 16,
+     "width": 32,
+     "note": "changes with every press"
+    },
+    {
+     "kind": "check",
+     "name": "XOR",
+     "word": "data",
+     "offset": 8,
+     "width": 8,
+     "note": "of the eight bytes from the button on"
+    },
+    {
+     "kind": "code",
+     "name": "Not known",
+     "word": "data",
+     "offset": 4,
+     "width": 4,
+     "note": "changes with every press; the check does not cover it"
+    },
+    {
+     "kind": "fixed",
+     "name": "Last digit",
+     "word": "data",
+     "offset": 0,
+     "width": 4,
+     "note": "`D` in every frame"
+    }
+   ]
+  },
+  "iDo 117/111": {
+   "fields": [
+    {
+     "kind": "serial",
+     "name": "Serial",
+     "word": "data",
+     "offset": 28,
+     "width": 20,
+     "how": "reversed"
+    },
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "data",
+     "offset": 24,
+     "width": 4,
+     "how": "reversed"
+    },
+    {
+     "kind": "code",
+     "name": "Rolling code",
+     "word": "data",
+     "offset": 8,
+     "width": 16
+    },
+    {
+     "kind": "check",
+     "name": "XOR",
+     "word": "data",
+     "offset": 0,
+     "width": 8,
+     "note": "all six bytes come to `55`"
+    }
+   ]
   }
  }
 }

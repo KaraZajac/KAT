@@ -19,6 +19,9 @@ Validation is a button-code table (Unlock=0, Lock=8, Trunk=9, Panic=10) plus the
 Emission is gated on the button being valid; `crc_valid` reflects whether the received nibble is one of the two
 the key has. The strong button gate keeps Honda V1 from false-matching.
 
+What the decoder's way of reading comes to is plain **Manchester** with half bits of 1000 µs: read so, every frame in
+IMPORTS gives the same bits, and KAT names the line code so (until kat-core 1.4 it said PWM, the references' word).
+
 ## Timing
 
 | Parameter   | Value   | Notes                       |
@@ -66,7 +69,7 @@ not confirmed that part.
 
 ## RF
 
-- **Encoding:** short/long pulse PWM with pending-bit timing accumulation
+- **Encoding:** Manchester (the references read it as short and long pulses with pending-bit timing accumulation)
 - **RF modulation:** AM (OOK)
 - **Encryption:** none — gated on the button-code table + the check nibble
 - **Frequencies:** 315 MHz, 433.92 MHz

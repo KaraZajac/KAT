@@ -1,5 +1,5 @@
 {
- "core": "1.0.0",
+ "core": "1.4.1",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -1188,7 +1188,7 @@
     ]
    ],
    "category": "Vehicle",
-   "coding": "Pwm",
+   "coding": "Manchester",
    "decoder": "Honda V1",
    "encoder": true,
    "encryption": "Rolling Code",
@@ -1312,7 +1312,7 @@
    "bits": 128,
    "buttons": [],
    "category": "Vehicle",
-   "coding": "Manchester",
+   "coding": "DifferentialManchester",
    "decoder": "Subaru V2",
    "encoder": false,
    "encryption": "Rolling Code (encrypted)",
@@ -3700,7 +3700,7 @@
     ]
    ],
    "category": "Vehicle",
-   "coding": "DifferentialManchester",
+   "coding": "Manchester",
    "decoder": "Mazda V2",
    "encoder": true,
    "encryption": "Rolling Code",

@@ -456,13 +456,19 @@ def protocols():
     order, pages = modules()
     assert len(order) == len(d['protocols']), (len(order), len(d['protocols']))
     docs = os.path.join(ROOT, 'docs')
-    nopage = []
+    nopage, other = [], []
     for p, mod in zip(d['protocols'], order):
         p['module'] = mod
         base = mod.split('/')[-1]
+        core_page = p.get('page')
         p['page'] = pages.get(mod) or pages.get(base) or (base if os.path.isfile(os.path.join(docs, base + '.md')) else None)
         if not p['page']:
             nopage.append(p['name'])
+        elif core_page and core_page != p['page']:
+            other.append('%s: %s, not %s' % (p['name'], p['page'], core_page))
+    # KAT-GUI links to a protocol's page by the name kat-core has for it (src/protocols/catalogue.rs).
+    if other:
+        sys.exit('kat-core names other pages than docs/ has:\n  ' + '\n  '.join(other))
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True); f.write('\n')
     print('protocols.json: KAT %s, %d entries, %d registered decoders; without a page: %s' % (

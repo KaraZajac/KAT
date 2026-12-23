@@ -10,9 +10,9 @@ layout: default
 ## Overview
 
 Mazda rolling-code frames of 71 bits at 505/1010 µs: the sync byte `0xEC`, a button byte, a 6-bit per-remote
-constant, a 5-bit cleartext counter and encrypted bits. FoxFW gates them structurally only (no CRC), scanning the
-bit stream for the sync at every position and at both polarities. FoxFW only decodes; KAT can send a captured
-frame again (below).
+constant, a 5-bit cleartext counter, encrypted bits and a CRC-16. FoxFW does not know the CRC and gates the frames by
+their structure only, scanning the bit stream for the sync at every position and at both polarities; KAT takes a
+frame only when the CRC holds. FoxFW only decodes; KAT can send a captured frame again (below).
 
 **Relation to Mazda V2.** The same family and air format as KAT's `Mazda V2` (500/1000 µs, sync `0xEC`, 71 bits,
 and V2's "alt" buttons `0x06 / 0x0A / 0x0E`), gated differently: V1 needs no long preamble and also takes button
@@ -43,7 +43,8 @@ to its level; of two SHORTs the second is one bit equal to its level; any other 
 | 8..15   | button; `btn & 0x7F` must be `0x06`, `0x0A`, `0x0E` or `0x26`          |
 | 16..23  | a byte whose upper six bits are the serial, `(byte >> 2) & 0x3F`      |
 | 49..53  | counter, 5 bits, top bit = bit 53 XOR bit 49                           |
-| 70      | must be 1                                                              |
+| 54..69  | CRC-16/XMODEM over `1`, `0` and bits 8..53 ([mazda_v2.md](mazda_v2.md#checksum)) |
+| 70      | must be 1; not in the CRC                                              |
 
 Markers: either the "v1 marker" (bits 18..21 = `1,0,0,0` and bit 37 = 0) or the "v3 marker" (bits 18..21 are
 anything but `1,0,0,0`). After an accepted frame, windows starting less than 142 bits later are skipped. An
@@ -73,7 +74,8 @@ send the same frame, and a receiver that has seen it may refuse it.
   2-FSK (preset FM476), so KAT reads it on both
 - **Encryption:** rolling code
 - **Frequencies:** 315 MHz, 433.92 MHz
-- **Check:** none (structural gates); the CRC column shows "-"
+- **Check:** CRC-16 (KAT's finding, 2026-12; the references have none). A window whose CRC fails is not a frame: without
+  a preamble little else tells a frame from noise that begins like one
 
 ## Validation
 

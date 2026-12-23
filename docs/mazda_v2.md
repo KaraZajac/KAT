@@ -11,7 +11,7 @@ layout: default
 
 Mazda rolling-code keyfobs as decoded by Flipper-ARF's `"Mazda V2"` protocol: a 500/1000 µs bi-phase line
 code sampled one level per bit, a long preamble, the sync byte `0xEC` and 63 payload bits (button, header,
-an 8-bit rolling index and a 39-bit hop). The ARF and doctor-firmware copies share the timing, sample
+an 8-bit rolling index and a 39-bit hop, 16 bits of which are a [CRC](#checksum)). The ARF and doctor-firmware copies share the timing, sample
 parser, field layout, both 256×6 lookup tables and the encoder; they differ only in the Flipper
 custom-button mapping. KAT follows ARF (UP→Lock, DOWN→Unlock, LEFT→Trunk), which lines up with KAT's
 generic button codes.
@@ -64,9 +64,21 @@ transmitted), `data_count_bit` = 63, as in the C:
 (the C's `generic.serial = idx` is an internal placeholder it never displays), so KAT does not show the
 counter as a serial.
 
+## Checksum
+
+Sixteen of the bits the references call hop are a **CRC-16/XMODEM** (polynomial `0x1021`, start value 0, nothing
+XORed at the end): `data` bits 17 to 2, the last two bits of hop3, hop4 and the first six of hop5. It is over 48 bits:
+a `1` and a `0`, then the first 46 bits behind the sync (`data` bits 63 to 18). The frame's last bit (`data` bit 1) is
+not in it: it is 1 on every fob recorded but the one with the buttons `0x04 / 0x08 / 0x10`, where it is 0.
+
+No reference knows it. KAT-GUI's checksum finder came upon it in 2026-12, and it holds in every one of the 5,730 frames
+of the 28 recordings below, from at least nine fobs; of 6,000 frames with one to three bits turned over none passes.
+KAT checks it since kat-core 1.4: the CRC column says OK, or FAIL for a frame that was damaged on the way.
+
 ## RF
 
-- **Encoding:** bi-phase (transition at every bit boundary, second-half level = bit), sampled one level per bit
+- **Encoding:** Manchester. (The reference describes it half a bit further on, as bi-phase with a transition at every bit
+  boundary, sampled one level per bit; the bits are the same, and Mazda V1's reader has them so.)
 - **RF modulation:** AM and FM
 - **Encryption:** rolling code (8-bit index + 39-bit hop advanced through two 256×6 lookup tables)
 - **Frequencies:** 315 MHz, 433.92 MHz
@@ -78,7 +90,8 @@ counter as a serial.
    and returns to idle; a buffer of ≥508 samples forces a parse and is dropped if nothing is found.
 3. **Parse** — find the exact sync (`0xEC`, or `0x13` for inverted levels) preceded by more than 99
    identical preamble samples (0s, or 1s when inverted), read the next 63 samples (inverting if needed), and
-   require a valid button byte and a value other than 0 / `0xFFFFFFFF00000002`. Emit and consume the frame.
+   require a valid button byte and a value other than 0 / `0xFFFFFFFF00000002`. Emit and consume the frame, whether
+   its CRC holds or not.
 
 ## Encoder
 
@@ -126,7 +139,8 @@ copy starts 74 bits after the first instead of 71.
 The C's parser wants more than 99 identical preamble samples directly in front of the sync, so it reads the first
 frame of a press and nothing after it: not the second copy, and none of a held button's frames. FoxFW's Mazda V1
 decoder (`mazda_v1.rs`) reads the same 71 bits without a preamble, behind a structural gate of its own (the sync
-at either polarity, button `0x06 / 0x0A / 0x0E / 0x26`, frame bit 70 set, a marker rule). KAT runs both: a frame
+at either polarity, button `0x06 / 0x0A / 0x0E / 0x26`, frame bit 70 set, a marker rule; in KAT the
+[CRC](#checksum) has to hold as well). KAT runs both: a frame
 Mazda V1's reader accepts with one of this protocol's buttons is reported **as Mazda V2**, with the fields above,
 and can be sent again like any other. On the 300-press recording `more/mazdav1f4_oem2_300lck.sub` that is 616
 frames instead of 293.

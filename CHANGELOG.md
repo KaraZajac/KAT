@@ -15,6 +15,11 @@ All notable changes to KAT are documented here.
   does not; [psa.md](docs/psa.md#rf)) and a VW Transporter T5 key (`IMPORTS/vag/more/vw_transporter_t5_unlock.sub`,
   VAG Type 2).
 
+- **Mazda V1 and V2: the frame's checksum is checked.** The references say these frames have none. Sixteen of their bits
+  are a CRC-16, found by KAT-GUI's checksum finder; it holds in all 5,730 frames of the 28 Mazda recordings. A damaged
+  Mazda V2 frame says FAIL now, and noise that only begins like a Mazda V1 frame is no longer listed
+  ([mazda_v2.md](docs/mazda_v2.md#checksum)).
+
 ### Changed
 
 - **KAT's decoders are in a library of their own, [kat-core](https://github.com/KaraZajac/kat-core)**, which KAT, KAT-GUI and KAT Mobile share: the

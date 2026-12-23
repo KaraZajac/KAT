@@ -9294,6 +9294,7 @@
      "buttons": [
       "26"
      ],
+     "crc_ok": 20,
      "distinct": 10,
      "encodable": true,
      "frames": 20,

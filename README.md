@@ -431,7 +431,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Ford V3 (EU + US) | Manchester | AM/FM | Rolling Code (decode-only) | 315 / 433.92 MHz |
 | Chrysler V0 (Dodge/Jeep) | PWM | AM | Rolling Code, not encrypted: a 16-bit counter, its low byte XORed into fixed bytes, sum check | 315 / 433.92 MHz |
 | Honda Static | Manchester | FM | Fixed Code | 315 / 433.92 MHz |
-| Honda V1 | PWM | AM | Rolling Code (check nibble; encoder: counter + 1) | 315 / 433.92 MHz |
+| Honda V1 | Manchester | AM | Rolling Code (check nibble; encoder: counter + 1) | 315 / 433.92 MHz |
 | Honda V5 | Manchester | AM/FM | Rolling Code (CRC-8; decode-only) | 315 / 433.92 MHz |
 | Toyota (Lexus) | Bi-phase (diff. Manchester) | AM | Rolling Code (7-bit counter masks; encoder) | 315 / 433.92 MHz |
 | Honda V2 (formerly "Land Rover V0") | Diff. Manchester | FM | Rolling Code (3-bit check) | 315 / 433.92 MHz |
@@ -444,7 +444,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Renault V1 (ARF) — Flipper-ARF type table 0x04/0x0C/0x1A/0x3B/0x3F + Dynamic | Manchester | AM/FM | Rolling Code (replay only) | 315 / 433.92 / 868.35 MHz |
 | Mazda V0 | Manchester | AM/FM | XOR whitening (encoder) | 315 / 433.92 MHz |
 | Mazda Siemens | Manchester | FM | Siemens XOR/interleave | 315 / 433.92 MHz |
-| Mazda V2 | Diff. Manchester | AM/FM | Rolling Code (table-driven next code) | 315 / 433.92 MHz |
+| Mazda V2 | Manchester | AM/FM | Rolling Code (table-driven next code) | 315 / 433.92 MHz |
 | Mitsubishi V0 (ARF 96-bit) | PWM | FM | Bit Negation + XOR (replay encoder) | 315 / 433.92 / 868.35 MHz |
 | BMW | Manchester | AM | Rolling Code (replay) | 433.92 MHz |
 | Mercedes V0 | Manchester | FM | Rolling Code (replay) | 433.92 MHz |
@@ -495,7 +495,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Porsche Cayenne (ARF “Porsche AG”) | PWM | AM | VAG rolling register (encoder) | 315 / 433.92 / 868.35 MHz |
 | Subaru | PWM | AM | Rolling Code (encoder: counter + 1) | 315 / 433.92 MHz |
 | Subaru V1 (US 2012-2019) | Manchester | AM | Plaintext 20-bit counter + check byte (encoder: counter + 1) | 315 MHz |
-| Subaru V2 (an Australian remote-head key, decode-only; FoxFW's "Subaru Liberty GT") | Manchester | AM | Rolling Code (encrypted) | 433.92 MHz |
+| Subaru V2 (an Australian remote-head key, decode-only; FoxFW's "Subaru Liberty GT") | Diff. Manchester | AM | Rolling Code (encrypted) | 433.92 MHz |
 | VAG (VW/Audi/Seat/Skoda) | Manchester | AM | AUT64/XTEA (encoder: counter + 1, all types) | 315 / 433.92 / 434.42 MHz |
 | Scher-Khan (Magic Code, PRO1/PRO2) | PWM | AM/FM | Magic Code / PRO cipher + CRC (encoder) | 315 / 433.92 MHz |
 | Star Line | PWM | AM | KeeLoq (whole keystore searched; encoder: counter + 1) | 315 / 433.92 MHz |

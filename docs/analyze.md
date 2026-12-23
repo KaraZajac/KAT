@@ -253,7 +253,7 @@ BMW V2       500/1000 us  Manchester        AM
 CAME TWEE    500/1000 us  Manchester        AM
 Hormann HSM  500/1000 us  PWM               AM
 Kia V2       500/1000 us  Manchester        AM/FM
-Mazda V2     500/1000 us  Diff. Manchester  AM/FM
+Mazda V2     500/1000 us  Manchester        AM/FM
 As a protocol te_short ~479 us, te_long ~958 us
 
 RAW   row #2 in us: + is HIGH, - is LOW

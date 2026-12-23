@@ -259,6 +259,130 @@
      "note": "button, 24-bit counter and full ID, under the car's key (3-round Feistel, AES-128 rounds)"
     }
    ]
+  },
+  "Mazda V2": {
+   "note": "The frame is 63 bits behind the sync, left-aligned in the data word; its last bit is 0 and is not sent.",
+   "fields": [
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "data",
+     "offset": 56,
+     "width": 8,
+     "note": "`06` Lock, `0A` Unlock, `0E` Trunk; `04`, `08`, `10` on one fob; `80` is added while held"
+    },
+    {
+     "kind": "code",
+     "name": "Header",
+     "word": "data",
+     "offset": 48,
+     "width": 8,
+     "note": "its first six bits are the same on every press of a remote"
+    },
+    {
+     "kind": "code",
+     "name": "Code",
+     "word": "data",
+     "offset": 27,
+     "width": 21
+    },
+    {
+     "kind": "counter",
+     "name": "Index",
+     "word": "data",
+     "offset": 19,
+     "width": 8
+    },
+    {
+     "kind": "code",
+     "name": "Code, last bit",
+     "word": "data",
+     "offset": 18,
+     "width": 1
+    },
+    {
+     "kind": "check",
+     "name": "CRC-16",
+     "word": "data",
+     "offset": 2,
+     "width": 16,
+     "note": "over `1`, `0` and the 46 bits before it"
+    },
+    {
+     "kind": "fixed",
+     "name": "Last bit",
+     "word": "data",
+     "offset": 1,
+     "width": 1,
+     "note": "1, or 0 on one fob; not in the CRC"
+    }
+   ]
+  },
+  "Mazda V1": {
+   "note": "The frame is 71 bits: the data word is its first 64, with the sync, the extra word its last 7.",
+   "fields": [
+    {
+     "kind": "fixed",
+     "name": "Sync",
+     "word": "data",
+     "offset": 56,
+     "width": 8,
+     "note": "`EC`"
+    },
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "data",
+     "offset": 48,
+     "width": 8,
+     "note": "`26`; `80` is added while held"
+    },
+    {
+     "kind": "serial",
+     "name": "Serial",
+     "word": "data",
+     "offset": 42,
+     "width": 6
+    },
+    {
+     "kind": "code",
+     "name": "Code",
+     "word": "data",
+     "offset": 15,
+     "width": 27
+    },
+    {
+     "kind": "counter",
+     "name": "Counter",
+     "word": "data",
+     "offset": 10,
+     "width": 5,
+     "note": "its bits are turned round, the highest is XORed with the lowest"
+    },
+    {
+     "kind": "check",
+     "name": "CRC-16, first ten bits",
+     "word": "data",
+     "offset": 0,
+     "width": 10,
+     "note": "over `1`, `0` and the 46 bits behind the sync"
+    },
+    {
+     "kind": "check",
+     "name": "CRC-16, last six bits",
+     "word": "extra",
+     "offset": 1,
+     "width": 6
+    },
+    {
+     "kind": "fixed",
+     "name": "Last bit",
+     "word": "extra",
+     "offset": 0,
+     "width": 1,
+     "note": "`1`"
+    }
+   ]
   }
  }
 }

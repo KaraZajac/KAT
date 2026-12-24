@@ -25,6 +25,13 @@ All notable changes to KAT are documented here.
   [kia_forte.md](docs/kia_forte.md#checksum), [ido.md](docs/ido.md#checksum)).
 - **BMW/Mini V3's CRC column says OK or FAIL.** KAT always checked these frames, but showed "-". A frame that ended before
   its check byte still says "-" ([bmw_v3.md](docs/bmw_v3.md)).
+- **Chevrolet V0: the frame's sum is checked** (Chevrolet, Buick, GMC and Holden keys). KAT's page said these frames have
+  none. Their last byte is the sum of the 12 before it, in all 492 frames that came in whole in the recordings of seven
+  cars. The CRC column says OK or FAIL now, and two frames that were read wrong before are read right
+  ([chevrolet_v0.md](docs/chevrolet_v0.md#the-sum-kat)).
+- **BMW: the frame's CRC is checked.** Up to now every frame that looked like one said OK. It ends in a CRC-8, which holds
+  in all 173 frames of the one key there is a recording of; a damaged frame says FAIL now
+  ([bmw.md](docs/bmw.md#the-crc-kat)).
 
 ### Changed
 

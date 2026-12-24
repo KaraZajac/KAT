@@ -5537,6 +5537,7 @@
      "buttons": [
       "9"
      ],
+     "crc_ok": 1,
      "distinct": 1,
      "frames": 1,
      "protocol": "Chevrolet V0",
@@ -5589,6 +5590,7 @@
       "C",
       "D"
      ],
+     "crc_ok": 354,
      "distinct": 167,
      "frames": 358,
      "protocol": "Chevrolet V0",
@@ -5628,6 +5630,7 @@
       "8",
       "9"
      ],
+     "crc_ok": 36,
      "distinct": 36,
      "frames": 36,
      "protocol": "Chevrolet V0",
@@ -5656,6 +5659,7 @@
       "C",
       "D"
      ],
+     "crc_ok": 25,
      "distinct": 24,
      "frames": 25,
      "protocol": "Chevrolet V0",
@@ -5684,7 +5688,8 @@
       "A",
       "B"
      ],
-     "distinct": 18,
+     "crc_ok": 22,
+     "distinct": 17,
      "frames": 22,
      "protocol": "Chevrolet V0",
      "serial": "B809C5",
@@ -5712,6 +5717,7 @@
       "4",
       "5"
      ],
+     "crc_ok": 34,
      "distinct": 26,
      "frames": 34,
      "protocol": "Chevrolet V0",
@@ -5740,6 +5746,7 @@
       "C",
       "D"
      ],
+     "crc_ok": 38,
      "distinct": 38,
      "frames": 38,
      "protocol": "Chevrolet V0",

@@ -562,6 +562,111 @@
      "note": "all six bytes come to `55`"
     }
    ]
+  },
+  "BMW": {
+   "note": "The extra word is the frame's second half. The remote sends one bit more, the CRC's last.",
+   "fields": [
+    {
+     "kind": "fixed",
+     "name": "Sync",
+     "word": "data",
+     "offset": 48,
+     "width": 16,
+     "note": "`599E` in every frame"
+    },
+    {
+     "kind": "serial",
+     "name": "Serial",
+     "word": "data",
+     "offset": 16,
+     "width": 32
+    },
+    {
+     "kind": "button",
+     "name": "Button",
+     "word": "data",
+     "offset": 11,
+     "width": 2,
+     "note": "1 Unlock, 2 Lock, 3 Trunk; the bits around it never change"
+    },
+    {
+     "kind": "fixed",
+     "name": "Fixed",
+     "word": "data",
+     "offset": 0,
+     "width": 8,
+     "note": "`89` in every frame"
+    },
+    {
+     "kind": "counter",
+     "name": "Counter",
+     "word": "extra",
+     "offset": 47,
+     "width": 17,
+     "note": "one more with every press; KAT shows its last 16 bits"
+    },
+    {
+     "kind": "code",
+     "name": "Rolling code",
+     "word": "extra",
+     "offset": 7,
+     "width": 40,
+     "note": "enciphered"
+    },
+    {
+     "kind": "check",
+     "name": "CRC-8, first seven bits",
+     "word": "extra",
+     "offset": 0,
+     "width": 7,
+     "note": "polynomial `1D`, start value `FF`, over the 112 bits from the frame's tenth on"
+    }
+   ]
+  },
+  "Chevrolet V0": {
+   "note": "FoxFW reads every bit the other way round. The extra word is what follows the data word; the last three bits of the sum follow it.",
+   "fields": [
+    {
+     "kind": "serial",
+     "name": "Serial",
+     "word": "data",
+     "offset": 40,
+     "width": 24,
+     "note": "`101` and the fob's serial, all but its last three bits"
+    },
+    {
+     "kind": "code",
+     "name": "Nibble",
+     "word": "data",
+     "offset": 36,
+     "width": 4,
+     "note": "not the button: the serial's last three bits and the first of the block"
+    },
+    {
+     "kind": "code",
+     "name": "Hop",
+     "word": "data",
+     "offset": 0,
+     "width": 36,
+     "note": "enciphered"
+    },
+    {
+     "kind": "code",
+     "name": "Seed",
+     "word": "extra",
+     "offset": 5,
+     "width": 27,
+     "note": "enciphered, as the hop"
+    },
+    {
+     "kind": "check",
+     "name": "Sum, first five bits",
+     "word": "extra",
+     "offset": 0,
+     "width": 5,
+     "note": "of the twelve bytes before it, as they are sent"
+    }
+   ]
   }
  }
 }

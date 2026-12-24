@@ -474,9 +474,9 @@ fn keeloq_frames(opts: &KeeloqBfOptions) -> Vec<(crate::protocols::keeloq_bf::Fr
 
 /// The line `kat --keeloq-bf` prints when its search changes engine: the GPU's name once it runs
 /// (the search brings it up on a watched thread of its own), and why the CPU took over and from
-/// where (`cpu_from_pct` % of the search).
-fn engine_line(engine: u8, cpu_from_pct: u64) -> Option<String> {
-    use crate::protocols::key_search::{ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU};
+/// where (`cpu_from_pct` % of the search), or how fast the two are when it took over for that.
+fn engine_line(engine: u8, cpu_from_pct: u64, rates: crate::protocols::key_search::Rates) -> Option<String> {
+    use crate::protocols::key_search::{ENGINE_CPU_FASTER, ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU};
     let from = match cpu_from_pct {
         0 => "from the start".to_string(),
         pct => format!("from {pct}%"),
@@ -491,6 +491,10 @@ fn engine_line(engine: u8, cpu_from_pct: u64) -> Option<String> {
         }
         ENGINE_CPU_GPU_STALLED => Some(format!("The GPU stopped responding: the CPU goes on {from}")),
         ENGINE_CPU_GPU_FAILED => Some(format!("The GPU failed: the CPU goes on {from}")),
+        ENGINE_CPU_FASTER => {
+            let (cpu, gpu) = (rates.cpu.unwrap_or_default() / 1e6, rates.gpu.unwrap_or_default() / 1e6);
+            Some(format!("The CPU is faster here ({cpu:.0} M keys/s, the GPU {gpu:.0}): it does the rest"))
+        }
         _ => None,
     }
 }
@@ -537,7 +541,8 @@ pub fn keeloq_bf(opts: &KeeloqBfOptions) -> i32 {
         let engine = ctl.engine.load(Ordering::Relaxed);
         if engine != phase.0 {
             phase = (engine, std::time::Instant::now(), tested);
-            if let Some(line) = engine_line(engine, ctl.cpu_from.load(Ordering::Relaxed) * 100 / total) {
+            let rates = *ctl.rates();
+            if let Some(line) = engine_line(engine, ctl.cpu_from.load(Ordering::Relaxed) * 100 / total, rates) {
                 if progress {
                     eprintln!();
                 }

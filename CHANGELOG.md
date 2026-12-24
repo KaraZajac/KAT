@@ -2,6 +2,16 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **Recover key uses the faster of graphics card and CPU** (HiTag2 and KeeLoq). KAT took the graphics card whenever there was
+  one, but one that is built into the processor can be the slower of the two: a whole HiTag2 search takes an Intel UHD 630
+  over an hour and the CPU of the same laptop 20 minutes. A search now times both for a few seconds, trying keys all the
+  while, and goes on with the faster one; the progress line says which, and `--keeloq-bf` prints both speeds
+  ([hitag2_hell.md](docs/hitag2_hell.md#the-faster-of-the-two)). `KAT_GPU_BACKEND=vulkan` keeps a search on the card.
+
 ## [2.0.0] - 2026-12-24
 
 KAT is a family of programs on one library now, and they carry one version number: KAT itself, the new

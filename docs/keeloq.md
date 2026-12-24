@@ -125,7 +125,7 @@ read. KAT reports how many keys it loaded in the status line at start-up (and on
 
 Flipper-ARF's **KeeLoq Decrypt** ("BF2") finds the manufacturer key of a KeeLoq remote it has no key
 for, when the remote uses one of the "magic serial" learning types. KAT runs the same search on a
-graphics card when the machine has one (since 1.18.0), else on every CPU core:
+graphics card when the machine has one that is faster than its CPU (since 1.18.0), else on every CPU core:
 
 - **In the app:** select a `KeeLoq (Unknown)` capture and choose **Recover key (KeeLoq magic
   serial)**. It uses every capture of that remote in the list: same serial, different presses, at
@@ -150,13 +150,21 @@ only that part is unknown:
 
 Auto tries type 6, then 7. Type 8 is opt-in and needs three captures.
 
-**On a graphics card.** The search runs on the machine's graphics card when it has one (Vulkan on Linux
-and Windows, Metal on macOS, DirectX 12 on Windows, through `wgpu`; nothing to install). The card keeps
+**On a graphics card.** The search runs on the machine's graphics card when it has one that is faster than
+its CPU (Vulkan on Linux and Windows, Metal on macOS, DirectX 12 on Windows, through `wgpu`; nothing to
+install). The card keeps
 the candidates that decrypt every capture to its button and discriminator, and the checks below then
 run on the CPU, so the keys found are the same. The app's progress line says "(starting the GPU)", then
 "(GPU)", and `--keeloq-bf` prints the card's name once it runs. With no usable card, or in a build made
 with `--no-default-features`, the search runs on the CPU. The card in the table is the laptop's AMD Navi 14
 (a Radeon Pro 5300M / 5500M).
+
+A graphics card is not always the faster one: the Intel UHD 630 in the same laptop tries about 200 million
+keys/s and needs an hour and a half for type 8, where the CPU needs 20 minutes. Since 2.0.1 a search times
+both, as for [HiTag2](hitag2_hell.md#the-faster-of-the-two): the CPU takes the first keys for 2 seconds, the
+card goes on from there and is timed for as long, and the CPU does the rest if it is more than a quarter
+faster, the types after this one included. The app's progress line then says "(CPU, faster here than the
+GPU)", and `--keeloq-bf` prints both speeds.
 
 The card's work runs on a thread of its own that the search watches, as for [HiTag2](hitag2_hell.md): a
 card that finishes no dispatch within 60 s of the start or within 15 s of the last one, whose device is

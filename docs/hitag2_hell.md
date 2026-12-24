@@ -158,10 +158,10 @@ Full recoveries on the same machine:
 ## On a graphics card
 
 qDoctor runs the same kernel on a GPU (Vulkan on Android and Windows, Metal on Apple), with its CPU path
-as the fallback. Since 1.18.0 KAT does too: when the machine has a graphics card, the search runs on it
-(Vulkan on Linux and Windows, Metal on macOS, DirectX 12 on Windows, through `wgpu`; there is no driver
-or shader toolchain to install). The candidate the card reports is then worked out and checked on the
-CPU exactly as in the CPU search, so the key is the same.
+as the fallback. Since 1.18.0 KAT does too: when the machine has a graphics card that is faster than its
+CPU, the search runs on it (Vulkan on Linux and Windows, Metal on macOS, DirectX 12 on Windows, through
+`wgpu`; there is no driver or shader toolchain to install). The candidate the card reports is then worked
+out and checked on the CPU exactly as in the CPU search, so the key is the same.
 
 Measured on the same laptop's graphics card (AMD Navi 14, a Radeon Pro 5300M / 5500M): about 1200
 candidates/s, a full search in about 7 minutes, against 429/s and 20 minutes on its CPU.
@@ -184,25 +184,42 @@ again. The progress line then says "(CPU from 37%: the GPU stopped responding)" 
 failed)". It says "from the start" when the card got through less than 1 % of the search, and when the
 card reported a candidate that the CPU did not confirm: the CPU then searches the whole range itself.
 
-An integrated card can be slower than the CPU: Mesa on an Intel UHD 630 took 0.7–1.2 s for 128
-candidates (about 67 minutes for a whole search, against about 20 on 16 CPU threads).
-
 When KAT sets a card aside, the log says what the card was doing: the step it never finished ("compiling
 the kernel for 60.0 s", "running dispatch 37 (128 candidates) for 15.0 s"), how its dispatches went before
 that (", after 36 dispatches of 180 ms–920 ms"), and what the driver reported, such as a lost device. KAT
 Mobile shows the same line under the search's progress, since a phone has no log to read.
+
+### The faster of the two
+
+A graphics card is not always faster than the CPU. The candidates tried in a second, and the time that makes
+for a whole search:
+
+| Machine | On its CPU | On its graphics card |
+|---|---|---|
+| 8-core i9 laptop with an AMD Navi 14 | 429/s, 20 min | 1200–1700/s, 5–7 min |
+| The same laptop with the Intel UHD 630 built into the i9 | 429/s, 20 min | 90–180/s, 50–90 min |
+| Snapdragon 8 Gen 3 phone, its Adreno 750 on OpenCL ([#15](https://github.com/KaraZajac/KAT-Mobile/issues/15)) | 171/s, 51 min | 50/s, 2 h 54 min |
+
+So a search times both, since 2.0.1. The CPU takes the first candidates for 5 seconds; the card goes on from
+there, and once its dispatches have grown to their size it is timed for 5 seconds as well. If the CPU is
+more than a quarter faster, the card stops and the CPU does the rest. Otherwise the search stays on the card:
+the CPU's first seconds are its best, since a laptop or phone slows down as it gets warm, and a search on the
+card leaves the CPU to everything else. Both search while they are timed, so no candidate is tried twice. The
+progress line says "(timing the CPU, then the GPU)", then "(GPU)", and "(CPU, faster here than the GPU)" when
+the CPU has taken over. Up to 2.0.0 a search always ran on the card; with `KAT_GPU_BACKEND=vulkan` (`wgpu`,
+so Metal and DirectX 12 too) or `opencl` it still does.
 
 ### OpenCL
 
 The search also runs on OpenCL, with the same kernel written in OpenCL C (`kat-core/src/gpu/hitag2.cl`), checked
 against the same known keys as the Vulkan one. KAT loads the system's OpenCL library when a search starts,
 so there is nothing to install, and a machine without one is unaffected. The desktop keeps `wgpu` unless
-`KAT_GPU_BACKEND=opencl` is set (`vulkan` and `auto` are the other values). KAT Mobile tries OpenCL first
-on a phone whose GPU is a Qualcomm Adreno: on an Adreno 750 the Vulkan path stopped answering partway
-through a search ([KAT Mobile #15](https://github.com/KaraZajac/KAT-Mobile/issues/15)), and on those
-phones OpenCL is a separate driver, the compute API Qualcomm tunes its GPUs for. Each backend is set aside
-on its own, so a search can still use the other one. The KeeLoq search has no OpenCL kernel and keeps
-`wgpu`.
+`KAT_GPU_BACKEND=opencl` is set (the other values are `vulkan`, and `auto`, which times the card against the
+CPU). KAT Mobile tries OpenCL first on a phone whose GPU is a Qualcomm Adreno: on an Adreno 750 the Vulkan
+path stopped answering partway through a search
+([KAT Mobile #15](https://github.com/KaraZajac/KAT-Mobile/issues/15)), and on those phones OpenCL is a
+separate driver, the compute API Qualcomm tunes its GPUs for. Each backend is set aside on its own, so a
+search can still use the other one. The KeeLoq search has no OpenCL kernel and keeps `wgpu`.
 
 ## The key file
 

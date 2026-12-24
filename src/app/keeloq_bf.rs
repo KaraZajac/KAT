@@ -11,7 +11,10 @@ use super::App;
 use crate::capture::{Capture, CaptureStatus};
 use crate::protocols::keeloq_bf::{self as bf, Control, Frame, Outcome};
 use crate::protocols::keeloq_common::{add_keeloq_key, MfKey};
-use crate::protocols::key_search::{ENGINE_CPU, ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_GPU, ENGINE_GPU_STARTING};
+use crate::protocols::key_search::{
+    ENGINE_CPU, ENGINE_CPU_FASTER, ENGINE_CPU_GPU_FAILED, ENGINE_CPU_GPU_STALLED, ENGINE_CPU_TIMED, ENGINE_GPU,
+    ENGINE_GPU_STARTING,
+};
 
 /// A running KeeLoq key search.
 pub(super) struct KeeloqBfJob {
@@ -57,6 +60,8 @@ pub(super) fn engine_note(engine: u8, cpu_from_pct: u64) -> String {
         ENGINE_GPU => " (GPU)".to_string(),
         ENGINE_CPU_GPU_STALLED => format!(" (CPU {from}: the GPU stopped responding)"),
         ENGINE_CPU_GPU_FAILED => format!(" (CPU {from}: the GPU failed)"),
+        ENGINE_CPU_TIMED => " (timing the CPU, then the GPU)".to_string(),
+        ENGINE_CPU_FASTER => " (CPU, faster here than the GPU)".to_string(),
         _ => String::new(),
     }
 }
@@ -349,6 +354,8 @@ mod tests {
         assert_eq!(engine_note(ENGINE_GPU, 0), " (GPU)");
         assert_eq!(engine_note(ENGINE_CPU_GPU_STALLED, 37), " (CPU from 37%: the GPU stopped responding)");
         assert_eq!(engine_note(ENGINE_CPU_GPU_FAILED, 0), " (CPU from the start: the GPU failed)");
+        assert_eq!(engine_note(ENGINE_CPU_TIMED, 0), " (timing the CPU, then the GPU)");
+        assert_eq!(engine_note(ENGINE_CPU_FASTER, 0), " (CPU, faster here than the GPU)");
         // A new engine starts a new phase: its rate is its own.
         let phase = std::cell::Cell::new((ENGINE_GPU, Instant::now() - std::time::Duration::from_secs(10), 0));
         let (rate, _) = phase_rate(&phase, ENGINE_GPU, 1000, 4000);

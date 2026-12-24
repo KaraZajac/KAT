@@ -130,6 +130,28 @@ pub(super) fn advances(registry: &ProtocolRegistry, protocol: &str, from: &Decod
         .map_or_else(|| crate::protocols::counter_moved(from, sent), |p| p.advances(from, sent))
 }
 
+/// What an encoder transmission carries: a generic car command (0x01 Lock … 0x08 Panic, through
+/// `encode`), one of the remote's own native buttons ("Send button…", through `encode_button`), or
+/// the captured button's next code ("Send next code", through `encode_next`).
+#[derive(Clone, Copy)]
+pub(super) enum Encode {
+    Command(u8),
+    Native(u8),
+    Next,
+}
+
+/// The encoder's upload for `how` at the bit clock `clock` (None: the protocol's nominal timing). The
+/// two timings [`App::tx_encode_verified`] tries: the capture's measured clock first, then nominal as
+/// a fallback when the first does not read back.
+fn encode_at(registry: &ProtocolRegistry, protocol: &str, from: &DecodedSignal, how: Encode, repeat: Option<u32>, clock: Option<f32>) -> Option<Vec<LevelDuration>> {
+    let p = registry.get(protocol)?;
+    match how {
+        Encode::Native(b) => crate::protocols::transmission_native(p, from, b, repeat, clock),
+        Encode::Command(b) => crate::protocols::transmission(p, from, Some(b), repeat, clock),
+        Encode::Next => crate::protocols::transmission(p, from, None, repeat, clock),
+    }
+}
+
 /// Keep the frame sent on its capture, as the references save the last upload: counter, frame,
 /// button and encoder state. The recording (raw pairs, which Replay sends), the protocol name,
 /// frequency, preset and the user's metadata stay.
@@ -214,21 +236,33 @@ impl App {
         self.queue_transmit_advancing(signal, frequency, modulation, None);
     }
 
-    /// The frame an encoder's transmission of `signal` for capture `id` carries (encoded from `from`
-    /// with `protocol` and `button`; None: "Send next code"): [sent_frame].
-    pub(super) fn tx_sent_frame(
-        &mut self,
-        id: u32,
-        protocol: &str,
-        from: &DecodedSignal,
-        button: Option<u8>,
-        signal: &[LevelDuration],
-    ) -> Option<DecodedSignal> {
-        let sent = sent_frame(&mut self.protocols, protocol, from, button, signal);
+    /// The transmission for `how` (a command, a native button or the next code) from the capture `id`
+    /// decoded as `from`, and the frame it carries ([sent_frame]): the upload re-timed to the capture's
+    /// clock `clock`, with a safety net. If re-timing to an unreliable clock (measured off a noisy or
+    /// part capture) leaves a frame the decoder no longer reads, the upload is rebuilt at the protocol's
+    /// nominal timing, which it does read, and which is close to any real remote's. KAT-GUI's `tx.rs`
+    /// and Mobile's `mobile_tx.rs` fall back the same way, so the three send the same codes. None when
+    /// the encoder makes no frame at all.
+    pub(super) fn tx_encode_verified(&mut self, id: u32, protocol: &str, from: &DecodedSignal, how: Encode, repeat: Option<u32>, clock: Option<f32>) -> Option<(Vec<LevelDuration>, Option<DecodedSignal>)> {
+        let button = match how {
+            Encode::Command(b) | Encode::Native(b) => Some(b),
+            Encode::Next => None,
+        };
+        let upload = encode_at(&self.protocols, protocol, from, how, repeat, clock)?;
+        let mut sent = sent_frame(&mut self.protocols, protocol, from, button, &upload);
+        let mut out = upload;
+        if sent.is_none() && clock.is_some() {
+            if let Some(nominal) = encode_at(&self.protocols, protocol, from, how, repeat, None) {
+                if let Some(s) = sent_frame(&mut self.protocols, protocol, from, button, &nominal) {
+                    out = nominal;
+                    sent = Some(s);
+                }
+            }
+        }
         if sent.is_none() {
             tracing::warn!("{protocol}: the frame sent does not decode; capture {id} keeps its counter");
         }
-        sent
+        Some((out, sent))
     }
 
     /// The update the frame `sent` for capture `id` (encoded from `from`) brings once it went out: that

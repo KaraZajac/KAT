@@ -1082,10 +1082,12 @@ impl App {
             protocol_display_name: capture.protocol.clone(),
         };
 
-        // Generate the signal with the new button: the reference's copies, or the key file's `Repeat`
+        // Generate the signal with the new button (the reference's copies, or the key file's `Repeat`),
+        // re-timed to the capture's clock, with the nominal-timing fallback ([App::tx_encode_verified]).
         let button_code = command.code();
-        let signal = match crate::protocols::transmission(protocol, &decoded, Some(button_code), capture.key_repeat, capture.tx_clock(protocol, &decoded)) {
-            Some(s) => s,
+        let clock = capture.tx_clock(protocol, &decoded);
+        let (signal, sent) = match self.tx_encode_verified(id, protocol_name, &decoded, tx::Encode::Command(button_code), capture.key_repeat, clock) {
+            Some(r) => r,
             None => {
                 self.last_error = Some(tx_failure(capture.key_repeat, "Failed to encode signal"));
                 return Ok(());
@@ -1093,7 +1095,6 @@ impl App {
         };
 
         let (preset, modulation) = capture.tx_preset();
-        let sent = self.tx_sent_frame(id, protocol_name, &decoded, Some(button_code), &signal);
         // A command the remote has no button for: its encoder keeps the captured one. "TX Panic" on a
         // captured Unlock sent a fresh Unlock, and said "Transmitted Panic".
         use crate::protocols::OtherButton;
@@ -1240,15 +1241,15 @@ impl App {
         // "Send next code" (no native button chosen): the encoder's own next code of the captured
         // button, which it can tell from a generic command (`encode_next`).
         let clock = capture.tx_clock(protocol, &decoded);
-        let built = match native_button {
-            // "Send button…": a chosen native button (Fiat V1's Close/Trunk/Lock/Unlock), signed
-            // straight by the encoder rather than read as a generic command code.
-            Some(b) => crate::protocols::transmission_native(protocol, &decoded, b, capture.key_repeat, clock),
-            // "Send next code": the captured button's next rolling code.
-            None => crate::protocols::transmission(protocol, &decoded, None, capture.key_repeat, clock),
+        // "Send button…": a chosen native button (Fiat V1's Close/Trunk/Lock/Unlock), signed straight
+        // by the encoder (`encode_button`); "Send next code": the captured button's next rolling code
+        // (`encode_next`). Re-timed to the capture's clock, with the nominal-timing fallback.
+        let how = match native_button {
+            Some(b) => tx::Encode::Native(b),
+            None => tx::Encode::Next,
         };
-        let signal = match built {
-            Some(s) => s,
+        let (signal, frame) = match self.tx_encode_verified(id, protocol_name, &decoded, how, capture.key_repeat, clock) {
+            Some(r) => r,
             None => {
                 self.last_error = Some(tx_failure(capture.key_repeat, "Failed to encode next code"));
                 return Ok(());
@@ -1257,7 +1258,6 @@ impl App {
 
         let (preset, modulation) = capture.tx_preset();
         // "Send next code" (no button chosen) records the frame `encode_next` built.
-        let frame = self.tx_sent_frame(id, protocol_name, &decoded, native_button, &signal);
         let advance = self.tx_advance(id, protocol_name, &decoded, frame);
         // The button the frame sent carries (a BF2 PSA remote's held capture goes out as a new
         // press), named as the remote's frame type numbers it (`capture_button_name`).

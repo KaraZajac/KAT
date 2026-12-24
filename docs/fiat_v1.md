@@ -55,6 +55,12 @@ of ProtoPirate's), so each frame's 32-bit hop shows it is not a misread. Most fr
 under 100 µs, the receiver settling. The IMPORTS recordings give the same frames under both windows; in 19 of the
 `more/` recordings KAT reads more copies of them (1418 → 1446 in the largest).
 
+**A frame whose beginning was damaged is read from its end.** What a receiver spoils while it settles is the beginning
+of a transmission, and the first 16 bits are the same in every frame (`00 01`), so nothing is lost with them. At the
+pause behind such a frame KAT takes the 88 bits from the UID to the XOR byte, when the XOR is right and the last 4 of the
+16 came through. That reads 46 more of the 300 presses (185 → 231), each with a counter value that was missing between
+its neighbours. No other recording in the library gives a frame it does not have.
+
 ## Frame Layout (104 wire bits = 13 bytes, MSB first)
 
 | Byte(s) | Content |
@@ -69,7 +75,19 @@ under 100 µs, the receiver settling. The IMPORTS recordings give the same frame
 
 ProtoPirate reports 102 "logical" bits (the frame without the 2 tail bits); KAT reports the 104 wire bits.
 
-**Buttons:** `0x1` Close, `0x2` Trunk, `0x4` Lock, `0x8` Unlock (KAT shows the raw Fiat code).
+**Buttons:** `0x1` Close, `0x2` Trunk, `0x4` Lock, `0x8` Unlock (KAT shows the raw Fiat code), and `0x0` for a release.
+
+### Release
+
+Many of the remotes end a press with one more frame: the same UID and counter, button `0x0` and a hop of its own. It
+comes when the button is let go: in `IMPORTS/vag/more/audi_v1_touareglock_long.sub`, where Lock is held each time, 6
+seconds after the press began. The references accept the four buttons only and drop it, as KAT did up to 1.61.
+
+KAT lists it as "Release". There are 1,014 in 28 recordings, all but 4 with the counter of a press read in the same
+file: the Audi and VW Touareg keys, the 2022 Panda, the Giulietta, two Fiats of 2024, a Ford Ka and an Opel Vectra. The
+remote of the 300 presses, the Porsche Cayenne's and the Nissan Qashqai's send none. A release is there to be seen. It is
+no command: KAT does not send it, writes no Flipper key file of it (no firmware would load one), and *Recover key
+(HiTag2)* does not pair it with a press.
 
 **Authenticator:** `hop = HITAG2(key, uid, IV)` with register `uid ‖ key[4] key[5]`, injected key bits
 `key[0..4]` and `IV = epoch(18) ‖ control(10) ‖ button(4)` (`fiat_v1_bcm_generate_authenticator`; the
@@ -80,13 +98,13 @@ embedded keys use epoch 0). See `hitag2.rs` for the shared cipher core.
 | Field | Value |
 |-------|-------|
 | `serial` | UID |
-| `button` | Fiat button code (1/2/4/8) |
+| `button` | Fiat button code (1/2/4/8; 0 = release) |
 | `counter` | control (10 bits) |
 | `crc_valid` | XOR verified (always true on emission) |
 | `data` | wire bits 0-63 = bytes 0-7 (top 16 bits are `0001`) |
 | `extra` | wire bits 64-103 = bytes 8-12, right-aligned, plus the TE variant at bit 40 (0 = A, 1 = B) |
 | `data_count_bit` | 104 |
-| `encoder_capable` | always true (fresh frames with a key, replay without) |
+| `encoder_capable` | true for a press (fresh frames with a key, replay without), false for a release |
 
 ## The key's transponder (PCF7946 page map)
 
@@ -170,8 +188,10 @@ rejected. In normal use the counter wraps only once every 1024 presses, and KAT 
    ≥ 800 µs first appends one LOW cell). If no variant matched, return to Reset.
 3. **Window read** — every time a window holds 208 cells it is read as 104 cell pairs; each pair must be
    a transition (`first != second`), bit = `first`. If that is not a valid frame, the inverted read is tried.
-4. **Validate** (`fiat_v1_frame_valid`) — bytes 0-1 = `00 01`, XOR byte, button ∈ {1, 2, 4, 8}, UID not
-   `00000000`/`FFFFFFFF`. A frame identical to the previous one is suppressed until `reset()` (KAT's
+   KAT: at a pause (LOW ≥ 800 µs) behind a window that is not full, its last 92 cell pairs are read as the end
+   of a frame, the first 4 of them being `0001`.
+4. **Validate** (`fiat_v1_frame_valid`) — bytes 0-1 = `00 01`, XOR byte, button ∈ {1, 2, 4, 8} (in KAT also 0, a
+   release), UID not `00000000`/`FFFFFFFF`. A frame identical to the previous one is suppressed until `reset()` (KAT's
    registry resets every decoder after a hit, so each repeat is reported).
 
 **Adaptive path** (doctor-firmware `hitag2.c`, `adaptive_feed`). A type-B frame comes behind the gap of
@@ -297,6 +317,10 @@ order.
   ProtoPirate on 60 keyed frames (both variants, all buttons), ARF on 263 frames whose key only ARF's
   cascade finds, ARF's replay on 35 variant-A frames and doctor-firmware's replay on 61 frames (both
   variants), pulse for pulse.
-- Unit tests cover the C upload for both variants, synthetic and inverted frames, duplicate suppression,
+- The three recordings of 100 presses each (`IMPORTS/fiat/more/fiatv1_100_*.sub`) give 69, 79 and 83 presses, their
+  counters going up by one or more from each to the next; of the long presses of the Touareg key 17 presses and 17
+  releases.
+- Unit tests cover frames cut off at each of their first 30 bits, for both variants and either last bit, with every
+  single bit wrong, a release (listed, not sent, no key file), the C upload for both variants, synthetic and inverted frames, duplicate suppression,
   the gate (XOR, sync, button, UID), ARF cascade keys (dictionary, three heuristics, epoch), the key-less
   replay, the encode → decode round trip, and the two captures above.

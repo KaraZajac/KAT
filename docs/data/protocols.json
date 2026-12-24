@@ -1,5 +1,5 @@
 {
- "core": "1.5.1",
+ "core": "1.6.0",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -1883,6 +1883,10 @@
    "aliases": [],
    "bits": 104,
    "buttons": [
+    [
+     0,
+     "Release"
+    ],
     [
      1,
      "Close"

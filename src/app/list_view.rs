@@ -305,6 +305,14 @@ pub(super) fn nearest(view: &[usize], at: usize) -> Option<usize> {
     view.iter().copied().min_by_key(|&i| (i.abs_diff(at), std::cmp::Reverse(i)))
 }
 
+/// The rows of `view` that count when a new capture comes in: while a press is selected, all but the releases.
+pub(super) fn without_releases(mut view: Vec<usize>, selected: Option<usize>, release: impl Fn(usize) -> bool) -> Vec<usize> {
+    if selected.is_some_and(|s| !release(s)) {
+        view.retain(|&i| !release(i));
+    }
+    view
+}
+
 /// Whether a capture just added at list position `new` takes the selection (in the list, not
 /// under a menu, form or prompt: `mode`). It has to be shown. Then it does when nothing is
 /// selected, or when the selection is on the row before it at the list's end: tail-follow, which
@@ -757,6 +765,22 @@ mod tests {
         let by_serial = by(Column::Serial, false);
         assert!(!follows_new(normal, &[0, 2, 5], Some(2), 5, by_serial));
         assert!(follows_new(normal, &[0, 5, 2], None, 5, by_serial));
+    }
+
+    /// A remote that sends a release behind each press: the selection goes from press to press.
+    #[test]
+    fn a_release_does_not_take_the_selection() {
+        // Presses are 0, 2, 4, their releases 1, 3, 5.
+        let release = |i: usize| i % 2 == 1;
+        let follows = |view: Vec<usize>, selected: Option<usize>, new: usize| {
+            let view = without_releases(view, selected, release);
+            follows_new(InputMode::Normal, &view, selected, new, Sort::default())
+        };
+        assert!(!follows(vec![0, 1], Some(0), 1), "the press stays selected");
+        assert!(follows(vec![0, 1, 2], Some(0), 2), "the next press is followed");
+        assert!(!follows(vec![0, 1, 2, 3, 4], Some(0), 4), "browsing: stay");
+        // A release alone, its press was not heard: selected as the first capture, and left for the next press.
+        assert!(follows(vec![1], None, 1) && follows(vec![1, 2], Some(1), 2));
     }
 
     #[test]

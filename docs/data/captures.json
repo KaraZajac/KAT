@@ -440,10 +440,10 @@
      "buttons": [
       "2"
      ],
-     "crc_ok": 7,
+     "crc_ok": 8,
      "distinct": 1,
      "encodable": true,
-     "frames": 7,
+     "frames": 8,
      "protocol": "Fiat V1",
      "serial": "EFB82D66",
      "serials": 1
@@ -936,8 +936,8 @@
    "pulses": 92773,
    "reads": [
     {
-     "distinct": 21,
-     "frames": 56,
+     "distinct": 30,
+     "frames": 65,
      "protocol": "Fiat V1"
     }
    ],
@@ -956,8 +956,8 @@
    "pulses": 54757,
    "reads": [
     {
-     "distinct": 15,
-     "frames": 39,
+     "distinct": 19,
+     "frames": 43,
      "protocol": "Fiat V1"
     }
    ],
@@ -978,8 +978,8 @@
    "pulses": 33016,
    "reads": [
     {
-     "distinct": 14,
-     "frames": 24,
+     "distinct": 17,
+     "frames": 27,
      "protocol": "Fiat V1"
     }
    ],
@@ -1000,8 +1000,8 @@
    "pulses": 32737,
    "reads": [
     {
-     "distinct": 15,
-     "frames": 37,
+     "distinct": 21,
+     "frames": 43,
      "protocol": "Fiat V1"
     }
    ],
@@ -1022,8 +1022,8 @@
    "pulses": 28480,
    "reads": [
     {
-     "distinct": 15,
-     "frames": 35,
+     "distinct": 24,
+     "frames": 44,
      "protocol": "Fiat V1"
     }
    ],
@@ -1233,8 +1233,8 @@
    "pulses": 98405,
    "reads": [
     {
-     "distinct": 54,
-     "frames": 54,
+     "distinct": 69,
+     "frames": 69,
      "protocol": "Fiat V1"
     }
    ],
@@ -1252,8 +1252,8 @@
    "pulses": 105222,
    "reads": [
     {
-     "distinct": 67,
-     "frames": 67,
+     "distinct": 79,
+     "frames": 79,
      "protocol": "Fiat V1"
     }
    ],
@@ -1271,8 +1271,8 @@
    "pulses": 118095,
    "reads": [
     {
-     "distinct": 64,
-     "frames": 64,
+     "distinct": 83,
+     "frames": 83,
      "protocol": "Fiat V1"
     }
    ],
@@ -1292,8 +1292,8 @@
    "pulses": 53374,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 50,
+     "distinct": 25,
+     "frames": 55,
      "protocol": "Fiat V1"
     }
    ],
@@ -1313,8 +1313,8 @@
    "pulses": 50165,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 50,
+     "distinct": 29,
+     "frames": 59,
      "protocol": "Fiat V1"
     }
    ],
@@ -1334,8 +1334,8 @@
    "pulses": 45448,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 55,
+     "distinct": 27,
+     "frames": 62,
      "protocol": "Fiat V1"
     }
    ],
@@ -1575,7 +1575,7 @@
    "reads": [
     {
      "distinct": 11,
-     "frames": 198,
+     "frames": 201,
      "protocol": "Fiat V1"
     }
    ],
@@ -1595,7 +1595,7 @@
    "reads": [
     {
      "distinct": 5,
-     "frames": 156,
+     "frames": 157,
      "protocol": "Fiat V1"
     }
    ],
@@ -1885,8 +1885,8 @@
    "pulses": 42437,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 52,
+     "distinct": 24,
+     "frames": 56,
      "protocol": "Fiat V1"
     }
    ],
@@ -11424,12 +11424,13 @@
    "reads": [
     {
      "buttons": [
+      "0",
       "1"
      ],
-     "crc_ok": 14,
-     "distinct": 6,
+     "crc_ok": 17,
+     "distinct": 9,
      "encodable": true,
-     "frames": 14,
+     "frames": 17,
      "protocol": "Fiat V1",
      "serial": "468F5D25",
      "serials": 1
@@ -15125,8 +15126,8 @@
    "pulses": 106543,
    "reads": [
     {
-     "distinct": 101,
-     "frames": 365,
+     "distinct": 187,
+     "frames": 461,
      "protocol": "Fiat V1"
     }
    ],
@@ -15145,8 +15146,8 @@
    "pulses": 97445,
    "reads": [
     {
-     "distinct": 100,
-     "frames": 363,
+     "distinct": 175,
+     "frames": 446,
      "protocol": "Fiat V1"
     }
    ],
@@ -15165,8 +15166,8 @@
    "pulses": 67693,
    "reads": [
     {
-     "distinct": 37,
-     "frames": 295,
+     "distinct": 70,
+     "frames": 366,
      "protocol": "Fiat V1"
     }
    ],
@@ -15185,8 +15186,8 @@
    "pulses": 65751,
    "reads": [
     {
-     "distinct": 48,
-     "frames": 198,
+     "distinct": 93,
+     "frames": 243,
      "protocol": "Fiat V1"
     }
    ],
@@ -15205,8 +15206,8 @@
    "pulses": 65675,
    "reads": [
     {
-     "distinct": 53,
-     "frames": 178,
+     "distinct": 95,
+     "frames": 227,
      "protocol": "Fiat V1"
     }
    ],
@@ -15225,8 +15226,8 @@
    "pulses": 65712,
    "reads": [
     {
-     "distinct": 63,
-     "frames": 266,
+     "distinct": 117,
+     "frames": 353,
      "protocol": "Fiat V1"
     }
    ],
@@ -15245,8 +15246,8 @@
    "pulses": 65791,
    "reads": [
     {
-     "distinct": 65,
-     "frames": 256,
+     "distinct": 114,
+     "frames": 326,
      "protocol": "Fiat V1"
     }
    ],
@@ -15265,8 +15266,8 @@
    "pulses": 31689,
    "reads": [
     {
-     "distinct": 30,
-     "frames": 148,
+     "distinct": 58,
+     "frames": 177,
      "protocol": "Fiat V1"
     }
    ],
@@ -15285,8 +15286,8 @@
    "pulses": 31049,
    "reads": [
     {
-     "distinct": 30,
-     "frames": 147,
+     "distinct": 60,
+     "frames": 178,
      "protocol": "Fiat V1"
     }
    ],
@@ -15305,8 +15306,8 @@
    "pulses": 65700,
    "reads": [
     {
-     "distinct": 45,
-     "frames": 191,
+     "distinct": 89,
+     "frames": 237,
      "protocol": "Fiat V1"
     }
    ],
@@ -15325,8 +15326,8 @@
    "pulses": 354038,
    "reads": [
     {
-     "distinct": 361,
-     "frames": 1446,
+     "distinct": 697,
+     "frames": 1944,
      "protocol": "Fiat V1"
     }
    ],
@@ -15345,8 +15346,8 @@
    "pulses": 65488,
    "reads": [
     {
-     "distinct": 60,
-     "frames": 193,
+     "distinct": 77,
+     "frames": 215,
      "protocol": "Fiat V1"
     }
    ],
@@ -15365,8 +15366,8 @@
    "pulses": 15872,
    "reads": [
     {
-     "distinct": 13,
-     "frames": 62,
+     "distinct": 26,
+     "frames": 76,
      "protocol": "Fiat V1"
     }
    ],
@@ -15385,8 +15386,8 @@
    "pulses": 11403,
    "reads": [
     {
-     "distinct": 9,
-     "frames": 44,
+     "distinct": 18,
+     "frames": 53,
      "protocol": "Fiat V1"
     }
    ],
@@ -15405,8 +15406,8 @@
    "pulses": 14245,
    "reads": [
     {
-     "distinct": 11,
-     "frames": 52,
+     "distinct": 22,
+     "frames": 63,
      "protocol": "Fiat V1"
     }
    ],
@@ -15426,8 +15427,8 @@
    "pulses": 40195,
    "reads": [
     {
-     "distinct": 20,
-     "frames": 99,
+     "distinct": 38,
+     "frames": 118,
      "protocol": "Fiat V1"
     }
    ],
@@ -15447,8 +15448,8 @@
    "pulses": 67860,
    "reads": [
     {
-     "distinct": 61,
-     "frames": 285,
+     "distinct": 110,
+     "frames": 342,
      "protocol": "Fiat V1"
     }
    ],
@@ -15468,8 +15469,8 @@
    "pulses": 311918,
    "reads": [
     {
-     "distinct": 17,
-     "frames": 83,
+     "distinct": 34,
+     "frames": 100,
      "protocol": "Fiat V1"
     }
    ],

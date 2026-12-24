@@ -67,6 +67,13 @@ receivers and radios by reading, and random input into the decoders.
   behind it; KAT did not count that last half bit and dropped the frame. Of the 160 presses in the five recordings it
   read 85, and now it reads every one. A frame that comes only once is read too, such as the one the trunk button of one car sends when it
   is let go, which KAT calls "Release" ([bmw_fzv.md](docs/bmw_fzv.md)).
+- **Fiat V1: a press whose first bits were damaged is read.** A receiver spoils the beginning of a transmission while it
+  settles, and some remotes send their frame only once a press. Its first 16 bits are the same in every frame, so KAT
+  reads such a frame from its end now, by its check: 231 instead of 185 of the 300 presses in three recordings
+  ([fiat_v1.md](docs/fiat_v1.md)).
+- **Fiat V1: "Release".** Many Audi, VW, Fiat, Ford and Opel keys with this frame send one more when the button is let go, and
+  KAT dropped it: 1,014 in 28 recordings. It is listed now, to be seen; it cannot be sent, and the selection stays on
+  the press before it ([fiat_v1.md](docs/fiat_v1.md#release)).
 - **A press is listed by a copy that came in whole.** A remote sends its frame several times, and KAT listed the first
   copy it read. When that one was damaged or cut short the press said FAIL or "-", although the next copy was
   right. The right one takes its place now, live, from a file, and when a `.fob` is opened again.

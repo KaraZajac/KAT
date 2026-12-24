@@ -676,10 +676,11 @@ impl App {
     }
 
     /// A capture was just added at the end of `captures`: select it only per
-    /// `list_view::follows_new`.
+    /// `list_view::follows_new`. A release, which many remotes send by themselves when a button is let go,
+    /// does not take the selection from the press, and the next press does although it stands between them.
     pub(super) fn follow_new_capture(&mut self) {
         let new = self.captures.len().saturating_sub(1);
-        let view = self.visible_captures();
+        let view = list_view::without_releases(self.visible_captures(), self.selected_capture, |i| self.captures[i].is_release());
         if list_view::follows_new(self.input_mode, &view, self.selected_capture, new, self.list_view.sort) {
             self.selected_capture = Some(new);
         }

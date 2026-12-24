@@ -1028,6 +1028,16 @@
     },
     {
      "bits": 104,
+     "button": 0,
+     "counter": "2D2",
+     "data": "13B09152C0B4B",
+     "extra": "152094386D5",
+     "file": "fiat/more/2017_1_raw_fca_fiat_2024.sub",
+     "name": "Fiat V1",
+     "serial": "3B09152C"
+    },
+    {
+     "bits": 104,
      "button": 4,
      "counter": "2D9",
      "data": "13B09152C4B66",
@@ -1035,37 +1045,27 @@
      "file": "fiat/more/2017_1_raw_fca_fiat_2024.sub",
      "name": "Fiat V1",
      "serial": "3B09152C"
-    },
-    {
-     "bits": 104,
-     "button": 8,
-     "counter": "A9",
-     "data": "106FF1C2E82A5",
-     "extra": "6F99B01EB4",
-     "file": "fiat/more/fiatv1_100_open.sub",
-     "name": "Fiat V1",
-     "serial": "6FF1C2E"
     }
    ],
    "fields": {
     "button": {
-     "frames": 6283,
+     "frames": 7647,
      "how": "",
      "offset": 12,
-     "values": 4,
+     "values": 5,
      "width": 4,
      "word": "data"
     },
     "counter": {
-     "frames": 6283,
+     "frames": 7647,
      "how": "",
      "offset": 2,
-     "values": 783,
+     "values": 810,
      "width": 10,
      "word": "data"
     },
     "serial": {
-     "frames": 6283,
+     "frames": 7647,
      "how": "",
      "offset": 16,
      "values": 14,
@@ -1074,7 +1074,7 @@
     }
    },
    "files": 54,
-   "frames": 6283
+   "frames": 7647
   },
   "Fiat V2": {
    "bits": 112,

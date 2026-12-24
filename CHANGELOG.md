@@ -2,7 +2,9 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [2.0.1] - 2026-12-24
+
+Recover key no longer takes the graphics card where the CPU is the faster of the two. Everything else is as in 2.0.0.
 
 ### Changed
 

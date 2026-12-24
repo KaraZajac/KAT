@@ -2,7 +2,13 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-24
+
+KAT is a family of programs on one library now, and they carry one version number: KAT itself, the new
+[KAT-GUI](https://github.com/KaraZajac/KAT-GUI), which shows signals in a window the way a logic analyzer does,
+[KAT Mobile](https://github.com/KaraZajac/KAT-Mobile), and [kat-core](https://github.com/KaraZajac/kat-core), which holds
+the decoders and radios. In KAT, the checksums of eight more protocols are checked, almost twice as many BMW FZV presses
+are read, and a long bug hunt went through sending, receiving, files and key recovery.
 
 ### Added
 
@@ -128,6 +134,8 @@ receivers and radios by reading, and random input into the decoders.
   ([fiat_v2.md](docs/fiat_v2.md#the-fca-fobs-layout-kats-from-the-captures)).
 - Only a Fiat V1 capture shows a remote's Nissan tag: another protocol's with the same serial did too.
 - A `config.ini` saved with a byte-order mark (some Windows editors) keeps the settings of its first section.
+- At its start KAT deletes only what one of its own updates left beside it. It took every `*.dll.old` in its folder, on
+  Linux and macOS too, where no update leaves any.
 
 ## [1.61.0] - 2026-12-19
 

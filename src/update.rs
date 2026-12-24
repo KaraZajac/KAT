@@ -1,4 +1,5 @@
-//! KAT's updates from its GitHub releases.
+//! KAT's updates from its GitHub releases. (KAT-GUI's `update.rs` is the same with its own names: what is fixed in one
+//! belongs in the other.)
 //!
 //! At start KAT asks GitHub which release is the newest (unless `update_check = off` in
 //! config.ini), and when it is newer than the running KAT the status bar says so. `:update` (or
@@ -595,39 +596,39 @@ fn spawn_version(binary: &Path) -> std::io::Result<std::process::Child> {
 /// update another KAT is making). Quietly; a file still in use stays for the next start.
 pub fn remove_old_files() {
     let Ok(exe) = std::env::current_exe() else { return };
-    let Some(dir) = exe.parent() else { return };
+    if let (Some(dir), Some(own)) = (exe.parent(), exe.file_name()) {
+        clean(dir, &own.to_string_lossy(), cfg!(windows));
+    }
+}
+
+fn clean(dir: &Path, own: &str, windows: bool) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
-    let own = exe.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        if !left_by_an_update(&name, &own) {
-            continue;
-        }
-        let stale = !name.starts_with('.')
-            || entry.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|age| age > Duration::from_secs(3600)));
+        let Some(file) = left_by_an_update(&name, own, windows) else { continue };
+        let age = || entry.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok());
+        // What was moved aside has its successor in its place.
+        let stale = if name.starts_with('.') { age().is_some_and(|a| a > Duration::from_secs(3600)) } else { dir.join(file).is_file() };
         if stale {
             let _ = std::fs::remove_file(entry.path());
         }
     }
 }
 
-/// `kat.exe.old`, `libusb-1.0.dll.old.2`, `.kat.update-4242`: names only an update gives.
-fn left_by_an_update(name: &str, binary: &str) -> bool {
-    let ours = |file: &str| file == binary || file.to_ascii_lowercase().ends_with(".dll");
-    if let Some(rest) = name.strip_prefix('.') {
-        if let Some((file, pid)) = rest.rsplit_once(".update-") {
-            return ours(file) && !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()) && pid != std::process::id().to_string();
+/// `kat.exe.old`, `libusb-1.0.dll.old.2`, `.kat.update-4242`: names an update gives, and the file each is of. The DLLs only
+/// where there are any.
+fn left_by_an_update<'a>(name: &'a str, binary: &str, windows: bool) -> Option<&'a str> {
+    let number = |n: &str| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit());
+    let file = if let Some(rest) = name.strip_prefix('.') {
+        let (file, pid) = rest.rsplit_once(".update-")?;
+        (number(pid) && pid != std::process::id().to_string()).then_some(file)?
+    } else {
+        match name.rsplit_once(".old.") {
+            Some((file, n)) if number(n) => file,
+            _ => name.strip_suffix(".old")?,
         }
-        return false;
-    }
-    let file = match name.rsplit_once(".old.") {
-        Some((file, n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => file,
-        _ => match name.strip_suffix(".old") {
-            Some(file) => file,
-            None => return false,
-        },
     };
-    ours(file)
+    (file == binary || windows && file.to_ascii_lowercase().ends_with(".dll")).then_some(file)
 }
 
 /// `kat --update`: what `:update` does, on the terminal. The exit status: 0 when KAT is the newest
@@ -825,16 +826,35 @@ mod tests {
 
     #[test]
     fn leftovers_of_an_update() {
-        assert!(left_by_an_update("kat.exe.old", "kat.exe"));
-        assert!(left_by_an_update("kat.exe.old.2", "kat.exe"));
-        assert!(left_by_an_update("libusb-1.0.dll.old", "kat.exe"));
-        assert!(left_by_an_update(".kat.update-4242", "kat"));
-        assert!(left_by_an_update(".libhackrf.dll.update-17", "kat.exe"));
-        let own = format!(".kat.update-{}", std::process::id());
-        assert!(!left_by_an_update(&own, "kat"), "this KAT's own update in progress");
-        for name in ["kat", "kat.exe", "README.md.old", "notes.old", "kat.old.x", ".kat.update-", ".kat.update-12a", "other.update-1", ".config.update-3"] {
-            assert!(!left_by_an_update(name, "kat"), "{name:?}");
+        for (name, file) in [("kat.exe.old", "kat.exe"), ("kat.exe.old.2", "kat.exe"), ("libusb-1.0.dll.old", "libusb-1.0.dll"), (".libhackrf.dll.update-17", "libhackrf.dll")] {
+            assert_eq!(left_by_an_update(name, "kat.exe", true), Some(file));
         }
+        assert_eq!(left_by_an_update(".kat.update-4242", "kat", false), Some("kat"));
+        assert_eq!(left_by_an_update("libusb-1.0.dll.old", "kat", false), None, "no update has DLLs here: it is somebody's");
+        let own = format!(".kat.update-{}", std::process::id());
+        assert_eq!(left_by_an_update(&own, "kat", false), None, "this KAT's own update in progress");
+        for name in ["kat", "kat.exe", "README.md.old", "notes.old", "kat.old.x", ".kat.update-", ".kat.update-12a", "other.update-1", ".config.update-3"] {
+            assert_eq!(left_by_an_update(name, "kat", true), None, "{name:?}");
+        }
+    }
+
+    /// Only what an update left is deleted: not what is being written, and nothing of anybody else's.
+    #[test]
+    fn what_is_deleted_at_the_start() {
+        let dir = std::env::temp_dir().join(format!("kat_update_clean_{}", std::process::id()));
+        let after = |windows: bool| {
+            std::fs::create_dir_all(&dir).unwrap();
+            for name in ["kat", "kat.old", "kat.old.1", ".kat.update-4242", "libusb-1.0.dll", "libusb-1.0.dll.old", "somebody.dll.old", "notes.old"] {
+                std::fs::write(dir.join(name), "x").unwrap();
+            }
+            clean(&dir, "kat", windows);
+            let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+            left.sort();
+            std::fs::remove_dir_all(&dir).unwrap();
+            left
+        };
+        assert_eq!(after(false), [".kat.update-4242", "kat", "libusb-1.0.dll", "libusb-1.0.dll.old", "notes.old", "somebody.dll.old"]);
+        assert_eq!(after(true), [".kat.update-4242", "kat", "libusb-1.0.dll", "notes.old", "somebody.dll.old"]);
     }
 
     /// A stand-in binary: a shell script answering `--version` like KAT does.
@@ -899,7 +919,6 @@ mod tests {
         assert_eq!(std::fs::read(&dll).unwrap(), b"new usb");
         assert_eq!(std::fs::read(dir.join("kat.exe.old")).unwrap(), script("kat 1.42.0"));
         assert_eq!(std::fs::read(dir.join("libusb-1.0.dll.old")).unwrap(), b"old usb");
-        assert!(left_by_an_update("kat.exe.old", "kat.exe") && left_by_an_update("libusb-1.0.dll.old", "kat.exe"));
 
         // A new binary that does not start: the files it would replace come back.
         let staged = [(stage("kat.exe", b"#!/bin/sh\nexit 1\n"), exe.clone()), (stage("libusb-1.0.dll", b"newer usb"), dll.clone())];

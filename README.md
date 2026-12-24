@@ -2,9 +2,11 @@
 
 KAT captures, decodes and retransmits car key fob and garage door, gate and barrier remote signals from a terminal. It works with a **HackRF One** (receive and transmit), an **RTL-SDR** dongle (receive only), a **Flipper Zero** on USB (receive and transmit through its console) and, receiving, any radio **SoapySDR** drives, several at once, each on its own frequency, and decodes IQ recordings and Flipper Zero `.sub` files with no radio attached. It is written in Rust, with a [ratatui](https://ratatui.rs) interface.
 
-Its 170 protocol decoders follow [ProtoPirate](https://protopirate.net/ProtoPirate/ProtoPirate), [Flipper-ARF](https://github.com/D4C1-Labs/Flipper-ARF), [doctor-firmware](https://github.com/thedoctorz/doctor-firmware), [Momentum](https://github.com/Next-Flip/Momentum-Firmware), [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins), FoxFW and [Unleashed](https://github.com/DarkFlippers/unleashed-firmware), with receive-only decoders from [rtl_433](https://github.com/merbanan/rtl_433) for remotes no Flipper firmware reads, and each port is checked against the reference C code compiled on a PC. A few are KAT's own, worked out from recordings where no reference reads the signal ([the list](docs/about.md)).
+Its 171 protocol decoders follow [ProtoPirate](https://protopirate.net/ProtoPirate/ProtoPirate), [Flipper-ARF](https://github.com/D4C1-Labs/Flipper-ARF), [doctor-firmware](https://github.com/thedoctorz/doctor-firmware), [Momentum](https://github.com/Next-Flip/Momentum-Firmware), [RogueMaster](https://github.com/RogueMaster/flipperzero-firmware-wPlugins), FoxFW and [Unleashed](https://github.com/DarkFlippers/unleashed-firmware), with receive-only decoders from [rtl_433](https://github.com/merbanan/rtl_433) for remotes no Flipper firmware reads, and each port is checked against the reference C code compiled on a PC. A few are KAT's own, worked out from recordings where no reference reads the signal ([the list](docs/about.md)).
 
 **Website: [kat.karazajac.io](https://kat.karazajac.io)**, with a page for every protocol.
+
+KAT runs in a terminal. **[KAT-GUI](https://github.com/KaraZajac/KAT-GUI)** has the same decoders, radios and key files in a window, and shows signals the way a logic analyzer does. **[KAT Mobile](https://github.com/KaraZajac/KAT-Mobile)** runs on Android. All three are built on one library, [kat-core](https://github.com/KaraZajac/kat-core), and carry the same version number.
 
 ![Keyfob Analysis Toolkit screenshot: the captures list with 14 decoded key fob and gate remote signals, and the selected Ford V0 capture's details](images/kat-screenshot.png)
 
@@ -92,18 +94,18 @@ On Windows there is nothing to install here: the `.zip` carries the HackRF libra
 Then check, unpack and run (with your version and platform):
 
 ```bash
-sha256sum -c kat-v1.61.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
-tar xzf kat-v1.61.0-x86_64-linux.tar.gz
-./kat-v1.61.0-x86_64-linux/kat
+sha256sum -c kat-v2.0.0-x86_64-linux.tar.gz.sha256    # macOS: shasum -a 256 -c …
+tar xzf kat-v2.0.0-x86_64-linux.tar.gz
+./kat-v2.0.0-x86_64-linux/kat
 ```
 
 On Windows, in PowerShell (Windows Terminal):
 
 ```powershell
-$want = (Get-Content kat-v1.61.0-x86_64-windows.zip.sha256).Split(' ')[0]
-(Get-FileHash kat-v1.61.0-x86_64-windows.zip).Hash -eq $want    # True
-Expand-Archive kat-v1.61.0-x86_64-windows.zip .
-.\kat-v1.61.0-x86_64-windows\kat.exe
+$want = (Get-Content kat-v2.0.0-x86_64-windows.zip.sha256).Split(' ')[0]
+(Get-FileHash kat-v2.0.0-x86_64-windows.zip).Hash -eq $want    # True
+Expand-Archive kat-v2.0.0-x86_64-windows.zip .
+.\kat-v2.0.0-x86_64-windows\kat.exe
 ```
 
 The macOS binary isn't notarized, so macOS may block its first start; `xattr -d com.apple.quarantine kat` clears that. The Windows build isn't signed, so SmartScreen may stop its first start ("More info", then "Run anyway"). Intel Macs and other platforms build from source.

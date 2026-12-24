@@ -66,9 +66,10 @@
       <p class="kicker">Software and reference work</p>
       <h1>KAT: Keyfob Analysis Toolkit</h1>
       <p class="subtitle">A terminal application for capturing, decoding and retransmitting the signals of car key fobs and of garage, gate and barrier remotes.</p>
-      <p class="meta">Version {{version}} · BSD-3-Clause, release builds GPL-3.0 · Linux, macOS and Windows · <a href="https://github.com/KaraZajac/KAT-Mobile/releases/latest">Android: KAT Mobile</a> · <a href="changelog.html">Changelog</a></p>
+      <p class="meta">Version {{version}} · BSD-3-Clause, release builds GPL-3.0 · Linux, macOS and Windows · <a href="https://github.com/KaraZajac/KAT-GUI/releases/latest">With a window: KAT-GUI</a> · <a href="https://github.com/KaraZajac/KAT-Mobile/releases/latest">Android: KAT Mobile</a> · <a href="changelog.html">Changelog</a></p>
       <p class="actions">
         <a class="btn btn-primary" href="https://github.com/KaraZajac/KAT/releases/latest">Download {{version}}</a>
+        <a class="btn" href="https://github.com/KaraZajac/KAT-GUI/releases/latest">Download KAT-GUI</a>
         <a class="btn" href="https://github.com/KaraZajac/KAT-Mobile/releases/latest">Download for Android</a>
         <a class="btn" href="install.html">Install and run</a>
         <a class="btn" href="protocols.html">Browse the protocols</a>
@@ -188,6 +189,13 @@ kat --iq fob.cs8 --freq 433.92 --rate 2M   # open an IQ recording</code></pre>
         <a href="install.html">Install and run</a> has every step: the HackRF
         library, checking the download, the Windows driver, building from source
         and the first keys to press.
+      </p>
+      <p>
+        With a window instead of a terminal, <a href="https://github.com/KaraZajac/KAT-GUI">KAT-GUI</a> shows
+        signals the way a logic analyzer does: every pulse with its bits, fields and checksum lined up below, the
+        spectrum as it comes in, and an unknown signal taken apart bit by bit. It has KAT's decoders and radios
+        and uses KAT's key files. Each <a href="https://github.com/KaraZajac/KAT-GUI/releases">KAT-GUI
+        release</a> has it for Linux, macOS and Windows.
       </p>
       <p>
         On Android, <a href="https://github.com/KaraZajac/KAT-Mobile">KAT Mobile</a>, KAT's official

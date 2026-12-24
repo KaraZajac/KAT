@@ -4,7 +4,7 @@ layout: default
 
 # About KAT
 
-The people who make KAT and KAT Mobile, and the people who make them better.
+The people who make KAT, KAT-GUI and KAT Mobile, and the people who make them better.
 
 ## The team
 

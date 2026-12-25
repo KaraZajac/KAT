@@ -2,7 +2,14 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-24
+
+A Subaru key recorded with an FSK preset is read, and so is the button that was pressed. Everything else is as in 2.0.1.
+
+### Added
+
+- **Subaru V2: the button is read.** KAT shows Lock, Unlock or Trunk for these keys: that byte of the frame is sent in clear.
+  The counter is not read, it is in the encrypted part ([subaru_v2.md](docs/subaru_v2.md#buttons)).
 
 ### Fixed
 

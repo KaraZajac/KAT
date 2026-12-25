@@ -1,5 +1,5 @@
 {
- "core": "2.0.1",
+ "core": "2.1.0",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -1310,7 +1310,20 @@
   {
    "aliases": [],
    "bits": 128,
-   "buttons": [],
+   "buttons": [
+    [
+     129,
+     "Lock"
+    ],
+    [
+     131,
+     "Unlock"
+    ],
+    [
+     135,
+     "Trunk"
+    ]
+   ],
    "category": "Vehicle",
    "coding": "DifferentialManchester",
    "decoder": "Subaru V2",
@@ -1319,7 +1332,7 @@
    "frequencies": [
     0
    ],
-   "generic_buttons": true,
+   "generic_buttons": false,
    "make": "Subaru",
    "module": "subaru_v2",
    "name": "Subaru V2",
@@ -1327,10 +1340,11 @@
    "page": "subaru_v2",
    "prefix": null,
    "presets": [
-    "AM650"
+    "AM650",
+    "FM476"
    ],
    "registered": true,
-   "rf": "AM",
+   "rf": "Both",
    "rtl433": false,
    "te_delta": 300,
    "te_long": 1400,
@@ -22238,5 +22252,5 @@
    "te_short": null
   }
  ],
- "version": "2.0.1"
+ "version": "2.1.0"
 }

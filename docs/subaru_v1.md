@@ -71,4 +71,4 @@ KAT's own format (no firmware has one): `Protocol: Subaru V1`, `Bit: 56`, `Key` 
 
 - Panic (0xA) has not been recorded.
 - Whether other 2012-2019 US models (other FCC IDs) use the same frame.
-- The 2016 Denso HYQ14AHC key (FM, 314.35 MHz) is a different, unidentified format.
+- The 2016 Denso HYQ14AHC key (FM, 314.35 MHz) sends another format, [Subaru V2](subaru_v2.md).

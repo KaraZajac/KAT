@@ -141,6 +141,18 @@
   },
   {
    "evidence": "recording",
+   "kat": "Subaru V2",
+   "key": "subaru-denso-smart",
+   "note": "two recordings of a 2016 BRZ's key (FCC ID from its owner, 2026-11-06 and 2026-12-24), kept out of the library; decode-only",
+   "protocols": [
+    "Subaru V2"
+   ],
+   "signal": "314.35 MHz 2-FSK ±47 kHz, differential Manchester, half bit 700 µs, 128-bit frame twice a press",
+   "status": "read",
+   "title": "Subaru smart keys (Denso HYQ14AHC, 2014-2018)"
+  },
+  {
+   "evidence": "recording",
    "kat": "Chevrolet V0 (120 µs Manchester, AM)",
    "key": "gm-denso",
    "note": "the filings' 0.12 ms unit is Chevrolet V0's half bit; recordings of the 2018 Malibu, 2020 Acadia, 2022 Trailblazer and 2024 Encore and Envista, cars the catalogues list with one of these keys alone, read as Chevrolet V0",
@@ -1372,6 +1384,26 @@
    ],
    "status": "blind",
    "years": "2020-2022"
+  },
+  {
+   "evidence": "recording",
+   "family": "subaru-denso-smart",
+   "filing_read": false,
+   "frequency": "315 MHz, 314.35 MHz",
+   "granted": "2013-07-11",
+   "id": "HYQ14AHC",
+   "maker": "Denso Corporation",
+   "makes": [
+    "Subaru"
+   ],
+   "model_years": 28,
+   "models": "Subaru BRZ, Subaru Crosstrek, Subaru Forester, Subaru Impreza, Subaru Legacy, Subaru Outback, Subaru STI, Subaru WRX, Subaru XV",
+   "product": "Electronic Key",
+   "protocols": [
+    "Subaru V2"
+   ],
+   "status": "read",
+   "years": "2014-2018"
   },
   {
    "evidence": "recording of a car this ID is listed for",

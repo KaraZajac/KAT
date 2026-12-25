@@ -105,17 +105,17 @@
    "some_remote_read": 3
   },
   {
-   "all_remotes_read": 0,
+   "all_remotes_read": 7,
    "filing_only": 0,
    "likely_read": 0,
    "make": "Subaru",
    "maybe_read": 0,
    "model_years": 153,
-   "nothing": 107,
+   "nothing": 79,
    "recorded_no_data": 1,
    "recorded_unread": 45,
    "signal_known": 0,
-   "some_remote_read": 0
+   "some_remote_read": 28
   },
   {
    "all_remotes_read": 0,
@@ -1495,15 +1495,15 @@
   }
  ],
  "totals": {
-  "all_remotes_read": 292,
+  "all_remotes_read": 299,
   "filing_only": 537,
   "likely_read": 381,
   "maybe_read": 0,
   "model_years": 4021,
-  "nothing": 2264,
+  "nothing": 2236,
   "recorded_no_data": 258,
   "recorded_unread": 136,
   "signal_known": 0,
-  "some_remote_read": 445
+  "some_remote_read": 473
  }
 }

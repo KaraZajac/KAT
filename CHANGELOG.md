@@ -2,6 +2,16 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- **Subaru V2: a recording of a 2-FSK key is read.** A 2016 Subaru BRZ's Denso smart key (FCC ID HYQ14AHC, North America)
+  sends Subaru V2 at 314.35 MHz with 2-FSK, and KAT listed the protocol for on-off keying only, so a `.sub` recorded with an
+  FSK preset read nothing ([subaru_v2.md](docs/subaru_v2.md#validation)). This was the "unidentified format" of that key on
+  the Subaru V1 page. Its recordings also show that the number KAT reads is the key's own: the two keys recorded so far
+  have different ones. The site's coverage lists the key, which the parts catalogues give for 2014–2018 Subarus, as read.
+
 ## [2.0.1] - 2026-12-24
 
 Recover key no longer takes the graphics card where the CPU is the faster of the two. Everything else is as in 2.0.0.

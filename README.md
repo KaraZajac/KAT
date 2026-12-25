@@ -497,7 +497,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | Porsche Cayenne (ARF “Porsche AG”) | PWM | AM | VAG rolling register (encoder) | 315 / 433.92 / 868.35 MHz |
 | Subaru | PWM | AM | Rolling Code (encoder: counter + 1) | 315 / 433.92 MHz |
 | Subaru V1 (US 2012-2019) | Manchester | AM | Plaintext 20-bit counter + check byte (encoder: counter + 1) | 315 MHz |
-| Subaru V2 (an Australian remote-head key, decode-only; FoxFW's "Subaru Liberty GT") | Diff. Manchester | AM | Rolling Code (encrypted) | 433.92 MHz |
+| Subaru V2 (an Australian remote-head key and a 2016 BRZ key, decode-only; FoxFW's "Subaru Liberty GT") | Diff. Manchester | AM/FM | Rolling Code (encrypted) | 314.35 / 433.92 MHz |
 | VAG (VW/Audi/Seat/Skoda) | Manchester | AM | AUT64/XTEA (encoder: counter + 1, all types) | 315 / 433.92 / 434.42 MHz |
 | Scher-Khan (Magic Code, PRO1/PRO2) | PWM | AM/FM | Magic Code / PRO cipher + CRC (encoder) | 315 / 433.92 MHz |
 | Star Line | PWM | AM | KeeLoq (whole keystore searched; encoder: counter + 1) | 315 / 433.92 MHz |

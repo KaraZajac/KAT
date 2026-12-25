@@ -12043,8 +12043,8 @@
    "pulses": 4529,
    "reads": [
     {
-     "distinct": 6,
-     "frames": 6,
+     "distinct": 5,
+     "frames": 5,
      "protocol": "PSA"
     }
    ],

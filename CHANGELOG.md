@@ -2,6 +2,25 @@
 
 All notable changes to KAT are documented here.
 
+## [2.2.0] - 2026-12-24
+
+A Kia V0 press is no longer read as a Peugeot remote's as well, and Analyze compares a HondaV2&V3 recording of the V3 kind with
+its own timing. Everything else is as in 2.1.0 (kat-core 2.2.0).
+
+### Fixed
+
+- **PSA: other remotes' presses are no longer read as Peugeot ones.** doctor-firmware's machine completes a frame at the 80th
+  bit, whatever follows, and 6 of 400 made-up Kia V0 presses were read so: they passed the four-bit XOR checksum, with a
+  serial, a button and a counter of their own. A frame whose Manchester goes on past its 80th bit is no PSA frame now
+  ([psa.md](docs/psa.md#decoder)). A damaged press in `IMPORTS/psa/peugeot_307_open.sub`, cut off by the next one's preamble,
+  is no longer listed.
+- **Analyze: HondaV2&V3's V3 kind** (250/500 µs) is compared with its own timing, not with V2's (96/192 µs).
+
+### Known issues
+
+- Ford V3's EU frame has no check, and also reads a few Suzuki V0 presses (6 of 200 made-up ones). Nothing found in a genuine
+  Ford frame tells them apart ([ford_v3.md](docs/ford_v3.md#validation)).
+
 ## [2.1.0] - 2026-12-24
 
 A Subaru key recorded with an FSK preset is read, and so is the button that was pressed. Everything else is as in 2.0.1.

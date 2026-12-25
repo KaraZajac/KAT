@@ -174,9 +174,11 @@ KAT runs five state machines side by side on every pulse, four of them exactly a
    follows: no end pulse, or one of any length. Its States 3/4 are a working 125/250 µs path (State0
    takes a 76..150 µs first HIGH; at least 0x45 short pulses, then a 250 µs one; Manchester on both
    levels; complete at the 80th bit). A 250 µs frame of this machine waits for ProtoPirate's end
-   pulse (the first HIGH after the 80th bit, or a LOW over 1200 µs): if the ProtoPirate machine takes
-   the frame, it is reported as before; otherwise only the 80th-bit rule read it, and it **must
-   decrypt** like an AM-path frame. So do the 125 µs path's frames. A recording that ends before
+   pulse: a HIGH longer than two half-bits, or a LOW over 1200 µs. A HIGH of a half-bit or two (the
+   80th bit's last half, or the frame going on) waits for the LOW behind it, and when that is a
+   half-bit or two as well, Manchester goes on: the bits were not 80, and the frame is dropped
+   (since 2.2.0, see Deviations). If the ProtoPirate machine takes the frame, it is reported as
+   before; otherwise only the 80th-bit rule read it, and it **must decrypt** like an AM-path frame. So do the 125 µs path's frames. A recording that ends before
    that pulse ends the wait: the frame is then the 80th-bit rule's alone (doctor-firmware has reported
    it on that bit).
 3. **Flipper-ARF machine** — the same States 0..2, plus ARF's adaptive AM States 3/4 (ported from
@@ -307,6 +309,17 @@ Deviations).
   `autobf`; with it, two all-ones frames 1.8.4 listed with no key (`peugeot_307_open.sub`
   `FF5A7C3F9F960FFF/FFFF`, `2017_vw_polo_5_unlock2.sub` `737AD61FFFFFFFFF/FFFF`, an end pulse after
   a long gap) are no longer listed.
+- **A frame whose Manchester goes on past its 80th bit is none (KAT, since 2.2.0).** doctor-firmware's
+  first machine completes a frame at that bit whatever follows. Behind a HIGH of a half-bit or two KAT
+  waits for one more pulse: a LOW of a half-bit or two there is Manchester going on, and the frame is
+  dropped. ProtoPirate's machines, which hold the same bits waiting for their end pulse, start again,
+  or they would take the next press's end pulse for theirs. Kia V0's pulses are 250 and 500 µs too:
+  up to 2.1.0, 6 of 400 made-up Kia V0 presses were also read as PSA frames that passed the four-bit
+  XOR checksum, with a serial, a button and a counter (kat-core's `kia_v0_is_read_as_nothing_else`
+  sends 800 made-up Kia, Suzuki, Honda and Mitsubishi V0 presses through every decoder). In the
+  library the damaged press of `peugeot_307_open.sub` (`FF5A7C3F9F960FFF/FFFF`, cut off by the next
+  press's preamble, which its last 28 bits are) is listed no more. A frame that ends, with an end
+  pulse of any length or none, is read as before.
 - **Frames only doctor-firmware's current machine reads must decrypt (KAT gate).** Sixteen preamble
   LOWs and a clock taken from them are a weaker entry than ProtoPirate's 71 LOWs at 250 µs, and
   KAT's registry restarts the machine after every frame any decoder reports, so such a frame is

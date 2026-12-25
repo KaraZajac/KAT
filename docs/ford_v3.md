@@ -171,6 +171,12 @@ own decoder reads them as another frame with another serial, and so does KAT's.
   (`rtl433_recordings_decode`). Flipper's capture of a real remote (`revers_rb2_raw.sub`) was never taken: its
   pulses are wider apart. The LDV captures, the only real EU frames at the time, decode as before (and are
   listed as LDV V0, see above).
+- **Suzuki V0 presses (open).** Without a check, the EU path also reads now and then a Suzuki V0 press, whose
+  250/500 µs pulse pairs behind a long preamble are Manchester to it: 6 of 200 made-up presses in kat-core's
+  `kia_v0_is_read_as_nothing_else`. Nothing found in a genuine EU frame tells them apart (checked on every C-Max
+  and Amarok recording, 2026-12): a genuine frame may have a half-bit or two behind its 104th bit, its `~raw[6]`
+  is not always one of Ford's codes (`7F`, `7E` and `7C` in the 433.92 MHz C-Max recordings), and its bits
+  decode without a Manchester error, as the Suzuki presses' do.
 - **C oracle:** on the LDV captures every frame (fields and all 13 bytes) equals the compiled ProtoPirate and
   Flipper-ARF decoders; on 2000 randomized EU/US bursts the only differences are frames admitted by the US
   relaxation above. No reference has a Ford V3 encoder (all three register `.encoder` with NULL alloc).

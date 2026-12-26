@@ -2,6 +2,12 @@
 
 All notable changes to KAT are documented here.
 
+## [2.4.0] - 2026-12-26
+
+KAT is as in 2.3.1, and so are its decoders (kat-core 2.4.0): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.
+[KAT Mobile 2.4.0](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v2.4.0), the Android app, shows and controls a
+Flipper's screen and installs KAT Pocket Remote over Bluetooth.
+
 ## [2.3.1] - 2026-12-26
 
 Hopping goes on where a receiver hears noise all the time (kat-core 2.3.1).

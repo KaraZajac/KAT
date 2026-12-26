@@ -289,7 +289,7 @@ ignore_duplicates = {ignore_duplicates}
 ; and transmitted. false: only the signal menu's "Recover key" runs it.
 autobf = {autobf}
 
-; At start KAT asks GitHub (api.github.com) for its newest release and, when there is a newer one,
+; At start KAT asks GitHub (api.github.com, or github.com) for its newest release and, when there is a newer one,
 ; says so in the status bar; :update installs it. Nothing about you or your captures is sent.
 ; false: KAT does not ask (:update still does when you type it).
 update_check = {update_check}

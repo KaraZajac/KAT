@@ -91,7 +91,7 @@ out: type :update`. `:update` in the app, or `kat --update` in a terminal, insta
 4. It replaces the binary you run (on Windows also the DLLs beside `kat.exe`).
 
 The KAT you are running carries on as it is: quit and start it again to use the new one. Only GitHub is asked
-(api.github.com, and github.com for the download), over HTTPS; nothing about you or your captures is sent, only
+(api.github.com, or github.com where that does not answer, and github.com for the download), over HTTPS; nothing about you or your captures is sent, only
 KAT's version, in the request's User-Agent. `update_check = false` under `[general]` in `config.ini` stops the
 question at start; `:update` still asks when you type it.
 

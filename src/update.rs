@@ -8,8 +8,8 @@
 //! starts here (`--version`) and puts it in place of the running one. The running KAT goes on as
 //! it is; the new version starts with the next start of KAT.
 //!
-//! Only GitHub is contacted (api.github.com for the release, github.com for its files and the
-//! host GitHub sends a download to), over HTTPS with Mozilla's root certificates; nothing is sent
+//! Only GitHub is contacted (api.github.com for the release, or github.com where that does not
+//! answer; github.com for its files and the host GitHub sends a download to), over HTTPS with Mozilla's root certificates; nothing is sent
 //! but KAT's version, in the User-Agent.
 
 use std::io::{Read, Write};
@@ -26,6 +26,8 @@ use sha2::{Digest, Sha256};
 pub const RELEASES_PAGE: &str = "https://github.com/KaraZajac/KAT/releases/latest";
 /// The newest release, as GitHub's API gives it (never a draft or a pre-release).
 const LATEST_RELEASE: &str = "https://api.github.com/repos/KaraZajac/KAT/releases/latest";
+/// A release's page: `<this><tag>`. The website sends whoever asks for [RELEASES_PAGE] to the newest one's.
+const RELEASE_PAGE: &str = "https://github.com/KaraZajac/KAT/releases/tag/";
 /// A release's files: `<this><tag>/<file>`.
 const DOWNLOADS: &str = "https://github.com/KaraZajac/KAT/releases/download/";
 /// The most an archive, or a file in it, may be (a release's archives are about 10 MB).
@@ -114,8 +116,14 @@ impl Release {
     }
 }
 
-/// Ask GitHub for the newest release, giving up after `timeout`.
+/// Ask GitHub for the newest release: its API, and where that gives no answer its website. Each may take `timeout`.
 pub fn latest(timeout: Duration) -> Result<Release> {
+    // The API answers 60 requests an hour from one address, which an office, a mobile carrier or a build machine shares
+    // among many. The website has no such limit.
+    from_api(timeout).or_else(|refused| from_website(timeout).map_err(|_| refused))
+}
+
+fn from_api(timeout: Duration) -> Result<Release> {
     let mut response = agent(Some(timeout))
         .get(LATEST_RELEASE)
         .header("Accept", "application/vnd.github+json")
@@ -124,6 +132,31 @@ pub fn latest(timeout: Duration) -> Result<Release> {
         .map_err(http_error)?;
     let json = response.body_mut().with_config().limit(1 << 20).read_to_string().map_err(http_error)?;
     parse_release(&json, platform())
+}
+
+/// The newest release as GitHub's website names it: the page it sends [RELEASES_PAGE] to. It has no notes to give but that
+/// page's address.
+fn from_website(timeout: Duration) -> Result<Release> {
+    let agent = agent(Some(timeout));
+    let response = agent.get(RELEASES_PAGE).config().max_redirects(0).build().call().map_err(http_error)?;
+    let page = response.headers().get("location").and_then(|to| to.to_str().ok()).unwrap_or_default();
+    let version = version_of_page(page).ok_or_else(|| anyhow!("GitHub's website names no release"))?;
+    let archive = match platform().map(|platform| archive_name(version, platform)) {
+        // Its checksum file is there once the archive is.
+        Some(name) => match agent.get(&format!("{DOWNLOADS}v{version}/{name}.sha256")).call() {
+            Ok(_) => Some(Archive { name, digest: None, checksum_file: true }),
+            Err(ureq::Error::StatusCode(404)) => None,
+            Err(e) => return Err(http_error(e)),
+        },
+        None => None,
+    };
+    Ok(Release { version, archive, notes: format!("What is new: {page}") })
+}
+
+/// The version of a release's page, which must be this repository's: the version goes into the download's address.
+fn version_of_page(page: &str) -> Option<Version> {
+    let tag = page.strip_prefix(RELEASE_PAGE)?;
+    Version::parse(tag).filter(|v| tag == format!("v{v}"))
 }
 
 /// GitHub's description of a release (`/releases/latest`).
@@ -674,6 +707,38 @@ pub fn run_cli() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The website's answer in place of the API's: only the page of a release of KAT names a version.
+    #[test]
+    fn the_website_names_the_release() {
+        assert_eq!(version_of_page("https://github.com/KaraZajac/KAT/releases/tag/v2.4.0"), Some(Version(2, 4, 0)));
+        for other in [
+            "",
+            "https://github.com/KaraZajac/KAT/releases",
+            "https://github.com/KaraZajac/KAT/releases/tag/2.4.0",
+            "https://github.com/KaraZajac/KAT/releases/tag/v2.4.0/../../x",
+            "https://github.com/KaraZajac/KAT/releases/tag/v2.4.0-rc1",
+            "https://github.com/someone/KAT/releases/tag/v2.4.0",
+            "http://github.com/KaraZajac/KAT/releases/tag/v2.4.0",
+        ] {
+            assert_eq!(version_of_page(other), None, "{other}");
+        }
+    }
+
+    /// Asks GitHub both ways: `cargo test -- --ignored both_ways_name_the_same_release`.
+    #[test]
+    #[ignore = "asks GitHub"]
+    fn both_ways_name_the_same_release() {
+        let limit = Duration::from_secs(20);
+        let (api, website) = (from_api(limit), from_website(limit).unwrap());
+        assert!(website.notes.ends_with(&format!("/v{}", website.version)), "{}", website.notes);
+        assert!(website.archive.is_some() || platform().is_none());
+        // (The API may have had enough of this address.)
+        if let Ok(api) = api {
+            assert_eq!(api.version, website.version);
+            assert_eq!(api.archive.map(|a| a.name), website.archive.map(|a| a.name));
+        }
+    }
 
     #[test]
     fn versions() {

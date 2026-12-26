@@ -2,7 +2,9 @@
 
 All notable changes to KAT are documented here.
 
-## [Unreleased]
+## [2.5.0] - 2026-12-26
+
+The key of a 2019 Hyundai Ioniq is read (kat-core 2.5.0), and KAT finds and installs its updates where GitHub's API refuses.
 
 ### Added
 

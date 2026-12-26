@@ -2,6 +2,12 @@
 
 All notable changes to KAT are documented here.
 
+## [2.3.0] - 2026-12-25
+
+KAT is as in 2.2.0, and so are its decoders (kat-core 2.3.0): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.
+[KAT-GUI 2.3.0](https://github.com/KaraZajac/KAT-GUI/releases/tag/v2.3.0), the desktop interface, records a key button by
+button and tells what it finds in a signal no decoder reads.
+
 ## [2.2.0] - 2026-12-24
 
 A Kia V0 press is no longer read as a Peugeot remote's as well, and Analyze compares a HondaV2&V3 recording of the V3 kind with

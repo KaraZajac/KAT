@@ -7635,6 +7635,84 @@
    "year": "2019"
   },
   {
+   "bytes": 890,
+   "folder": "kia-hyundai",
+   "frequency": 433924000,
+   "make": "Hyundai",
+   "model": "Ioniq",
+   "more": false,
+   "path": "kia-hyundai/2019_hyundai_ioniq_l1.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 167,
+   "reads": [
+    {
+     "buttons": [
+      "1"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Kia Mobis"
+    }
+   ],
+   "seconds": 0.24,
+   "type": "raw",
+   "year": "2019"
+  },
+  {
+   "bytes": 899,
+   "folder": "kia-hyundai",
+   "frequency": 433922000,
+   "make": "Hyundai",
+   "model": "Ioniq",
+   "more": false,
+   "path": "kia-hyundai/2019_hyundai_ioniq_t1.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 169,
+   "reads": [
+    {
+     "buttons": [
+      "7"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Kia Mobis"
+    }
+   ],
+   "seconds": 0.24,
+   "type": "raw",
+   "year": "2019"
+  },
+  {
+   "bytes": 908,
+   "folder": "kia-hyundai",
+   "frequency": 433924000,
+   "make": "Hyundai",
+   "model": "Ioniq",
+   "more": false,
+   "path": "kia-hyundai/2019_hyundai_ioniq_u1.sub",
+   "pinned": true,
+   "preset": "FM476",
+   "pulses": 171,
+   "reads": [
+    {
+     "buttons": [
+      "2"
+     ],
+     "crc_ok": 1,
+     "distinct": 1,
+     "frames": 1,
+     "protocol": "Kia Mobis"
+    }
+   ],
+   "seconds": 0.24,
+   "type": "raw",
+   "year": "2019"
+  },
+  {
    "bytes": 9525,
    "folder": "kia-hyundai",
    "frequency": 433920000,
@@ -8188,8 +8266,8 @@
    "pulses": 19495,
    "reads": [
     {
-     "distinct": 9,
-     "frames": 16,
+     "distinct": 10,
+     "frames": 18,
      "protocol": "Kia Mobis"
     }
    ],
@@ -8535,8 +8613,8 @@
    "pulses": 15197,
    "reads": [
     {
-     "distinct": 9,
-     "frames": 12,
+     "distinct": 10,
+     "frames": 13,
      "protocol": "Kia Mobis"
     }
    ],

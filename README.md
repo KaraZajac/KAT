@@ -471,7 +471,7 @@ Protocol behavior and RF modulation (AM/FM) follow the ProtoPirate reference; pr
 | HondaV2&V3 (FoxFW) | Manchester | FM | Rolling Code, V3 CRC (decode-only) | 433.92 MHz |
 | Honda V10 (FoxFW) | Manchester | AM/FM | Rolling Code (decode-only) | 315 / 433.92 MHz |
 | Honda V6 (KAT's own, from captures; FoxFW's name) | Miller | FM | Encrypted 64-bit block, cipher unknown (replay encoder) | 313.85 / 433.92 MHz |
-| Kia Mobis (KAT's own, from captures: Niro, K7, Sportage QL) | Manchester | FM | Rolling Code, counter and button in the clear (decode-only) | 433.92 MHz |
+| Kia Mobis (KAT's own, from captures: Kia Niro, K7, Sportage QL; Hyundai Ioniq) | Manchester | FM | Rolling Code, counter and button in the clear (decode-only) | 433.92 MHz |
 | Kia Denso (KAT's own, from captures: EV6) | Manchester | FM | Rolling Code, fob ID in the clear (decode-only) | 433.92 MHz |
 | Kia Forte (KAT's own, from a capture) | Manchester | FM | Rolling Code, button in the clear (decode-only) | 315 MHz |
 | GM RFA (KAT's own, from captures: Cadillac CTS, GMC Acadia 2015) | Manchester | AM | Rolling Code, fob ID in the clear (decode-only) | 315 MHz |

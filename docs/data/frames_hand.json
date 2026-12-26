@@ -428,7 +428,7 @@
      "word": "extra",
      "offset": 0,
      "width": 8,
-     "note": "0 in every frame seen"
+     "note": "0 on the Kia keys, `23` on the Hyundai Ioniq's"
     },
     {
      "kind": "counter",
@@ -443,7 +443,8 @@
      "name": "Button",
      "word": "data",
      "offset": 40,
-     "width": 4
+     "width": 4,
+     "note": "1 Lock, 2 Unlock, 7 Trunk"
     },
     {
      "kind": "code",

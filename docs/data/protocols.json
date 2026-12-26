@@ -14404,7 +14404,20 @@
   {
    "aliases": [],
    "bits": 72,
-   "buttons": [],
+   "buttons": [
+    [
+     1,
+     "Lock"
+    ],
+    [
+     2,
+     "Unlock"
+    ],
+    [
+     7,
+     "Trunk"
+    ]
+   ],
    "category": "Vehicle",
    "coding": "Manchester",
    "decoder": "Kia Mobis",
@@ -14413,7 +14426,7 @@
    "frequencies": [
     0
    ],
-   "generic_buttons": true,
+   "generic_buttons": false,
    "make": "Kia/Hyundai",
    "module": "kia_mobis",
    "name": "Kia Mobis",

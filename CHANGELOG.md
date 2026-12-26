@@ -2,6 +2,23 @@
 
 All notable changes to KAT are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **The key of a 2019 Hyundai Ioniq is read** (Europe, 433.92 MHz, 2-FSK), by [Kia Mobis](docs/kia_mobis.md): the counter, the
+  button and whether the check holds; decode only. The presses came from sdebby, through the
+  [FOB Research Library](https://github.com/KaraZajac/FOB_Research_Library). They also say which button is which: 1 Lock and
+  2 Unlock, as KAT took them to be on the Kia keys this decoder reads, and 7 Trunk.
+
+### Fixed
+
+- Kia Mobis finds presses it missed: a Kia Niro's and a Kia Sportage's recording give all ten.
+- **The check for a new version, and the update, work where GitHub's API refuses**, as it does once 60 questions an hour have
+  come from one address: in an office, on a mobile network. KAT then asks GitHub's website.
+- Newer versions of two libraries with known faults, serde_json and anyhow. KAT was not open to them: a file made to crash
+  serde_json is read as any other.
+
 ## [2.4.0] - 2026-12-26
 
 KAT is as in 2.3.1, and so are its decoders (kat-core 2.4.0): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.

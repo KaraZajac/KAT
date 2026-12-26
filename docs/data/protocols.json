@@ -1,5 +1,5 @@
 {
- "core": "2.3.0",
+ "core": "2.3.1",
  "decoders": 172,
  "display_names": {
   "Alutech AT-4N": "Alutech AT-4N",
@@ -22252,5 +22252,5 @@
    "te_short": null
   }
  ],
- "version": "2.3.0"
+ "version": "2.3.1"
 }

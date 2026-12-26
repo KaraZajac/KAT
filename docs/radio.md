@@ -281,7 +281,10 @@ and `kat.log` has the libraries' errors.
 - Behaviour follows ProtoPirate's `protopirate_hopper_update`, with the burst detector as the RSSI
   test: a quiet frequency is left after one dwell; while a burst is open anywhere in the band the
   hopper holds, then holds 10 dwells more (ProtoPirate's RSSI time-out); after a decode it pauses
-  50 dwells (ProtoPirate's "key found" pause). `:freq` (or the Freq setting) switches hopping off.
+  50 dwells (ProtoPirate's "key found" pause). Activity that nothing decodes holds a frequency for
+  four seconds at most, or for the dwell if that is longer: at a high gain noise can keep the
+  detector open for good. A button held down is not left: the detector hands it on after three
+  seconds, and its decode pauses the hopper. `:freq` (or the Freq setting) switches hopping off.
 - Each frequency of the list hears what a receiver tuned there hears: from about 1.15 MHz below it
   to 0.65 MHz above it at 2 MS/s (offset tuning, above). List the fobs' own frequencies: `433` is
   433.000 MHz, which hears 431.86–433.64 MHz and so not a fob on 433.92 MHz. `:hop` and `:freq` say

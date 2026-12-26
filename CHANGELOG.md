@@ -2,6 +2,17 @@
 
 All notable changes to KAT are documented here.
 
+## [2.3.1] - 2026-12-26
+
+Hopping goes on where a receiver hears noise all the time (kat-core 2.3.1).
+
+### Fixed
+
+- **`:hop` no longer stays on one frequency for good where noise keeps the squelch open**, as at a high gain
+  ([kat-core#1](https://github.com/KaraZajac/kat-core/pull/1)): with 32 dB of LNA and of VGA gain a HackRF One never left 390
+  MHz. A signal that nothing decodes holds a frequency for four seconds at most, or for the dwell if that is longer. After a
+  decode KAT stays for 50 dwells, as before.
+
 ## [2.3.0] - 2026-12-25
 
 KAT is as in 2.2.0, and so are its decoders (kat-core 2.3.0): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.

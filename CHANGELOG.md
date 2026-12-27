@@ -2,6 +2,12 @@
 
 All notable changes to KAT are documented here.
 
+## [2.5.1] - 2026-12-26
+
+KAT is as in 2.5.0, and so are its decoders (kat-core 2.5.1): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.
+[KAT Mobile 2.5.1](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v2.5.1), the Android app, runs on 32-bit phones too,
+as many small phones with Android Go are.
+
 ## [2.5.0] - 2026-12-26
 
 The key of a 2019 Hyundai Ioniq is read (kat-core 2.5.0), and KAT finds and installs its updates where GitHub's API refuses.

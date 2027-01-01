@@ -2,6 +2,20 @@
 
 All notable changes to KAT are documented here.
 
+## [2.5.2] - 2026-12-31
+
+KAT hears more exactly next to a strong key: one signal for it, and the weaker key beside it. The decoders are as in 2.5.1
+(kat-core 2.5.2). [KAT Mobile 2.5.2](https://github.com/KaraZajac/KAT-Mobile/releases/tag/v2.5.2), the Android app, works with
+more RTL-SDR dongles.
+
+### Fixed
+
+- **A key close to the receiver gives one signal in the list, not several.** KAT also listed weak echoes of it on other
+  frequencies as unknown signals. They are recognised now and left out ([Radio](docs/radio.md)). A capture by sdebby in the
+  [FOB Research Library](https://github.com/KaraZajac/FOB_Research_Library/pull/2) showed the fault: it held such an echo.
+- **A weaker key pressed while a strong one is on is received**, also when their frequencies are close: within some 400 kHz
+  it was mostly lost, or came out as a second copy of the strong one.
+
 ## [2.5.1] - 2026-12-26
 
 KAT is as in 2.5.0, and so are its decoders (kat-core 2.5.1): KAT, KAT-GUI, KAT Mobile and kat-core keep one version number.

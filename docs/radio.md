@@ -109,7 +109,29 @@ re-learned within 2 ms instead of one burst holding the whole band open until th
   (≥ 0.5), or the other is on throughout and starts and ends with it (a steady FSK fob and its
   spur). A fob keyed under a carrier that is simply on all the time is none of these. A burst whose
   carrier ends up within 50 kHz of a stronger burst's at the same time (a weak line of the same
-  transmitter, re-centred onto it by the slicer) is a duplicate and dropped too.
+  transmitter, re-centred onto it by the slicer) is a duplicate and dropped too. Two more kinds
+  come from a fob close to the receiver. It raises the noise of the whole band (the converter's
+  rounding, the oscillator's skirt), and bumps in that noise, like an image at the detector's limit,
+  come and go by chance and not in step with it: a burst on (≥ 90 % of its blocks) only while one
+  ≥ 10 dB stronger is, and < 5 dB over the noise of that time (the middle of the band away from
+  both), is dropped. Nothing decodes there: the weakest of 60 remotes needs 5.6 dB. And a fob that
+  overloads the converter comes back as copies on other frequencies, its harmonics folded into the
+  band, the strongest 9.5 dB down: a burst whose edges are those of one ≥ 3 dB stronger (≥ 90 % of
+  them within 30 µs) is dropped. The two tones of a widely spaced FSK fob are no copies of each
+  other: one is on while the other is off.
+- **A weaker fob beside a strong one.** Within some 400 kHz of a strong fob most power around a
+  weaker one's bins is the strong one's, so the weaker one's carrier is looked for in the wrong
+  place: on the strong one's, or on one of its two tones. A burst in which nothing is found there, or
+  only the strong one's carrier or pulses, gets a second look where its own power peaks were, those
+  within 2 bins of a stronger burst's left out. What is there counts as another fob if it goes on
+  while the strong one pauses: a line of the strong one's spectrum, the splatter of its keying or an
+  artifact of the receiver has < 0.16 times the power then (or, of an FSK fob, on one of its two
+  tones), another fob > 0.70 times; KAT draws the line at 0.35. Of an FSK fob it must not have the
+  pulses either. The clicks of a transmitter switched on and off hard are limited to 1.2 times the
+  weaker one's own level, or they would pull its frequency by up to 60 kHz. Of made-up scenes with a
+  second fob 220–400 kHz away and 14–24 dB weaker, 86–93 % give both fobs (before: 17–21 %), and
+  false signals are as rare as before (0.6 % of 1,400 presses). Tones closer than ~125 kHz to each
+  other are still taken for one fob's.
 - **Carrier.** The centre of the burst's bins, weighted by how much their power changed while it
   was on: the OOK carrier, or (for FSK) between the two tones. A steady interferer next to it
   doesn't change and doesn't pull the estimate; a carrier that was already on when the floor was
@@ -325,8 +347,9 @@ and reads these (ranges from osmocom's rtl-sdr page):
 The gain is the radio's VGA value (`:vga`), rounded to the tuner's nearest step as librtlsdr's tools
 do. The FC2580's range stops short of 315 and 433.92 MHz, so it may hear remotes there badly or not
 at all. The E4000, FC0012, FC0013 and FC2580 drivers are librtlsdr's (rtl-sdr 2.0.3), ported to Rust:
-on every scenario of their tests they make the C drivers' I2C transactions byte for byte, but they
-have not been tried on a dongle yet. All four are zero-IF tuners, whose spike at 0 Hz the offset
+on every scenario of their tests they make the C drivers' I2C transactions byte for byte. Of them only the
+FC0013's is known to have run on a real dongle ([KAT #5](https://github.com/KaraZajac/KAT/issues/5)). KAT Mobile drives the FC0012, FC0013 and
+FC2580 with the same code. All four are zero-IF tuners, whose spike at 0 Hz the offset
 tuning above keeps away from the remote. They are GPL-2.0-or-later ([License](https://github.com/KaraZajac/KAT#license) in the README); a
 KAT built without the `gpl-tuners` feature reads R820T, R820T2 and R828D dongles only. A dongle with
 a tuner KAT does not know says so ("its tuner is not one KAT knows"); KAT 1.21 and earlier stopped
@@ -540,6 +563,12 @@ throughout; unlock 13, 11–13, 9–11, 7–9 of 13 (pass 1 alone, without pass 
 | two fobs at once: OOK 150 kHz below the target, FSK 150 kHz above, overlapping, 10 dB | two captures, both decode (normal suite) |
 | fob 300 kHz from a carrier 15 dB stronger that comes on before it and stays on | decodes (normal suite) |
 | strong fob (30 dB) with a −30 dB I/Q image 540 kHz away | one capture (normal suite) |
+| strong fob over a nearly silent receiver (σ = 0.3 LSB), whose rounding makes noise in the whole band | one capture (normal suite) |
+| fob that overloads the converter (300–1,500 LSB, clipped at 127) | one capture, the fob's (normal suite) |
+| second fob, 13–25 dB weaker, pressed during a long press of a strong one ≥ 450 kHz away, or on the LO | decodes (normal suite) |
+| second fob 260–360 kHz beside a strong one, 13–22 dB weaker, pressed before, during or after its press; held for more than 3 s | two captures, the weaker decodes (normal suite) |
+| lines beside a strong fob (24–33 dB down) in some of its pulses, or on one or both tones of an FSK fob | one capture, the fob's (normal suite) |
+| fob switched on and off hard, 205–230 kHz from one 24 dB weaker | the weaker decodes, its frequency within 10 kHz (normal suite) |
 | OOK fob drifting −30 kHz (30 ms time constant) and pulled −19 kHz at every key-on (the Audiovox PRO-OE3B), 3 dB, at +10 and −60 kHz | decodes (normal suite; KAT 1.7: Kia V1 on this carrier didn't decode at any SNR, see *Drifting carriers*) |
 | continuous ±47.6 kHz FSK carrier for 10 s (Kia V5 frames every 100 ms, 250 kS/s, 10 dB) | 4 bursts, each continuing at a frame gap; 99–100 of the 100 frames decode, none twice (normal suite; `kat --decode` of the same IQ: 92). KAT 1.7: the floor was re-baselined to the carrier at 3 s and 6 s, one burst in the last second, 9 decodes |
 
